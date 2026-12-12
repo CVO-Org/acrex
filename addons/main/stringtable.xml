@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="Main">
+        <Key ID="STR_acrex_main_author">
+            <English>OverlordZorn [CVO]</English>
+        </Key>
+        <Key ID="STR_acrex_main_url">
+            <English>https://github.com/OverlordZorn/acrex</English>
+        </Key>
+    </Package>
+</Project>

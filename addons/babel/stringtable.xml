@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="babel">
+        <Container name="CBA_Settings">
+            <Key ID="STR_acrex_babel_set_enable">
+                <English>Enable</English>
+            </Key>
+            <Key ID="STR_acrex_babel_set_enable_desc">
+                <English>Will Enable the babel System.</English>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_babel_set_cat_main">
+                <English>acrex - Babel</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>
