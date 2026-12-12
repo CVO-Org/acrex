@@ -2,16 +2,107 @@
 <Project name="acrex">
     <Package name="babel_feedback">
         <Container name="CBA_Settings">
-            <Key ID="STR_acrex_babel_feedback_set_enable">
-                <English>Enable</English>
+            <Key ID="STR_acrex_babel_feedback_fadeMode_alpha">
+                <English>Transparency</English>
+                <German>Transparenz</German>
             </Key>
-            <Key ID="STR_acrex_babel_feedback_set_enable_desc">
-                <English>Will Enable the babel_feedback System.</English>
+            <Key ID="STR_acrex_babel_feedback_fadeMode_both">
+                <English>Transparency and size</English>
+                <German>Transparenz und Größe</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_fadeMode_size">
+                <English>Size</English>
+                <German>Größe</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorKnown">
+                <English>Color - known language</English>
+                <German>Farbe - bekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorKnown_desc">
+                <English>Bubble color for a language you understand.</English>
+                <German>Farbe der Blase für eine Sprache, die du verstehst.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorUnknown">
+                <English>Color - unknown language</English>
+                <German>Farbe - unbekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorUnknown_desc">
+                <English>Bubble color for a language you don't understand.</English>
+                <German>Farbe der Blase für eine Sprache, die du nicht verstehst.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_enabled">
+                <English>Show language icons</English>
+                <German>Sprach-Icons anzeigen</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_enabled_desc">
+                <English>Shows a speech bubble above nearby players who speak a language other than the one you currently speak.</English>
+                <German>Zeigt eine Sprechblase über Spielern in der Nähe, die eine andere Sprache sprechen als die, die du gerade sprichst.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_fadeMode">
+                <English>Fade out by</English>
+                <German>Ausblenden über</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_fadeMode_desc">
+                <English>How the icon fades out the farther away the speaker is.</English>
+                <German>Wie das Icon ausgeblendet wird, je weiter der Sprecher entfernt ist.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_fadeStart">
+                <English>Fade start</English>
+                <German>Ausblenden ab</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_fadeStart_desc">
+                <English>Share of the range from which the icon fades out. 50% = fully visible up to half the range, then fading out to the edge.</English>
+                <German>Anteil der Reichweite, ab dem das Icon ausgeblendet wird. 50 % = bis zur halben Reichweite voll sichtbar, danach bis zum Rand ausblenden.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_iconSize">
+                <English>Icon size</English>
+                <German>Icon-Größe</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_iconSize_desc">
+                <English>Size of the speech bubble.</English>
+                <German>Größe der Sprechblase.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_lingerTime">
+                <English>Linger time</English>
+                <German>Nachlaufzeit</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_lingerTime_desc">
+                <English>How many seconds the icon stays after the player stopped speaking.</English>
+                <German>Wie viele Sekunden das Icon stehen bleibt, nachdem der Spieler aufgehört hat zu sprechen.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_range">
+                <English>Range</English>
+                <German>Reichweite</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_range_desc">
+                <English>Maximum distance in metres at which the icon is shown, for a speaker at normal voice volume.</English>
+                <German>Maximale Entfernung in Metern, bis zu der das Icon angezeigt wird, bei normaler Sprechlautstärke.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_scaleWithVolume">
+                <English>Range follows voice volume</English>
+                <German>Reichweite folgt der Lautstärke</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_scaleWithVolume_desc">
+                <English>Scales the range by the speaker's ACRE voice volume: shorter when whispering, longer when shouting.</English>
+                <German>Passt die Reichweite an die ACRE-Sprechlautstärke des Sprechers an: kürzer beim Flüstern, weiter beim Schreien.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_showUnknownName">
+                <English>Name unknown languages</English>
+                <German>Unbekannte Sprachen benennen</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_showUnknownName_desc">
+                <English>Shows the abbreviation of languages you don't understand instead of "?".</English>
+                <German>Zeigt bei Sprachen, die du nicht verstehst, das Kürzel statt "?".</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_babel_feedback_set_cat_icon">
+                <English>Speaker icon</English>
+                <German>Sprecher-Icon</German>
+            </Key>
             <Key ID="STR_acrex_babel_feedback_set_cat_main">
-                <English>acrex - Babel Feedback</English>
+                <English>ACRE Extended - Babel Feedback</English>
+                <German>ACRE Extended - Babel Feedback</German>
             </Key>
         </Container>
     </Package>

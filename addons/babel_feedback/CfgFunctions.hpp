@@ -4,7 +4,12 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
-            class example { postInit = 1; };
+            class draw {};
+            class getAbbreviation {};
+            class onRemoteStartedSpeaking {};
+            class onRemoteStoppedSpeaking {};
+            class publishVoiceScale {};
+            class setAbbreviation {};
 
         };
     };

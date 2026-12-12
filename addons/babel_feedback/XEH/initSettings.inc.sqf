@@ -24,3 +24,20 @@ QSET(test) -> "ADDON_set_test"
     false                                    //    _needRestart - Setting will be marked as needing mission restart after being changed. (optional, default false) <BOOL>
 ] call CBA_fnc_addSetting;
 */
+
+private _category = [LSTRING(set_cat_main), LSTRING(set_cat_icon)];
+
+[ QSET(enabled),         "CHECKBOX", SETLSTRING(enabled),         _category, true,                     0 ] call CBA_fnc_addSetting;
+[ QSET(range),           "SLIDER",   SETLSTRING(range),           _category, [5, 100, 30, 0],          0 ] call CBA_fnc_addSetting;
+[ QSET(scaleWithVolume), "CHECKBOX", SETLSTRING(scaleWithVolume), _category, true,                     0 ] call CBA_fnc_addSetting;
+[ QSET(fadeMode),        "LIST",     SETLSTRING(fadeMode),        _category, [
+    [FADE_MODE_ALPHA, FADE_MODE_SIZE, FADE_MODE_BOTH],
+    [LSTRING(fadeMode_alpha), LSTRING(fadeMode_size), LSTRING(fadeMode_both)],
+    2
+], 0 ] call CBA_fnc_addSetting;
+[ QSET(fadeStart),       "SLIDER",   SETLSTRING(fadeStart),       _category, [0, 0.95, 0.5, 0, true],  0 ] call CBA_fnc_addSetting;
+[ QSET(lingerTime),      "SLIDER",   SETLSTRING(lingerTime),      _category, [0, 10, 1.5, 1],          0 ] call CBA_fnc_addSetting;
+[ QSET(iconSize),        "SLIDER",   SETLSTRING(iconSize),        _category, [0.5, 3, 1.25, 2],        0 ] call CBA_fnc_addSetting;
+[ QSET(colorKnown),      "COLOR",    SETLSTRING(colorKnown),      _category, [1, 1, 1, 0.9],           0 ] call CBA_fnc_addSetting;
+[ QSET(colorUnknown),    "COLOR",    SETLSTRING(colorUnknown),    _category, [1, 0.55, 0.1, 0.9],      0 ] call CBA_fnc_addSetting;
+[ QSET(showUnknownName), "CHECKBOX", SETLSTRING(showUnknownName), _category, false,                    0 ] call CBA_fnc_addSetting;
