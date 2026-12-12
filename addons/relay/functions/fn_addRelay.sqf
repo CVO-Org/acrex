@@ -3,7 +3,10 @@
 /*
 * Author: Zorn
 * Turns an object into a radio relay. Runs on the server; called elsewhere, it is sent to the server.
-* A relay forwards every frequency (v1: "Relay - Open"). Adding an object that already is a relay replaces its settings.
+* A relay forwards every frequency (v1: "Relay - Open").
+* Adding an object that already is a relay changes only the settings given; its id and on/off state stay
+* (an init field runs again for every player joining - it must not switch on a relay that was switched off).
+* Use acrex_relay_fnc_setRelayActive to switch it.
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -39,9 +42,16 @@ if !(isServer) exitWith {
 
 if (_settings isEqualType []) then { _settings = createHashMapFromArray _settings; };
 
-private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select {
-    private _relayObject = _x get "object";
-    !isNull _relayObject && { _relayObject isNotEqualTo _object }
+private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select { !isNull (_x get "object") };
+
+private _index = _relays findIf { (_x get "object") isEqualTo _object };
+if (_index != -1) exitWith {
+    _settings deleteAt "id";
+    _settings deleteAt "object";
+    _settings deleteAt "active";
+    (_relays select _index) merge [_settings, true];
+    missionNamespace setVariable [ QGVAR(relays), _relays, true ];
+    true
 };
 
 private _relay = createHashMapFromArray [
