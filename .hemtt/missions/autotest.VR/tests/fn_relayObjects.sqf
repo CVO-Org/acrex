@@ -213,5 +213,53 @@
         ["rack objects deleted with their towers", _deleted, _rackObjects] call autotest_fnc_check;
         private _gone = [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor;
         ["no relays left", _gone, call acrex_relay_fnc_getRelays] call autotest_fnc_check;
-    }, 180]
+    }, 180],
+
+    ["Own rack radios, unknown radio, adding again, destroyed tower, ACE action", {
+        params ["_ctx"];
+        private _tower = createVehicle ["acrex_relay_large", [4250, 4200, 0], [], 0, "CAN_COLLIDE"];
+        _ctx set ["tower7", _tower];
+        private _fnc_relay = { params ["_t"]; (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _t } param [0, createHashMap] };
+        private _ready = [{
+            _this params ["_t", "_fnc"];
+            private _r = [_t] call _fnc;
+            count _r > 0 && { count ([_r] call acrex_relay_fnc_getRelayRadios) == 2 }
+        }, 60, [_tower, _fnc_relay]] call autotest_fnc_waitFor;
+        ["two rack radios found", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { deleteVehicle _tower };
+        private _relay = [_tower] call _fnc_relay;
+        private _radios = [_relay] call acrex_relay_fnc_getRelayRadios;
+        private _id = _relay get "id";
+
+        // ACE: the class actions were compiled with the vanilla event handlers kept (review 9)
+        private _actions = str (ace_interact_menu_ActNamespace getOrDefault ["acrex_relay_large", []]);
+        ["ACE class actions of the relay compiled", _actions find "acrex_relay_switchOff" > -1 && { _actions find "acrex_relay_switchOn" > -1 }] call autotest_fnc_check;
+
+        // review 4/6: every rack radio is the relay's own; an unknown radio makes the relay unusable, without a script error
+        ["transmitting from rack radio 1: relay not usable", [_relay, "acre_prc152_id_999", _radios select 0] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        ["transmitting from rack radio 2: relay not usable", [_relay, "acre_prc152_id_999", _radios select 1] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        ["receiving on rack radio 2: relay not usable", [_relay, _radios select 1, "acre_prc152_id_998"] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        ["other radios: relay usable", [_relay, "acre_prc152_id_999", "acre_prc152_id_998"] call acrex_relay_fnc_isRelayUsable] call autotest_fnc_check;
+        [_tower, [["radio", "acre_prc152_id_9999"]]] call acrex_relay_fnc_updateRelay;
+        ["relay radio unknown to ACRE2: not usable", [[_tower] call _fnc_relay, "acre_prc152_id_999", "acre_prc152_id_998"] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        [_tower, [["radio", ""]]] call acrex_relay_fnc_updateRelay;
+
+        // review 2: adding again (init field on JIP) keeps id and on/off state
+        [_tower, false] call acrex_relay_fnc_setRelayActive;
+        [_tower, [["height", 30]]] call acrex_relay_fnc_addRelay;
+        _relay = [_tower] call _fnc_relay;
+        ["adding again: same id, still off, new height", [_relay get "id", _relay get "active", _relay get "height"], [_id, false, 30]] call autotest_fnc_checkEqual;
+        ["adding again: rack object kept", _relay get "rackObject", _tower getVariable ["acrex_relay_rackObject", objNull]] call autotest_fnc_checkEqual;
+        [_tower, true] call acrex_relay_fnc_setRelayActive;
+
+        // destroyed tower: its rack object (and radios) go with it
+        private _rackObject = _tower getVariable ["acrex_relay_rackObject", objNull];
+        _tower setDamage 1;
+        private _gone = [{ isNull _this }, 5, _rackObject] call autotest_fnc_waitFor;
+        ["rack object deleted when the tower is destroyed", _gone] call autotest_fnc_check;
+        ["destroyed relay not active", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
+
+        deleteVehicle _tower;
+        ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 120]
 ]

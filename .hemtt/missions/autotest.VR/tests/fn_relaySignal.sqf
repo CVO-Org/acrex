@@ -34,6 +34,9 @@
         ["setting acrex_relay_set_enabled is on", missionNamespace getVariable ["acrex_relay_set_enabled", false]] call autotest_fnc_check;
         ["relay list exists and is public", !isNil "acrex_relay_relays"] call autotest_fnc_check;
 
+        // postInit registered it: only registerSignalFunc sets the direct path
+        ["postInit registered the relay signal function (direct path set)", !isNil "acrex_relay_directSignalFunc"] call autotest_fnc_check;
+
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
         call acrex_relay_fnc_registerSignalFunc;
         ["ACRE's custom signal function is the relay wrapper",
@@ -257,5 +260,68 @@
         ["acrex_relay_set_enabled", true, 0, "server"] call CBA_settings_fnc_set;
         ["no relays left", call acrex_relay_fnc_getRelays, []] call autotest_fnc_checkEqual;
         ["relay wrapper still registered", (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo acrex_relay_signalFuncWrapper] call autotest_fnc_check;
-    }]
+    }],
+
+    ["Leg 1 limits: relay close to the receiver, far from the transmitter", {
+        params ["_ctx"];
+        private _objects = [];
+        _ctx set ["legObjects", _objects];
+        if (backpack player isEqualTo "") then {
+            player addBackpack "B_AssaultPack_rgr";
+            _ctx set ["legBackpack", true];
+        };
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 2 do { player addItemToBackpack "ACRE_PRC152" };
+        [{ count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 }, 30, _before] call autotest_fnc_waitFor;
+        private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
+        _ctx set ["legRadios", _radios];
+        ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
+        if (count _radios < 2) exitWith {};
+        _radios params ["_tx", "_rx"];
+
+        {
+            _x params ["_radio", "_pos"];
+            private _holder = objNull;
+            isNil {
+                _holder = createVehicle ["GroundWeaponHolder", ASLToATL _pos, [], 0, "CAN_COLLIDE"];
+                _holder addItemCargoGlobal [_radio, 1];
+                player removeItem _radio;
+            };
+            _objects pushBack _holder;
+            [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
+        } forEach [[_tx, AGLToASL [500, 4000, 0]], [_rx, AGLToASL [8000, 4000, 0]]];
+
+        // 1 km from the receiver, high antenna, 5 W: leg 2 is strong, leg 1 (6.5 km at low power) is the limit
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", [7000, 4000, 0], [], 0, "CAN_COLLIDE"];
+        _objects pushBack _mast;
+        [_mast, [["height", 30], ["power", 5000]]] call acrex_relay_fnc_addRelay;
+        private _id = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _mast } select 0) get "id";
+
+        private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
+        private _result = [_tx, _rx, _f, LOW_POWER] call (_ctx get "measure");
+        private _leg1 = (acrex_relay_legs getOrDefault [format ["acrex_relay_%1_0_%2", _tx, _id], [-992]]) select 0;
+        private _leg2 = (acrex_relay_legs getOrDefault [format ["acrex_relay_%1_%2_0", _id, _rx], [-992]]) select 0;
+        private _px1 = [_leg1, _rx] call acrex_relay_fnc_dbmToPx;
+        private _px2 = [_leg2, _rx] call acrex_relay_fnc_dbmToPx;
+        [format ["relay 1 km from the receiver: %1 | leg 1 %2 dBm (%3) | leg 2 %4 dBm (%5)", _result, _leg1, _px1, _leg2, _px2]] call autotest_fnc_log;
+
+        ["relay used", _result select 1, _id] call autotest_fnc_checkEqual;
+        ["leg 1 weaker than leg 2", _px1 < _px2, [_px1, _px2]] call autotest_fnc_check;
+        ["quality = leg 1 (the weaker leg)", abs (((_result select 0) select 0) - _px1) < 0.001, [(_result select 0) select 0, _px1]] call autotest_fnc_check;
+
+        // registering twice keeps a foreign direct function (review 7)
+        private _custom = { [0.33, -70] };
+        [_custom] call acre_api_fnc_setCustomSignalFunc;
+        call acrex_relay_fnc_registerSignalFunc;
+        call acrex_relay_fnc_registerSignalFunc;
+        ["second registration keeps the foreign direct function", acrex_relay_directSignalFunc isEqualTo _custom] call autotest_fnc_check;
+        [{}] call acre_api_fnc_setCustomSignalFunc;
+        call acrex_relay_fnc_registerSignalFunc;
+
+        [_mast] call acrex_relay_fnc_removeRelay;
+        { deleteVehicle _x } forEach _objects;
+        { player removeItem _x } forEach _radios;
+        if (_ctx getOrDefault ["legBackpack", false]) then { removeBackpack player };
+        ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 120]
 ]
