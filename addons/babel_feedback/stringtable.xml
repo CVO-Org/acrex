@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="babel_feedback">
+        <Container name="CBA_Settings">
+            <Key ID="STR_acrex_babel_feedback_set_enable">
+                <English>Enable</English>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_enable_desc">
+                <English>Will Enable the babel_feedback System.</English>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_babel_feedback_set_cat_main">
+                <English>acrex - Babel Feedback</English>
+            </Key>
+        </Container>
+    </Package>
+</Project>

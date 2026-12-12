@@ -10,7 +10,7 @@
 * None
 *
 * Example:
-* ['something', player] call acrex_babel_fnc_example
+* ['something', player] call acrex_babel_feedback_fnc_example
 *
 * Public: Yes
 */
