@@ -28,9 +28,16 @@ if ( isNil QGVAR(signalFuncWrapper) ) then {
 
 private _existing = missionNamespace getVariable "acre_sys_signal_customSignalFunc";
 
-if ( isNil "_existing" || { _existing isEqualTo GVAR(signalFuncWrapper) } ) then {
+if ( isNil "_existing" ) then {
     GVAR(directSignalFunc) = { _this call acre_sys_signal_fnc_getSignalCore };
 } else {
+    // registered again while ours is still set: keep the direct path as it is (it may be another mod's function)
+    if ( _existing isEqualTo GVAR(signalFuncWrapper) ) exitWith {
+        if ( isNil QGVAR(directSignalFunc) ) then {
+            GVAR(directSignalFunc) = { _this call acre_sys_signal_fnc_getSignalCore };
+        };
+    };
+
     WARNING("ACRE2 custom signal function was already set - relays use it for the direct path");
     GVAR(directSignalFunc) = _existing;
 };
