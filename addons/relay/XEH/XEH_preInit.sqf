@@ -10,6 +10,9 @@ GVAR(legs) = createHashMap;
 // radio base class -> [sensitivityMin, sensitivityMax]
 GVAR(sensitivity) = createHashMap;
 
+// relay id -> [time, radio IDs of its racks] (acrex_relay_fnc_getRelayRadios)
+GVAR(radioCache) = createHashMap;
+
 // "<tx radio>><rx radio>" -> id of the relay that gave the best signal, "" for the direct path
 GVAR(lastRelayUse) = createHashMap;
 

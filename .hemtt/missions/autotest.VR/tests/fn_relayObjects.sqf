@@ -65,13 +65,15 @@
 
             private _gotRadio = [{
                 private _r = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
-                (_r getOrDefault ["radio", ""]) isNotEqualTo ""
+                (count ([_r] call acrex_relay_fnc_getRelayRadios)) == count (getArray (configOf (_r getOrDefault ["object", objNull]) >> "acrex_relay_racks")) && { _r isNotEqualTo createHashMap }
             }, 60, _object] call autotest_fnc_waitFor;
             _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
-            [typeOf _object + ": relay radio from the first rack within 60 s", _gotRadio, _relay getOrDefault ["radio", ""]] call autotest_fnc_check;
+            private _relayRadios = [_relay] call acrex_relay_fnc_getRelayRadios;
+            [typeOf _object + ": relay radios from all racks within 60 s (client side)", _gotRadio, _relayRadios] call autotest_fnc_check;
+            [typeOf _object + ": no radio stored by the server", _relay get "radio", ""] call autotest_fnc_checkEqual;
             [typeOf _object + ": rack count", count ([_object getVariable ["acrex_relay_rackObject", _object]] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
             if (_gotRadio) then {
-                private _radioMW = ([_relay get "radio", "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
+                private _radioMW = ([_relayRadios select 0, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
                 [typeOf _object + ": relay power = radio power * factor", [_relay] call acrex_relay_fnc_getRelayPower, _radioMW * (_relay get "powerFactor")] call autotest_fnc_checkEqual;
             };
         } forEach [[_medium, 1], [_large, 2]];
@@ -172,12 +174,12 @@
             private _type = typeOf _tower;
             private _ready = [{
                 private _r = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
-                (_r getOrDefault ["radio", ""]) isNotEqualTo ""
+                (count ([_r] call acrex_relay_fnc_getRelayRadios)) == count (getArray (configOf (_r getOrDefault ["object", objNull]) >> "acrex_relay_racks")) && { _r isNotEqualTo createHashMap }
             }, 60, _tower] call autotest_fnc_waitFor;
             [_type + ": relay radio ready", _ready] call autotest_fnc_check;
             if (!_ready) then { continue };
 
-            private _radio = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _tower } select 0) get "radio";
+            private _radio = ([(call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _tower } select 0] call acrex_relay_fnc_getRelayRadios) select 0;
             private _rackVehicle = [[_radio] call acre_sys_rack_fnc_getRackFromRadio] call acre_sys_rack_fnc_getVehicleFromRack;
             private _rackIds = [_rackVehicle] call acre_api_fnc_getVehicleRacks;
             private _height = ((getPosWorld _rackVehicle) select 2) - ((getPosASL _rackVehicle) select 2);

@@ -24,7 +24,7 @@ params ["_relay", "_rxId", "_txId"];
 if !(_relay get "active") exitWith { false };
 if !(alive (_relay get "object")) exitWith { false };
 
-private _radio = toLower (_relay get "radio");
+private _radio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
 if (_radio isEqualTo "") exitWith { true };
 
 // someone transmits over the relay's radio, or the relay's radio is the receiver: only the direct path counts

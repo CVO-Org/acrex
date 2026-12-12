@@ -12,6 +12,7 @@
 *    "height"      - antenna height above the object's position, in metres <NUMBER> (default: 6)
 *    "power"       - transmit power in mW, used when no radio is set <NUMBER> (default: 5000)
 *    "radio"       - ACRE2 radio ID of the relay's radio: its power, on/off state and sensitivity count <STRING> (default: "")
+*    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
 *    "active"      - relay on at start <BOOL> (default: true)
 *
@@ -50,6 +51,7 @@ private _relay = createHashMapFromArray [
     ["height",      _settings getOrDefault ["height",      DEFAULT_ANTENNA_HEIGHT]],
     ["power",       _settings getOrDefault ["power",       DEFAULT_POWER]],
     ["radio",       _settings getOrDefault ["radio",       ""]],
+    ["rackObject",  _settings getOrDefault ["rackObject",  objNull]],
     ["powerFactor", _settings getOrDefault ["powerFactor", 1]],
     ["active",      _settings getOrDefault ["active",      true]]
 ];

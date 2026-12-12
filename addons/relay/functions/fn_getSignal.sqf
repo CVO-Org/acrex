@@ -78,7 +78,7 @@ if (_txAntennas isEqualTo [] || { _rxAntennas isEqualTo [] }) exitWith { _direct
     _leg2 = _leg2 select { _x != SIGNAL_PENDING };
 
     if (_leg1 isNotEqualTo [] && { _leg2 isNotEqualTo [] }) then {
-        private _relayRadio = _relay get "radio";
+        private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
         private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
         private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
         private _px = _px1 min _px2;

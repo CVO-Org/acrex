@@ -19,7 +19,7 @@
 
 params ["_relay"];
 
-private _radio = _relay get "radio";
+private _radio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
 if (_radio isEqualTo "") exitWith { _relay get "power" };
 
 private _channel = [_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent;
