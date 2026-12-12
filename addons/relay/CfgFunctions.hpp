@@ -7,6 +7,7 @@ class CfgFunctions {
             class addRelay {};
             class addRelayRacks {};
             class calcLeg {};
+            class createRackObject {};
             class dbmToPx {};
             class getRelayAntenna {};
             class getRelayPower {};

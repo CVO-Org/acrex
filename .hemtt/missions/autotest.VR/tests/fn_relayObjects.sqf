@@ -69,7 +69,7 @@
             }, 60, _object] call autotest_fnc_waitFor;
             _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
             [typeOf _object + ": relay radio from the first rack within 60 s", _gotRadio, _relay getOrDefault ["radio", ""]] call autotest_fnc_check;
-            [typeOf _object + ": rack count", count ([_object] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
+            [typeOf _object + ": rack count", count ([_object getVariable ["acrex_relay_rackObject", _object]] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
             if (_gotRadio) then {
                 private _radioMW = ([_relay get "radio", "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
                 [typeOf _object + ": relay power = radio power * factor", [_relay] call acrex_relay_fnc_getRelayPower, _radioMW * (_relay get "powerFactor")] call autotest_fnc_checkEqual;
@@ -156,5 +156,60 @@
         if ("playerPos" in _ctx) then { player setPosASL (_ctx get "playerPos") };
         private _gone = [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor;
         ["no relays left", _gone, call acrex_relay_fnc_getRelays] call autotest_fnc_check;
-    }]
+    }],
+
+    ["Rack radios usable on foot from the ground at the tower foot", {
+        params ["_ctx"];
+        private _playerPos = getPosASL player;
+        private _objects = [];
+        private _origin = AGLToASL [4250, 3400, 0];
+        {
+            _objects pushBack (createVehicle [_x, ASLToATL (_origin vectorAdd [_forEachIndex * 300, 0, 0]), [], 0, "CAN_COLLIDE"]);
+        } forEach ["acrex_relay_medium", "acrex_relay_large"];
+
+        {
+            private _tower = _x;
+            private _type = typeOf _tower;
+            private _ready = [{
+                private _r = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
+                (_r getOrDefault ["radio", ""]) isNotEqualTo ""
+            }, 60, _tower] call autotest_fnc_waitFor;
+            [_type + ": relay radio ready", _ready] call autotest_fnc_check;
+            if (!_ready) then { continue };
+
+            private _radio = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _tower } select 0) get "radio";
+            private _rackVehicle = [[_radio] call acre_sys_rack_fnc_getRackFromRadio] call acre_sys_rack_fnc_getVehicleFromRack;
+            private _rackIds = [_rackVehicle] call acre_api_fnc_getVehicleRacks;
+            private _height = ((getPosWorld _rackVehicle) select 2) - ((getPosASL _rackVehicle) select 2);
+            [format ["%1: racks on %2, %3 m from the tower position, model centre %4 m above the ground", _type, typeOf _rackVehicle,
+                ((getPosASL _rackVehicle) distance2D (getPosASL _tower)) toFixed 1, _height toFixed 2]] call autotest_fnc_log;
+            [_type + ": racks on the rack object, attached to the tower", [_rackVehicle isNotEqualTo _tower, attachedTo _rackVehicle], [true, _tower]] call autotest_fnc_checkEqual;
+            [_type + ": rack object is low (model centre < 3 m)", _height < 3, _height] call autotest_fnc_check;
+            _ctx set [_type + "_rackObject", _rackVehicle];
+
+            {
+                private _dist = _x;
+                player setPosASL ((getPosASL _rackVehicle) vectorAdd [_dist, 0, 0]);
+                private _accessible = _rackIds select { [_x, player] call acre_sys_rack_fnc_isRackAccessible };
+                [format ["%1: all %2 racks accessible from the ground at %3 m (3D distance %4 m)", _type, count _rackIds, _dist, (_rackVehicle distance player) toFixed 1],
+                    count _accessible == count _rackIds, _accessible] call autotest_fnc_check;
+            } forEach [2, 5, 8];
+
+            // as the ACE action "Use radio" does
+            player setPosASL ((getPosASL _rackVehicle) vectorAdd [5, 0, 0]);
+            [_rackVehicle, player, _radio] call acre_sys_rack_fnc_startUsingMountedRadio;
+            [_type + ": relay radio usable at 5 m", _radio in ACRE_ACCESSIBLE_RACK_RADIOS, ACRE_ACCESSIBLE_RACK_RADIOS] call autotest_fnc_check;
+            player setPosASL ((getPosASL _rackVehicle) vectorAdd [40, 0, 0]);
+            private _gone = [{ !(_this in ACRE_ACCESSIBLE_RACK_RADIOS) }, 6, _radio] call autotest_fnc_waitFor;
+            [_type + ": radio no longer usable at 40 m", _gone] call autotest_fnc_check;
+        } forEach _objects;
+
+        { deleteVehicle _x } forEach _objects;
+        player setPosASL _playerPos;
+        private _rackObjects = ["acrex_relay_medium_rackObject", "acrex_relay_large_rackObject"] apply { _ctx getOrDefault [_x, objNull] };
+        private _deleted = [{ _this findIf { !isNull _x } == -1 }, 5, _rackObjects] call autotest_fnc_waitFor;
+        ["rack objects deleted with their towers", _deleted, _rackObjects] call autotest_fnc_check;
+        private _gone = [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor;
+        ["no relays left", _gone, call acrex_relay_fnc_getRelays] call autotest_fnc_check;
+    }, 180]
 ]

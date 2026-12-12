@@ -3,7 +3,8 @@ class CfgVehicles {
     class Land_TTowerBig_1_F;
 
     // placeholders on vanilla towers; own models later (#5)
-    // racks: the rack access is measured to the model centre - on tall towers only ~8 m around the foot (#3)
+    // racks on a low object at the foot (rackObject, rackOffset): ACRE2 measures the rack access to the model centre,
+    // which on the towers is out of reach from the ground (#3, #5)
     class GVAR(medium): Land_TTowerSmall_1_F {
         scope = 2;
         scopeCurator = 2;
@@ -19,6 +20,8 @@ class CfgVehicles {
         GVAR(racks)[] = {
             {"ACRE_VRC103", "ACRE_PRC117F"}
         };
+        GVAR(rackObject) = "Land_DataTerminal_01_F";
+        GVAR(rackOffset)[] = {3, -3};
 
         #include "relayObject.hpp"
     };
@@ -39,6 +42,8 @@ class CfgVehicles {
             {"ACRE_VRC103", "ACRE_PRC117F"},
             {"ACRE_VRC103", "ACRE_PRC117F"}
         };
+        GVAR(rackObject) = "Land_DataTerminal_01_F";
+        GVAR(rackOffset)[] = {6, -6};
 
         #include "relayObject.hpp"
     };
