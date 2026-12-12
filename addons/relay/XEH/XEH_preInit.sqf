@@ -4,11 +4,14 @@
 #include "initSettings.inc.sqf"
 #include "initKeybinds.inc.sqf"
 
-// leg id -> [signal in dBm, time of the last request, waiting for the extension]
+// leg id -> [signal in dBm, time of the last request, waiting for the extension, time of the answer, [frequency, power] of the answer]
 GVAR(legs) = createHashMap;
 
 // radio base class -> [sensitivityMin, sensitivityMax]
 GVAR(sensitivity) = createHashMap;
+
+// radio id -> [time, antennas] (acrex_relay_fnc_getAntennas)
+GVAR(antennaCache) = createHashMap;
 
 // relay id -> [time, radio IDs of its racks] (acrex_relay_fnc_getRelayRadios)
 GVAR(radioCache) = createHashMap;

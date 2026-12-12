@@ -8,3 +8,16 @@ if (isServer && { isNil QGVAR(relays) }) then {
 if !(hasInterface) exitWith {};
 
 call FUNC(registerSignalFunc);
+
+// drop cache entries nobody asked for in a while
+[{
+    private _now = diag_tickTime;
+    private _oldLegs = (keys GVAR(legs)) select { _now - ((GVAR(legs) get _x) select 1) > CACHE_MAX_AGE };
+    { GVAR(legs) deleteAt _x } forEach _oldLegs;
+    {
+        private _cache = _x;
+        private _old = (keys _cache) select { _now - ((_cache get _x) select 0) > CACHE_MAX_AGE };
+        { _cache deleteAt _x } forEach _old;
+    } forEach [GVAR(antennaCache), GVAR(radioCache)];
+    if (count GVAR(lastRelayUse) > 500) then { GVAR(lastRelayUse) = createHashMap; };
+}, CACHE_CLEANUP_INTERVAL] call CBA_fnc_addPerFrameHandler;

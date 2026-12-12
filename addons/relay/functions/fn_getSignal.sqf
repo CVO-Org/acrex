@@ -9,6 +9,8 @@
 * Over a relay the signal is the weaker of its two legs:
 *   leg 1: transmitter -> relay, judged with the relay radio's sensitivity (no radio: the receiver's)
 *   leg 2: relay -> receiver, sent with the relay's power, judged with the receiver's sensitivity
+* To spare ACRE2's extension, leg 2 is only calculated when leg 1 is known and better than the best signal so far,
+* and relays further than MAX_LEG_DISTANCE from either radio are left out.
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
 * Arguments:
@@ -39,14 +41,20 @@ if !(SET(enabled)) exitWith { _direct };
 private _relays = (call FUNC(getRelays)) select { [_x, _rxId, _txId] call FUNC(isRelayUsable) };
 if (_relays isEqualTo []) exitWith { _direct };
 
-private _txAntennas = [_txId] call acre_sys_components_fnc_findAntenna;
-private _rxAntennas = [_rxId] call acre_sys_components_fnc_findAntenna;
+private _txAntennas = [_txId] call FUNC(getAntennas);
+private _rxAntennas = [_rxId] call FUNC(getAntennas);
 if (_txAntennas isEqualTo [] || { _rxAntennas isEqualTo [] }) exitWith { _direct };
+
+private _txPos0 = (_txAntennas select 0) select 2;
+private _rxPos0 = (_rxAntennas select 0) select 2;
 
 {
     private _relay = _x;
     private _relayKey = _relay get "id";
     ([_relay] call FUNC(getRelayAntenna)) params ["_relayPos", "_relayDir", "_relayAntenna"];
+
+    // too far away for either leg: not worth asking the extension
+    if (_txPos0 distance _relayPos > MAX_LEG_DISTANCE || { _relayPos distance _rxPos0 > MAX_LEG_DISTANCE }) then { continue };
 
     // leg 1: transmitter -> relay, one value per transmitter antenna
     private _leg1 = [];
@@ -59,6 +67,16 @@ if (_txAntennas isEqualTo [] || { _rxAntennas isEqualTo [] }) exitWith { _direct
             _frequency, _power
         ] call FUNC(calcLeg));
     } forEach _txAntennas;
+
+    // the best antenna; values still being calculated don't count yet
+    _leg1 = _leg1 select { _x != SIGNAL_PENDING };
+    if (_leg1 isEqualTo []) then { continue };
+
+    private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
+    private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
+
+    // the relay doesn't hear the transmitter, or can't beat the best so far: leg 2 isn't needed
+    if (_px1 <= _bestPx) then { continue };
 
     // leg 2: relay -> receiver, one value per receiver antenna
     private _relayPower = [_relay] call FUNC(getRelayPower);
@@ -73,25 +91,20 @@ if (_txAntennas isEqualTo [] || { _rxAntennas isEqualTo [] }) exitWith { _direct
         ] call FUNC(calcLeg));
     } forEach _rxAntennas;
 
-    // the best antenna of each leg; legs still being calculated don't count yet
-    _leg1 = _leg1 select { _x != SIGNAL_PENDING };
     _leg2 = _leg2 select { _x != SIGNAL_PENDING };
+    if (_leg2 isEqualTo []) then { continue };
 
-    if (_leg1 isNotEqualTo [] && { _leg2 isNotEqualTo [] }) then {
-        private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
-        private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
-        private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
-        private _px = _px1 min _px2;
+    private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
+    private _px = _px1 min _px2;
 
-        if (_px > _bestPx) then {
-            _bestPx = _px;
+    if (_px > _bestPx) then {
+        _bestPx = _px;
 
-            // the dBm the receiver would need for this quality
-            ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
-            _bestDbm = _min + _px * (_max - _min);
+        // the dBm the receiver would need for this quality
+        ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
+        _bestDbm = _min + _px * (_max - _min);
 
-            GVAR(lastRelayUse) set [_useKey, _relayKey];
-        };
+        GVAR(lastRelayUse) set [_useKey, _relayKey];
     };
 } forEach _relays;
 

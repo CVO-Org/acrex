@@ -9,6 +9,7 @@ class CfgFunctions {
             class calcLeg {};
             class createRackObject {};
             class dbmToPx {};
+            class getAntennas {};
             class getRelayAntenna {};
             class getRelayPower {};
             class getRelayRadios {};
