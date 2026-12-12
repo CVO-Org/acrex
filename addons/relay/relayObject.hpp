@@ -1,8 +1,4 @@
 // shared by every relay object class (CfgVehicles.hpp)
-class EventHandlers {
-    init = QUOTE(_this call FUNC(initRelayObject));
-};
-
 class Attributes {
     class GVAR(active) {
         displayName = CSTRING(attr_active);
