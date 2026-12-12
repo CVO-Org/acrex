@@ -4,7 +4,8 @@
 * Author: Zorn
 * Creates the low object at the foot of a relay that carries its radio racks. ACRE2 measures the rack access
 * (10 m) to the model centre, which on a tall tower is out of reach from the ground (#5).
-* The object is attached to the relay (moves with it), can't be damaged and is deleted with the relay.
+* The object is attached to the relay (moves with it), can't be damaged and is deleted when the relay is deleted
+* or destroyed - nobody keeps using the radios of a dead relay.
 * Server only.
 *
 * Config entries of the relay class:
@@ -50,9 +51,11 @@ _rackObject allowDamage false;
 _rackObject attachTo [_relay];
 
 _relay setVariable [QGVAR(rackObject), _rackObject, true];
-_relay addEventHandler ["Deleted", {
-    params ["_relay"];
-    deleteVehicle (_relay getVariable [QGVAR(rackObject), objNull]);
-}];
+{
+    _relay addEventHandler [_x, {
+        params ["_relay"];
+        deleteVehicle (_relay getVariable [QGVAR(rackObject), objNull]);
+    }];
+} forEach ["Deleted", "Killed"];
 
 _rackObject

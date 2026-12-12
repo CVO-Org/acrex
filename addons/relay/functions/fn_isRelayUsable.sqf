@@ -3,7 +3,8 @@
 /*
 * Author: Zorn
 * Checks whether a relay can forward a transmission between two radios:
-* it is switched on, its object is alive, its radio (if any) is on, and neither radio is the relay's own radio.
+* it is switched on, its object is alive, its radio (if any) is on and known to ACRE2,
+* and neither radio is one of the relay's own radios (any of its racks).
 *
 * Arguments:
 * 0: Relay <HASHMAP>
@@ -24,10 +25,12 @@ params ["_relay", "_rxId", "_txId"];
 if !(_relay get "active") exitWith { false };
 if !(alive (_relay get "object")) exitWith { false };
 
-private _radio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
-if (_radio isEqualTo "") exitWith { true };
+private _radios = [_relay] call FUNC(getRelayRadios);
+if (_radios isEqualTo []) exitWith { true };
 
-// someone transmits over the relay's radio, or the relay's radio is the receiver: only the direct path counts
-if (_radio in [toLower _rxId, toLower _txId]) exitWith { false };
+// someone transmits over one of the relay's radios, or one of them is the receiver: only the direct path counts
+if (toLower _rxId in _radios || { toLower _txId in _radios }) exitWith { false };
 
-([_radio, "getOnOffState"] call acre_sys_data_fnc_dataEvent) isEqualTo 1
+// nil for a radio ACRE2 no longer knows (e.g. racks removed by ACRE2 after the object was destroyed)
+private _state = [_radios select 0, "getOnOffState"] call acre_sys_data_fnc_dataEvent;
+!isNil "_state" && { _state isEqualTo 1 }
