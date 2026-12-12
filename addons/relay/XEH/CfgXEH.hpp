@@ -11,8 +11,7 @@ class Extended_PostInit_EventHandlers {
     };
 };
 
-// relay objects: through CBA instead of class EventHandlers in CfgVehicles, which would replace the inherited
-// event handlers of the vanilla classes (and CBA's own)
+// relay objects: through CBA instead of an own init in class EventHandlers (relayObject.hpp switches XEH on)
 class Extended_InitPost_EventHandlers {
     class GVAR(medium) {
         class ADDON {

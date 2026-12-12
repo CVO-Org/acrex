@@ -1,4 +1,9 @@
 // shared by every relay object class (CfgVehicles.hpp)
+
+// CBA disables its event handlers for all Static objects (towers included); switch them on for the relay classes,
+// as CBA does for its own masts: the init comes from Extended_InitPost_EventHandlers (XEH\CfgXEH.hpp)
+XEH_ENABLED;
+
 class Attributes {
     class GVAR(active) {
         displayName = CSTRING(attr_active);
