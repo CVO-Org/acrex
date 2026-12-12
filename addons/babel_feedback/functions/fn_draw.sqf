@@ -4,10 +4,12 @@
 * Author: Zorn
 * Draw3D handler: draws a speech bubble above every nearby unit that speaks (or just spoke)
 * a language other than the one the player currently speaks.
-* - Known language: bubble in the "known" color with the language abbreviation.
-* - Unknown language: bubble in the "unknown" color with "?" (or the abbreviation, if the setting allows it).
-* The icon fades out (transparency, size or both) with distance. The range is scaled by the speaker's voice volume
-* (whisper: short, shout: long), which every client publishes with FUNC(publishVoiceScale).
+* - Known language: the language abbreviation.
+* - Unknown language: "?" (or the abbreviation, if the setting allows it).
+* Bubble and text colors per known / unknown language come from the settings (default: ACRE2 logo sand tones).
+* The speaker's voice volume (published by every client with FUNC(publishVoiceScale)) sets:
+* - the range: whisper short, shout long - the icon fades out (transparency, size or both) towards it,
+* - the icon size: whisper small, shout big, also at the same distance.
 *
 * Arguments:
 * None
@@ -42,6 +44,14 @@ private _cameraPos      = positionCameraToWorld [0, 0, 0];
 private _fadeAlpha = SET(fadeMode) in [FADE_MODE_ALPHA, FADE_MODE_BOTH];
 private _fadeSize  = SET(fadeMode) in [FADE_MODE_SIZE,  FADE_MODE_BOTH];
 
+// [bubble, text] colors - index 0: unknown language, 1: known language
+private _colors = [
+    [SET(colorUnknown), SET(colorUnknownText)],
+    [SET(colorKnown),   SET(colorKnownText)]
+];
+
+private _icons = [];
+
 {
     private _unit = _x;
     private _languageId = _unit getVariable [ACRE_UNIT_LANGUAGE_ID, 0];
@@ -49,10 +59,14 @@ private _fadeSize  = SET(fadeMode) in [FADE_MODE_SIZE,  FADE_MODE_BOTH];
 
     private _pos = _unit modelToWorldVisual ((_unit selectionPosition ["pilot", "Memory"]) vectorAdd [0, 0, GVAR(iconHeight)]);
 
+    // speaker's ACRE voice curve scale (0.1 whisper - 0.7 normal - 1.3 shout) and relative to normal
+    private _voiceScale = _unit getVariable [QGVAR(voiceScale), VOICE_SCALE_NORMAL];
+    private _volume = _voiceScale / VOICE_SCALE_NORMAL;
+
     // range at the speaker's voice volume - normal volume = range setting
     private _range = SET(range);
     if (SET(scaleWithVolume)) then {
-        _range = _range * (_unit getVariable [QGVAR(voiceScale), VOICE_SCALE_NORMAL]) / VOICE_SCALE_NORMAL;
+        _range = _range * _volume;
     };
 
     private _distance = _pos vectorDistance _cameraPos;
@@ -62,22 +76,38 @@ private _fadeSize  = SET(fadeMode) in [FADE_MODE_SIZE,  FADE_MODE_BOTH];
     // 1 up to the fade start, then down to 0 at the range
     private _fade = linearConversion [_range * SET(fadeStart), _range, _distance, 1, 0, true];
 
-    private _alpha = [1, _fade] select _fadeAlpha;
-    private _size  = SET(iconSize) * ([1, linearConversion [0, 1, _fade, ICON_MIN_SIZE, 1, true]] select _fadeSize);
+    // visibility between the min (edge of the range) and max (close) setting
+    private _alpha = [SET(alphaMax), linearConversion [0, 1, _fade, SET(alphaMin), SET(alphaMax), true]] select _fadeAlpha;
+
+    private _size = SET(iconSize);
+    if (_fadeSize) then {
+        _size = _size * linearConversion [0, 1, _fade, SET(sizeEdge), 1, true];
+    };
+
+    // size by volume: whisper -> sizeWhisper, normal -> 1, shout -> sizeShout, linear in between
+    if (SET(sizeByVolume)) then {
+        _size = _size * ([
+            linearConversion [VOICE_SCALE_NORMAL, VOICE_SCALE_SHOUT,   _voiceScale, 1, SET(sizeShout),   true],
+            linearConversion [VOICE_SCALE_WHISPER, VOICE_SCALE_NORMAL, _voiceScale, SET(sizeWhisper), 1, true]
+        ] select (_voiceScale < VOICE_SCALE_NORMAL));
+    };
 
     private _isKnown = _languageId in _knownLanguages;
     private _text  = ["?", [_languageId] call FUNC(getAbbreviation)] select (_isKnown || { SET(showUnknownName) });
 
-    private _color = +([SET(colorUnknown), SET(colorKnown)] select _isKnown);
-    _color set [3, (_color select 3) * _alpha];
+    (_colors select _isKnown) params ["_bubbleColor", "_textColor"];
 
-    private _textColor = +ICON_TEXT_COLOR;
-    _textColor set [3, (_textColor select 3) * _alpha];
+    private _color = +_bubbleColor;
+    _color set [3, (_color param [3, 1]) * _alpha];
+
+    _textColor = +_textColor;
+    _textColor set [3, (_textColor param [3, 1]) * _alpha];
 
     private _textSize   = GVAR(textSize) * _size;
     private _textOffset = GVAR(textOffsetY) * _size;
 
-    drawIcon3D [
+    // [distance, unique index, drawIcon3D arguments] - the index keeps sort from comparing the arguments
+    _icons pushBack [_distance, _forEachIndex, [
         ICON_BUBBLE,
         [_color, _textColor],
         _pos,
@@ -92,5 +122,9 @@ private _fadeSize  = SET(fadeMode) in [FADE_MODE_SIZE,  FADE_MODE_BOTH];
         false,
         0,
         _textOffset
-    ];
+    ]];
 } forEach GVAR(speakers);
+
+// far to near, so the nearest speaker's icon is drawn on top
+_icons sort false;
+{ drawIcon3D (_x select 2) } forEach _icons;

@@ -33,9 +33,17 @@
 #define FADE_MODE_SIZE          1
 #define FADE_MODE_BOTH          2
 
-// icon size at the edge of the range, share of the full size
-#define ICON_MIN_SIZE           0.4
+
+// ACRE's voice volume range: whisper and shout (normal: VOICE_SCALE_NORMAL)
+#define VOICE_SCALE_WHISPER     0.1
+#define VOICE_SCALE_SHOUT       1.3
+
+// default colors, sand tones of the ACRE2 logo: known = light bubble, unknown = dark bubble
+// fully opaque - the visibility settings set the transparency
+#define COLOR_SAND_LIGHT        [0.965, 0.875, 0.549, 1]
+#define COLOR_SAND_DARK         [0.235, 0.212, 0.114, 1]
+#define COLOR_TEXT_DARK         [0.18, 0.17, 0.125, 1]
+#define COLOR_TEXT_LIGHT        [0.965, 0.875, 0.549, 1]
 
 #define ICON_BUBBLE             QPATHTOF(data\bubble_ca.paa)
-#define ICON_TEXT_COLOR         [0.1, 0.1, 0.1, 1]
 #define ICON_TEXT_FONT          "RobotoCondensedBold"

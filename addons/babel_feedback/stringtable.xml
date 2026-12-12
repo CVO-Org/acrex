@@ -14,9 +14,33 @@
                 <English>Size</English>
                 <German>Größe</German>
             </Key>
+            <Key ID="STR_acrex_babel_feedback_set_alphaMax">
+                <English>Maximum visibility</English>
+                <German>Sichtbarkeit maximal</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_alphaMax_desc">
+                <English>Visibility of a close or loud speaker. 100% = fully opaque.</English>
+                <German>Sichtbarkeit eines nahen oder lauten Sprechers. 100 % = voll deckend.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_alphaMin">
+                <English>Minimum visibility</English>
+                <German>Sichtbarkeit minimal</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_alphaMin_desc">
+                <English>Visibility at the edge of the range, when fading out by transparency. 0% = invisible.</English>
+                <German>Sichtbarkeit am Rand der Reichweite, wenn über die Transparenz ausgeblendet wird. 0 % = unsichtbar.</German>
+            </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorKnown">
                 <English>Color - known language</English>
                 <German>Farbe - bekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorKnownText">
+                <English>Text color - known language</English>
+                <German>Textfarbe - bekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorKnownText_desc">
+                <English>Color of the abbreviation for a language you understand.</English>
+                <German>Farbe des Kürzels für eine Sprache, die du verstehst.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorKnown_desc">
                 <English>Bubble color for a language you understand.</English>
@@ -25,6 +49,14 @@
             <Key ID="STR_acrex_babel_feedback_set_colorUnknown">
                 <English>Color - unknown language</English>
                 <German>Farbe - unbekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorUnknownText">
+                <English>Text color - unknown language</English>
+                <German>Textfarbe - unbekannte Sprache</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_colorUnknownText_desc">
+                <English>Color of the "?" for a language you don't understand.</English>
+                <German>Farbe des "?" für eine Sprache, die du nicht verstehst.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorUnknown_desc">
                 <English>Bubble color for a language you don't understand.</English>
@@ -93,6 +125,38 @@
             <Key ID="STR_acrex_babel_feedback_set_showUnknownName_desc">
                 <English>Shows the abbreviation of languages you don't understand instead of "?".</English>
                 <German>Zeigt bei Sprachen, die du nicht verstehst, das Kürzel statt "?".</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeByVolume">
+                <English>Size shows voice volume</English>
+                <German>Größe zeigt die Lautstärke</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeByVolume_desc">
+                <English>The louder the speaker, the bigger the bubble - also at the same distance. Whisper small, shout big.</English>
+                <German>Je lauter der Sprecher, desto größer die Blase - auch auf gleicher Entfernung. Flüstern klein, Schreien groß.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeEdge">
+                <English>Size at the edge of the range</English>
+                <German>Größe am Rand der Reichweite</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeEdge_desc">
+                <English>How small the bubble gets at the edge of the range, when fading out by size.</English>
+                <German>Wie klein die Blase am Rand der Reichweite wird, wenn über die Größe ausgeblendet wird.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeShout">
+                <English>Size when shouting</English>
+                <German>Größe beim Schreien</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeShout_desc">
+                <English>Bubble size of a shouting speaker, relative to normal voice volume (1 = same size). Needs "Size shows voice volume".</English>
+                <German>Blasengröße eines schreienden Sprechers, relativ zur normalen Lautstärke (1 = gleich groß). Braucht "Größe zeigt die Lautstärke".</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeWhisper">
+                <English>Size when whispering</English>
+                <German>Größe beim Flüstern</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_sizeWhisper_desc">
+                <English>Bubble size of a whispering speaker, relative to normal voice volume (1 = same size). Needs "Size shows voice volume".</English>
+                <German>Blasengröße eines flüsternden Sprechers, relativ zur normalen Lautstärke (1 = gleich groß). Braucht "Größe zeigt die Lautstärke".</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
