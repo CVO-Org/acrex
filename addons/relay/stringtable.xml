@@ -1,6 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="acrex">
     <Package name="relay">
+        <Container name="Actions">
+            <Key ID="STR_acrex_relay_relay">
+                <English>Radio Relay</English>
+                <German>Funk-Relais</German>
+            </Key>
+            <Key ID="STR_acrex_relay_switchOff">
+                <English>Switch relay off</English>
+                <German>Relais ausschalten</German>
+            </Key>
+            <Key ID="STR_acrex_relay_switchOn">
+                <English>Switch relay on</English>
+                <German>Relais einschalten</German>
+            </Key>
+            <Key ID="STR_acrex_relay_switchedOff">
+                <English>Relay switched off</English>
+                <German>Relais ausgeschaltet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_switchedOn">
+                <English>Relay switched on</English>
+                <German>Relais eingeschaltet</German>
+            </Key>
+        </Container>
+        <Container name="Attributes">
+            <Key ID="STR_acrex_relay_attr_active">
+                <English>Relay on at start</English>
+                <German>Relais beim Start an</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_active_desc">
+                <English>The relay forwards radio transmissions from the start of the mission.</English>
+                <German>Das Relais leitet Funksprüche ab Missionsbeginn weiter.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_preset">
+                <English>Radio preset</English>
+                <German>Funk-Preset</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_preset_desc">
+                <English>ACRE2 preset for the relay's radios, e.g. "default2". Empty: ACRE2 picks the preset of the player who sets up the radios.</English>
+                <German>ACRE2-Preset für die Funkgeräte des Relais, z. B. "default2". Leer: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+            </Key>
+        </Container>
         <Container name="CBA_Settings">
             <Key ID="STR_acrex_relay_set_enabled">
                 <English>Enable radio relays</English>
@@ -15,6 +55,32 @@
             <Key ID="STR_acrex_relay_set_cat_main">
                 <English>ACRE Extended - Relay</English>
                 <German>ACRE Extended - Relais</German>
+            </Key>
+        </Container>
+        <Container name="Objects">
+            <Key ID="STR_acrex_relay_category">
+                <English>ACRE Extended</English>
+                <German>ACRE Extended</German>
+            </Key>
+            <Key ID="STR_acrex_relay_large">
+                <English>Radio Relay (Large)</English>
+                <German>Funk-Relais (groß)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_medium">
+                <English>Radio Relay (Medium)</English>
+                <German>Funk-Relais (mittel)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_rackName">
+                <English>Relay Radio</English>
+                <German>Relais-Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_relay_rackShortName">
+                <English>RLY</English>
+                <German>REL</German>
+            </Key>
+            <Key ID="STR_acrex_relay_subcategory">
+                <English>Radio Relays</English>
+                <German>Funk-Relais</German>
             </Key>
         </Container>
     </Package>

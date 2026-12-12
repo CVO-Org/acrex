@@ -19,4 +19,5 @@ if (isServer) then {
     [ QGVAR(addRelay),       { _this call FUNC(addRelay) } ]       call CBA_fnc_addEventHandler;
     [ QGVAR(removeRelay),    { _this call FUNC(removeRelay) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(setRelayActive), { _this call FUNC(setRelayActive) } ] call CBA_fnc_addEventHandler;
+    [ QGVAR(updateRelay),    { _this call FUNC(updateRelay) } ]    call CBA_fnc_addEventHandler;
 };

@@ -5,6 +5,7 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class addRelay {};
+            class addRelayRacks {};
             class calcLeg {};
             class dbmToPx {};
             class getRelayAntenna {};
@@ -13,10 +14,14 @@ class CfgFunctions {
             class getSensitivity {};
             class getSignal {};
             class handleLegReturn {};
+            class initRelayObject {};
+            class isRelayActive {};
             class isRelayUsable {};
             class registerSignalFunc {};
             class removeRelay {};
             class setRelayActive {};
+            class switchRelay {};
+            class updateRelay {};
 
         };
     };

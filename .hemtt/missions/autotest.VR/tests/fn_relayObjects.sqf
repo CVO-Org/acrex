@@ -1,0 +1,160 @@
+/*
+* Author: Zorn
+* Suite: relay objects for 3DEN and Zeus (issue #5, part of #2).
+* Creates the medium and large relay object like Zeus does (createVehicle on the server) and checks that they
+* become relays with the values of their config, get their rack radios and can be switched off and destroyed.
+* A transmission over the medium relay object is measured like in relaySignal (radios on the ground, low power).
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["relayObjects"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define LOW_POWER 0.001
+
+[
+    ["Config: two relay objects for 3DEN and Zeus", {
+        params ["_ctx"];
+        private _classes = ["acrex_relay_medium", "acrex_relay_large"];
+        _ctx set ["classes", _classes];
+        ["listed in CfgPatches units[] (Zeus)", (_classes - getArray (configFile >> "CfgPatches" >> "acrex_relay" >> "units")), []] call autotest_fnc_checkEqual;
+        {
+            private _cfg = configFile >> "CfgVehicles" >> _x;
+            [_x + " exists", isClass _cfg] call autotest_fnc_check;
+            [_x + " scope / scopeCurator", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator")], [2, 2]] call autotest_fnc_checkEqual;
+            [_x + " 3DEN category", [getText (_cfg >> "editorCategory"), getText (_cfg >> "editorSubcategory")], ["acrex_relay_category", "acrex_relay_relays"]] call autotest_fnc_checkEqual;
+            [_x + " attributes active + preset", ["acrex_relay_active", "acrex_relay_preset"] select { !isClass (_cfg >> "Attributes" >> _x) }, []] call autotest_fnc_checkEqual;
+            [_x + " ACE actions switch on / off", ["acrex_relay_switchOn", "acrex_relay_switchOff"] select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
+            [_x + " antenna class known to ACRE2", isClass (configFile >> "CfgAcreComponents" >> getText (_cfg >> "acrex_relay_antenna"))] call autotest_fnc_check;
+        } forEach _classes;
+        ["large has two racks, medium one", _classes apply { count getArray (configFile >> "CfgVehicles" >> _x >> "acrex_relay_racks") }, [1, 2]] call autotest_fnc_checkEqual;
+    }],
+
+    ["Placed objects become relays with their rack radios", {
+        params ["_ctx"];
+        _ctx set ["objects", []];
+        private _origin = AGLToASL [4250, 2600, 0];
+        private _medium = createVehicle ["acrex_relay_medium", ASLToATL _origin, [], 0, "CAN_COLLIDE"];
+        private _large  = createVehicle ["acrex_relay_large",  ASLToATL (_origin vectorAdd [300, 0, 0]), [], 0, "CAN_COLLIDE"];
+        (_ctx get "objects") append [_medium, _large];
+        _ctx set ["medium", _medium];
+        _ctx set ["large", _large];
+        {
+            private _bb = boundingBoxReal _x;
+            [format ["%1: model height %2 m (boundingBoxReal z %3..%4), boundingCenter %5", typeOf _x,
+                ((_bb select 1) select 2) - ((_bb select 0) select 2), (_bb select 0) select 2, (_bb select 1) select 2, boundingCenter _x]] call autotest_fnc_log;
+        } forEach [_medium, _large];
+
+        private _listed = [{ private _o = (call acrex_relay_fnc_getRelays) apply { _x get "object" }; (_this select 0) in _o && { (_this select 1) in _o } }, 5, [_medium, _large]] call autotest_fnc_waitFor;
+        ["both objects in the relay list within 5 s", _listed] call autotest_fnc_check;
+
+        {
+            _x params ["_object", "_racks"];
+            private _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
+            private _cfg = configOf _object;
+            [typeOf _object + ": values from the config", [_relay get "antenna", _relay get "height", _relay get "powerFactor"],
+                [getText (_cfg >> "acrex_relay_antenna"), getNumber (_cfg >> "acrex_relay_antennaHeight"), getNumber (_cfg >> "acrex_relay_powerFactor")]] call autotest_fnc_checkEqual;
+            [typeOf _object + ": active", [_object] call acrex_relay_fnc_isRelayActive] call autotest_fnc_check;
+
+            private _gotRadio = [{
+                private _r = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
+                (_r getOrDefault ["radio", ""]) isNotEqualTo ""
+            }, 60, _object] call autotest_fnc_waitFor;
+            _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
+            [typeOf _object + ": relay radio from the first rack within 60 s", _gotRadio, _relay getOrDefault ["radio", ""]] call autotest_fnc_check;
+            [typeOf _object + ": rack count", count ([_object] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
+            if (_gotRadio) then {
+                private _radioMW = ([_relay get "radio", "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
+                [typeOf _object + ": relay power = radio power * factor", [_relay] call acrex_relay_fnc_getRelayPower, _radioMW * (_relay get "powerFactor")] call autotest_fnc_checkEqual;
+            };
+        } forEach [[_medium, 1], [_large, 2]];
+    }, 150],
+
+    ["Switch off and on (ACE action functions), destroyed object", {
+        params ["_ctx"];
+        private _medium = _ctx getOrDefault ["medium", objNull];
+        if (isNull _medium) exitWith { ["setup missing"] call autotest_fnc_skip };
+
+        [_medium, false] call acrex_relay_fnc_switchRelay;
+        ["switched off", [_medium] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
+        private _cfg = configOf _medium >> "ACE_Actions" >> "ACE_MainActions";
+        private _target = _medium;
+        ["ACE condition 'switch on' true while off", call compile getText (_cfg >> "acrex_relay_switchOn" >> "condition")] call autotest_fnc_check;
+        ["ACE condition 'switch off' false while off", !(call compile getText (_cfg >> "acrex_relay_switchOff" >> "condition"))] call autotest_fnc_check;
+        call compile getText (_cfg >> "acrex_relay_switchOn" >> "statement");
+        ["switched on by the ACE statement", [_medium] call acrex_relay_fnc_isRelayActive] call autotest_fnc_check;
+
+        private _large = _ctx get "large";
+        _large setDamage 1;
+        ["destroyed large relay is not active", [_large] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
+    }, 30],
+
+    ["A transmission over the medium relay object", {
+        params ["_ctx"];
+        private _medium = _ctx getOrDefault ["medium", objNull];
+        if (isNull _medium) exitWith { ["setup missing"] call autotest_fnc_skip };
+        if (backpack player isEqualTo "") then {
+            player addBackpack "B_AssaultPack_rgr";
+            _ctx set ["addedBackpack", true];
+        };
+        _ctx set ["playerPos", getPosASL player];
+
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 2 do { player addItemToBackpack "ACRE_PRC152" };
+        [{ count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 }, 30, _before] call autotest_fnc_waitFor;
+        private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
+        ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
+        if (count _radios < 2) exitWith {};
+        _ctx set ["radios", _radios];
+        _radios params ["_tx", "_rx"];
+
+        {
+            _x params ["_radio", "_pos"];
+            private _holder = objNull;
+            isNil {
+                _holder = createVehicle ["GroundWeaponHolder", ASLToATL _pos, [], 0, "CAN_COLLIDE"];
+                _holder addItemCargoGlobal [_radio, 1];
+                player removeItem _radio;
+            };
+            (_ctx get "objects") pushBack _holder;
+            [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
+        } forEach [[_tx, AGLToASL [500, 2600, 0]], [_rx, AGLToASL [8000, 2600, 0]]];
+
+        private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
+        private _fnc_measure = {
+            params ["_on"];
+            [_medium, _on] call acrex_relay_fnc_setRelayActive;
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            missionNamespace setVariable [_tx + "_best_ant", ""];
+            private _result = [0, -992];
+            for "_i" from 1 to 10 do {
+                _result = [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
+                uiSleep 0.25;
+            };
+            [_result, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]]
+        };
+        private _off = [false] call _fnc_measure;
+        private _on = [true] call _fnc_measure;
+        [format ["direct %1 | over the medium relay %2", _off, _on]] call autotest_fnc_log;
+        ["relay object improves the signal", ((_on select 0) select 0) > ((_off select 0) select 0), [_on, _off]] call autotest_fnc_check;
+        ["relay object recorded as used", (_on select 1) isNotEqualTo "", _on select 1] call autotest_fnc_check;
+    }, 120],
+
+    ["Cleanup", {
+        params ["_ctx"];
+        { deleteVehicle _x } forEach (_ctx getOrDefault ["objects", []]);
+        { player removeItem _x } forEach (_ctx getOrDefault ["radios", []]);
+        if (_ctx getOrDefault ["addedBackpack", false]) then { removeBackpack player };
+        if ("playerPos" in _ctx) then { player setPosASL (_ctx get "playerPos") };
+        private _gone = [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor;
+        ["no relays left", _gone, call acrex_relay_fnc_getRelays] call autotest_fnc_check;
+    }]
+]
