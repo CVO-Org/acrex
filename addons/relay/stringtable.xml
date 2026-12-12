@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="relay">
+        <Container name="CBA_Settings">
+            <Key ID="STR_acrex_relay_set_enabled">
+                <English>Enable radio relays</English>
+                <German>Funk-Relais aktivieren</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_enabled_desc">
+                <English>Radio transmissions can reach a receiver over a relay when that gives a better signal than the direct path.</English>
+                <German>Funksprüche können einen Empfänger über ein Relais erreichen, wenn das ein besseres Signal ergibt als der direkte Weg.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_relay_set_cat_main">
+                <English>ACRE Extended - Relay</English>
+                <German>ACRE Extended - Relais</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

@@ -1,0 +1,261 @@
+/*
+* Author: Zorn
+* Suite: relay signal calculation (issue #4, part of #2).
+* Two AN/PRC-152 lie on the ground 7.5 km apart (transmitter A, receiver B); a relay stands in the middle.
+* VR is flat, so every signal is strong at full power: the tests call the relay signal function with a tiny
+* transmit power (LOW_POWER mW) - the direct path is then weak, while the relay sends leg 2 with its own 5 W.
+* Rack radios are kept out of the radio pairs: ACRE2's antenna search writes script errors for them (see #3).
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["relaySignal"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define LOW_POWER 0.001
+
+[
+    ["Relay addon loaded, signal function registered", {
+        params ["_ctx"];
+        private _ready = [{ ACRE_DATA_SYNCED && { !isNil "ACRE_SERVER_INIT" } && { ACRE_MAP_LOADED } }, 60] call autotest_fnc_waitFor;
+        ["ACRE data synced, server init, map loaded", _ready] call autotest_fnc_check;
+
+        ["CfgPatches acrex_relay", isClass (configFile >> "CfgPatches" >> "acrex_relay")] call autotest_fnc_check;
+        private _missing = ("true" configClasses (configFile >> "CfgFunctions" >> "acrex_relay" >> "relay")) apply { configName _x } select {
+            isNil { missionNamespace getVariable ("acrex_relay_fnc_" + _x) }
+        };
+        ["every relay function compiled", _missing, []] call autotest_fnc_checkEqual;
+        ["setting acrex_relay_set_enabled is on", missionNamespace getVariable ["acrex_relay_set_enabled", false]] call autotest_fnc_check;
+        ["relay list exists and is public", !isNil "acrex_relay_relays"] call autotest_fnc_check;
+
+        // suites before this one (acreFoundations) set and clear ACRE's custom signal function
+        call acrex_relay_fnc_registerSignalFunc;
+        ["ACRE's custom signal function is the relay wrapper",
+            (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo acrex_relay_signalFuncWrapper] call autotest_fnc_check;
+        ["the custom signal function can still be replaced (not final)",
+            !isFinal (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}])] call autotest_fnc_check;
+    }, 90],
+
+    ["Setup: transmitter and receiver on the ground 7.5 km apart", {
+        params ["_ctx"];
+        _ctx set ["playerPos", getPosASL player];
+        _ctx set ["playerDir", getDir player];
+        _ctx set ["objects", []];
+        if (backpack player isEqualTo "") then {
+            player addBackpack "B_AssaultPack_rgr";
+            _ctx set ["addedBackpack", true];
+        };
+
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 3 do { player addItemToBackpack "ACRE_PRC152" };
+        private _got = [{
+            count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 3
+        }, 30, _before] call autotest_fnc_waitFor;
+        private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
+        ["three PRC-152 with IDs within 30 s", _got, _radios] call autotest_fnc_check;
+        if (count _radios < 3) exitWith {};
+        _ctx set ["radios", _radios];
+        _radios params ["_tx", "_rx"];
+
+        private _posA = AGLToASL [500, 2000, 0];
+        private _posB = AGLToASL [8000, 2000, 0];
+        _ctx set ["posA", _posA];
+        _ctx set ["posB", _posB];
+
+        {
+            _x params ["_radio", "_pos"];
+            private _holder = objNull;
+            isNil {
+                _holder = createVehicle ["GroundWeaponHolder", ASLToATL _pos, [], 0, "CAN_COLLIDE"];
+                _holder addItemCargoGlobal [_radio, 1];
+                player removeItem _radio;
+            };
+            (_ctx get "objects") pushBack _holder;
+            private _moved = [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
+            [format ["%1 lies on the ground (getRadioObject = holder) within 20 s", _radio], _moved] call autotest_fnc_check;
+        } forEach [[_tx, _posA], [_rx, _posB]];
+
+        // both radios on the same channel: the default preset gives every PRC-152 the same first channel
+        private _fTx = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
+        private _fRx = ([_rx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyRX";
+        ["transmitter and receiver on the same frequency", _fTx, _fRx] call autotest_fnc_checkEqual;
+        _ctx set ["frequency", _fTx];
+        _ctx set ["txAntennas", [_tx] call acre_sys_components_fnc_findAntenna];
+        [format ["antennas tx %1 | rx %2", (_ctx get "txAntennas") apply { _x select 0 }, ([_rx] call acre_sys_components_fnc_findAntenna) apply { _x select 0 }]] call autotest_fnc_log;
+
+        // signal of the pair as ACRE asks for it every 0.2 s: call repeatedly so the asynchronous legs arrive
+        private _fnc_measure = {
+            params ["_tx", "_rx", "_f", "_mW"];
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            missionNamespace setVariable [_tx + "_best_ant", ""];
+            private _result = [0, -992];
+            for "_i" from 1 to 10 do {
+                _result = [_f, _mW, _rx, _tx] call acrex_relay_fnc_getSignal;
+                uiSleep 0.25;
+            };
+            [_result, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]]
+        };
+        _ctx set ["measure", _fnc_measure];
+
+        // the direct path without any relay
+        private _direct = [_tx, _rx, _fTx, LOW_POWER] call _fnc_measure;
+        [format ["direct A -> B at %1 mW: %2", LOW_POWER, _direct]] call autotest_fnc_log;
+        ["direct signal known (not -992)", ((_direct select 0) select 1) != -992, _direct] call autotest_fnc_check;
+        ["direct signal weak at low power (quality < 0.5)", ((_direct select 0) select 0) < 0.5, _direct] call autotest_fnc_check;
+        ["no relay used", _direct select 1, ""] call autotest_fnc_checkEqual;
+        _ctx set ["direct", (_direct select 0) select 0];
+    }, 120],
+
+    ["A relay in the middle improves the signal", {
+        params ["_ctx"];
+        if !("direct" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        private _mid = ((_ctx get "posA") vectorAdd (_ctx get "posB")) vectorMultiply 0.5;
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", ASLToATL _mid, [], 0, "CAN_COLLIDE"];
+        (_ctx get "objects") pushBack _mast;
+        _ctx set ["mast", _mast];
+
+        ["addRelay accepted", [_mast, [["height", 6], ["power", 5000]]] call acrex_relay_fnc_addRelay] call autotest_fnc_check;
+        private _relays = call acrex_relay_fnc_getRelays;
+        ["one relay in the list", count _relays, 1] call autotest_fnc_checkEqual;
+        private _relay = _relays param [0, createHashMap];
+        ["relay object", _relay getOrDefault ["object", objNull], _mast] call autotest_fnc_checkEqual;
+        ["relay defaults: antenna, active, no radio", [_relay get "antenna", _relay get "active", _relay get "radio"], ["ACRE_643CM_VHF_TNC", true, ""]] call autotest_fnc_checkEqual;
+        _ctx set ["relayId", _relay get "id"];
+
+        private _withRelay = [_tx, _rx, _ctx get "frequency", LOW_POWER] call (_ctx get "measure");
+        [format ["A -> relay -> B: %1 (direct %2)", _withRelay, _ctx get "direct"]] call autotest_fnc_log;
+        ["quality over the relay better than direct", ((_withRelay select 0) select 0) > (_ctx get "direct"), [(_withRelay select 0) select 0, _ctx get "direct"]] call autotest_fnc_check;
+        ["signal value is a real dBm (not -992)", ((_withRelay select 0) select 1) != -992, _withRelay] call autotest_fnc_check;
+        ["the relay is recorded as used", _withRelay select 1, _relay get "id"] call autotest_fnc_checkEqual;
+        _ctx set ["relayQuality", (_withRelay select 0) select 0];
+
+        // ACRE's own entry point goes through the relay function too
+        private _viaAcre = [_ctx get "frequency", LOW_POWER, _rx, _tx] call acre_sys_signal_fnc_getSignal;
+        ["acre_sys_signal_fnc_getSignal returns the relay result", (_viaAcre select 0) > (_ctx get "direct"), [_viaAcre, _ctx get "direct"]] call autotest_fnc_check;
+    }, 60],
+
+    ["A weak relay doesn't make it worse", {
+        params ["_ctx"];
+        if !("mast" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        private _mast = _ctx get "mast";
+
+        // same relay, but it sends leg 2 with almost no power: worse than the direct path
+        [_mast, [["power", 0.00001]]] call acrex_relay_fnc_addRelay;
+        private _result = [_tx, _rx, _ctx get "frequency", LOW_POWER] call (_ctx get "measure");
+        [format ["relay with 0.00001 mW: %1 (direct %2)", _result, _ctx get "direct"]] call autotest_fnc_log;
+        ["quality equals the direct path", abs (((_result select 0) select 0) - (_ctx get "direct")) < 0.02, [(_result select 0) select 0, _ctx get "direct"]] call autotest_fnc_check;
+        ["no relay used", _result select 1, ""] call autotest_fnc_checkEqual;
+
+        // back to 5 W
+        [_mast, [["power", 5000]]] call acrex_relay_fnc_addRelay;
+        _ctx set ["relayId", ((call acrex_relay_fnc_getRelays) param [0, createHashMap]) getOrDefault ["id", -1]];
+    }, 60],
+
+    ["Relay switched off, destroyed or own radio: direct path only", {
+        params ["_ctx"];
+        if !("mast" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx", "_spare"];
+        private _mast = _ctx get "mast";
+        private _measure = _ctx get "measure";
+        private _f = _ctx get "frequency";
+
+        // switched off
+        ["setRelayActive false accepted", [_mast, false] call acrex_relay_fnc_setRelayActive] call autotest_fnc_check;
+        ["relay marked inactive", (call acrex_relay_fnc_getRelays) apply { _x get "active" }, [false]] call autotest_fnc_checkEqual;
+        private _off = [_tx, _rx, _f, LOW_POWER] call _measure;
+        ["off: no relay used", _off select 1, ""] call autotest_fnc_checkEqual;
+        ["off: quality back to direct", abs (((_off select 0) select 0) - (_ctx get "direct")) < 0.02, [_off, _ctx get "direct"]] call autotest_fnc_check;
+
+        [_mast, true] call acrex_relay_fnc_setRelayActive;
+        private _on = [_tx, _rx, _f, LOW_POWER] call _measure;
+        ["on again: relay used", _on select 1, _ctx get "relayId"] call autotest_fnc_checkEqual;
+
+        // the transmitting radio is the relay's own radio (someone transmits over the relay)
+        [_mast, [["radio", _tx]]] call acrex_relay_fnc_addRelay;
+        private _own = [_tx, _rx, _f, LOW_POWER] call _measure;
+        ["own radio as transmitter: no relay used", _own select 1, ""] call autotest_fnc_checkEqual;
+
+        // relay radio is another radio: its power counts (5 W PRC-152 * factor 2)
+        [_mast, [["radio", _spare], ["powerFactor", 2]]] call acrex_relay_fnc_addRelay;
+        private _relay = (call acrex_relay_fnc_getRelays) param [0, createHashMap];
+        ["replacing the settings keeps one relay", count (call acrex_relay_fnc_getRelays), 1] call autotest_fnc_checkEqual;
+        private _spareMW = ([_spare, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
+        ["relay power = radio power * factor", [_relay] call acrex_relay_fnc_getRelayPower, _spareMW * 2] call autotest_fnc_checkEqual;
+        private _spareRelay = [_tx, _rx, _f, LOW_POWER] call _measure;
+        ["relay with its own radio is used", _spareRelay select 1, _relay get "id"] call autotest_fnc_checkEqual;
+        _ctx set ["relayId", _relay get "id"];
+
+        // destroyed
+        _mast setDamage 1;
+        private _dead = [_tx, _rx, _f, LOW_POWER] call _measure;
+        [format ["destroyed: %1", _dead]] call autotest_fnc_log;
+        ["destroyed: no relay used", _dead select 1, ""] call autotest_fnc_checkEqual;
+    }, 90],
+
+    ["Relay setting off, removeRelay, deleted objects", {
+        params ["_ctx"];
+        if !("mast" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        private _f = _ctx get "frequency";
+
+        // a working relay again, then the CBA setting off
+        private _mid = ((_ctx get "posA") vectorAdd (_ctx get "posB")) vectorMultiply 0.5;
+        private _mast2 = createVehicle ["Land_TTowerSmall_1_F", ASLToATL (_mid vectorAdd [0, 20, 0]), [], 0, "CAN_COLLIDE"];
+        (_ctx get "objects") pushBack _mast2;
+        [_mast2] call acrex_relay_fnc_addRelay;
+        ["setting off", ["acrex_relay_set_enabled", false, 0, "server"] call CBA_settings_fnc_set] call autotest_fnc_check;
+        private _disabled = [_tx, _rx, _f, LOW_POWER] call (_ctx get "measure");
+        ["setting off: no relay used", _disabled select 1, ""] call autotest_fnc_checkEqual;
+        ["acrex_relay_set_enabled", true, 0, "server"] call CBA_settings_fnc_set;
+        private _enabled = [_tx, _rx, _f, LOW_POWER] call (_ctx get "measure");
+        ["setting on: new relay used", (_enabled select 1) isNotEqualTo "", _enabled] call autotest_fnc_check;
+
+        // removeRelay; the destroyed first mast stays in the list until its object is deleted
+        [_mast2] call acrex_relay_fnc_removeRelay;
+        ["removeRelay drops the second mast", (call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _mast2 }, -1] call autotest_fnc_checkEqual;
+        deleteVehicle (_ctx get "mast");
+        private _gone = [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor;
+        ["deleted relay object drops out of getRelays", _gone, call acrex_relay_fnc_getRelays] call autotest_fnc_check;
+    }, 60],
+
+    ["A custom signal function set before is kept for the direct path", {
+        params ["_ctx"];
+        if !("radios" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+
+        [{ [0.33, -70] }] call acre_api_fnc_setCustomSignalFunc;
+        call acrex_relay_fnc_registerSignalFunc;
+        ["relay wrapper registered again", acre_sys_signal_customSignalFunc isEqualTo acrex_relay_signalFuncWrapper] call autotest_fnc_check;
+        ["without relays: the earlier function's value", [_ctx get "frequency", LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0.33, -70]] call autotest_fnc_checkEqual;
+
+        // back to the normal state: no other function, relay wrapper with ACRE's own direct path
+        [{}] call acre_api_fnc_setCustomSignalFunc;
+        call acrex_relay_fnc_registerSignalFunc;
+        private _direct = [_ctx get "frequency", LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
+        ["direct path is ACRE's again (not the fixed 0.33)", _direct isNotEqualTo [0.33, -70], _direct] call autotest_fnc_check;
+    }, 30],
+
+    ["Cleanup", {
+        params ["_ctx"];
+        { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+        { deleteVehicle _x } forEach (_ctx getOrDefault ["objects", []]);
+        { player removeItem _x } forEach (_ctx getOrDefault ["radios", []]);
+        if (_ctx getOrDefault ["addedBackpack", false]) then { removeBackpack player };
+        if ("playerPos" in _ctx) then {
+            player setPosASL (_ctx get "playerPos");
+            player setDir (_ctx get "playerDir");
+        };
+        ["acrex_relay_set_enabled", true, 0, "server"] call CBA_settings_fnc_set;
+        ["no relays left", call acrex_relay_fnc_getRelays, []] call autotest_fnc_checkEqual;
+        ["relay wrapper still registered", (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo acrex_relay_signalFuncWrapper] call autotest_fnc_check;
+    }]
+]

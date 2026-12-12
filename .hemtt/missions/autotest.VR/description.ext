@@ -33,6 +33,7 @@ class CfgFunctions {
             class example {};
             class babelFeedback {};
             class acreFoundations {};
+            class relaySignal {};
         };
     };
 };
