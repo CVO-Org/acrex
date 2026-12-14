@@ -1,0 +1,106 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Draws the connections of acrex_debug_fnc_coveragePaths: the best PATHS_DRAWN with signal as lines in their quality
+* colour, each with a numbered label, and lists all of them in the diary (Coverage map > Connections).
+*
+* Arguments:
+* None
+*
+* Return Value:
+* None
+*
+* Example:
+* call acrex_debug_fnc_coveragePathsDraw
+*
+* Public: No
+*/
+
+{ deleteMarkerLocal _x } forEach GVAR(pathMarkers);
+GVAR(pathMarkers) = [];
+[false] call FUNC(coverageDraw);   // transmitter and receiver markers, squares unchanged
+
+private _fnc_colorClass = { params ["_q"]; format [QGVAR(q%1), [0, 1 + floor ((_q * 10) min 9.999)] select (_q >= 0.01)] };
+private _fnc_html = { params ["_q"]; ((getArray (configFile >> "CfgMarkerColors" >> ([_q] call _fnc_colorClass) >> "color")) select [0, 3]) call BIS_fnc_colorRGBtoHTML };
+private _fnc_name = {
+    params ["_hops", "_kind"];
+    if (_kind == 0) exitWith { localize LSTRING(path_direct) };
+    format ["%1 %2", localize LSTRING(path_via), _hops joinString " > "]
+};
+
+// lines and labels
+{
+    _x params ["_q", "_hops", "_legs", "_points", "_kind", "_used"];
+    if (_forEachIndex >= PATHS_DRAWN && { !_used }) then { continue };
+    if (_q < 0.01 && { !_used }) then { continue };
+
+    private _line = createMarkerLocal [format [QGVAR(path_%1), _forEachIndex], _points select 0];
+    _line setMarkerShapeLocal "POLYLINE";
+    _line setMarkerPolylineLocal flatten _points;
+    _line setMarkerColorLocal ([_q] call _fnc_colorClass);
+    GVAR(pathMarkers) pushBack _line;
+
+    // the label part way along the line, further for each rank, so labels of shared legs don't cover each other
+    private _length = 0;
+    for "_s" from 1 to count _points - 1 do { _length = _length + ((_points select _s) distance2D (_points select (_s - 1))) };
+    private _target = _length * (0.25 + 0.1 * (_forEachIndex min 6));
+    private _at = _points select 0;
+    for "_s" from 1 to count _points - 1 do {
+        private _a = _points select (_s - 1);
+        private _b = _points select _s;
+        private _d = _a distance2D _b;
+        if (_target <= _d) exitWith {
+            private _t = _target / (_d max 0.001);
+            _at = [(_a select 0) + ((_b select 0) - (_a select 0)) * _t, (_a select 1) + ((_b select 1) - (_a select 1)) * _t];
+        };
+        _target = _target - _d;
+        _at = _b;
+    };
+    private _label = createMarkerLocal [format [QGVAR(pathLabel_%1), _forEachIndex], _at];
+    _label setMarkerTypeLocal "mil_dot";
+    _label setMarkerColorLocal ([_q] call _fnc_colorClass);
+    _label setMarkerTextLocal format ["#%1 %2%3 %4%5", _forEachIndex + 1, round (_q * 100), "%", [_hops, _kind] call _fnc_name, ["", " *"] select _used];
+    GVAR(pathMarkers) pushBack _label;
+} forEach GVAR(paths);
+
+// the list in the diary
+private _fnc_link = { params ["_code", "_text"]; format ["<execute expression='%1'>%2</execute>", _code, _text] };
+private _fnc_dim = { params ["_text"]; format ["<font color='%1'>%2</font>", DIARY_DIM, _text] };
+private _power = [format ["%1 mW", GVAR(power)], format ["%1 W", GVAR(power) / 1000]] select (GVAR(power) >= 1000);
+private _lines = [
+    format ["<font face='PuristaBold' size='20' color='%1'>%2</font>", DIARY_TITLE, toUpper localize LSTRING(diary_paths)],
+    [format [localize LSTRING(diary_pathsHeader), GVAR(radios) select GVAR(radioIndex) select 0, _power]] call _fnc_dim,
+    format ["%1     %2     %3",
+        [format ["[""page"", ""controls""] call %1", QFUNC(coverageChange)], "« " + localize LSTRING(diary_controls)] call _fnc_link,
+        [format ["[] call %1", QFUNC(coveragePaths)], "» " + localize LSTRING(diary_pathsRecalc)] call _fnc_link,
+        [QUOTE({ deleteMarkerLocal _x } forEach GVAR(pathMarkers); GVAR(pathMarkers) = []), "» " + localize LSTRING(diary_pathsHide)] call _fnc_link],
+    ""
+];
+{
+    _x params ["_q", "_hops", "_legs", "", "_kind", "_used"];
+    private _names = ["TX"] + _hops + ["RX"];
+    private _legTexts = [];
+    {
+        _legTexts pushBack format ["%1 > %2  <font color='%3'>%4%5</font>", _names select _forEachIndex, _names select (_forEachIndex + 1), [_x] call _fnc_html, round (_x * 100), "%"];
+    } forEach _legs;
+    private _tag = [["", format ["   <font color='%1'>%2</font>", DIARY_DIM, localize LSTRING(path_chain)]] select (_kind == 2), format ["   <font face='PuristaBold' color='%1'>%2</font>", DIARY_ON, toUpper localize LSTRING(path_used)]] select _used;
+    _lines pushBack format ["<font face='EtelkaMonospacePro' size='11' color='%1'>#%2</font>  <font face='PuristaBold' size='14' color='%3'>%4%5</font>  <font color='%6'>%7</font>%8",
+        DIARY_DIM, [str (_forEachIndex + 1), "  "] joinString "" select [0, 3], [_q] call _fnc_html, round (_q * 100), "%", DIARY_VALUE, [_hops, _kind] call _fnc_name, _tag];
+    _lines pushBack format ["<font face='EtelkaMonospacePro' size='10' color='%1'>       %2</font>", DIARY_DIM, _legTexts joinString "   |   "];
+} forEach GVAR(paths);
+_lines pushBack "";
+_lines pushBack ([localize LSTRING(diary_pathsNote)] call _fnc_dim);
+
+private _text = _lines joinString "<br/>";
+if (isNil QGVAR(pathRecord)) then {
+    GVAR(pathRecord) = player createDiaryRecord [QGVAR(coverage), [localize LSTRING(diary_paths), _text]];
+} else {
+    player setDiaryRecordText [[QGVAR(coverage), GVAR(pathRecord)], [localize LSTRING(diary_paths), _text]];
+};
+[] call FUNC(coverageDiaryShow);
+
+private _usedPath = GVAR(paths) select { _x select 5 } param [0, []];
+if (_usedPath isNotEqualTo []) then {
+    hint parseText format [localize LSTRING(hint_paths), count GVAR(paths), round ((_usedPath select 0) * 100), "%", [_usedPath select 1, _usedPath select 4] call _fnc_name];
+};
