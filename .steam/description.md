@@ -15,7 +15,7 @@ Two radios that can't reach each other can talk if both reach a relay. Players u
 - **Relay towers** for mission makers and Zeus: place a medium or large tower from **ACRE Extended > Radio Relays** on high ground. It works from the start of the mission.
 
 # Known limits
-- Multiplayer and dedicated servers are not tested yet.
+- Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
 - A relay passes on every frequency, for every side.
 - A transmission goes over one relay at most, not over a chain of relays.
 

@@ -17,7 +17,7 @@ It gets every pre-release before it reaches the stable version, so things may br
 - **Coverage map**, a debug tool that only the DEV version has: a 3DEN module that shows on the map how far a radio reaches, with and without relays. Don't save it in missions meant for the stable version.
 
 # Known limits
-- **Multiplayer and dedicated servers are not tested yet.** Reports from there help the most.
+- **Multiplayer:** tested on a local dedicated server with two clients, not yet with real players. Reports from real sessions help the most.
 - A relay passes on every frequency, for every side.
 - A transmission goes over one relay at most, not over a chain of relays.
 

@@ -3,7 +3,7 @@
 ACRE Extended adds two things to [ACRE2](https://github.com/IDI-Systems/acre2): on-screen feedback about the languages people speak (Babel), and radio relays that carry transmissions further.
 
 > [!NOTE]
-> Early version. Features and settings can still change, and multiplayer is not tested yet. See [Known limits](#known-limits).
+> Early version. Features and settings can still change, and multiplayer is not tested with real players yet. See [Known limits](#known-limits).
 
 ## Babel feedback
 
@@ -30,7 +30,7 @@ The relay works from the start of the mission. Its radios are on a terminal at t
 
 ## Known limits
 
-- Multiplayer and dedicated servers are not tested yet.
+- Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
 - A relay passes on every frequency. You can't limit it to one channel or one side.
 - A transmission goes over one relay at most. Relays don't pass on to other relays.
 
