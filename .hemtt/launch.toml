@@ -42,3 +42,9 @@ mission = "babeldemo.VR"
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
 [autotest]
 mission = "autotest.VR"
+
+# Housing shots: pictures of the radio housings in game, then quits by itself. Chain it last:
+#   hemtt launch default housingshots
+# The pictures go to <profile>\Screenshots\acrex_housings.
+[housingshots]
+mission = "housingshots.VR"

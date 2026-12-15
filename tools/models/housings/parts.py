@@ -1,0 +1,874 @@
+"""
+The items and models of the housings. Sizes in metres, axes as in geo.py (front = -y, viewer's right = +x).
+
+Atlases: metal (desk station, the front plates for radios), case (the plastic relay case), cabinet (mast and tower
+cabinet with their trays), radios (stand-ins).
+"""
+
+import math
+
+from mathutils import Matrix, Vector
+
+from geo import Item, place, rrect
+
+RADIOS = ["prc77", "prc117f", "sem70", "prc152", "prc148"]
+# width, height, depth of the radios as they stand on their own (handhelds upright)
+SIZE = {"prc117f": (.27, .085, .31), "prc77": (.292, .10, .30), "sem70": (.333, .114, .323), "prc152": (.075, .23, .05),
+        "prc148": (.07, .21, .042)}
+HANDHELD = ("prc152", "prc148")
+
+PLATE = (.37, .135)      # front plate of a radio slot
+RECESS = .05             # depth of the hole behind it
+# the hole for ACRE2's own models, cut to their fronts (measured): no gap beside the radio. The SEM 70 is wider on the left
+WINDOW = {"prc77": (-.1475, .1475, -.0505, .0505), "sem70": (-.1675, .1555, -.0500, .0500)}
+SINK = {"prc77": .020, "sem70": .014}   # these two have a guard frame around the front, it may stand out a little less
+
+items = {}
+
+
+def item(name, atlas, density=1.0):
+    it = items[name] = Item(name, atlas, density)
+    return it
+
+
+# ---------- small shared parts ----------
+
+def small_parts(atlas):
+    """Screws, knobs and sockets, once per atlas (an item can only use its own atlas' texture)."""
+    s = item(f"screw_{atlas}", atlas, 1.6)          # pan head with a slot, on a washer
+    s.cyl(.0050, .0026, (0, -.0013, 0), "galv", "-y", 8, .0040, "+")
+    s.quad([(-.0030, -.00275, -.0026), (-.0021, -.00275, -.0033), (.0030, -.00275, .0026), (.0021, -.00275, .0033)], (0, -1, 0), "dark")
+    k = item(f"knob_{atlas}", atlas, 1.3)
+    k.cyl(.0130, .0025, (0, -.00125, 0), "black", "-y", 16, .0125, "+")
+    k.cyl(.0108, .0135, (0, -.0092, 0), "black", "-y", 16, .0098, "+")
+    k.cyl(.0070, .0010, (0, -.0163, 0), "black", "-y", 12, None, "+")
+    for a in range(0, 360, 45):                     # grip ribs
+        with k.at((0, 0, 0), (0, a, 0)):
+            k.box((.0022, .0115, .0016), (0, -.0090, .0106), "black", skip=("+y", "-z"))
+    k.box((.0016, .0012, .0060), (0, -.0166, .0072), "white", skip=("+y",))
+    c = item(f"socket_{atlas}", atlas, 1.3)
+    c.cyl(.013, .004, (0, -.002, 0), "galv", "-y", 12, .0125, "+")
+    c.cyl(.0095, .009, (0, -.0085, 0), "galv", "-y", 12, None, "+")
+    c.cyl(.0058, .0012, (0, -.0133, 0), "dark", "-y", 8, None, "+")
+    t = item(f"toggle_{atlas}", atlas, 1.3)
+    t.cyl(.0088, .0030, (0, -.0015, 0), "galv", "-y", 6, None, "+")
+    t.cyl(.0060, .0060, (0, -.0045, 0), "galv", "-y", 12, .0055, "+")
+    t.cyl(.0020, .016, (0, -.013, .003), "galv", "-y", 8, .0030, "+", rot=(70, 0, 0))
+    f = item(f"flange_{atlas}", atlas, 1.5)         # round connector on a square flange
+    f.box((.030, .0025, .030), (0, -.00125, 0), "galv", .0008, skip=("+y",), lod=2)
+    for x in (-.0112, .0112):
+        for z in (-.0112, .0112):
+            f.cyl(.0021, .0012, (x, -.0030, z), "dark", "-y", 8, .0018, "+")
+    f.cyl(.0112, .013, (0, -.0090, 0), "galv", "-y", 16, None, "+", lod=2)
+    f.cyl(.0118, .0025, (0, -.0140, 0), "galv", "-y", 16, None, "+-")
+    f.cyl(.0088, .0006, (0, -.0158, 0), "dark", "-y", 14, None, "+")
+    for a in range(6):
+        q = math.radians(60 * a)
+        f.cyl(.0009, .0014, (.0050 * math.cos(q), -.0166, .0050 * math.sin(q)), "galv", "-y", 6, None, "+")
+    n = item(f"nsocket_{atlas}", atlas, 1.5)        # antenna socket with its thread
+    n.box((.026, .0025, .026), (0, -.00125, 0), "galv", .0008, skip=("+y",), lod=2)
+    for x in (-.0095, .0095):
+        for z in (-.0095, .0095):
+            n.cyl(.0020, .0012, (x, -.0030, z), "dark", "-y", 8, .0017, "+")
+    n.cyl(.0080, .0165, (0, -.0107, 0), "galv", "-y", 16, None, "+", lod=2)
+    for j in range(4):
+        n.cyl(.0086, .0012, (0, -.0085 - j * .0027, 0), "galv", "-y", 16, None, "+-")
+    n.cyl(.0060, .0005, (0, -.0192, 0), "dark", "-y", 12, None, "+")
+    n.cyl(.0016, .0030, (0, -.0205, 0), "galv", "-y", 8, None, "+")
+    w = item(f"fuse_{atlas}", atlas, 1.5)           # fuse holder
+    w.cyl(.0090, .0030, (0, -.0015, 0), "black", "-y", 6, None, "+")
+    w.cyl(.0070, .0110, (0, -.0085, 0), "black", "-y", 14, .0064, "+")
+    w.box((.0090, .0005, .0014), (0, -.0142, 0), "dark", skip=("+y",))
+    e = item(f"earth_{atlas}", atlas, 1.5)          # earth stud with a wing nut
+    e.cyl(.0100, .0016, (0, -.0008, 0), "galv", "-y", 14, None, "+")
+    e.cyl(.0028, .0240, (0, -.0120, 0), "galv", "-y", 8, None, "+")
+    e.cyl(.0062, .0070, (0, -.0070, 0), "galv", "-y", 12, .0050, "+")
+    for s_ in (-1, 1):
+        e.box((.0110, .0022, .0085), (s_ * .0090, -.0095, .0012), "galv", .0008, (0, s_ * -20, 0))
+
+
+def screws(it, w, h, inset=.009, y=0.0, z=0.0):
+    for x in (-1, 1):
+        for s in (-1, 1):
+            it.use(items["screw_" + it.atlas], (x * (w / 2 - inset), y, z + s * (h / 2 - inset)))
+
+
+def data_plate(name, atlas, lines, w=.072, h=.036, mat="alu", density=2.2):
+    """A riveted plate with text, the first line larger."""
+    p = item(name, atlas, density)
+    p.box((w, .0012, h), (0, -.0006, 0), mat, .0004, skip=("+y",), lod=2)
+    if mat == "alu":
+        for x in (-1, 1):
+            p.cyl(.0017, .0010, (x * (w / 2 - .0040), -.0017, 0), "galv", "-y", 8, .0012, "+")
+    step = (h - .006) / len(lines)
+    for k, s in enumerate(lines):
+        p.text(s, (0, -.0012, h / 2 - .003 - step * (k + .5)), min(step * .74, .0085 if k == 0 else .0062, (w - .014) / len(s) / .47))
+    return p
+
+
+def plate_with_window(it, win, depth, mat="plate", back="dark", lod=3):
+    """The slot's front plate at y = 0 with a hole win = (x0, x1, z0, z1) that goes in by depth."""
+    w, h = PLATE
+    b = .0012
+    o = [(-w / 2 + b, 0, -h / 2 + b), (w / 2 - b, 0, -h / 2 + b), (w / 2 - b, 0, h / 2 - b), (-w / 2 + b, 0, h / 2 - b)]
+    e = [(-w / 2, .004, -h / 2), (w / 2, .004, -h / 2), (w / 2, .004, h / 2), (-w / 2, .004, h / 2)]
+    i = [(win[0], 0, win[2]), (win[1], 0, win[2]), (win[1], 0, win[3]), (win[0], 0, win[3])]
+    r = [(p[0], depth, p[2]) for p in i]
+    out = ((0, 0, -1), (1, 0, 0), (0, 0, 1), (-1, 0, 0))
+    for k in range(4):
+        j = (k + 1) % 4
+        it.quad([o[k], o[j], i[j], i[k]], (0, -1, 0), mat, lod)
+        it.quad([o[k], o[j], e[j], e[k]], out[k], mat, 1)
+        # the hole's walls: painted in front, so there's no black gap around a radio that is a little smaller
+        f = [(p[0], min(.014, depth), p[2]) for p in (i[k], i[j])]
+        it.quad([i[k], i[j], f[1], f[0]], tuple(-c for c in out[k]), mat, lod)
+        it.quad([f[0], f[1], r[j], r[k]], tuple(-c for c in out[k]), back, lod)
+    it.quad(r, (0, -1, 0), back, lod)
+    screws(it, w, h)
+
+
+# ---------- slot mounts: one front plate per radio, all the same size ----------
+
+def slot_mounts():
+    e = item("mount_empty", "metal", 1.5)
+    plate_with_window(e, (-.1665, .1665, -.056, .056), RECESS)
+    for x in (-.12, .12):
+        e.box((.016, RECESS - .004, .008), (x, RECESS / 2, -.052), "galv", .001, skip=("+y", "-z"), lod=2)
+    e.box((.09, .02, .03), (0, RECESS - .01, 0), "black", .002, skip=("+y",), lod=2)
+    e.cyl(.006, .006, (-.03, RECESS - .023, 0), "galv", "-y", 10, None, "+")
+    e.cyl(.006, .006, (.03, RECESS - .023, 0), "galv", "-y", 10, None, "+")
+    for k in ("prc77", "prc117f", "sem70"):
+        w, h, _ = SIZE[k]
+        m = item("mount_" + k, "metal", 1.5)
+        plate_with_window(m, WINDOW.get(k, (-w / 2 - .002, w / 2 + .002, -h / 2 - .002, h / 2 + .002)), RECESS)
+        if k != "sem70":   # wing nuts that hold the radio
+            for x in (-1, 1):
+                m.cyl(.007, .012, (x * (w / 2 + .017), -.006, 0), "galv", "-y", 10, .006, "+", lod=2)
+                m.box((.004, .009, .024), (x * (w / 2 + .017), -.013, 0), "galv", .001)
+        m.box((.05, .018, .022), (w * .2, RECESS - .009, 0), "black", .002, skip=("+y",))
+    for k in HANDHELD:
+        w, h = SIZE[k][1] + .05, SIZE[k][0] + .014
+        cx = -.028
+        m = item("mount_" + k, "metal", 1.5)
+        plate_with_window(m, (cx - w / 2, cx + w / 2, -h / 2, h / 2), .035)
+        for s in (-1, 1):   # clips above and below the battery
+            m.box((.034, .026, .006), (cx + .07, -.006, s * (SIZE[k][0] / 2 + .0035)), "black", .0015, lod=2)
+        # short antenna cable from the radio's top (on the left) into the plate
+        x = cx + .018 - SIZE[k][1] / 2
+        m.tube([(x - .012, .009, .024), (x - .024, .006, .020), (x - .027, .004, .0), (x - .022, .012, -.018), (x - .020, .034, -.022)], .0032, "cable", 6, 3)
+        m.use(items["knob_metal"], (.148, 0, .028))
+        m.use(items["flange_metal"], (.148, 0, -.028))
+        m.ticks((.148, 0, .028), .0165)
+        m.text("VOLUME", (.148, 0, .051), .0070)
+        m.text("DATA", (.148, 0, -.006), .0070)
+
+
+# ---------- desk station ----------
+
+DESK = (.40, .36, .304)   # without the feet
+DESK_FEET = .012
+
+
+def desk_items():
+    W, D, H = DESK
+    data_plate("desk_plate", "metal", ["RADIO SET, DESK STATION", "SUPPLY  24 V DC  6 A", "WEIGHT  25 KG", "SERIAL NO.  0417"], .080, .042)
+    data_plate("desk_warning", "metal", ["CAUTION", "DISCONNECT POWER BEFORE OPENING"], .120, .024, "yellow")
+    b = item("desk_body", "metal", 1.0)
+    b.hollow((W, D, H), .0140, .014, (0, 0, 0), "paint", "dark", .003)
+    for s, r in ((1, (0, 0, 0)), (-1, (0, 0, 180))):
+        with b.at((0, 0, 0), (0, 0, 0)):
+            x = s * W / 2
+            b.box((.0025, .176, .036), (x + s * .00125, .180, .205), "paint", .0010, lod=2)       # grip on its plate
+            b.tube([(x, .115, .205), (x + s * .022, .121, .205), (x + s * .028, .135, .205), (x + s * .028, .225, .205),
+                    (x + s * .022, .239, .205), (x, .245, .205)], .0058, "black", 8, 3, lod=2)
+            b.hands((x + s * .02, .180, .205), .06)
+            for y in (.115, .245):
+                b.box((.008, .020, .024), (x + s * .0060, y, .205), "galv", .0015, lod=2)
+            for y in (.100, .260):
+                b.use(items["screw_metal"], (x + s * .0025, y, .205), (0, 0, s * 90))
+            b.box((.0006, .122, .102), (x + s * .0002, .18, .096), "dark", lod=1)
+            for j in range(9):   # cooling slots
+                b.box((.0052, .13, .0070), (x + s * .0013, .18, .050 + j * .0115), "paint", .0014, (0, s * 32, 0), lod=2)
+            for y in (.030, D / 2, D - .030):       # the cover's screws, and the fold where it sits on the frame
+                b.use(items["screw_metal"], (x, y, H - .018), (0, 0, s * 90))
+                b.use(items["screw_metal"], (x, y, .014), (0, 0, s * 90))
+            b.box((.0008, D - .008, .0016), (x + s * .0002, D / 2, .0270), "dark")
+            if s > 0:
+                b.use(items["desk_plate"], (x, .070, .105), (0, 0, 90), lod=2)
+                b.use(items["earth_metal"], (x, .310, .050), (0, 0, 90))
+                b.text("GND", (x + .0002, .310, .070), .0080, (90, 0, 90))
+    # back: power, antenna, fuse, a plate
+    y = D
+    b.box((.30, .004, .084), (0, y + .002, .062), "plate", .001, skip=("-y",), lod=2)
+    with b.at((0, y + .004, .062), (0, 0, 180)):
+        b.use(items["nsocket_metal"], (-.112, 0, -.006), lod=2)
+        b.use(items["flange_metal"], (-.056, 0, -.006), lod=2)
+        b.use(items["flange_metal"], (.002, 0, -.006), lod=2)
+        for x in (.048, .076):
+            b.use(items["fuse_metal"], (x, 0, -.006))
+        b.use(items["toggle_metal"], (.112, 0, -.006))
+        screws(b, .30, .084, .007)
+        for x, t in ((-.112, "ANTENNA"), (-.056, "DC 24 V"), (.002, "REMOTE"), (.062, "FUSE 6A"), (.112, "POWER")):
+            b.text(t, (x, 0, .022), .0080)
+    b.box((.26, .006, .118), (0, y + .003, .200), "black", .0015, skip=("-y",), lod=2)          # heat sink
+    for j in range(13):
+        b.box((.0034, .022, .112), (-.120 + j * .020, y + .016, .200), "black", .0007, skip=("-y",), lod=2)
+    with b.at((0, y, 0), (0, 0, 180)):
+        b.use(items["desk_warning"], (0, 0, .122), lod=2)
+    # rails behind the front plates, with their row of holes
+    for s in (-1, 1):
+        b.box((.016, .0025, H - .03), (s * (W / 2 - .0215), .0105, H / 2), "galv", .0006, skip=("+y",), lod=2)
+
+    f = item("foot", "metal", .7)
+    f.cyl(.0150, .012, (0, 0, .006), "rubber", "-z", 14, .0125, "", lod=2)
+
+    # fixed unit below: speaker on the left, two knobs and the lamp, the handset's cradle on the right
+    c = item("desk_comm", "metal", 1.5)
+    w, h = PLATE
+    c.box((w, .004, h), (0, .002, 0), "plate", .0012, skip=("+y",), lod=3)
+    screws(c, w, h)
+    sx = -.118
+    c.cyl(.0560, .0035, (sx, -.00175, 0), "plate", "-y", 28, .0545, "", lod=2)
+    for a in (45, 135, 225, 315):
+        q = math.radians(a)
+        c.use(items["screw_metal"], (sx + .0605 * math.cos(q), 0, .0605 * math.sin(q)))
+    c.cyl(.049, .001, (sx, -.0008, 0), "dark", "-y", 24, None, "+", lod=3)
+    for i in range(7):
+        z = -.036 + i * .012
+        c.box((2 * (.051 ** 2 - z * z) ** .5, .0035, .0046), (sx, -.003, z), "plate", .0008, skip=("+y",), lod=2)
+    c.use(items["knob_metal"], (-.040, 0, .026))
+    c.ticks((-.040, 0, .026), .0165)
+    c.use(items["toggle_metal"], (-.040, 0, -.014))
+    c.text("VOLUME", (-.040, 0, .050), .0078)
+    c.text("SPEAKER", (-.040, 0, .0005), .0068)
+    c.text("OFF", (-.040, 0, -.0285), .0064)
+    c.cyl(.0070, .004, (-.040, -.0020, -.045), "galv", "-y", 14, .0060, "", lod=1)
+    c.text("ON", (-.0565, 0, -.045), .0064)
+    c.hands((-.040, 0, .015), .030)
+    c.hands((.078, -.02, .022), .060)
+    # cradle: a flat base with raised cheeks at both ends, open in the middle for the fingers
+    with c.at((.078, 0, .022)):
+        c.box((.191, .010, .053), (0, -.005, 0), "black", .0018, skip=("+y",), lod=3)
+        for q in (-1, 1):
+            for z in (-1, 1):
+                c.prism([(q * .032, -.009), (q * .050, -.0235), (q * .0955, -.0235), (q * .0955, -.009)],
+                        *sorted((z * .0235, z * .0265)), "black", lod=2)
+            c.box((.003, .012, .047), (q * .094, -.0145, 0), "black", skip=("+y",), lod=2)
+    c.use(items["flange_metal"], (-.006, 0, -.046))
+
+    hs = item("handset", "metal", 1.2)
+    hs.hands((.078, -.045, .022), .060)
+    with hs.at((.078, 0, .022)):
+        # a flat slab with bevelled edges: the back slopes down to both ends, the ends reach into the cradle.
+        # stations along it: x, how far the back and the inside stand off the plate, half width
+        st = [(.0915, .0285, .0150, .0205), (.0895, .0315, .0115, .0225), (.0480, .0450, .0115, .0225), (.0400, .0450, .0280, .0225)]
+        loops = []
+        for x, f, b, hw in [(-x, f, b, hw) for x, f, b, hw in st] + st[::-1]:
+            loops.append([(x, -b, -hw + .002), (x, -b - .002, -hw), (x, -f + .0095, -hw), (x, -f, -hw + .0085),
+                          (x, -f, hw - .0085), (x, -f + .0095, hw), (x, -b - .002, hw), (x, -b, hw - .002)][::-1])
+        hs.loft(loops, "black", True, True, False, 3)
+        hs.cyl(.0052, .012, (.0965, -.0215, 0), "rubber", "x", 8, .0040, "+")                        # cord relief
+    # coiled cord from the handset's end down and back to the socket
+    hs.cyl(.0105, .010, (-.006, -.0205, -.046), "galv", "-y", 14, .0098, "+")
+    hs.cyl(.0062, .010, (-.006, -.0285, -.046), "rubber", "-y", 10, .0045, "+")
+    n, turns, x0, x1 = 6, 13, .016, .146
+    coil = [(x0 + (x1 - x0) * q / (n * turns), -.0235 + .0068 * math.sin(2 * math.pi * q / n), -.0505 - .0068 * math.cos(2 * math.pi * q / n))
+            for q in range(n * turns + 1)]
+    hs.tube([(-.006, -.031, -.046), (-.004, -.037, -.0475), (.004, -.036, -.054), (.011, -.029, -.057), coil[0]], .0025, "cable", 5, 3)
+    hs.tube(coil, .0027, "cable", 5, 1)
+    hs.tube([coil[-1], (.155, -.0235, -.0565), (.168, -.0225, -.048), (.1795, -.022, -.022), (.1825, -.0215, .006), (.1800, -.0215, .020), (.1745, -.0215, .022)],
+            .0025, "cable", 5, 3)
+
+
+def mounts_at(model, slot, m, kinds, prefix="mount_", empty=True):
+    """Puts all mounts of one slot into the model, each with its own selection (shown by an animation)."""
+    for k in (["empty"] if empty else []) + kinds:
+        model["parts"].append((prefix + k, m, [f"mount_{slot}_{k}"]))
+
+
+def slot_points(model, slot, m, frames):
+    """Memory points for the radio of each kind in this slot: its origin, plus one point ahead and one above it, so a
+    script can turn the radio the same way. frames: {kind: matrix relative to m}."""
+    for k, f in frames.items():
+        t = m @ f
+        name = f"slot_{slot}_{k}"
+        o = t.translation
+        model["points"][name] = o
+        model["points"][name + "_dir"] = o + t.to_3x3() @ Vector((0, -.1, 0))
+        model["points"][name + "_up"] = o + t.to_3x3() @ Vector((0, 0, .1))
+
+
+def plate_frames(sink=True):
+    """Where a radio sits relative to its front plate."""
+    fr = {k: place((0, -.004 + (SINK.get(k, 0) if sink else 0), 0)) for k in ("prc77", "prc117f", "sem70")}
+    for k in HANDHELD:
+        fr[k] = place((-.010, -.014, 0), (0, -90, 0))
+    return fr
+
+
+def new_model(name, **kw):
+    return dict(name=name, parts=[], points={}, geo=[], shadow=[], mass=10, **kw)
+
+
+def desk_model():
+    W, D, H = DESK
+    m = new_model("desk_station")
+    base = place((0, -D / 2, DESK_FEET))
+    p = m["parts"]
+    p.append(("desk_body", base, []))
+    for x in (-.16, .16):
+        for y in (.04, D - .04):
+            p.append(("foot", base @ place((x, y, -DESK_FEET)), []))
+    comm = base @ place((0, .003, .0140 + .0010 + PLATE[1] / 2))
+    slot = base @ place((0, .003, H - .0140 - .0010 - PLATE[1] / 2))
+    p.append(("desk_comm", comm, []))
+    p.append(("handset", comm, ["handset"]))
+    p.append(("lamp", comm @ place((-.040, -.004, -.045)), ["lamp"]))
+    mounts_at(m, 1, slot, RADIOS)
+    slot_points(m, 1, slot, plate_frames())
+    pt = m["points"]
+    for name, q in {"speaker": (-.118, -.02, 0), "handset_point": (.078, -.055, .022), "switch": (-.040, -.02, -.014), "lamp_point": (-.040, -.006, -.045)}.items():
+        pt[name] = comm @ Vector(q)
+    pt["antenna"] = base @ Vector((.112, D + .025, .056))
+    pt["action"] = base @ Vector((0, 0, H / 2))
+    m["geo"] = [((W, D, H + DESK_FEET), (0, 0, (H + DESK_FEET) / 2), "")]
+    m["shadow"] = [((W - .02, D - .02, H - .02), (0, 0, H / 2 + DESK_FEET), "")]
+    m["mass"] = 25
+    return m
+
+
+# ---------- relay case ----------
+
+CASE = (.49, .215, .405)     # body without feet and lid
+CASE_FEET, CASE_LID, CASE_WALL, CASE_R = .012, .058, .012, .032
+CASE_PANEL = .030            # the panel with the slot lies this far below the rim: high enough to read the radio standing
+CASE_OPEN = 108              # degrees
+
+
+def case_items():
+    W, D, H = CASE
+    data_plate("case_plate", "case", ["RELAY STATION", "SUPPLY  24 V DC  10 A", "WEIGHT  12 KG", "SERIAL NO.  0082"], .078, .044)
+    T, R = CASE_WALL, CASE_R
+
+    def loop(extra, z, inner=False):
+        return rrect(W + extra, D + extra, (R - T if inner else R) + (0 if inner else extra / 2), z, 4)
+
+    b = item("case_body", "case", 1.0)
+    # from the floor up the outside, over the rim and down the inside
+    b.loft([loop(-.040, 0), loop(-.016, .012), loop(0, H - .056), loop(.012, H - .053), loop(.012, H - .029), loop(.024, H - .026),
+            loop(.024, H - .003), loop(.018, H), loop(-2 * T, H, True), loop(-2 * T, H - .080, True)], "plastic", True, False)
+    for s in (-1, 1):
+        for x in (-.2, -.115, .115, .2):
+            b.box((.016, .016, H - .075), (x, s * (D / 2 - .004), (H - .075) / 2 + .012), "plastic", .004, skip=("-y" if s > 0 else "+y",), lod=2)
+        for x in (-.17, .17):
+            b.box((.05, .03, .014), (x, s * .068, -.005), "rubber", .003, skip=("+z",), lod=2)
+    # front: fan grille, carry handle, lower half of the latches, power socket
+    with b.at((0, -D / 2 + .003, H * .46)):
+        b.box((.105, .014, .105), (0, -.003, 0), "black", .004, skip=("+y",), lod=3)
+        b.cyl(.044, .001, (0, -.0102, 0), "dark", "-y", 20, None, "+", lod=2)
+        for q in (.016, .029, .042):
+            n = 20 if q > .02 else 12
+            b.tube([(q * math.cos(2 * math.pi * k / n), -.0125, q * math.sin(2 * math.pi * k / n)) for k in range(n + 1)], .0017, "black", 4, 1)
+        for a in (0, 45, 90, 135):
+            b.box((.088, .003, .003), (0, -.0125, 0), "black", rot=(0, a, 0), lod=2)
+        b.cyl(.012, .005, (0, -.0125, 0), "black", "-y", 12, .011, "+", lod=2)
+        screws(b, .105, .105, .008, -.010)
+    y, z = -D / 2, H - .088
+    b.tube([(-.066, y, z), (-.064, y - .020, z - .002), (-.050, y - .027, z - .004), (.050, y - .027, z - .004), (.064, y - .020, z - .002), (.066, y, z)],
+           .0075, "black", 8, 3, lod=2)
+    for x in (-.066, .066):
+        b.box((.026, .010, .030), (x, y - .003, z), "black", .003, skip=("+y",), lod=2)
+    for x in (-.155, .155):
+        b.box((.042, .014, .052), (x, y - .016, H - .030), "black", .003, lod=2)
+        b.box((.034, .008, .020), (x, y - .025, H - .045), "black", .002)
+    b.use(items["flange_case"], (.160, y + .003, H * .30), lod=2)
+    b.text("DC 24 V", (.160, y + .0030, H * .30 + .026), .0095)
+    b.cyl(.0115, .006, (.160, y, H * .56), "black", "-y", 12, .0105, "+", lod=2)       # pressure valve
+    b.cyl(.0070, .003, (.160, y - .0045, H * .56), "galv", "-y", 6, None, "+")
+    b.use(items["case_plate"], (-.160, y + .0015, H * .42), lod=2)
+    b.hands((0, y - .02, z), .07)
+    b.splash = (0, .16)
+    for x in (-.155, .155):
+        b.hands((x, y - .02, H - .04), .035)
+    for x in (-.045, .045):      # eyes for padlocks
+        b.box((.020, .020, .006), (x, y - .016, H - .012), "plastic", .0015, skip=("+y",), lod=2)
+        b.cyl(.0038, .0005, (x, y - .019, H - .0152), "dark", "-z", 8, None, "+")
+    # left side: two antenna sockets, two spare ones under caps
+    with b.at((-W / 2 + .003, 0, 0), (0, 0, -90)):
+        b.box((.130, .006, .150), (0, -.003, .215), "black", .003, skip=("+y",), lod=2)
+        for x, z in ((-.032, .250), (.032, .250)):
+            b.use(items["nsocket_case"], (x, -.006, z), lod=2)
+        for x, z in ((-.032, .175), (.032, .175)):
+            b.box((.036, .018, .036), (x, -.014, z), "rubber", .005, skip=("+y",), lod=2)
+        screws(b, .130, .150, .008, -.006, .215)
+        for x, t in ((-.032, "ANT 1"), (.032, "ANT 2")):
+            b.text(t, (x, -.006, .274), .0100)
+        b.text("SPARE", (0, -.006, .200), .0085)
+    # back: hinge
+    for x in (-.13, .13):
+        b.box((.070, .012, .030), (x, D / 2 + .010, H - .018), "black", .002, lod=2)
+        b.cyl(.0075, .070, (x, D / 2 + .016, H), "black", "x", 10)
+
+    # the panel around the slot, with the service strip on the right
+    q = item("case_panel", "case", 1.3)
+    iw, idp = W - 2 * T, D - 2 * T
+    mx, (mw, mh) = -iw / 2 + PLATE[0] / 2 + .008, PLATE
+    x0, x1 = mx - mw / 2 + .002, mx + mw / 2 - .002
+    with q.at((0, 0, H - CASE_PANEL), (-90, 0, 0)):
+        for a0, a1, c0, c1 in ((-iw / 2, x0, -idp / 2, idp / 2), (x1, iw / 2, -idp / 2, idp / 2), (x0, x1, -idp / 2, -mh / 2 + .002), (x0, x1, mh / 2 - .002, idp / 2)):
+            q.quad([(a0, .0045, c0), (a1, .0045, c0), (a1, .0045, c1), (a0, .0045, c1)], (0, -1, 0), "plate", 3)
+        sx = (x1 + iw / 2) / 2 + .001
+        with q.at((sx, 0, 0)):
+            q.box((.076, .004, .175), (0, .002, 0), "plate", .001, skip=("+y",), lod=2)
+            screws(q, .076, .175, .007)
+            q.use(items["nsocket_case"], (0, 0, .056))
+            q.use(items["toggle_case"], (0, 0, .010))
+            q.cyl(.0062, .003, (0, -.0015, -.016), "black", "-y", 10, .0055, "")
+            for x, t in ((-.017, "F1"), (.017, "F2")):
+                q.use(items["fuse_case"], (x, 0, -.052))
+                q.text(t, (x, 0, -.070), .009)
+            q.text("ANT", (0, 0, .037), .009)
+            q.text("ON", (.022, 0, .010), .009)
+    items["case_panel"].slot, items["case_panel"].strip = mx, sx
+
+    # lid, made closed, its z = 0 on the rim
+    h = CASE_LID
+    d = item("case_lid", "case", 1.0)
+    d.loft([loop(-2 * T, h - .012, True), loop(-2 * T, 0, True), loop(.018, 0), loop(.024, .003), loop(.024, .018), loop(0, .021), loop(-.012, h - .012),
+            loop(-.036, h)], "plastic", True, True)
+    d.splash = None
+    for x in (-.155, .155):
+        d.hands((x, -D / 2 - .02, .01), .035)
+    # rubber seal in the lid's rim
+    for s in (-1, 1):
+        d.box((W - .070, .006, .003), (0, s * (D / 2 - .0005), -.0008), "rubber", .0010, skip=("+z",))
+        d.box((.006, D - .070, .003), (s * (W / 2 - .0005), 0, -.0008), "rubber", .0010, skip=("+z",))
+    for x in (-.2, -.115, .115, .2):
+        d.box((.016, D - .05, .006), (x, 0, h + .001), "plastic", .002, skip=("-z",), lod=2)
+    for x in (-.155, .155):
+        d.box((.042, .014, .024), (x, -D / 2 - .016, .016), "black", .003, lod=2)
+        d.box((.036, .004, .050), (x, -D / 2 - .0255, -.004), "black", .0015, lod=2)
+    for x in (-.13, .13):
+        d.box((.060, .012, .022), (x, D / 2 + .010, .014), "black", .002, lod=2)
+    z = h - .012
+    d.box((W - .07, D - .07, .004), (0, 0, z - .002), "liner", .001, skip=("+z",), lod=2)
+    for x in (-.19, .19):
+        for yy in (-.055, .055):
+            d.cyl(.005, .003, (x, yy, z - .0055), "galv", "-z", 8, .0045, "+")
+    d.box((.17, .105, .001), (0, 0, z - .0045), "white", skip=("+z",), lod=2)
+    for k, (t, size) in enumerate((("RELAY STATION", .012), ("1  CONNECT ANTENNA", .0075), ("2  FIT RADIO", .0075), ("3  SET CHANNEL", .0075), ("4  SWITCH ON", .0075))):
+        d.text(t, (0 if k == 0 else -.070, -.034 + k * .016 + (.004 if k else 0), z - .005), size, (180, 0, 0), "CENTER" if k == 0 else "LEFT")
+
+
+def case_model():
+    W, D, H = CASE
+    m = new_model("relay_case")
+    base = place((0, 0, CASE_FEET))
+    p = m["parts"]
+    p.append(("case_body", base, []))
+    p.append(("case_panel", base, []))
+    panel = base @ place((0, 0, H - CASE_PANEL), (-90, 0, 0))
+    strip = panel @ place((items["case_panel"].strip, 0, 0))
+    p.append(("lamp", strip @ place((0, -.003, -.016)), ["lamp"]))
+    slot = panel @ place((items["case_panel"].slot, 0, 0))
+    mounts_at(m, 1, slot, RADIOS)
+    slot_points(m, 1, slot, plate_frames(False))    # not deeper: the rim would hide the front
+    lid = base @ place((0, 0, H))
+    p.append(("case_lid", lid, ["lid"]))
+    pt = m["points"]
+    hinge = lid @ Vector((0, D / 2 + .016, 0))
+    pt["lid_axis"], pt["lid_axis_end"] = hinge + Vector((.2, 0, 0)), hinge - Vector((.2, 0, 0))
+    pt["lid_grip"] = lid @ Vector((0, -D / 2, .02))
+    m["psel"] = {"lid_grip": ["lid"]}
+    m["turn"] = {"lid": CASE_OPEN}
+    pt["switch"] = strip @ Vector((0, -.02, .010))
+    pt["lamp_point"] = strip @ Vector((0, -.006, -.016))
+    pt["antenna"] = base @ Vector((-W / 2 - .03, .032, .250))
+    pt["antenna_2"] = base @ Vector((-W / 2 - .03, -.032, .250))
+    pt["action"] = base @ Vector((0, 0, H * .6))
+    body = ((W + .02, D + .02, H + CASE_FEET), (0, 0, (H + CASE_FEET) / 2), "")
+    top = ((W + .02, D + .02, CASE_LID), (0, 0, CASE_FEET + H + CASE_LID / 2), "lid")
+    m["geo"] = [body, top]
+    # inside the visible shape, else the case shades itself
+    m["shadow"] = [((W - .02, D - .02, H - .01), (0, 0, CASE_FEET + H / 2), ""), ((W - .02, D - .02, CASE_LID - .012), (0, 0, CASE_FEET + H + CASE_LID / 2 - .003), "lid")]
+    m["mass"], m["fire"] = 12, "fire_plastic"
+    return m
+
+
+# ---------- cabinets: one builder for the one on a mast and the one on a tower's platform ----------
+
+RIM, TRAY = .024, .030       # frame around the opening; height of a tray's floor above its shelf
+DOOR_OPEN = 112              # degrees
+# width, depth, height of the box, heights of the shelves (a slot each, counted from below)
+MAST = (.50, .40, .60, (.172,))
+TOWER = (.56, .42, 1.12, (.170, .470, .770))
+MAST_Z, MAST_GAP = .95, .09  # the box's lower edge above the ground, its back in front of the post's axis
+TOWER_LEG = .10
+
+
+def trays():
+    """Shock mounts that stand on a shelf, one per radio. Front edge at y = 0, the shelf at z = 0."""
+    for k in [None, "prc77", "prc117f", "sem70"]:
+        w, h, _ = SIZE[k] if k else (.30, .10, 0)
+        t = item("tray_" + (k or "empty"), "cabinet", 1.5)
+        for x in (-.11, .11):
+            for y in (.05, .27):
+                t.cyl(.015, .018, (x, y, .009), "rubber", "z", 10, None, "", lod=2)
+        t.box((w + .046, .315, .012), (0, .1675, TRAY - .006), "galv", .002, lod=3)
+        for s in (-1, 1):
+            t.box((.005, .300, .034), (s * (w / 2 + .0075), .170, TRAY + .015), "galv", .001, skip=("-z",), lod=2)
+            x = s * w * .36      # front clamps
+            t.box((.020, .012, .026), (x, .001, TRAY + .003), "galv", .002, lod=2)
+            t.cyl(.0085, .014, (x, -.012, TRAY + .002), "black", "-y", 10, .0075, "+")
+        if not k:
+            t.box((.09, .03, .035), (0, .300, TRAY + .0175), "black", .002, skip=("-z",), lod=2)
+            for x in (-.026, .026):
+                t.cyl(.006, .006, (x, .282, TRAY + .020), "galv", "-y", 10, None, "+")
+    for k in HANDHELD:           # amplifier with a cradle beside it
+        w, h, d = SIZE[k]
+        t = item("tray_" + k, "cabinet", 1.5)
+        for x in (-.12, .12):
+            for y in (.05, .25):
+                t.cyl(.015, .018, (x, y, .009), "rubber", "z", 10, None, "", lod=2)
+        t.box((.310, .280, .012), (0, .150, TRAY - .006), "galv", .002, lod=3)
+        t.box((.190, .235, .110), (-.055, .155, TRAY + .055), "plate", .004, skip=("-z",), lod=3)
+        with t.at((-.055, .0375, TRAY)):
+            for j in range(6):
+                t.box((.085, .003, .005), (-.040, -.001, .045 + j * .009), "dark", skip=("+y",))
+            t.use(items["knob_cabinet"], (.060, 0, .078))
+            t.use(items["socket_cabinet"], (.060, 0, .030))
+            t.text("VOL", (.060, 0, .095), .012)
+            t.text("AMPLIFIER", (-.040, 0, .018), .013)
+        cx = .100
+        t.box((w + .024, .018, h * .66), (cx, .030 + d + .012, TRAY + h * .33), "black", .003, skip=("-z",), lod=2)
+        for s in (-1, 1):
+            t.box((.007, .046, .060), (cx + s * (w / 2 + .0055), .030 + d / 2, TRAY + .030), "black", .002, skip=("-z",), lod=2)
+        t.box((w + .018, .006, .022), (cx, .0225, TRAY + .011), "black", .002, skip=("-z",), lod=2)
+        z = TRAY + h
+        t.tube([(cx + .024, .030 + d / 2, z + .010), (cx + .026, .080, z + .012), (cx + .008, .115, z - .010), (cx - .030, .140, z - .060), (cx - .045, .150, TRAY + .105)],
+               .0032, "cable", 6, 3)
+
+
+def tray_frames():
+    fr = {k: place((0, .012, TRAY + .001 + SIZE[k][1] / 2)) for k in ("prc77", "prc117f", "sem70")}
+    for k in HANDHELD:
+        fr[k] = place((.100, .030, TRAY + .001 + SIZE[k][1] / 2))
+    return fr
+
+
+def breakers():
+    """Circuit breakers and terminals on a rail at the back wall."""
+    r = item("breakers", "cabinet", 1.7)
+    r.box((.34, .007, .035), (0, -.0035, 0), "galv", .0010, skip=("+y",), lod=2)
+    for k in range(5):
+        x = -.125 + k * .0185
+        r.box((.0178, .044, .080), (x, -.028, 0), "panel", .0015, skip=("+y",), lod=2)
+        r.box((.0178, .022, .045), (x, -.060, 0), "panel", .0015, skip=("+y",), lod=2)
+        r.box((.0085, .010, .012), (x, -.074, .004), "keys", .0012, (25, 0, 0))
+        for z in (-.030, .030):
+            r.cyl(.0036, .0010, (x, -.0503, z), "galv", "-y", 8, None, "+")
+        r.text(f"F{k + 1}", (x, -.0712, .0165), .0080)
+    for k in range(9):           # terminals with their wires
+        x = .005 + k * .0105
+        r.box((.0098, .036, .048), (x, -.024, 0), "keys", .0010, skip=("+y",), lod=2)
+        r.cyl(.0030, .0008, (x, -.0424, .012), "galv", "-y", 8, None, "+")
+        if k % 2 == 0:
+            r.tube([(x, -.036, -.022), (x, -.037, -.040), (x + .004, -.028, -.058), (.120, -.016, -.066)], .0018, "cable", 4, 2)
+    r.box((.030, .032, .200), (.150, -.016, -.050), "keys", .0015, skip=("+y",), lod=2)      # cable duct
+    for j in range(8):
+        r.box((.0302, .020, .0030), (.150, -.020, -.130 + j * .020), "dark", skip=("+y",))
+
+
+def power_unit():
+    u = item("power_unit", "cabinet", 2.6)
+    u.box((.25, .20, .095), (0, .10, .0475), "plate", .003, skip=("-z",), lod=3)
+    u.use(items["cab_warning"], (.066, .0, .076), lod=1)
+    with u.at((0, 0, .050)):
+        u.use(items["toggle_cabinet"], (-.095, 0, .006))
+        u.cyl(.0062, .003, (-.060, -.0015, .006), "black", "-y", 10, .0055, "")
+        u.use(items["flange_cabinet"], (-.014, 0, -.006))
+        u.use(items["flange_cabinet"], (.028, 0, -.006))
+        for x in (.075, .102):
+            u.use(items["fuse_cabinet"], (x, 0, -.006))
+        for x, s in ((-.095, "POWER"), (.007, "DC 24 V"), (.0885, "FUSE 10A")):
+            u.text(s, (x, 0, -.033), .0098)
+        screws(u, .25, .095, .007, 0, -.0025)
+
+
+def cabinet_items(name, size, post=False):
+    w, d, h, shelves = size
+    b = item(name + "_body", "cabinet", 1.0)
+    b.hollow((w, d, h), RIM, d - .012, (0, 0, 0), "paint", "paint", .003)
+    # rain roof: a base and a tilted sheet that hangs over on all sides
+    x, y0, y1, tilt = w / 2 - .025, .05, d - .05, math.tan(math.radians(7))
+    b.loft([[(-x, y0, h - .004), (x, y0, h - .004), (x, y1, h - .004), (-x, y1, h - .004)],
+            [(u, v, h + .042 + (v - d / 2 + .015) * tilt) for u, v in ((-x, y0), (x, y0), (x, y1), (-x, y1))]], "paint", smooth=False, lod=2)
+    with b.at((0, d / 2 - .015, h + .045), (7, 0, 0)):
+        b.box((w + .10, d + .10, .008), (0, 0, 0), "paint", .002, lod=3)
+        b.box((w + .10, .006, .016), (0, -d / 2 - .047, -.006), "paint", .002, lod=2)
+        for s in (-1, 1):
+            b.box((.006, d + .08, .016), (s * (w / 2 + .047), 0, -.006), "paint", .002, lod=2)
+    if not post:
+        b.splash = (0, .22)
+    b.use(items["breakers"], (-.02, d - .012, h - .115), lod=2)
+    b.use(items["earth_cabinet"], (w / 2, d * .80, .050), (0, 0, 90))
+    b.text("GND", (w / 2 + .0002, d * .80, .072), .011, (90, 0, 90))
+    for s in (-1, 1):            # screws along the edges, and the fold of the side walls
+        for y in (.030, d / 2, d - .030):
+            for z in (.016, h - .030):
+                b.use(items["screw_cabinet"], (s * w / 2, y, z), (0, 0, s * 90))
+        b.box((.0008, .0016, h - .006), (s * (w / 2 + .0002), d - .014, h / 2), "dark")
+        b.box((.0006, d * .48, .132), (s * (w / 2 + .0002), d / 2, h - .132), "dark")
+    with b.at((0, d / 2 - .015, h + .045), (7, 0, 0)):
+        for x in (-w / 2 + .05, 0, w / 2 - .05):
+            for y in (-d / 2 + .03, d / 2 - .03):
+                if post or y < 0:
+                    b.use(items["screw_cabinet"], (x, y, .004), (-90, 0, 0))
+    for s in (-1, 1):
+        for i in range(7):
+            b.box((.006, d * .5, .011), (s * (w / 2 + .0015), d / 2, h - .075 - i * .019), "paint", .0015, (0, s * 30, 0), lod=2)
+    for z in shelves:
+        b.box((w - 2 * RIM, d - .030, .006), (0, .012 + (d - .030) / 2, z - .003), "galv", .001, skip=("+x", "-x"), lod=3)
+        b.box((w - 2 * RIM, .004, .018), (0, .012, z - .009), "galv", .001, skip=("+x", "-x"), lod=2)
+    for z in ((.09, h - .09) if h < 1 else (.10, h / 2, h - .10)):
+        b.cyl(.007, .070, (-w / 2 - .004, -.008, z), "galv", "z", 10)
+        b.box((.004, .016, .060), (-w / 2 - .001, .004, z), "galv", .001, lod=1)
+    # rubber seal around the opening, latch plate
+    for s in (-1, 1):
+        b.box((.006, .004, h - 2 * RIM + .012), (s * (w / 2 - RIM + .003), -.001, h / 2), "rubber", .001, skip=("+y",), lod=1)
+    for z in (RIM - .003, h - RIM + .003):
+        b.box((w - 2 * RIM, .004, .006), (0, -.001, z), "rubber", .001, skip=("+y",), lod=1)
+    # cables along the right wall, from the power unit past every shelf
+    x, y = w / 2 - RIM - .012, d - .030
+    top = h - .012 if h > 1 else RIM
+    b.tube([(.10, .20, .075), (.16, .22, .060), (x - .02, y - .05, .070), (x, y, .11), (x, y, .20), (x, y, h - .10), (x, y, h - RIM)], .006, "cable", 6, 3, lod=2)
+    if post:
+        for x in (-.08, 0, .08):     # cable glands below
+            b.cyl(.014, .022, (x, d * .62, -.011), "black", "-z", 10, .011, "+", lod=2)
+        with b.at((0, d, 0)):        # clamps that hold it to the post
+            for z in (.12, h - .12):
+                b.box((.20, MAST_GAP - .044, .045), (0, (MAST_GAP - .044) / 2, z), "galv", .003, skip=("-y",), lod=3)
+                b.box((.20, .022, .045), (0, MAST_GAP + .060, z), "galv", .003, lod=3)
+                for s in (-1, 1):
+                    b.cyl(.006, .140, (s * .080, MAST_GAP + .015, z), "galv", "y", 8, None, "+", lod=2)
+                    b.cyl(.011, .009, (s * .080, MAST_GAP + .0755, z), "galv", "y", 6, None, "+")
+    else:
+        for x in (-w / 2 + .035, w / 2 - .035):
+            for y in (.035, d - .035):
+                b.box((.04, .04, TOWER_LEG), (x, y, -TOWER_LEG / 2), "galv", .002, skip=("+z",), lod=3)
+                b.box((.07, .07, .006), (x, y, -TOWER_LEG + .003), "galv", .001, lod=1)
+        for i in range(3):           # glands on the roof, one antenna cable each
+            b.cyl(.016, .030, (w / 2 - .20 + i * .06, d - .075, h + .067), "black", "z", 10, .012, "+", lod=2)
+
+    # the door, hinged on the left: x from 0 to w, its outside at y = -.014
+    q = item(name + "_door", "cabinet", 1.1)
+    q.box((w - .002, .012, h - .002), (w / 2, -.009, h / 2), "paint", .003, lod=3)
+    q.box((w - .075, .010, h - .075), (w / 2, .002, h / 2), "paint", .002, skip=("-y",), lod=2)
+    q.box((w * .48, .0006, .150), (w / 2, -.0151, .152), "dark", skip=("+y",))
+    # hasp for a padlock, stiffeners and the lock's rod inside
+    q.box((.040, .004, .030), (w - .026, -.017, h * .52 - .100), "galv", .0010, skip=("+y",), lod=2)
+    q.box((.012, .014, .018), (w - .022, -.024, h * .52 - .100), "galv", .0015, skip=("+y",), lod=2)
+    q.hands((w - .040, -.03, h * .51), .085)
+    for z in (.10, h - .10):
+        q.box((w - .16, .012, .022), (w / 2, .012, z), "paint", .0020, skip=("-y",), lod=2)
+    q.cyl(.0045, h - .16, (w - .060, .013, h / 2), "galv", "z", 8, None, "+-", lod=2)
+    q.box((.030, .012, .050), (w - .055, .013, h * .52), "galv", .0015, skip=("-y",), lod=2)
+    for z in (h * .25, h * .78):
+        q.box((.016, .014, .012), (w - .060, .013, z), "black", .0010, skip=("-y",))
+    if not post:
+        q.splash = (0, .20)
+        q.use(items["cab_plate"], (.085, -.015, h * .52), lod=2)
+    else:
+        q.use(items["cab_plate"], (.075, -.015, h * .52), lod=2)
+    for i in range(8):
+        q.box((w * .5, .006, .011), (w / 2, -.0165, .085 + i * .019), "paint", .0015, (30, 0, 0), lod=2)
+    with q.at((w - .040, -.015, h * .52)):
+        q.box((.030, .008, .130), (0, -.004, 0), "black", .002, skip=("+y",), lod=2)
+        q.cyl(.010, .014, (0, -.014, .030), "black", "-y", 10, None, "", lod=2)
+        q.box((.022, .010, .110), (0, -.024, -.012), "black", .003, lod=2)
+        q.cyl(.007, .003, (0, -.0095, -.050), "galv", "-y", 10, None, "+")
+    q.use(items["door_sign"], (w / 2, -.015, h - .105), lod=2)
+    q.use(items["door_log"], (w / 2, .007, h * .60), lod=2)
+
+
+def door_papers():
+    """The sign outside and the log sheet inside, with more texture than the doors, so they can be read."""
+    data_plate("cab_plate", "cabinet", ["RADIO CABINET, OUTDOOR", "SUPPLY  24 V DC  10 A", "SERIAL NO.  0236"], .090, .038, "alu", 4.5)
+    q = item("door_sign", "cabinet", 4.0)
+    q.box((.170, .0015, .060), (0, -.0007, 0), "white", .0005, skip=("+y",), lod=2)
+    q.text("RADIO RELAY", (0, -.0016, .001), .020)
+    q.text("KEEP DOOR CLOSED", (0, -.0016, -.020), .012)
+    q = item("door_log", "cabinet", 3.0)
+    q.box((.170, .0012, .220), (0, .0006, 0), "white", skip=("-y",), lod=2)
+    for s, x, z, size in (("STATION LOG", 0, .083, .015), ("DATE", .055, .060, .010), ("CHANNEL", .005, .060, .010), ("NAME", -.050, .060, .010)):
+        q.text(s, (x, .0014, z), size, (90, 0, 180))
+    for j in range(8):
+        q.box((.150, .0004, .0012), (0, .0014, .045 - j * .018), "dark", skip=("-y",))
+
+
+def post_item():
+    """Own post for the mast cabinet, hidden when it hangs on something else."""
+    p = item("post", "cabinet", .45)
+    p.splash = (0, .30)
+    p.cyl(.050, 1.75, (0, 0, .875), "galv", "z", 16, None, "", lod=3)
+    p.cyl(.053, .012, (0, 0, 1.754), "black", "z", 16, .046, "+", lod=3)
+    p.box((.24, .24, .012), (0, 0, .006), "galv", .002, skip=("-z",), lod=3)
+    for a in (45, 135, 225, 315):
+        with p.at((0, 0, 0), (0, 0, a)):
+            p.box((.055, .006, .060), (.075, 0, .042), "galv", .001, (0, 0, 0), skip=("-z",), lod=2)
+            p.cyl(.011, .010, (.128, 0, .017), "galv", "z", 6, None, "+")
+
+
+def cabinet_model(name, size, post=False):
+    w, d, h, shelves = size
+    m = new_model(name)
+    base = place((0, -MAST_GAP - d, MAST_Z)) if post else place((0, -d / 2, TOWER_LEG))
+    p, pt = m["parts"], m["points"]
+    p.append((name + "_body", base, []))
+    unit = base @ place((-w / 2 + RIM + .145, .060, RIM))
+    p.append(("power_unit", unit, []))
+    p.append(("lamp", unit @ place((-.060, -.003, .056)), ["lamp"]))
+    for i, z in enumerate(shelves, 1):
+        t = base @ place((0, .030, z))
+        mounts_at(m, i, t, RADIOS, "tray_")
+        slot_points(m, i, t, tray_frames())
+    door = base @ place((-w / 2, 0, 0))
+    p.append((name + "_door", door, ["door"]))
+    if post:
+        p.append(("post", Matrix(), ["post"]))
+    hinge = base @ Vector((-w / 2 - .004, -.008, h / 2))
+    pt["door_axis"], pt["door_axis_end"] = hinge + Vector((0, 0, .2)), hinge - Vector((0, 0, .2))
+    pt["door_grip"] = door @ Vector((w - .040, -.045, h * .50))
+    m["psel"] = {"door_grip": ["door"]}
+    m["turn"] = {"door": DOOR_OPEN}
+    pt["switch"] = unit @ Vector((-.095, -.02, .056))
+    pt["lamp_point"] = unit @ Vector((-.060, -.006, .056))
+    pt["action"] = base @ Vector((0, 0, h / 2))
+    for i in range(1 if post else 3):
+        q = Vector((0, d * .62, -.03)) if post else Vector((w / 2 - .20 + i * .06, d - .075, h + .085))
+        pt["antenna" + (f"_{i + 1}" if i else "")] = base @ q
+    # an open box, so the inside can be reached: back, sides, bottom, top, shelves, door
+    T = .03
+
+    def at(size, loc, sel=""):
+        return size, tuple(base @ Vector(loc)), sel
+    m["geo"] = [at((w, T, h), (0, d - T / 2, h / 2)), at((T, d - T, h), (-w / 2 + T / 2, (d - T) / 2, h / 2)), at((T, d - T, h), (w / 2 - T / 2, (d - T) / 2, h / 2)),
+                at((w - 2 * T, d - T, T), (0, (d - T) / 2, T / 2)), at((w + .10, d + .10, .05), (0, d / 2 - .015, h + .035))]
+    m["geo"] += [at((w - 2 * T, d - .05, .02), (0, d / 2, z - .01)) for z in shelves]
+    m["geo"].append(at((w, .025, h), (0, -.014, h / 2), "door"))
+    m["shadow"] = [at((w - .01, d - .02, h - .01), (0, d / 2 + .005, h / 2)), at((w + .07, d + .07, .008), (0, d / 2 - .015, h + .003)),
+                   at((w - .02, .008, h - .02), (0, -.009, h / 2), "door")]
+    if post:
+        m["geo"].append(((.10, .10, 1.76), (0, 0, .88), "post"))
+        m["shadow"].append(((.07, .07, 1.74), (0, 0, .87), "post"))
+    else:
+        for x in (-w / 2 + .035, w / 2 - .035):
+            for y in (.035, d - .035):
+                m["geo"].append(at((.04, .04, TOWER_LEG), (x, y, -TOWER_LEG / 2)))
+                # no shadow boxes for the legs: hardly visible, and the game warned about this model's shadow LOD
+    m["mass"] = 60 if post else 90
+    return m
+
+
+# ---------- radios: simple stand-ins, own work, real proportions ----------
+
+def radio_items():
+    for k in RADIOS:
+        w, h, d = SIZE[k]
+        it = item("radio_" + k, "radios", 1.0)
+        c = {"prc117f": "radio_dark", "prc152": "radio_green", "prc148": "radio_black"}.get(k, "radio_olive")
+        knob, sock, screw = (items[n + "_radios"] for n in ("knob", "socket", "screw"))
+        if k not in HANDHELD:
+            it.box((w, d, h), (0, d / 2, 0), c, .004, lod=3)
+        if k == "prc117f":
+            it.box((.108, .012, h * .95), (-.036, -.006, 0), "panel", .002, skip=("+y",), lod=3)
+            it.box((.082, .002, .026), (-.036, -.0128, .022), "lcd", .0005, skip=("+y",), lod=3)
+            for i in range(5):
+                for j in range(3):
+                    it.box((.0125, .003, .008), (-.068 + i * .016, -.0132, -.006 - j * .0115), "keys", .001, skip=("+y",))
+            for x, z in ((-.114, .022), (-.114, -.020), (.085, -.020)):
+                it.use(sock, (x, 0, z))
+            it.use(knob, (.046, 0, -.012))
+            it.use(knob, (.116, 0, .020))
+            it.use(sock, (.085, 0, .021))
+            for s in (-1, 1):
+                x = s * (w / 2 - .0045)
+                it.tube([(x, .002, .032), (x, -.026, .032), (x, -.031, .026), (x, -.031, -.026), (x, -.026, -.032), (x, .002, -.032)], .003, "black", 6, 1, lod=2)
+        if k == "prc77":
+            for x in (-.058, .028):
+                it.cyl(.027, .012, (x, -.006, -.010), c, "-y", 16, .026, "+", lod=2)
+                it.cyl(.021, .010, (x, -.017, -.010), c, "-y", 12, .019, "+", lod=2)
+                it.box((.034, .009, .008), (x, -.026, -.010), c, .002, skip=("+y",))
+            it.box((.034, .005, .018), (-.015, -.0025, .032), "galv", .001, skip=("+y",), lod=2)
+            it.box((.026, .001, .010), (-.015, -.0055, .032), "white", skip=("+y",))
+            for x in (.085, .122):
+                it.use(sock, (x, 0, .024))
+            it.use(knob, (.085, 0, -.024))
+            it.use(knob, (.122, 0, -.024))
+            it.cyl(.014, .022, (-.122, -.011, .022), "galv", "-y", 12, .013, "+", lod=2)
+            it.use(knob, (-.118, 0, -.026))
+            for x, s in ((-.058, "MC"), (.028, "KC")):
+                it.text(s, (x, 0, .0235), .009)
+        if k == "sem70":
+            it.box((.15, .004, .040), (-.063, -.002, .029), "radio_dark", .001, skip=("+y",), lod=3)
+            it.box((.052, .0015, .015), (-.090, -.0045, .031), "lcd", .0004, skip=("+y",), lod=3)
+            for i in range(4):
+                it.use(knob, (-.126 + i * .038, 0, -.022))
+            it.use(knob, (.052, 0, -.022))
+            for x in (.052, .093, .134):
+                it.use(sock, (x, 0, .029))
+            it.use(sock, (.098, 0, -.026))
+            it.cyl(.0105, .016, (.139, -.008, -.027), "galv", "-y", 12, .0095, "+", lod=2)
+            for z in (.0535, -.0535):
+                it.box((w * .97, .010, .0045), (0, -.005, z), c, .001, skip=("+y",), lod=2)
+            it.text("SEM 70", (-.026, -.004, .0265), .013)
+        if k in HANDHELD:
+            s = w / .075
+            it.box((w, d, h * .62), (0, d / 2, h * .19), c, .005, lod=3)
+            it.box((w * .99, d * .98, h * .365), (0, d / 2, -h * .315), c, .005, lod=3)    # battery
+            it.box((w * .90, .004, h * .56), (0, -.002, h * .185), c, .002, skip=("+y",), lod=2)
+            it.box((.051 * s, .0015, .017), (0, -.0047, h * .155), "lcd", .0004, skip=("+y",), lod=3)
+            for i in range(4):
+                for j in range(4):
+                    it.box((.0098 * s, .0025, .0078), ((-.0195 + i * .013) * s, -.005, h * .085 - j * .0112), "keys", .0008, skip=("+y",))
+            for j in range(6):
+                it.box((.040 * s, .0012, .0028), (0, -.0045, h * .26 + j * .0068), "dark", skip=("+y",))
+            top = h / 2
+            it.cyl(.0095, .020, (-.021 * s, d * .5, top + .010), "black", "z", 10, .0088, "+", lod=2)
+            it.cyl(.0085, .015, (.003 * s, d * .5, top + .0075), "black", "z", 10, .0078, "+", lod=2)
+            it.cyl(.0068, .013, (.024 * s, d * .5, top + .0065), "galv", "z", 10, None, "+", lod=2)
+
+
+def radio_models():
+    out = []
+    for k in RADIOS:
+        w, h, d = SIZE[k]
+        m = new_model("radio_" + k)
+        m["parts"].append(("radio_" + k, Matrix(), []))
+        m["geo"] = [((w, d, h), (0, d / 2, 0), "")]
+        m["shadow"] = [((w - .01, d - .01, h - .01), (0, d / 2, 0), "")]
+        m["mass"] = {"prc152": 1.2, "prc148": 1}.get(k, 6)
+        out.append(m)
+    return out
+
+
+# ---------- everything ----------
+
+def build_all():
+    for a in ("metal", "case", "cabinet", "radios"):
+        small_parts(a)
+    lamp = item("lamp", "lamp", 1.0)
+    lamp.cyl(.005, .003, (0, -.0015, 0), "lcd", "-y", 10, .0035, "+")
+    slot_mounts()
+    desk_items()
+    case_items()
+    data_plate("cab_warning", "cabinet", ["CAUTION", "DISCONNECT POWER FIRST"], .084, .020, "yellow", 4.0)
+    trays()
+    breakers()
+    power_unit()
+    post_item()
+    door_papers()
+    cabinet_items("mast_cabinet", MAST, True)
+    cabinet_items("tower_cabinet", TOWER)
+    radio_items()
+    return [desk_model(), case_model(), cabinet_model("mast_cabinet", MAST, True), cabinet_model("tower_cabinet", TOWER)] + radio_models()
