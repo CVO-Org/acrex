@@ -10,7 +10,8 @@
       - script errors ("Error in expression"),
       - warning popups ("Warning Message: ..."), e.g. a "No entry" for a missing config class: the popup holds the game
         until someone clicks it, so the tests after it run against a game that stands still,
-      - "Updating base class" lines from this mod's addons (a class declared with a wrong parent).
+      - "Updating base class" lines from this mod's addons (a class declared with a wrong parent),
+      - warnings about this mod's models ("Warnings in <model>:<LOD>"), e.g. "Subskeleton index out of range".
     Exit code 0 when the DONE line reports 0 failed tests and nothing above was found, else 1.
 
     -Suite runs only the named suites (the classes in the mission's description.ext >> CfgFunctions >> autotest_suite):
@@ -269,6 +270,22 @@ foreach ($p in $Grep) {
 $ownAddon = "by '(?:[^']*\\)?$([regex]::Escape($prefix))\\addons\\"
 $rebased = @($lines | Where-Object { $_ -match 'Updating base class' -and $_ -match $ownAddon })
 if ($rebased) { $problems += $rebased.Count; Write-Host "`nUpdating base class (wrong parent in a $prefix addon):"; $rebased }
+
+# Warnings about this mod's models: the engine writes what is wrong, then "Warnings in <path>:<LOD>" on the next line.
+# Each model and text once, with its LODs. Other mods' models are not our problem.
+$modelPattern = "Warnings in \\?(?:[^\\]+\\)?$([regex]::Escape($prefix))\\addons\\([^:]+):(.+)$"
+$modelWarnings = [ordered]@{}
+for ($i = 1; $i -lt $lines.Count; $i++) {
+    if ($lines[$i] -match $modelPattern) {
+        $key = "$($Matches[1]): $($lines[$i - 1] -replace '^\s*\d+:\d+:\d+\s*', '')"
+        $modelWarnings[$key] = @($modelWarnings[$key]) + $Matches[2].Trim() | Where-Object { $_ } | Select-Object -Unique
+    }
+}
+if ($modelWarnings.Count) {
+    $problems += $modelWarnings.Count
+    Write-Host "`nWarnings about $prefix models:"
+    foreach ($w in $modelWarnings.Keys) { "$w  (LODs: $($modelWarnings[$w] -join ', '))" }
+}
 
 # Script errors, with the lines after them
 if ($errors.Count) { Write-Host "`nScript errors:"; $errors }
