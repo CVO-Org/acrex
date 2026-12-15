@@ -142,7 +142,7 @@
         // the drawn position follows a frame later
         private _setDistance = { _speaker setPosATL (player getRelPos [_this, 0]); uiSleep 0.3 };
 
-        10 call _setDistance;
+        8 call _setDistance;
         private _normal = call _icon;
         ["known language: abbreviation", _normal param [6, ""], "RU"] call autotest_fnc_checkEqual;
         ["normal volume, close: size from the setting", abs ((_normal param [3, 0]) - 1) < 0.001, _normal param [3, 0]] call autotest_fnc_check;
@@ -162,13 +162,19 @@
 
         // range 30 m at normal volume: whisper about 4 m, shout about 56 m
         _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.1];
-        ["whisper at 10 m: out of range", call _icon, []] call autotest_fnc_checkEqual;
+        ["whisper at 8 m: out of range", call _icon, []] call autotest_fnc_checkEqual;
         _speaker setVariable ["acrex_babel_feedback_voiceScale", 1.3];
-        ["shout at 10 m: bigger", ((call _icon) param [3, 0]) > 1, (call _icon) param [3, 0]] call autotest_fnc_check;
+        ["shout at 8 m: bigger than normal volume", ((call _icon) param [3, 0]) > 1, (call _icon) param [3, 0]] call autotest_fnc_check;
         45 call _setDistance;
-        ["shout at 45 m: in range", (call _icon) isNotEqualTo []] call autotest_fnc_check;
+        private _shoutFar = call _icon;
+        ["shout at 45 m: in range", _shoutFar isNotEqualTo []] call autotest_fnc_check;
         _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.7];
         ["normal at 45 m: out of range", call _icon, []] call autotest_fnc_checkEqual;
+        22 call _setDistance;
+        private _normalMid = call _icon;
+        ["shout at 45 m: smaller than normal at 22 m", (_shoutFar param [3, 1]) < (_normalMid param [3, 0]), [_shoutFar param [3, 1], _normalMid param [3, 0]]] call autotest_fnc_check;
+        private _alpha = { ((_this param [1, [[]]]) select 0) param [3, 1] };
+        ["shout at 45 m: more transparent than normal at 22 m", (_shoutFar call _alpha) < (_normalMid call _alpha), [_shoutFar call _alpha, _normalMid call _alpha]] call autotest_fnc_check;
         25 call _setDistance;
         private _far = call _icon;
         ["normal at 25 m: smaller", (_far param [3, 1]) < 1 && (_far param [3, 1]) > 0, _far param [3, 1]] call autotest_fnc_check;

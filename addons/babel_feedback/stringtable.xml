@@ -51,8 +51,8 @@
                 <German>Größe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_iconSize_desc">
-                <English>Size of the speech bubble of a close speaker at normal voice volume.</English>
-                <German>Größe der Sprechblase eines nahen Sprechers bei normaler Sprechlautstärke.</German>
+                <English>Size of the speech bubble of a close speaker at normal voice volume. It gets smaller the farther away the speaker is.</English>
+                <German>Größe der Sprechblase eines nahen Sprechers bei normaler Sprechlautstärke. Je weiter der Sprecher entfernt ist, desto kleiner wird sie.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_lineOfSight">
                 <English>Line of sight</English>
@@ -83,8 +83,8 @@
                 <German>Reichweite</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_range_desc">
-                <English>Maximum distance in metres at which the icon is shown, for a speaker at normal voice volume. Shorter when they whisper, longer when they shout. The icon fades out over the second half of the range.</English>
-                <German>Maximale Entfernung in Metern, bis zu der das Icon angezeigt wird, bei normaler Sprechlautstärke. Kürzer beim Flüstern, weiter beim Schreien. Über die zweite Hälfte der Reichweite blendet das Icon aus.</German>
+                <English>Maximum distance in metres at which the icon is shown, for a speaker at normal voice volume. Shorter when they whisper, longer when they shout. The icon fades out towards the edge of the range.</English>
+                <German>Maximale Entfernung in Metern, bis zu der das Icon angezeigt wird, bei normaler Sprechlautstärke. Kürzer beim Flüstern, weiter beim Schreien. Zum Rand der Reichweite hin blendet das Icon aus.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_showUnknownName">
                 <English>Name unknown languages</English>
