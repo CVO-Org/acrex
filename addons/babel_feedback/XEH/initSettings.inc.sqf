@@ -1,43 +1,21 @@
-/*
-here, you put in your CBA Settings so they are available in the editor!
+// CBA sorts sub-categories by name, so the names carry a number;
+// the settings inside keep the order they are added in
+private _categoryIcon   = [LSTRING(set_cat_main), LSTRING(set_cat_icon)];
+private _categoryRadio  = [LSTRING(set_cat_main), LSTRING(set_cat_radio)];
+private _categoryShared = [LSTRING(set_cat_main), LSTRING(set_cat_shared)];
 
-https://github.com/CBATeam/CBA_A3/wiki/CBA-Settings-System#create-a-custom-setting-for-mission-or-mod
+// Speaker Icons
+[ QSET(enabled),         "CHECKBOX", SETLSTRING(enabled),         _categoryIcon,   true,                    0 ] call CBA_fnc_addSetting;
+[ QSET(range),           "SLIDER",   SETLSTRING(range),           _categoryIcon,   [5, 100, 30, 0],         0 ] call CBA_fnc_addSetting;
+[ QSET(lineOfSight),     "CHECKBOX", SETLSTRING(lineOfSight),     _categoryIcon,   true,                    0 ] call CBA_fnc_addSetting;
+[ QSET(iconSize),        "SLIDER",   SETLSTRING(iconSize),        _categoryIcon,   [0.5, 3, 1.25, 2],       0 ] call CBA_fnc_addSetting;
+[ QSET(alphaMax),        "SLIDER",   SETLSTRING(alphaMax),        _categoryIcon,   [0.1, 1, 0.8, 0, true],  0 ] call CBA_fnc_addSetting;
 
-MACROS Used:
-SETLSTRING(test) -> [LSTRING(set_test), LSTRING(set_test_desc)] -> STR_prefix_component_set_test // STR_prefix_component_set_test_desc
+// Radio Line
+[ QSET(radioHud),        "CHECKBOX", SETLSTRING(radioHud),        _categoryRadio,  true,                    0 ] call CBA_fnc_addSetting;
+[ QSET(radioHudName),    "CHECKBOX", SETLSTRING(radioHudName),    _categoryRadio,  false,                   0 ] call CBA_fnc_addSetting;
 
-
-SET(test) -> ADDON_set_test
-QSET(test) -> "ADDON_set_test"
-*/
-
-/*
-[
-    QSET(enable),                            //    _setting     - Unique setting name. Matches resulting variable name <STRING>
-    "CHECKBOX",                                //    _settingType - Type of setting. Can be "CHECKBOX", "EDITBOX", "LIST", "SLIDER", "COLOR" or "TIME" <STRING>
-    SETLSTRING(enable),
-                                            //    _title       - Display name or display name + tooltip (optional, default: same as setting name) <STRING, ARRAY>
-    [LSTRING(set_cat_main)],                //    _category    - Category for the settings menu + optional sub-category <STRING, ARRAY>
-    true,                                    //    _valueInfo   - Extra properties of the setting depending of _settingType. See examples below <ANY>
-    1,                                        //    _isGlobal    - 1: all clients share the same setting, 2: setting can't be overwritten (optional, default: 0) <NUMBER>
-    {},                                        //    _script      - Script to execute when setting is changed. (optional) <CODE>
-    false                                    //    _needRestart - Setting will be marked as needing mission restart after being changed. (optional, default false) <BOOL>
-] call CBA_fnc_addSetting;
-*/
-
-private _category = [LSTRING(set_cat_main), LSTRING(set_cat_icon)];
-
-[ QSET(enabled),         "CHECKBOX", SETLSTRING(enabled),         _category, true,                     0 ] call CBA_fnc_addSetting;
-[ QSET(range),           "SLIDER",   SETLSTRING(range),           _category, [5, 100, 30, 0],          0 ] call CBA_fnc_addSetting;
-[ QSET(scaleWithVolume), "CHECKBOX", SETLSTRING(scaleWithVolume), _category, true,                     0 ] call CBA_fnc_addSetting;
-[ QSET(fadeMode),        "LIST",     SETLSTRING(fadeMode),        _category, [
-    [FADE_MODE_ALPHA, FADE_MODE_SIZE, FADE_MODE_BOTH],
-    [LSTRING(fadeMode_alpha), LSTRING(fadeMode_size), LSTRING(fadeMode_both)],
-    2
-], 0 ] call CBA_fnc_addSetting;
-[ QSET(fadeStart),       "SLIDER",   SETLSTRING(fadeStart),       _category, [0, 0.95, 0.5, 0, true],  0 ] call CBA_fnc_addSetting;
-[ QSET(lingerTime),      "SLIDER",   SETLSTRING(lingerTime),      _category, [0, 10, 1.5, 1],          0 ] call CBA_fnc_addSetting;
-[ QSET(iconSize),        "SLIDER",   SETLSTRING(iconSize),        _category, [0.5, 3, 1.25, 2],        0 ] call CBA_fnc_addSetting;
-[ QSET(colorKnown),      "COLOR",    SETLSTRING(colorKnown),      _category, [1, 1, 1, 0.9],           0 ] call CBA_fnc_addSetting;
-[ QSET(colorUnknown),    "COLOR",    SETLSTRING(colorUnknown),    _category, [1, 0.55, 0.1, 0.9],      0 ] call CBA_fnc_addSetting;
-[ QSET(showUnknownName), "CHECKBOX", SETLSTRING(showUnknownName), _category, false,                    0 ] call CBA_fnc_addSetting;
+// Shared by both
+[ QSET(showUnknownName), "CHECKBOX", SETLSTRING(showUnknownName), _categoryShared, false,                   0 ] call CBA_fnc_addSetting;
+[ QSET(colorBase),       "COLOR",    SETLSTRING(colorBase),       _categoryShared, COLOR_SAND_LIGHT,        0 ] call CBA_fnc_addSetting;
+[ QSET(colorContrast),   "COLOR",    SETLSTRING(colorContrast),   _categoryShared, COLOR_SAND_DARK,         0 ] call CBA_fnc_addSetting;

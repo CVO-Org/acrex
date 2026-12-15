@@ -9,7 +9,7 @@ ACRE Extended adds two things to [ACRE2](https://github.com/IDI-Systems/acre2): 
 
 With ACRE2's Babel, a mission can give players different languages. ACRE Extended shows you who speaks what:
 
-- **Speaker icon** - an icon above people near you who speak a language other than the one you currently speak. It shows which language it is, or that you don't know it.
+- **Speaker icon** - an icon above people near you who speak a language other than the one you currently speak. It shows which language it is, or that you don't know it. The farther away they are, the smaller and fainter the icon.
 - **Radio** - the language of a foreign radio transmission, at the side of the screen.
 
 There is nothing to place in the mission: it works wherever Babel is set up. Each player can turn both parts on and off in the addon options.
