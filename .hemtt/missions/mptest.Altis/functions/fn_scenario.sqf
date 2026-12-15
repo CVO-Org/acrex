@@ -203,7 +203,7 @@ private _fnc_idOf = {
 
 // ---------------------------------------------------------------- R09 empty server
 [{ !isNil "mptest_pairs" }, 120] call _fnc_waitFor;
-uiSleep EMPTY_TIME;
+uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt")));
 private _players = [] call CBA_fnc_players;
 private _racks = (call acrex_relay_fnc_getRelays) apply { count ([_x getOrDefault ["rackObject", objNull]] call acre_api_fnc_getVehicleRacks) };
 ["R09", _players isEqualTo [] && { count _racks == 2 } && { _racks findIf { _x > 0 } == -1 },
@@ -247,6 +247,10 @@ private _ready1 = [_player1, "ready", [_player1 call _fnc_speakerId], 350] call 
 _ready1 params [["_core1", false], ["_checks1", false], ["_radio", ""], ["_jip1", false], ["_fps1", 0]];
 _radio1 = _radio;
 ["E01", _core1 && { _checks1 } && { _radio1 isNotEqualTo "" }, format ["client 1 ready | ACRE2 running %1, start checks done %2, radio '%3', %4 fps", _core1, _checks1, _radio1, _fps1]] call _fnc_check;
+
+// the portable relay case, a round of its own: only with tools\mptest-local.ps1 -RelayCase
+private _relayCase = "relay case" in (loadFile "scenario.txt");
+if ( _relayCase ) then { "before" call mptest_fnc_scenarioCase };
 
 // ---------------------------------------------------------------- R01 join in progress, with a relay switched off before
 private _idMedium = relay_medium call _fnc_idOf;
@@ -330,6 +334,11 @@ private _fnc_pathTime = {
     ["R08", "INFO", format ["2P signal calculation time, %1 | A -> B, A -> relay, relay -> B [dBm, ms]: %2, queue before [empty, s, ms of the test requests] per client %3", _when, _times param [0, []], _empty]] call mptest_fnc_log;
 };
 ["at the start", relay_medium] call _fnc_pathTime;
+
+if ( _relayCase ) exitWith {
+    "after" call mptest_fnc_scenarioCase;
+    "DONE" call _fnc_runner;
+};
 
 // ---------------------------------------------------------------- R03 direct reference: 200 m apart, no relay on
 [_player1, "switchRelay", [relay_medium, false]] call _fnc_ask;

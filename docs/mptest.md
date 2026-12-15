@@ -62,6 +62,9 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -SlowPoints # zusätzlich Funk an Punkten, an denen ACRE2 Sekunden für das direkte Signal braucht
 .\tools\mptest-local.ps1 -ZeusView   # zusätzlich die Sprach-Schilder in der Zeus-Ansicht; Client 2 geht am Ende
 .\tools\mptest-local.ps1 -RespawnCheck # nur das: kommt das Relais nach einem Respawn oder mit neuem Funkgerät verspätet?
+.\tools\mptest-local.ps1 -RelayCase  # nur das: der Relais-Koffer (Addon relay_portable), alle Fälle
+.\tools\mptest-local.ps1 -RelayCase -Short # davon nur Beitritt, Mastwechsel, Koffer aus der Mission, Funkgerät aus einem Rack
+.\tools\mptest-local.ps1 -RelayCase -Cable # davon nur das Kabel zwischen Koffer und Erdspieß
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -82,7 +85,32 @@ Voraussetzungen: Steam läuft, Arma und TeamSpeak sind geschlossen, kein lokales
 | R03 mit `-SlowPoints` | früh und am Ende der Runde: je 15 s in beide Richtungen, dann 35 s, in denen Client 2 sich 20 s lang mit 60 m/s bewegt. Jede Lücke nach dem ersten Kontakt und jede direkte Anfrage stehen mit ihrer Länge im Log |
 | R03 mit `-RespawnCheck` | Respawn am langsamen Punkt, Respawn an der Basis mit Teleport, nur ein neues PRC-152: je drei Läufe, das Relais muss innerhalb 1 s zu hören sein. Jede direkte Anfrage steht mit den Schätzungen der Relais-Mod im Log |
 | B05 mit `-ZeusView` | Schilder der Zeus-Ansicht: Sprache ohne Sprechen gewechselt, Respawn, Spieler geht, Zeus kommt später dazu, normaler Spieler sieht keine |
+| R06 mit `-RelayCase` | der Relais-Koffer, siehe unten |
 | R08 | sechs weitere Relais, beide senden gleichzeitig: offene Anfragen in der Signal-Warteschlange von ACRE2, ob der direkte Kontakt bleibt |
+
+### Relais-Koffer: `-RelayCase`
+
+Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenarios nach dem Beitritt von Client 2. Alle Ergebnisse stehen unter R06 und beginnen mit "2P relay case, <Fall>". Geprüft wird auf dem Server und auf beiden Clients.
+
+| Fall | Geprüft | `-Short` |
+|---|---|---|
+| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Racks, Funkgerät, Verbindung und Kabel; Kontakt über den Koffer | ja |
+| 11 | Mast ab und auf durch beide Clients: der Erdspieß steht danach an derselben Stelle und aufrecht, der Koffer bleibt verbunden; ein abgelegtes Funkgerät, das der andere Spieler einbaut | ja |
+| 13 | ein Koffer aus der Mission mit Funkgerät, der beim Start verbunden wird | ja |
+| 14 | Senden und Empfangen mit einem Funkgerät, das vorher in einem Rack war, ohne Relais | ja |
+| 1-3 | aufstellen, Funkgerät einbauen, eine halbe Sekunde später verbinden | nein |
+| 4 | Kontakt nur über den Koffer, nicht ohne ihn | nur für Fall 10 |
+| 5 | der Spieler, der das Funkgerät eingebaut hat, geht weg | nein |
+| 6 | trennen und wieder verbinden | nein |
+| 7, 8 | einpacken mit Funkgerät; Funkgerät ausbauen, solange verbunden ist, dann einpacken | nein |
+| 9 | ein verbundener Koffer wird gelöscht | nein |
+| 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
+
+Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9 und 12 nicht; im Log steht dann "cases 1 to 9 and 12 not run".
+
+`-Cable` prüft nur das Kabel: verbunden mit Mast, Mast ab, Mast auf, Client 2 kommt dazu, 20 s Ruhe am Hang, Koffer um 1,5 m versetzt, getrennt. Auf jeder Maschine muss es genau ein Kabel geben, vom Koffer zum Anschluss des Erdspießes (mit Mast oben). Es muss locker hängen und an beiden Enden gehalten sein. Nach dem Versetzen liegt ein neues Kabel am neuen Ort, nach dem Trennen keines mehr.
+
+`-Short` und `-Cable` wirken nur zusammen mit `-RelayCase`; sind beide angegeben, gilt `-Cable`. Dauer auf dem PC, auf dem der Test entstanden ist, ohne den Build: mit allen Fällen etwa 12 Minuten, mit `-Cable` etwa 5 Minuten.
 
 **TeamSpeak ist ersetzt:** Das Szenario löst auf dem empfangenden Client das Ereignis aus, das sonst das ACRE2-Plugin schickt, wenn jemand die Sprechtaste drückt. Ab da läuft ACRE2 normal, und das Szenario liest in jedem Frame, welche Signalqualität ACRE2 an das Plugin geben würde.
 

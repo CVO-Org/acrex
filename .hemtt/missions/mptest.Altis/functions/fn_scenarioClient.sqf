@@ -10,7 +10,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "relays", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "bubble" <STRING>
+* 1: Action: "ready", "relays", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "relayCase", "bubble" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -317,6 +317,9 @@ private _result = switch ( _action ) do {
 
     // a step for the language tags of the Zeus view: see there
     case "zeusTags": { _arguments call mptest_fnc_zeusTags };
+
+    // a step with a portable relay case: see there
+    case "relayCase": { _arguments call mptest_fnc_caseAct };
 
     // someone in front of the player speaks Russian: [their voice volume as known here, size of the speech bubble or -1, distance]
     // the player speaks the given languages; the speaker talks on for _hold seconds, for a picture
