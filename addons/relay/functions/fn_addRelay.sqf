@@ -18,6 +18,9 @@
 *    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
 *    "active"      - relay on at start (scripts: acrex_relay_fnc_setRelayActive) <BOOL> (default: true)
+*    "groundSpike" - the antenna is the ACRE2 ground spike connected to the relay's radio: its position and antenna
+*                    class count, "antenna" and "height" not; without a connected ground spike the relay does
+*                    not work <BOOL> (default: false)
 *    Unknown keys and values of the wrong type are left out, with a warning in the server's RPT.
 *
 * CBA events, raised on every machine (id: the relay's number, also for objects that no longer exist):
@@ -72,6 +75,7 @@ private _relay = createHashMapFromArray [
     ["rackObject",     _terminal],
     ["powerFactor",    1],
     ["active",         true],
+    ["groundSpike",    false],
     ["ownRackObject",  _terminal]   // created by acrex_relay_fnc_createRackObject
 ];
 _relay merge [_settings, true];

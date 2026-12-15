@@ -33,6 +33,7 @@ private _types = createHashMapFromArray [
     ["rackObject",    objNull],
     ["powerFactor",   0],
     ["active",        true],
+    ["groundSpike",   true],
     ["ownRackObject", objNull]      // internal
 ];
 

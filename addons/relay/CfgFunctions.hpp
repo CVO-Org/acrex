@@ -4,6 +4,7 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addRacks {};
             class addRelay {};
             class addRelayRacks {};
             class calcLeg {};
@@ -15,6 +16,7 @@ class CfgFunctions {
             class fillRacks {};
             class getAntennas {};
             class getRelayAntenna {};
+            class getRelayGroundSpike {};
             class getRelayPower {};
             class getRelayRadios {};
             class getRelays {};

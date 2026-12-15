@@ -37,6 +37,7 @@ class CfgFunctions {
             class relayObjects {};
             class debugCoverage {};
             class debugHud {};
+            class relayPortable {};
             class babelZeus {};
         };
     };
