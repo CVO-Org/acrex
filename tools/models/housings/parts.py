@@ -793,6 +793,11 @@ def cabinet_model():
             m["geo"].append(at((.04, .04, CABINET_LEG), (x, y, -CABINET_LEG / 2), "ground"))
             # in the shadow too: both LODs have to hold the same bones, or the game warns about their numbers
             m["shadow"].append(at((.03, .03, CABINET_LEG - .01), (x, y, -CABINET_LEG / 2), "ground"))
+    # the memory LOD has to hold these bones too, against the same warning: a point for each that has none yet
+    has = {b for sels in m["psel"].values() for b in sels}
+    for b in sorted({sel for _, _, sel in m["geo"]} - has):
+        pt["bone_" + b] = Vector((0, 0, 0))
+        m["psel"]["bone_" + b] = [b]
     m["mass"] = 90
     return m
 
