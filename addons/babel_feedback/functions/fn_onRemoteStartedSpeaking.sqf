@@ -8,7 +8,7 @@
 * Arguments:
 * 0: Speaking unit <OBJECT>
 * 1: ACRE speaking type <NUMBER>
-* 2: Radio ID <STRING> (unused)
+* 2: Radio ID <STRING> (radio: the transmitting radio)
 *
 * Return Value:
 * None
@@ -19,10 +19,15 @@
 * Public: No
 */
 
-params [ ["_unit", objNull, [objNull]], ["_speakingType", -1, [0]] ];
+params [ ["_unit", objNull, [objNull]], ["_speakingType", -1, [0]], ["_radioId", "", [""]] ];
 
 if ( isNull _unit || { !(_speakingType in SPEAKING_TYPES_NEARBY) } ) exitWith {};
 
-// -1: speaking right now
-_unit setVariable [QGVAR(speakingUntil), -1];
+// until the stop event sets the linger time - the timeout only matters if that event never comes
+_unit setVariable [QGVAR(speakingUntil), CBA_missionTime + SPEAKING_TIMEOUT];
 GVAR(speakers) pushBackUnique _unit;
+
+// radio: also listed on the radio HUD, with the own radios that receive it
+if (_speakingType == SPEAKING_TYPE_RADIO) then {
+    [_unit, _radioId] call FUNC(onRadioTransmission);
+};

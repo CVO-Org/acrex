@@ -1,0 +1,43 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* A remote unit started a radio transmission: adds it to the radio HUD list, together with the own radios
+* that receive it. Same check ACRE does in its remoteStartSpeaking (sys_modes checkAvailability: own radios
+* on the transmitter's channel and switched on). Signal strength is not checked.
+*
+* Arguments:
+* 0: Speaking unit <OBJECT>
+* 1: Transmitting radio ID <STRING>
+*
+* Return Value:
+* None
+*
+* Example:
+* [_unit, "ACRE_PRC152_ID_3"] call acrex_babel_feedback_fnc_onRadioTransmission
+*
+* Public: No
+*/
+
+params [ ["_unit", objNull, [objNull]], ["_radioId", "", [""]] ];
+
+if (isNull _unit) exitWith {};
+
+// own radios that receive the transmission - internal ACRE functions, so guarded
+private _receivers = [];
+if (_radioId != "" && { !isNil "acre_sys_modes_fnc_checkAvailability" } && { !isNil "acre_sys_data_fnc_getPlayerRadioList" }) then {
+    private _ownRadios = [] call acre_sys_data_fnc_getPlayerRadioList;
+    if (_ownRadios isEqualTo []) exitWith {};
+    private _found = [[_radioId], _ownRadios, false] call acre_sys_modes_fnc_checkAvailability;
+    _receivers = (_found param [0, []]) param [1, []];
+};
+
+// one entry per unit: [unit, transmitting radio, receiving own radios, until]
+// until: the stop event sets the linger time, the timeout only matters if that event never comes
+private _index = GVAR(radioTransmissions) findIf { (_x select 0) isEqualTo _unit };
+private _entry = [_unit, _radioId, _receivers, CBA_missionTime + SPEAKING_TIMEOUT];
+if (_index == -1) then {
+    GVAR(radioTransmissions) pushBack _entry;
+} else {
+    GVAR(radioTransmissions) set [_index, _entry];
+};

@@ -209,6 +209,17 @@
             [_type + ": rack object is low (model centre < 3 m)", _height < 3, _height] call autotest_fnc_check;
             _ctx set [_type + "_rackObject", _rackVehicle];
 
+            // free on all sides: no part of the tower within 1.5 m, at knee and chest height
+            private _blocked = [];
+            {
+                private _from = (getPosASL _rackVehicle) vectorAdd [0, 0, _x];
+                for "_angle" from 0 to 345 step 15 do {
+                    private _hits = lineIntersectsSurfaces [_from, _from vectorAdd [1.5 * sin _angle, 1.5 * cos _angle, 0], _rackVehicle, player, true, 1, "VIEW", "GEOM"];
+                    if (_hits isNotEqualTo []) then { _blocked pushBack [_x, _angle] };
+                };
+            } forEach [0.4, 1.3];
+            [_type + ": rack object free on all sides (1.5 m)", _blocked, []] call autotest_fnc_checkEqual;
+
             {
                 private _dist = _x;
                 player setPosASL ((getPosASL _rackVehicle) vectorAdd [_dist, 0, 0]);
@@ -370,5 +381,46 @@
 
         { _x call CBA_fnc_removeEventHandler } forEach _handlers;
         autotest_relayEvents = nil;
+    }, 90],
+
+    ["Racks wait until the player's machine is ready (joining player)", {
+        ["this machine reported ready", player getVariable ["acrex_relay_racksReady", false]] call autotest_fnc_check;
+
+        // as on a dedicated server: the player is listed, but ACRE2 isn't ready on their machine yet
+        player setVariable ["acrex_relay_racksReady", false, true];
+        private _tower = createVehicle ["acrex_relay_medium", [4300, 5200, 0], [], 0, "CAN_COLLIDE"];
+        private _placed = [{ !isNull (_this getVariable ["acrex_relay_rackObject", objNull]) }, 5, _tower] call autotest_fnc_waitFor;
+        ["terminal placed", _placed] call autotest_fnc_check;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+        uiSleep 7;
+        ["not initialised while nobody is ready", [_terminal] call acre_api_fnc_areVehicleRacksInitialized, false] call autotest_fnc_checkEqual;
+        ["relay doesn't work without its radio", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works", false] call autotest_fnc_checkEqual;
+
+        player setVariable ["acrex_relay_racksReady", true, true];
+        private _radio = [{
+            private _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
+            count _relay > 0 && { count ([_relay] call acrex_relay_fnc_getRelayRadios) == 1 }
+        }, 15, _tower] call autotest_fnc_waitFor;
+        ["ready: the relay gets its radio", _radio] call autotest_fnc_check;
+        ["and works", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works"] call autotest_fnc_check;
+
+        // a rack that got lost: added again, once; nothing happens when all are there
+        private _configurations = [["ACRE_VRC103", "Relay 1", "Relay", false, ["external"], [], "ACRE_PRC117F", [], []]];
+        private _fnc_racks = { count ([_this] call acre_api_fnc_getVehicleRacks) };
+        autotest_rackWarnings = [];
+        private _handler = ["acrex_relay_rackRadiosMissing", { autotest_rackWarnings pushBack _this }] call CBA_fnc_addEventHandler;
+        [_terminal, _configurations] call acrex_relay_fnc_fillRacks;
+        uiSleep 3;
+        ["rack is there: no second one", _terminal call _fnc_racks, 1] call autotest_fnc_checkEqual;
+        _terminal setVariable ["acre_sys_rack_vehicleRacks", [], true];
+        [_terminal, _configurations] call acrex_relay_fnc_fillRacks;
+        ["rack missing: added", [{ (_this select 0) call (_this select 1) == 1 }, 8, [_terminal, _fnc_racks]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 22;
+        ["still one after the check", _terminal call _fnc_racks, 1] call autotest_fnc_checkEqual;
+        ["and it has its radio", autotest_rackWarnings, []] call autotest_fnc_checkEqual;
+        ["acrex_relay_rackRadiosMissing", _handler] call CBA_fnc_removeEventHandler;
+
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+        deleteVehicle _tower;
     }, 90]
 ]

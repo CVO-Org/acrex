@@ -69,7 +69,7 @@ class CfgVehicles {
             {"ACRE_VRC103", "ACRE_PRC117F"}
         };
         GVAR(rackObject) = QGVAR(terminal);
-        GVAR(rackOffset)[] = {6, -6};
+        GVAR(rackOffset)[] = {4, -6};    // between two legs, they stand at about 7 m
 
         #include "relayObject.hpp"
     };
