@@ -463,7 +463,7 @@
             [_name + ": back to the direct signal within 12 s", _back && { _ms2 < 12000 }, _ms2] call autotest_fnc_check;
             [_name + ": the call didn't drop on the way", _worst > 0, _worst] call autotest_fnc_check;
 
-            // the same, but the receiver moves 100 m: asked at once
+            // the same, but the receiver moves 100 m: asked sooner
             call _fnc_reset;
             acrex_relay_directSignalFunc = { [0, -150] };
             [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
@@ -471,7 +471,42 @@
             acrex_relay_directSignalFunc = { [1, -20] };
             (_holders select 1) setPosATL [8000, 6100, 0];
             uiSleep 0.5;
-            [_name + ": moved 100 m, direct signal asked at once", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
+            [_name + ": moved 100 m, direct signal asked within 3 s", [{ (_this call acrex_relay_fnc_getSignal) isEqualTo [1, -20] }, 3, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
+            (_holders select 1) setPosATL [8000, 6000, 0];
+            uiSleep 0.5;
+
+            // receiver in a fast vehicle, 60 m/s for 20 s, and ACRE2 needs 3 s for each direct signal: not asked all the time
+            call _fnc_reset;
+            private _acreFunc = acrex_relay_acreSignalFunc;
+            autotest_directCalls = 0;
+            autotest_directTx = _tx;
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            acrex_relay_directSignalFunc = {
+                if ((missionNamespace getVariable [autotest_directTx + "_running_count", 0]) <= 0) then {
+                    autotest_directCalls = autotest_directCalls + 1;
+                    missionNamespace setVariable [autotest_directTx + "_running_count", 1];
+                    [{
+                        missionNamespace setVariable [autotest_directTx + "_best_signal", -150];
+                        missionNamespace setVariable [autotest_directTx + "_running_count", 0];
+                    }, [], 3] call CBA_fnc_waitAndExecute;
+                };
+                [0, missionNamespace getVariable [autotest_directTx + "_best_signal", -992]]
+            };
+            acrex_relay_acreSignalFunc = acrex_relay_directSignalFunc;      // so it counts as ACRE2's own
+            [_name + ": vehicle, heard at the start", [_fnc_heard, 5, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
+            private _lowest = 1;
+            _start = diag_tickTime;
+            while { diag_tickTime - _start < 20 } do {
+                (_holders select 1) setPosATL [8000, 6000 + 60 * (diag_tickTime - _start), 0];
+                uiSleep 0.1;
+                _lowest = _lowest min ((_args call _fnc_ask) select 0);
+            };
+            [format ["%1: vehicle, %2 direct requests in 20 s, lowest quality %3", _name, autotest_directCalls, _lowest]] call autotest_fnc_log;
+            [_name + ": vehicle, at most four direct requests in 20 s", autotest_directCalls <= 4, autotest_directCalls] call autotest_fnc_check;
+            [_name + ": vehicle, heard over the relay all the time", _lowest > 0, _lowest] call autotest_fnc_check;
+            acrex_relay_acreSignalFunc = _acreFunc;
+            uiSleep 3.5;        // the last fake answer
             (_holders select 1) setPosATL [8000, 6000, 0];
             uiSleep 0.5;
 
@@ -509,5 +544,5 @@
         { player removeItem _x } forEach _radios;
         if (_addedBackpack) then { removeBackpack player };
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    }, 200]
+    }, 240]
 ]

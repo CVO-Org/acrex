@@ -167,12 +167,14 @@ private _signal = _this call {
 
     if (!_directFirst) then {
         // too weak before and a relay has contact: not every time
-        private _retry = ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_RETRY_MAX;
+        private _retry = if (_moved < DIRECT_MOVED && { _lastSignature isEqualTo _signature }) then {
+            ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_RETRY_MAX
+        } else {
+            ((_duration * DIRECT_CHANGED_FACTOR) max DIRECT_CHANGED_MIN) min DIRECT_RETRY_MAX
+        };
         if (
             _lastDbm != SIGNAL_PENDING
             && { _now - _lastTime < _retry }
-            && { _lastSignature isEqualTo _signature }
-            && { _moved < DIRECT_MOVED }
             && { _asked findIf { (_x select 0) isEqualTo _inUse } > -1 }
         ) then {
             _bestDbm = _lastDbm;

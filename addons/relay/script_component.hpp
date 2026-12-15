@@ -49,11 +49,14 @@
 
 // while a relay carries the contact and the direct signal was too weak, the direct signal is asked for less often: behind
 // hills ACRE2 can need seconds for it, and every other signal waits. Every DIRECT_RETRY_FACTOR times as long as the last
-// one took, within these limits (seconds) - or at once when an end has moved this far (metres)
+// one took, within these limits (seconds). Sooner when an end has moved DIRECT_MOVED metres or the frequency, power,
+// antenna or signal model is another one - but never without a pause, or a moving vehicle would fill the queue
 #define DIRECT_RETRY_FACTOR     10
 #define DIRECT_RETRY_MIN        10
 #define DIRECT_RETRY_MAX        30
 #define DIRECT_MOVED            50
+#define DIRECT_CHANGED_FACTOR   3
+#define DIRECT_CHANGED_MIN      2
 
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
