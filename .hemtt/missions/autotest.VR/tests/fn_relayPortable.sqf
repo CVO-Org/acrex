@@ -46,8 +46,8 @@ autotest_relayPortable_fnc_rack = {
             [_deployed + " scope / scopeCurator", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator")], [2, 2]] call autotest_fnc_checkEqual;
             [_deployed + " no inventory", getNumber (_cfg >> "maximumLoad"), 0] call autotest_fnc_checkEqual;
             [_deployed + " case actions",
-                ["acrex_relay_portable_status", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
-                 "acrex_relay_portable_switchOn", "acrex_relay_portable_switchOff", "acrex_relay_portable_pack"]
+                ["acrex_relay_check", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
+                 "acrex_relay_portable_pack"]
                 select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
         } forEach COLOURS;
         ["self action Deploy", isClass (configFile >> "CfgVehicles" >> "CAManBase" >> "ACE_SelfActions" >> "ACE_Equipment" >> "acrex_relay_portable_deploy")] call autotest_fnc_check;
@@ -87,8 +87,10 @@ autotest_relayPortable_fnc_rack = {
         ["rack types", (_rackIds apply { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) }) - ["acre_vrc103", "acre_vrc110", "acre_vrc111"], []] call autotest_fnc_checkEqual;
         ["racks are empty", [_case] call acrex_relay_portable_fnc_getCaseRadio, []] call autotest_fnc_checkEqual;
         ["no radio: relay does not work", [_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
-        private _status = [_case] call acrex_relay_fnc_showStatus;
-        ["status: 4 lines", count _status, 4, _status] call autotest_fnc_checkEqual;
+        ["findings: no radio, no antenna, not working", [0, 1, 2, 3] apply { [_case, _x] call acrex_relay_fnc_getRelayFindings }, [
+            [false, localize "STR_acrex_relay_finding_noRadio"], [false, localize "STR_acrex_relay_finding_radioPowerNone"],
+            [false, localize "STR_acrex_relay_finding_noAntenna"], [false, localize "STR_acrex_relay_finding_notWorking"]
+        ]] call autotest_fnc_checkEqual;
     }, 90],
 
     ["Mount a PRC-152: it goes into the VRC-110 rack only", {
@@ -144,8 +146,7 @@ autotest_relayPortable_fnc_rack = {
         ["relay antenna: ground spike with mast", _antenna, "ACRE_643CM_VHF_TNC"] call autotest_fnc_checkEqual;
         private _expected = (getPosASL _gsa) vectorAdd (vectorUp _gsa vectorMultiply 6.43);
         ["relay antenna 6.43 m above the ground spike", (_antennaPos distance _expected) < 0.01, [_antennaPos, _expected]] call autotest_fnc_check;
-        private _status = [_case] call acrex_relay_fnc_showStatus;
-        ["status: relaying", _status select 3, localize "STR_acrex_relay_status_working"] call autotest_fnc_checkEqual;
+        ["findings: all fine", [0, 1, 2, 3] apply { ([_case, _x] call acrex_relay_fnc_getRelayFindings) select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
         private _state = [_case] call acrex_relay_fnc_getRelayStatus;
         ["getRelayStatus: active, works, antenna, height", ["active", "works", "antenna", "height"] apply { _state get _x }, [true, true, "ACRE_643CM_VHF_TNC", 6.43]] call autotest_fnc_checkEqual;
         ["getRelayStatus: radio and ground spike", [_state get "radio", _state get "groundSpike"],

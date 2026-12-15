@@ -106,10 +106,10 @@ class CfgVehicles {
                 distance = 3; \
                 condition = "true"; \
                 position = "[0, 0, 0.3]"; \
-                class GVAR(status) { \
-                    displayName = ECSTRING(relay,status); \
-                    condition = "true"; \
-                    statement = QUOTE([_target] call EFUNC(relay,showStatus)); \
+                class EGVAR(relay,check) { \
+                    displayName = ECSTRING(relay,check); \
+                    condition = "alive _target"; \
+                    statement = QUOTE([_target] call EFUNC(relay,checkRelay)); \
                 }; \
                 class GVAR(connect) { \
                     displayName = CSTRING(connect); \
@@ -123,16 +123,6 @@ class CfgVehicles {
                     condition = QUOTE(!isNull ([_target] call FUNC(getCaseGroundSpike))); \
                     statement = QUOTE([_target] call FUNC(disconnect)); \
                     icon = "\idi\acre\addons\ace_interact\data\icons\disconnect.paa"; \
-                }; \
-                class GVAR(switchOff) { \
-                    displayName = ECSTRING(relay,switchOff); \
-                    condition = QUOTE([_target] call EFUNC(relay,isRelayActive)); \
-                    statement = QUOTE([ARR_2(_target,false)] call EFUNC(relay,switchRelay)); \
-                }; \
-                class GVAR(switchOn) { \
-                    displayName = ECSTRING(relay,switchOn); \
-                    condition = QUOTE(alive _target && {!([_target] call EFUNC(relay,isRelayActive))}); \
-                    statement = QUOTE([ARR_2(_target,true)] call EFUNC(relay,switchRelay)); \
                 }; \
                 class GVAR(pack) { \
                     displayName = CSTRING(pack); \

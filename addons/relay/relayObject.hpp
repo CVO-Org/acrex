@@ -42,15 +42,10 @@ class ACE_Actions {
         condition = "true";
         position = QUOTE(_target worldToModel ASLToAGL ((getPosASL _target) vectorAdd [ARR_3(0,0,1.2)]));
 
-        class GVAR(switchOff) {
-            displayName = CSTRING(switchOff);
-            condition = QUOTE([_target] call FUNC(isRelayActive));
-            statement = QUOTE([ARR_2(_target,false)] call FUNC(switchRelay));
-        };
-        class GVAR(switchOn) {
-            displayName = CSTRING(switchOn);
-            condition = QUOTE(alive _target && {!([_target] call FUNC(isRelayActive))});
-            statement = QUOTE([ARR_2(_target,true)] call FUNC(switchRelay));
+        class GVAR(check) {
+            displayName = CSTRING(check);
+            condition = "alive _target";
+            statement = QUOTE([_target] call FUNC(checkRelay));
         };
     };
 };
