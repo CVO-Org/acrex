@@ -807,5 +807,71 @@ autotest_relayPortable_fnc_mast = {
         ["case deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
         deleteVehicle _gsa2;
         player setPosASL AGLToASL ORIGIN;
+    }, 120],
+
+    ["Tuned: the case forwards the channel of the radio on its ground spike, not of another one in its racks", {
+        params ["_ctx"];
+        private _radio = _ctx get "radio";
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 240, 0]);
+        player setPosASL _pos;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        // as the 3DEN attributes do
+        private _case = createVehicle ["acrex_relay_portable_deployed_sand", ASLToATL (_pos vectorAdd [2, 0, 0]), [], 0, "CAN_COLLIDE"];
+        _case setVariable ["acrex_relay_portable_radio", "ACRE_PRC148", true];
+        _case setVariable ["acrex_relay_portable_channel", 3, true];
+        _case setVariable ["acrex_relay_portable_connectAtStart", true, true];
+        _case setVariable ["acrex_relay_mode", "tuned", true];
+        private _ready = [{
+            params ["_case", "_gsa"];
+            ([_case] call acrex_relay_portable_fnc_getCaseGroundSpike) isEqualTo _gsa && { count (_case getVariable ["acrex_relay_channelsDone", []]) == 1 }
+        }, 60, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["connected and on its channel within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { { deleteVehicle _x } forEach [_case, _gsa] };
+        uiSleep 1.2;
+
+        private _relay = [_case] call autotest_relayPortable_fnc_relay;
+        private _p148 = ([_case] call acrex_relay_portable_fnc_getCaseRadio) param [0, ""];
+        private _fnc_frequency = { ([_this, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX" };
+        private _fnc_forward = { private _f = [_relay, _this, "", ""] call acrex_relay_fnc_getForwardRadio; if (isNil "_f") then { "none" } else { _f } };
+        ["mode of the case", _relay get "mode", "tuned"] call autotest_fnc_checkEqual;
+        ["PRC-148 on channel 3", [[_p148] call acre_api_fnc_getBaseRadio, [_p148] call acre_api_fnc_getRadioChannel], ["ACRE_PRC148", 3]] call autotest_fnc_checkEqual;
+        private _f3 = _p148 call _fnc_frequency;
+        ["its frequency is forwarded", _f3 call _fnc_forward, toLower _p148] call autotest_fnc_checkEqual;
+        private _f152 = _radio call _fnc_frequency;
+        ["another one isn't", [_f152 != _f3, _f152 call _fnc_forward], [true, "none"]] call autotest_fnc_checkEqual;
+
+        // a second radio, in a rack before the first one's
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        ["second radio in the case", [{ count ([_this] call acrex_relay_fnc_getRelayRadios) == 2 }, 10, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 1.2;
+        ["the connected radio stays the case's first one", ([_case] call acrex_relay_portable_fnc_getCaseRadio) param [0, ""], _p148] call autotest_fnc_checkEqual;
+        ["still connected", [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _gsa] call autotest_fnc_checkEqual;
+        ["its frequency is still forwarded", _f3 call _fnc_forward, toLower _p148] call autotest_fnc_checkEqual;
+        ["the second radio has no antenna, its frequency isn't forwarded", _f152 call _fnc_forward, "none"] call autotest_fnc_checkEqual;
+        private _status = [_case] call acrex_relay_fnc_getRelayStatus;
+        ["status: radio, forwards", [_status get "works", _status get "radio", _status get "forwards"], [true, toLower _p148, [[_f3, _f3]]]] call autotest_fnc_checkEqual;
+
+        // Simple: everything, over the connected radio
+        [_case, [["mode", "simple"]]] call acrex_relay_fnc_updateRelay;
+        _relay = [_case] call autotest_relayPortable_fnc_relay;
+        ["Simple: the second radio's frequency over the connected one", _f152 call _fnc_forward, toLower _p148] call autotest_fnc_checkEqual;
+        [_case, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+        _relay = [_case] call autotest_relayPortable_fnc_relay;
+
+        // a player changes the channel
+        [_p148, 5] call acre_api_fnc_setRadioChannel;
+        uiSleep 0.6;
+        ["channel 5: the new frequency is forwarded, the old one isn't", [(_p148 call _fnc_frequency) call _fnc_forward, _f3 call _fnc_forward], [toLower _p148, "none"]] call autotest_fnc_checkEqual;
+
+        // disconnected: nothing is forwarded, and Check relay doesn't blame the radio
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        uiSleep 1.2;
+        _status = [_case] call acrex_relay_fnc_getRelayStatus;
+        ["without a ground spike: forwards nothing, radio on", [_status get "works", _status get "forwards", _status get "radioOn"], [false, [], true]] call autotest_fnc_checkEqual;
+
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        { deleteVehicle _x } forEach [_case, _gsa];
+        player setPosASL AGLToASL ORIGIN;
     }, 120]
 ]

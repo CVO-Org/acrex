@@ -90,6 +90,7 @@ class CfgFunctions {
             class scenario {};
             class scenarioClient {};
             class scenarioChain {};
+            class scenarioTuned {};
             class chainWatch {};
             class chainLinks {};
             class someoneAt {};

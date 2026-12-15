@@ -275,6 +275,8 @@ if ( _zeusView ) then { "before" call mptest_fnc_scenarioZeus };
 
 // a chain of relays that is there before client 2 joins
 "before" call mptest_fnc_scenarioChain;
+// and a Tuned relay on another channel
+"before" call mptest_fnc_scenarioTuned;
 
 "START client2" call _fnc_runner;
 if !( [{ count ([] call CBA_fnc_players) >= 2 }, 420] call _fnc_waitFor ) exitWith {
@@ -291,10 +293,16 @@ _radio2 = _radio;
 
 if ( _zeusView ) then { "join" call mptest_fnc_scenarioZeus };
 "join" call mptest_fnc_scenarioChain;
+"join" call mptest_fnc_scenarioTuned;
 
 // only the relay chains: tools\mptest-local.ps1 -RelayChain
 if ( "relay chain" in (loadFile "scenario.txt") ) exitWith {
     "main" call mptest_fnc_scenarioChain;
+    "DONE" call _fnc_runner;
+};
+// only Simple and Tuned: tools\mptest-local.ps1 -TunedRelay
+if ( "tuned relay" in (loadFile "scenario.txt") ) exitWith {
+    "main" call mptest_fnc_scenarioTuned;
     "DONE" call _fnc_runner;
 };
 
@@ -323,7 +331,7 @@ private _mediums = [_list1, _list2] apply { [_x, _idMedium] call _fnc_relayOf };
 private _fnc_radios = { _this apply { [_x select 0, _x select 4] } };
 private _radios1 = _list1 call _fnc_radios;
 private _radios2 = _list2 call _fnc_radios;
-["R02", _radios1 isEqualTo _radios2 && { count ([_list2, _idMedium] call _fnc_relayOf param [4, []]) == 1 } && { count ([_list2, _idLarge] call _fnc_relayOf param [4, []]) == 2 },
+["R02", _radios1 isEqualTo _radios2 && { count ([_list2, _idMedium] call _fnc_relayOf param [4, []]) == 1 } && { count ([_list2, _idLarge] call _fnc_relayOf param [4, []]) == count getArray (configOf relay_large >> "acrex_relay_racks") },
     format ["same rack radio IDs on both clients | client 1 %1, client 2 %2", _radios1, _radios2]] call _fnc_check;
 
 // nothing left in ACRE2's queue on either client, so nothing from before counts
@@ -726,6 +734,7 @@ if ( _slowPoints ) then { ["at the end", _tower2] call _fnc_slowRound };
 
 // ---------------------------------------------------------------- R03 over several relays in a row
 "main" call mptest_fnc_scenarioChain;
+"main" call mptest_fnc_scenarioTuned;
 ["acrex_relay_set_maxRelays", _maxRelays, 0, "server"] call CBA_settings_fnc_set;
 
 call _fnc_voiceRound;

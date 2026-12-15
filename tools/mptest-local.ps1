@@ -34,6 +34,8 @@ param(
     [switch] $RacksOnly,
     # Only the relay chains: client 2 joins while a chain stands, then the checks with three relays.
     [switch] $RelayChain,
+    # Only Simple and Tuned relays: mode and channel changed while both clients run, a single relay and a chain.
+    [switch] $TunedRelay,
     # Also the long transmissions at points where ACRE2 calculates slowly (about 1 min more).
     [switch] $SlowPoints,
     # Only this: does the relay come in late after a respawn or with a new radio at those points? Nothing else after it.
@@ -92,7 +94,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' })
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' })
 if (-not $?) { throw 'Packing the mission failed' }
 # own name, so a mission somebody put there is never touched
 $missionPbo = Join-Path $armaDir 'MPMissions\acrex_mptest_local.Altis.pbo'

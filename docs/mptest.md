@@ -63,6 +63,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -ZeusView   # zusätzlich die Sprach-Schilder in der Zeus-Ansicht; Client 2 geht am Ende
 .\tools\mptest-local.ps1 -RespawnCheck # nur das: kommt das Relais nach einem Respawn oder mit neuem Funkgerät verspätet?
 .\tools\mptest-local.ps1 -RelayChain # nur das: die Relaisketten, mit spätem Beitritt von Client 2
+.\tools\mptest-local.ps1 -TunedRelay # nur das: Simple und Tuned, ein Relais und eine Kette
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -77,6 +78,7 @@ Voraussetzungen: Steam läuft, Arma und TeamSpeak sind geschlossen, kein lokales
 | R02 | beide Clients sehen dieselben Rack-Funkgeräte |
 | R03 | zwei Spieler außer Reichweite erreichen sich nur über das Relais; wie viel später als direkt der Anfang einer Übertragung ankommt |
 | R03 "chain" | Relaiskette: mit höchstens einem Relais je Übertragung geht das Signal über das mittlere, mit drei über mehrere, in beide Richtungen mit besserer Qualität. Client 2 kommt dazu, während die Kette schon steht: wie lange seine Karte der Relais braucht, und ob er die Kette nutzt. Mittleres Relais während einer Übertragung aus: auf beiden Clients still; das zählt nur, wenn beide Clients vorher gemessen haben, dass es ohne dieses Relais keinen Weg gibt, sonst steht "condition not met" im Log; ein Relais der Kette wird während einer Übertragung zerstört. Die übrigen Prüfungen bis R06 laufen mit höchstens einem Relais |
+| R03 "tuned" | Simple und Tuned: Client 2 sieht beim Beitreten Modus, Kanäle und Frequenzen eines vorher umgestellten Relais. Simple leitet weiter, egal worauf das Funkgerät steht; Tuned ist auf einem anderen Kanal auf beiden Clients still und auf dem Kanal der Spieler in beide Richtungen zu hören. Während einer Übertragung stellt der Sprecher das Relais-Funkgerät um, weg und zurück. Dasselbe mit dem mittleren Relais einer Kette; das zählt nur, wenn es ohne dieses Relais keinen Weg gibt, sonst steht "condition not met" im Log |
 | R04 | Rack-Funkgerät aus: Relais für beide aus; wieder an |
 | R05 | Turm während einer Übertragung zerstört: für beide aus |
 | R06 | dasselbe mit einem Turm, den ein Client erzeugt; danach gelöscht |

@@ -266,8 +266,8 @@
             <German>Benutze sein Funkgerät: ACE-Interaktion mit dem Terminal.</German>
         </Key>
         <Key ID="STR_mptest_R02_3">
-            <English>Go to the terminal of the Large tower. It has two radios.</English>
-            <German>Geh zum Terminal des Large-Turms. Es hat zwei Funkgeräte.</German>
+            <English>Go to the terminal of the Large tower. It has three radios.</English>
+            <German>Geh zum Terminal des Large-Turms. Es hat drei Funkgeräte.</German>
         </Key>
         <Key ID="STR_mptest_R02_4">
             <English>The second player uses the same radios.</English>

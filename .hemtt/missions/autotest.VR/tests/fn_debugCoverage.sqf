@@ -276,5 +276,46 @@
         acrex_debug_layer = _layer;
         [] call acrex_debug_fnc_coverageClear;
         [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
-    }, 90]
+    }, 90],
+
+    ["A Tuned relay counts only on the frequency its radio is set to", {
+        [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+        acrex_debug_cellSize = 100;
+        acrex_debug_radius = 300;
+        private _tx = AGLToASL [worldSize / 2, worldSize / 2, 0];
+        private _object = [(_tx getPos [800, 90]) select [0, 2], "acrex_relay_medium"] call acrex_debug_fnc_coverageAddRelay;
+        private _ready = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 1 }, 60, _object] call autotest_fnc_waitFor;
+        ["relay with its radio on its channel within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { deleteVehicle _object };
+        uiSleep 1.2;
+        private _index = (call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _object };
+        private _radio = ([(call acrex_relay_fnc_getRelays) select _index] call acrex_relay_fnc_getRelayRadios) param [0, ""];
+        [_object, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+
+        {
+            _x params ["_channel", "_counts"];
+            [_radio, _channel] call acre_api_fnc_setRadioChannel;
+            uiSleep 0.6;
+            [_tx] call acrex_debug_fnc_coverageMeasure;
+            [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+            hintSilent "";
+            (acrex_debug_relayData param [_index, []]) params ["", "", "", ["_usable", false], ["_used", "?"]];
+            [format ["channel %1: the relay counts", _channel], [_usable, _used], [_counts, ["", _radio] select _counts]] call autotest_fnc_checkEqual;
+            if (!_counts) then {
+                [format ["channel %1: no square over it", _channel], acrex_debug_results select { (_x select 4) == _index }, []] call autotest_fnc_checkEqual;
+            };
+        } forEach [[1, true], [5, false]];
+
+        private _run = missionNamespace getVariable ["acrex_debug_pathRun", 0];
+        acrex_debug_txPos = _tx;
+        acrex_debug_rxPos = _tx vectorAdd [1500, 0, 0];
+        [] call acrex_debug_fnc_coveragePaths;
+        private _done = [{ acrex_debug_pathRun > _this && { acrex_debug_paths isNotEqualTo [] } }, 30, _run] call autotest_fnc_waitFor;
+        ["connections: only the direct one", [_done, acrex_debug_paths apply { _x select 4 }], [true, [0]]] call autotest_fnc_checkEqual;
+
+        [] call acrex_debug_fnc_coverageClear;
+        deleteVehicle _object;
+        acrex_debug_rxPos = nil;
+        hintSilent "";
+    }, 180]
 ]

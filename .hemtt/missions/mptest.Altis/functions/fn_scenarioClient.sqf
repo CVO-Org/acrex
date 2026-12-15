@@ -10,7 +10,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "relays", "chainMap", "chainLinks", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "bubble" <STRING>
+* 1: Action: "ready", "relays", "chainMap", "chainLinks", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "channel", "relayStatus", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "bubble" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -284,6 +284,24 @@ private _result = switch ( _action ) do {
         _arguments params ["_radio", "_state"];
         [_radio, "setOnOffState", _state] call acre_sys_data_fnc_dataEvent;
         [true]
+    };
+
+    // a radio's channel, set first when one is given: [radio ID, channel] -> [channel]
+    case "channel": {
+        _arguments params ["_radio", ["_channel", -1]];
+        if ( _channel > 0 ) then { [_radio, _channel] call acre_api_fnc_setRadioChannel };
+        [[_radio] call acre_api_fnc_getRadioChannel]
+    };
+
+    // what this client knows about a relay object: [mode, forwarded ranges, works, [[rack radio, channel, frequency], ...]]
+    case "relayStatus": {
+        _arguments params ["_object"];
+        // the radios of a relay are cached for a second
+        uiSleep 1.2;
+        private _status = [_object] call acrex_relay_fnc_getRelayStatus;
+        [_status getOrDefault ["mode", ""], _status getOrDefault ["forwards", []], _status getOrDefault ["works", false], (_status getOrDefault ["radios", []]) apply {
+            [_x, [_x] call acre_api_fnc_getRadioChannel, ([_x, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable ["frequencyTX", -1]]
+        }]
     };
 
     // ACRE2's voice volume: 0.1 whisper, 0.7 normal, 1.3 shout. The addon publishes it once a second
