@@ -28,17 +28,6 @@ For mission makers and Zeus:
 
 The relay works from the start of the mission. Its radios are on a terminal at the foot of the tower. A destroyed tower stops relaying.
 
-### Relay case
-
-A relay that players carry and set up themselves. You need a **Relay Case**, a **PRC-117F, PRC-152 or PRC-148**, and an ACRE2 **ground spike antenna**, with or without its mast. The case needs a larger backpack.
-
-1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**.
-2. Set up the ground spike within 10 m of the case.
-3. Mount the radio in the case and switch it on.
-4. Interact with the case: **Connect to ground spike**.
-
-To take it with you again, take the radio out and choose **Pack up relay case**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
-
 ## Known limits
 
 - Multiplayer and dedicated servers are not tested yet.
@@ -49,7 +38,7 @@ To take it with you again, take the radio out and choose **Pack up relay case**.
 
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
 ## Building from source
 

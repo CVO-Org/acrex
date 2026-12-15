@@ -14,7 +14,6 @@ It gets every pre-release before it reaches the stable version, so things may br
 # What to test
 - **Babel feedback**, in missions that use ACRE2's Babel languages: an icon above people who speak a language other than yours, and the language of foreign radio transmissions.
 - **Relay towers**: in 3DEN or Zeus, place a tower from **ACRE Extended > Radio Relays** on high ground. Two radios that can't reach each other can now talk if both reach the tower.
-- **Relay case**: deploy it with ACE self-interaction (**Equipment**), mount a PRC-117F, PRC-152 or PRC-148 and connect it to an ACRE2 ground spike antenna within 10 m.
 - **Coverage map**, a debug tool that only the DEV version has: a 3DEN module that shows on the map how far a radio reaches, with and without relays. Don't save it in missions meant for the stable version.
 
 # Known limits
@@ -25,7 +24,7 @@ It gets every pre-release before it reaches the stable version, so things may br
 # Requirements
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case and to use the radios of a relay tower
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower
 
 # Report bugs and feedback
 - [GitHub issues](https://github.com/CVO-Org/acrex/issues)

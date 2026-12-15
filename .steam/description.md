@@ -13,7 +13,6 @@ For missions that use ACRE2's Babel languages:
 # Radio relays
 Two radios that can't reach each other can talk if both reach a relay. Players use their radios as usual.
 - **Relay towers** for mission makers and Zeus: place a medium or large tower from **ACRE Extended > Radio Relays** on high ground. It works from the start of the mission.
-- **Relay case** for players: deploy it with ACE self-interaction (**Equipment**), mount a PRC-117F, PRC-152 or PRC-148 and connect it to an ACRE2 ground spike antenna within 10 m.
 
 # Known limits
 - Multiplayer and dedicated servers are not tested yet.
@@ -23,7 +22,7 @@ Two radios that can't reach each other can talk if both reach a relay. Players u
 # Requirements
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case and to use the radios of a relay tower
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower
 
 # Links
 - [GitHub](https://github.com/CVO-Org/acrex) and its [releases](https://github.com/CVO-Org/acrex/releases)
