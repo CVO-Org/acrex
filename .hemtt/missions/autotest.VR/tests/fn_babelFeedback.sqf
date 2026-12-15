@@ -146,5 +146,157 @@
         acrex_babel_feedback_set_scaleWithVolume = _scale;
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
         { deleteVehicle _x } forEach _units;
-    }]
+    }],
+
+    ["Own language reminder: ACRE's language box highlighted only while speaking another language", {
+        private _reminder = acrex_babel_feedback_set_reminder;
+        private _persist  = acre_sys_list_LanguageHintPersist;
+        private _inBuffer = { (acre_sys_list_hintBuffer findIf { _x isNotEqualTo [] && { (_x select 0) == "acre_cycleLanguage" } }) != -1 };
+        private _speak = {
+            params ["_on"];
+            if (_on) then {
+                ["acre_startedSpeaking", [player, false, "", 0]] call CBA_fnc_localEvent;
+            } else {
+                ["acre_stoppedSpeaking", [player, false]] call CBA_fnc_localEvent;
+            };
+            call acrex_babel_feedback_fnc_updateReminder
+        };
+
+        // spoken: en (first) + ru
+        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+        acrex_babel_feedback_set_reminder = true;
+        acre_sys_list_LanguageHintPersist = true;
+
+        ["first language, speaking: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
+        ["speaking flag set by ACRE's event", acrex_babel_feedback_selfSpeaking] call autotest_fnc_check;
+
+        ["ru"] call acre_api_fnc_babelSetSpeakingLanguage;
+        ["other language, speaking: highlighted", call acrex_babel_feedback_fnc_updateReminder, true] call autotest_fnc_checkEqual;
+        ["ACRE's language box shown", call _inBuffer] call autotest_fnc_check;
+
+        ["stopped: not highlighted", [false] call _speak, false] call autotest_fnc_checkEqual;
+        ["speaking flag cleared", acrex_babel_feedback_selfSpeaking, false] call autotest_fnc_checkEqual;
+        ["ACRE keeps its box (persistent hint on)", call _inBuffer] call autotest_fnc_check;
+
+        acre_sys_list_LanguageHintPersist = false;
+        [true] call _speak;
+        [false] call _speak;
+        ["box hidden after speaking (persistent hint off)", call _inBuffer, false] call autotest_fnc_checkEqual;
+
+        acrex_babel_feedback_set_reminder = false;
+        ["setting off: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
+        [false] call _speak;
+
+        // only one language spoken: nothing to remind of
+        acrex_babel_feedback_set_reminder = true;
+        ["ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["single language: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
+        [false] call _speak;
+
+        // restore
+        acrex_babel_feedback_set_reminder = _reminder;
+        acre_sys_list_LanguageHintPersist = _persist;
+        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+        call acrex_babel_feedback_fnc_updateReminder;
+        ["acre_cycleLanguage"] call acre_sys_list_fnc_hideHint;
+    }],
+
+    ["Radio HUD: line per receiving own radio for a transmission in another language", {
+        private _radioHud = acrex_babel_feedback_set_radioHud;
+        private _radioHudName = acrex_babel_feedback_set_radioHudName;
+        acrex_babel_feedback_set_radioHudName = true; // off by default, on here to check it
+        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+        acrex_babel_feedback_set_radioHud = true;
+
+        // a radio for the player - ACRE gives it an id a moment later
+        private _hadRadios = [] call acre_api_fnc_getCurrentRadioList;
+        player addItem "ACRE_PRC343";
+        private _gotRadio = [{ ([] call acre_api_fnc_getCurrentRadioList) isNotEqualTo [] }, 20] call autotest_fnc_waitFor;
+        ["player has an ACRE radio", _gotRadio] call autotest_fnc_check;
+        private _ownRadio = ([] call acre_api_fnc_getCurrentRadioList) param [0, ""];
+
+        private _group = createGroup [civilian, true];
+        private _speaker = _group createUnit ["C_man_1", player getRelPos [400, 180], [], 0, "CAN_COLLIDE"];
+        private _zeus    = _group createUnit ["C_man_1", player getRelPos [400, 160], [], 0, "CAN_COLLIDE"];
+        _speaker setVariable ["acre_sys_core_languageId", ["ru"] call acre_api_fnc_babelGetLanguageId];
+        _zeus    setVariable ["acre_sys_core_languageId", ["ru"] call acre_api_fnc_babelGetLanguageId];
+
+        // the speaker transmits on the player's own radio id: same channel, so it receives
+        ["acre_remoteStartedSpeaking", [_speaker, 1, _ownRadio]] call CBA_fnc_localEvent;
+        ["acre_remoteStartedSpeaking", [_zeus, 6, ""]] call CBA_fnc_localEvent;
+
+        private _entry = acrex_babel_feedback_radioTransmissions param [acrex_babel_feedback_radioTransmissions findIf { (_x select 0) isEqualTo _speaker }, []];
+        ["transmission listed", _entry isNotEqualTo []] call autotest_fnc_check;
+        ["zeus not listed", (acrex_babel_feedback_radioTransmissions findIf { (_x select 0) isEqualTo _zeus }) == -1] call autotest_fnc_check;
+        ["own radio receives it", _ownRadio in (_entry param [2, []]), [_ownRadio, _entry]] call autotest_fnc_check;
+
+        ["one line (ru, I speak en)", call acrex_babel_feedback_fnc_updateRadioHud, 1] call autotest_fnc_checkEqual;
+        private _line = acrex_babel_feedback_radioHudState param [0, []];
+        ["bubble shows the abbreviation", _line param [1, ""], "RU"] call autotest_fnc_checkEqual;
+        ["line names the own radio", _line param [6, ""], [_ownRadio] call acre_api_fnc_getDisplayName] call autotest_fnc_checkEqual;
+        private _pttIndex = ([] call acre_api_fnc_getMultiPushToTalkAssignment) find _ownRadio;
+        ["line names the PTT key", _line param [5, ""], ["", format ["PTT %1", _pttIndex + 1]] select (_pttIndex >= 0 && _pttIndex < 3)] call autotest_fnc_checkEqual;
+        ["line has a radio picture", (_line param [0, ""]) isNotEqualTo "", _line] call autotest_fnc_check;
+        private _ch = [_ownRadio] call acre_api_fnc_getRadioChannel;
+        ["PRC-343 channel as on the radio: block and channel", _line param [4, ""], format ["B%1 - CH%2", floor ((_ch - 1) / 16) + 1, (_ch - 1) % 16 + 1]] call autotest_fnc_checkEqual;
+
+        // every element can be switched off
+        acrex_babel_feedback_set_radioHudName = false;
+        acrex_babel_feedback_set_radioHudLanguage = false;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        private _reduced = acrex_babel_feedback_radioHudState param [0, []];
+        ["name switched off", _reduced param [6, "x"], ""] call autotest_fnc_checkEqual;
+        ["bubble switched off", _reduced param [1, "x"], ""] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_set_radioHudName = true;
+        acrex_babel_feedback_set_radioHudLanguage = true;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+
+        // look settings redraw: thick outline shows the dark copies, backdrop the strips
+        private _lineCtrls = (uiNamespace getVariable ["acrex_babel_feedback_radioHudCtrls", []]) param [0, []];
+        private _style = acrex_babel_feedback_set_radioHudTextStyle;
+        private _backdrop = acrex_babel_feedback_set_radioHudBackdrop;
+        acrex_babel_feedback_set_radioHudTextStyle = 3;
+        acrex_babel_feedback_set_radioHudBackdrop = true;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["thick outline shown", ctrlShown ((_lineCtrls param [4, [controlNull]]) select 0)] call autotest_fnc_check;
+        ["backdrop shown", ctrlShown ((_lineCtrls param [5, [controlNull]]) select 0)] call autotest_fnc_check;
+        acrex_babel_feedback_set_radioHudTextStyle = 1;
+        acrex_babel_feedback_set_radioHudBackdrop = false;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["outline hidden with shadow style", ctrlShown ((_lineCtrls param [4, [controlNull]]) select 0), false] call autotest_fnc_checkEqual;
+        ["backdrop hidden when off", ctrlShown ((_lineCtrls param [5, [controlNull]]) select 0), false] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_set_radioHudTextStyle = _style;
+        acrex_babel_feedback_set_radioHudBackdrop = _backdrop;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+
+        private _ctrls = uiNamespace getVariable ["acrex_babel_feedback_radioHudCtrls", []];
+        ["line shown on the mission display", ctrlShown ((_ctrls param [0, [controlNull]]) select 0)] call autotest_fnc_check;
+
+        ["ru"] call acre_api_fnc_babelSetSpeakingLanguage;
+        ["no line in my own language", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+
+        _speaker setVariable ["acre_sys_core_languageId", ["pashtu"] call acre_api_fnc_babelGetLanguageId];
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["unknown language shown as ?", (acrex_babel_feedback_radioHudState param [0, []]) param [1, ""], "?"] call autotest_fnc_checkEqual;
+
+        acrex_babel_feedback_set_radioHud = false;
+        ["setting off: no line", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_set_radioHud = true;
+
+        ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
+        private _gone = [{ call acrex_babel_feedback_fnc_updateRadioHud; acrex_babel_feedback_radioTransmissions isEqualTo [] }, acrex_babel_feedback_set_lingerTime + 5] call autotest_fnc_waitFor;
+        ["dropped after the linger time", _gone] call autotest_fnc_check;
+        ["line hidden", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+
+        // restore
+        acrex_babel_feedback_set_radioHud = _radioHud;
+        acrex_babel_feedback_set_radioHudName = _radioHudName;
+        if (_hadRadios isEqualTo []) then { player removeItem "ACRE_PRC343"; { player removeItem _x } forEach ([] call acre_api_fnc_getCurrentRadioList) };
+        ["acre_remoteStoppedSpeaking", [_zeus]] call CBA_fnc_localEvent;
+        { deleteVehicle _x } forEach [_speaker, _zeus];
+    }, 60]
 ]

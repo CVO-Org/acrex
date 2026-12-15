@@ -46,8 +46,8 @@ private _fadeSize  = SET(fadeMode) in [FADE_MODE_SIZE,  FADE_MODE_BOTH];
 
 // [bubble, text] colors - index 0: unknown language, 1: known language
 private _colors = [
-    [SET(colorUnknown), SET(colorUnknownText)],
-    [SET(colorKnown),   SET(colorKnownText)]
+    [SET(colorContrast), SET(colorBase)],
+    [SET(colorBase),     SET(colorContrast)]
 ];
 
 private _icons = [];
