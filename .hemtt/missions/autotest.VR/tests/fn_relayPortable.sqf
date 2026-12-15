@@ -87,7 +87,7 @@ autotest_relayPortable_fnc_rack = {
         ["rack types", (_rackIds apply { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) }) - ["acre_vrc103", "acre_vrc110", "acre_vrc111"], []] call autotest_fnc_checkEqual;
         ["racks are empty", [_case] call acrex_relay_portable_fnc_getCaseRadio, []] call autotest_fnc_checkEqual;
         ["no radio: relay does not work", [_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
-        private _status = [_case] call acrex_relay_portable_fnc_showStatus;
+        private _status = [_case] call acrex_relay_fnc_showStatus;
         ["status: 4 lines", count _status, 4, _status] call autotest_fnc_checkEqual;
     }, 90],
 
@@ -144,8 +144,13 @@ autotest_relayPortable_fnc_rack = {
         ["relay antenna: ground spike with mast", _antenna, "ACRE_643CM_VHF_TNC"] call autotest_fnc_checkEqual;
         private _expected = (getPosASL _gsa) vectorAdd (vectorUp _gsa vectorMultiply 6.43);
         ["relay antenna 6.43 m above the ground spike", (_antennaPos distance _expected) < 0.01, [_antennaPos, _expected]] call autotest_fnc_check;
-        private _status = [_case] call acrex_relay_portable_fnc_showStatus;
-        ["status: relaying", _status select 3, localize "STR_acrex_relay_portable_status_working"] call autotest_fnc_checkEqual;
+        private _status = [_case] call acrex_relay_fnc_showStatus;
+        ["status: relaying", _status select 3, localize "STR_acrex_relay_status_working"] call autotest_fnc_checkEqual;
+        private _state = [_case] call acrex_relay_fnc_getRelayStatus;
+        ["getRelayStatus: active, works, antenna, height", ["active", "works", "antenna", "height"] apply { _state get _x }, [true, true, "ACRE_643CM_VHF_TNC", 6.43]] call autotest_fnc_checkEqual;
+        ["getRelayStatus: radio and ground spike", [_state get "radio", _state get "groundSpike"],
+            [([_case] call acrex_relay_portable_fnc_getCaseRadio) select 0, [_case] call acrex_relay_portable_fnc_getCaseGroundSpike]] call autotest_fnc_checkEqual;
+        ["getRelayStatus: empty for an object that is no relay", count ([player] call acrex_relay_fnc_getRelayStatus), 0] call autotest_fnc_checkEqual;
     }, 30],
 
     ["Connection ends: disconnect, ground spike too far", {

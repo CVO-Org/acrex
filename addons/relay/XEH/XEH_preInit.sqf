@@ -2,7 +2,6 @@
 
 
 #include "initSettings.inc.sqf"
-#include "initKeybinds.inc.sqf"
 
 // leg id -> [signal in dBm, time of the last request, waiting for the extension, time of the answer, [frequency, power] of the answer]
 GVAR(legs) = createHashMap;
@@ -17,6 +16,8 @@ GVAR(antennaCache) = createHashMap;
 GVAR(radioCache) = createHashMap;
 
 // "<tx radio>><rx radio>" -> id of the relay that gave the best signal, "" for the direct path
+// only filled while acrex_relay_trackRelayUse is true (tests, debugging): the signal function runs all the time
+GVAR(trackRelayUse) = false;
 GVAR(lastRelayUse) = createHashMap;
 
 // relays are kept by the server; clients send their changes as server events

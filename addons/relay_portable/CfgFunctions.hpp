@@ -25,7 +25,6 @@ class CfgFunctions {
             class packServer {};
             class removeAcreCheck {};
             class removeCable {};
-            class showStatus {};
 
         };
     };

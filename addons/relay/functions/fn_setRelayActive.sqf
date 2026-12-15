@@ -26,11 +26,15 @@ if !(isServer) exitWith {
     true
 };
 
-private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select { !isNull (_x get "object") };
+private _relays = missionNamespace getVariable [QGVAR(relays), []];
 private _index = _relays findIf { (_x get "object") isEqualTo _object };
 if (_index == -1) exitWith { false };
 
-(_relays select _index) set ["active", _active];
+private _relay = _relays select _index;
+if ((_relay get "active") isEqualTo _active) exitWith { true };
+
+_relay set ["active", _active];
 missionNamespace setVariable [ QGVAR(relays), _relays, true ];
+[ QGVAR(activeChanged), [_object, _active, _relay get "id"] ] call CBA_fnc_globalEvent;
 
 true

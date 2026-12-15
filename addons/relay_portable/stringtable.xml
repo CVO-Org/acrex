@@ -30,10 +30,6 @@
                 <English>Packing up the relay case...</English>
                 <German>Relais-Koffer wird eingepackt...</German>
             </Key>
-            <Key ID="STR_acrex_relay_portable_status">
-                <English>Relay status</English>
-                <German>Relais-Status</German>
-            </Key>
         </Container>
         <Container name="Attributes">
             <Key ID="STR_acrex_relay_portable_attr_connectAtStart">
@@ -123,38 +119,6 @@
             <Key ID="STR_acrex_relay_portable_removeRadioFirst">
                 <English>Take the radio out of the rack first</English>
                 <German>Zuerst das Funkgerät aus dem Rack nehmen</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_antenna">
-                <English>Antenna: %1 (%2 m)</English>
-                <German>Antenne: %1 (%2 m)</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_noAntenna">
-                <English>Antenna: no ground spike connected</English>
-                <German>Antenne: kein Ground Spike verbunden</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_noRadio">
-                <English>Radio: none mounted</English>
-                <German>Funkgerät: keines eingebaut</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_notWorking">
-                <English>Not relaying</English>
-                <German>Relais arbeitet nicht</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_off">
-                <English>Relay: off</English>
-                <German>Relais: aus</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_on">
-                <English>Relay: on</English>
-                <German>Relais: an</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_radio">
-                <English>Radio: %1</English>
-                <German>Funkgerät: %1</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_status_working">
-                <English>Relaying</English>
-                <German>Relais arbeitet</German>
             </Key>
         </Container>
     </Package>

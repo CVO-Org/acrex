@@ -6,6 +6,10 @@
                 <English>Radio Relay</English>
                 <German>Funk-Relais</German>
             </Key>
+            <Key ID="STR_acrex_relay_status">
+                <English>Relay status</English>
+                <German>Relais-Status</German>
+            </Key>
             <Key ID="STR_acrex_relay_switchOff">
                 <English>Switch relay off</English>
                 <German>Relais ausschalten</German>
@@ -37,8 +41,12 @@
                 <German>Funk-Preset</German>
             </Key>
             <Key ID="STR_acrex_relay_attr_preset_desc">
-                <English>ACRE2 preset for the relay's radios, e.g. "default2". Empty: ACRE2 picks the preset of the player who sets up the radios.</English>
-                <German>ACRE2-Preset für die Funkgeräte des Relais, z. B. "default2". Leer: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+                <English>ACRE2 preset for the relay's radios. Not set: ACRE2 picks the preset of the player who sets up the radios.</English>
+                <German>ACRE2-Preset für die Funkgeräte des Relais. Nicht gesetzt: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_preset_none">
+                <English>(not set)</English>
+                <German>(nicht gesetzt)</German>
             </Key>
         </Container>
         <Container name="CBA_Settings">
@@ -53,7 +61,7 @@
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_acrex_relay_set_cat_main">
-                <English>ACRE Extended - Relay</English>
+                <English>ACRE Extended - Relays</English>
                 <German>ACRE Extended - Relais</German>
             </Key>
         </Container>
@@ -81,6 +89,40 @@
             <Key ID="STR_acrex_relay_subcategory">
                 <English>Radio Relays</English>
                 <German>Funk-Relais</German>
+            </Key>
+        </Container>
+        <Container name="Status">
+            <Key ID="STR_acrex_relay_status_antenna">
+                <English>Antenna: %1 (%2 m)</English>
+                <German>Antenne: %1 (%2 m)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_noAntenna">
+                <English>Antenna: no ground spike connected</English>
+                <German>Antenne: kein Ground Spike verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_noRadio">
+                <English>Radio: none mounted</English>
+                <German>Funkgerät: keines eingebaut</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_notWorking">
+                <English>Not relaying</English>
+                <German>Relais arbeitet nicht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_off">
+                <English>Relay: off</English>
+                <German>Relais: aus</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_on">
+                <English>Relay: on</English>
+                <German>Relais: an</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_radio">
+                <English>Radio: %1</English>
+                <German>Funkgerät: %1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_status_working">
+                <English>Relaying</English>
+                <German>Relais arbeitet</German>
             </Key>
         </Container>
     </Package>

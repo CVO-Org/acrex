@@ -132,6 +132,7 @@
         private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
         private _fnc_measure = {
             params ["_on"];
+            acrex_relay_trackRelayUse = true;
             [_medium, _on] call acrex_relay_fnc_setRelayActive;
             missionNamespace setVariable [_tx + "_running_count", 0];
             missionNamespace setVariable [_tx + "_best_signal", -992];
@@ -261,5 +262,87 @@
 
         deleteVehicle _tower;
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    }, 120]
+    }, 120],
+
+    ["Events, terminal actions, moved relay, removeRelay, settings check", {
+        params ["_ctx"];
+        autotest_relayEvents = [];
+        private _handlers = ["added", "activeChanged", "removed", "destroyed"] apply {
+            private _event = "acrex_relay_" + _x;
+            [_event, [_event, compile format ["autotest_relayEvents pushBack ['%1', +_this]", _x]] call CBA_fnc_addEventHandler]
+        };
+        private _fnc_waitEvent = {
+            [{ autotest_relayEvents findIf { _x isEqualTo _this } > -1 }, 5, _this] call autotest_fnc_waitFor
+        };
+        private _fnc_relay = { params ["_t"]; (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _t } param [0, createHashMap] };
+
+        private _tower = createVehicle ["acrex_relay_medium", [4250, 5000, 0], [], 0, "CAN_COLLIDE"];
+        private _ready = [{ !isNull (_this getVariable ["acrex_relay_rackObject", objNull]) }, 5, _tower] call autotest_fnc_waitFor;
+        ["terminal within 5 s", _ready] call autotest_fnc_check;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+        private _id = ([_tower] call _fnc_relay) get "id";
+        ["event added", ["added", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        ["terminal class", typeOf _terminal, "acrex_relay_terminal"] call autotest_fnc_checkEqual;
+        ["terminal belongs to the relay", ([_tower] call _fnc_relay) get "ownRackObject", _terminal] call autotest_fnc_checkEqual;
+
+        // ACE actions on the terminal, as ACE evaluates them
+        private _compiled = [{ (str (ace_interact_menu_ActNamespace getOrDefault ["acrex_relay_terminal", []])) find "acrex_relay_switchOff" > -1 }, 5] call autotest_fnc_waitFor;
+        ["ACE class actions of the terminal compiled", _compiled] call autotest_fnc_check;
+        private _cfg = configOf _terminal >> "ACE_Actions" >> "ACE_MainActions";
+        private _target = _terminal;
+        ["terminal: switch off offered", call compile getText (_cfg >> "acrex_relay_switchOff" >> "condition")] call autotest_fnc_check;
+        call compile getText (_cfg >> "acrex_relay_switchOff" >> "statement");
+        ["terminal: relay switched off", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
+        ["event activeChanged (off)", ["activeChanged", [_tower, false, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        ["terminal: switch on offered", call compile getText (_cfg >> "acrex_relay_switchOn" >> "condition")] call autotest_fnc_check;
+        call compile getText (_cfg >> "acrex_relay_switchOn" >> "statement");
+        ["terminal: relay switched on", [_tower] call acrex_relay_fnc_isRelayActive] call autotest_fnc_check;
+        private _before = count autotest_relayEvents;
+        [_tower, true] call acrex_relay_fnc_setRelayActive;
+        uiSleep 0.5;
+        ["already on: no event", count autotest_relayEvents, _before] call autotest_fnc_checkEqual;
+        [_tower, [["active", false]]] call acrex_relay_fnc_updateRelay;
+        ["updateRelay switches too", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
+        [_tower, true] call acrex_relay_fnc_setRelayActive;
+
+        // moved and turned, as Zeus does; lifted 5 m, so the attached terminal hangs in the air at first
+        _tower setDir 90;
+        _tower setPosASL ((getPosASL _tower) vectorAdd [200, 0, 5]);
+        private _grounded = [{
+            params ["_tower", "_terminal"];
+            attachedTo _terminal isEqualTo _tower
+            && { abs (((getPosASL _terminal) select 2) - getTerrainHeightASL getPosASL _terminal) < 0.1 }
+            && { _terminal distance2D _tower < 6 }
+        }, 5, [_tower, _terminal]] call autotest_fnc_waitFor;
+        ["moved relay: terminal back on the ground at its foot", _grounded, [getPosASL _terminal, getPosASL _tower]] call autotest_fnc_check;
+
+        // settings check: wrong ones are left out, the rest counts
+        ["checkSettings keeps the valid ones",
+            [[["height", 15], ["hight", 3], ["power", "much"], ["antenna", "NoSuchAntenna"], ["active", false]]] call acrex_relay_fnc_checkSettings,
+            createHashMapFromArray [["height", 15], ["active", false]]] call autotest_fnc_checkEqual;
+        private _given = createHashMapFromArray [["height", 15], ["id", 99]];
+        [_tower, _given] call acrex_relay_fnc_addRelay;
+        ["id can't be changed, height can", [([_tower] call _fnc_relay) get "id", ([_tower] call _fnc_relay) get "height"], [_id, 15]] call autotest_fnc_checkEqual;
+        ["the caller's hashmap stays as it was", count _given, 2] call autotest_fnc_checkEqual;
+
+        // no longer a relay: the terminal goes, the tower stays
+        ["removeRelay accepted", [_tower] call acrex_relay_fnc_removeRelay] call autotest_fnc_check;
+        ["terminal deleted", [{ isNull _this }, 5, _terminal] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["tower still there", alive _tower] call autotest_fnc_check;
+        ["event removed", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+
+        // destroyed, then deleted
+        [_tower] call acrex_relay_fnc_addRelay;
+        private _id2 = ([_tower] call _fnc_relay) get "id";
+        _tower setDamage 1;
+        ["event destroyed", ["destroyed", [_tower, _id2]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        uiSleep 2;
+        ["destroyed only once", { (_x select 0) isEqualTo "destroyed" } count autotest_relayEvents, 1] call autotest_fnc_checkEqual;
+        deleteVehicle _tower;
+        ["deleted: event removed", ["removed", [objNull, _id2]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        ["relay list empty", acrex_relay_relays, []] call autotest_fnc_checkEqual;
+
+        { _x call CBA_fnc_removeEventHandler } forEach _handlers;
+        autotest_relayEvents = nil;
+    }, 90]
 ]

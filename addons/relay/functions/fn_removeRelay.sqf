@@ -3,7 +3,8 @@
 /*
 * Author: Zorn
 * Removes the relay from an object. Runs on the server; called elsewhere, it is sent to the server.
-* Relays whose object was deleted are dropped at the same time.
+* The rack object the relay created (acrex_relay_fnc_createRackObject) is deleted with its racks and radios.
+* Relays whose object was deleted are dropped by acrex_relay_fnc_checkRelays.
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -24,10 +25,14 @@ if !(isServer) exitWith {
     true
 };
 
-private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select {
-    private _relayObject = _x get "object";
-    !isNull _relayObject && { _relayObject isNotEqualTo _object }
-};
+private _relays = missionNamespace getVariable [QGVAR(relays), []];
+private _index = _relays findIf { (_x get "object") isEqualTo _object };
+if (isNull _object || { _index == -1 }) exitWith { false };
+
+private _relay = _relays deleteAt _index;
 missionNamespace setVariable [ QGVAR(relays), _relays, true ];
+
+deleteVehicle (_relay get "ownRackObject");
+[ QGVAR(removed), [_object, _relay get "id"] ] call CBA_fnc_globalEvent;
 
 true

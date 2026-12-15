@@ -52,7 +52,7 @@ class CfgVehicles {
                 control = "Combo"; \
                 typeName = "STRING"; \
                 defaultValue = "''"; \
-                expression = QUOTE(_this setVariable [ARR_3(QQGVAR(radio),_value,true)]); \
+                expression = QUOTE(_this setVariable [ARR_2(QQGVAR(radio),_value)]); \
                 class Values { \
                     class none   { name = CSTRING(attr_radio_none); value = ""; }; \
                     class prc117 { name = "AN/PRC-117F"; value = "ACRE_PRC117F"; }; \
@@ -67,7 +67,7 @@ class CfgVehicles {
                 control = "Checkbox"; \
                 typeName = "BOOL"; \
                 defaultValue = "false"; \
-                expression = QUOTE(_this setVariable [ARR_3(QQGVAR(connectAtStart),_value,true)]); \
+                expression = QUOTE(_this setVariable [ARR_2(QQGVAR(connectAtStart),_value)]); \
             }; \
             class EGVAR(relay,active) { \
                 displayName = ECSTRING(relay,attr_active); \
@@ -76,16 +76,23 @@ class CfgVehicles {
                 control = "Checkbox"; \
                 typeName = "BOOL"; \
                 defaultValue = "true"; \
-                expression = QUOTE(_this setVariable [ARR_3(QQEGVAR(relay,active),_value,true)]); \
+                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,active),_value)]); \
             }; \
             class EGVAR(relay,preset) { \
                 displayName = ECSTRING(relay,attr_preset); \
                 tooltip = ECSTRING(relay,attr_preset_desc); \
                 property = QEGVAR(relay,preset); \
-                control = "Edit"; \
+                control = "Combo"; \
                 typeName = "STRING"; \
                 defaultValue = "''"; \
-                expression = QUOTE(_this setVariable [ARR_3(QQEGVAR(relay,preset),_value,true)]); \
+                class Values { \
+                    class none     { name = ECSTRING(relay,attr_preset_none); value = ""; }; \
+                    class default1 { name = "default";  value = "default"; }; \
+                    class default2 { name = "default2"; value = "default2"; }; \
+                    class default3 { name = "default3"; value = "default3"; }; \
+                    class default4 { name = "default4"; value = "default4"; }; \
+                }; \
+                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,preset),_value)]); \
             }; \
         }; \
         ace_dragging_canDrag = 1; \
@@ -100,9 +107,9 @@ class CfgVehicles {
                 condition = "true"; \
                 position = "[0, 0, 0.3]"; \
                 class GVAR(status) { \
-                    displayName = CSTRING(status); \
+                    displayName = ECSTRING(relay,status); \
                     condition = "true"; \
-                    statement = QUOTE([_target] call FUNC(showStatus)); \
+                    statement = QUOTE([_target] call EFUNC(relay,showStatus)); \
                 }; \
                 class GVAR(connect) { \
                     displayName = CSTRING(connect); \
