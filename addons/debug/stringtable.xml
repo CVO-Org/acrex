@@ -86,6 +86,10 @@
                 <English>Signal quality as ACRE2 calculates it; 0 = no reception. Receiver: the same radio, 1.5 m above the middle of the square.</English>
                 <German>Signalqualität, wie ACRE2 sie berechnet; 0 = kein Empfang. Empfänger: dasselbe Funkgerät, 1,5 m über der Mitte des Felds.</German>
             </Key>
+            <Key ID="STR_acrex_debug_diary_legendUnknownText">
+                <English>Grey: unknown, ACRE2 gave no answer.</English>
+                <German>Grau: unbekannt, ACRE2 hat nicht geantwortet.</German>
+            </Key>
             <Key ID="STR_acrex_debug_diary_measure">
                 <English>Measurement</English>
                 <German>Messung</German>
@@ -157,6 +161,10 @@
             <Key ID="STR_acrex_debug_hint_tooMany">
                 <English>Coverage map: %1 squares are too many (at most %2). Coarser grid or smaller range.</English>
                 <German>Abdeckungskarte: %1 Felder sind zu viele (höchstens %2). Gröberes Raster oder kleinere Reichweite.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_unknown">
+                <English>%1 squares unknown (grey): ACRE2 gave no answer.</English>
+                <German>%1 Felder unbekannt (grau): ACRE2 hat nicht geantwortet.</German>
             </Key>
             <Key ID="STR_acrex_debug_marker_transmitter">
                 <English>Transmitter</English>

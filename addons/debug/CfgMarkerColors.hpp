@@ -1,7 +1,13 @@
 // Marker colours of the coverage map (acrex_debug_fnc_coverageDrawCell): finer than the game's own colours.
 // q0: no signal, q1..q10: quality in steps of 10 %. g1..g5: gain by the relays, light to dark blue.
+// unknown: ACRE2's answer never came.
 class CfgMarkerColors {
     class Default;
+    class GVAR(unknown): Default {
+        name = "Coverage unknown";
+        color[] = {0.45, 0.45, 0.45, 1};
+        scope = 1;
+    };
     class GVAR(q0): Default {
         name = "Coverage 0";
         color[] = {0.40, 0.00, 0.00, 1};

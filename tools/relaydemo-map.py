@@ -46,6 +46,8 @@ def font(size=22):
 
 
 def quality_color(px):
+    if px < 0:  # ACRE2 gave no answer
+        return (115, 115, 115)
     if px < 0.01:
         return (200, 40, 40)
     if px < 0.2:
@@ -118,7 +120,7 @@ def main(rpt, out):
     panels = [
         panel(data, background, "Direkt (ohne Relais)", lambda d, r: quality_color(d)),
         panel(data, background, "Mit Relais (bester Weg)", lambda d, r: quality_color(r)),
-        panel(data, background, "Gewinn durch Relais (blau)", lambda d, r: gain_color(r - d)),
+        panel(data, background, "Gewinn durch Relais (blau)", lambda d, r: quality_color(-1) if min(d, r) < 0 else gain_color(r - d)),
     ]
     sheet = Image.new("RGB", (PX * 3 + 20, PX + 60), (255, 255, 255))
     for k, p in enumerate(panels):
@@ -128,13 +130,16 @@ def main(rpt, out):
     legend.text((10, PX + 15), "Qualität: grün >= 50 %  |  gelb 20-50 %  |  orange 1-20 %  |  rot kein Empfang      Gewinn: dunkelblau >= 25 Punkte, hellblau 2-25", fill=(0, 0, 0), font=fnt)
     sheet.save(out)
 
-    cells = data["cells"]
-    total = len(cells)
+    cells = [c for c in data["cells"] if c[2] >= 0 and c[3] >= 0]
+    unknown = len(data["cells"]) - len(cells)
+    total = max(1, len(cells))
     def share(values, limit):
         return 100 * sum(1 for v in values if v >= limit) / total
     direct = [c[2] for c in cells]
     relay = [c[3] for c in cells]
     print(f"{data['world']}: {total} land squares of {data['cell']:.0f} m, transmitter at {data['tx'][0]:.0f}/{data['tx'][1]:.0f}")
+    if unknown:
+        print(f"  {unknown} more squares unknown: ACRE2 gave no answer")
     for limit in (0.01, 0.2, 0.5):
         print(f"  quality >= {int(limit * 100):>2} %: direct {share(direct, limit):5.1f} %  |  with relays {share(relay, limit):5.1f} %")
     for index, kind, x, y, z, mw in data["relays"]:

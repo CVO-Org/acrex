@@ -24,6 +24,9 @@
 // ACRE2 treats signal values below this as no signal (sys_signal fnc_handleSignalReturn)
 #define SIGNAL_MIN_VALID        -500
 
+// coverage map and connections: quality of a path whose answer never came
+#define QUALITY_UNKNOWN         -1
+
 // coverage map: marker operations (delete, recolour) per frame, so a large map doesn't freeze the game
 #define QUEUE_PER_FRAME         300
 

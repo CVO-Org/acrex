@@ -233,5 +233,47 @@
         { deleteVehicle _x } forEach _relays;
         acrex_debug_rxPos = nil;
         hintSilent "";
-    }, 120]
+    }, 120],
+
+    ["An answer that never came is unknown, not no signal", {
+        // one square per case, the answers set by hand: -100 dBm is quality 1, -120 dBm quality 0
+        [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+        [] call acrex_debug_fnc_coverageClear;
+        acrex_debug_run = acrex_debug_run + 1;
+        acrex_debug_measuredCell = 100;
+        acrex_debug_sens = [-120, -100];
+        private _cases = [
+            // text, direct dBm, quality of leg 1, leg 2 dBm (nil: no answer), expected direct, with relays, relay, colour with relays
+            ["all answered", -110, 1, -105, 0.5, 0.75, 0, "acrex_debug_q8"],
+            ["answered without signal", -999, 1, -999, 0, 0, -1, "acrex_debug_q0"],
+            ["direct missing", nil, 1, -105, -1, -1, -1, "acrex_debug_unknown"],
+            ["direct missing, the relay is at its best", nil, 1, -100, -1, 1, 0, "acrex_debug_q10"],
+            ["leg 2 missing", -110, 1, nil, 0.5, -1, -1, "acrex_debug_unknown"],
+            ["leg 2 missing, leg 1 too weak to beat direct", -110, 0.3, nil, 0.5, 0.5, -1, "acrex_debug_q6"],
+            ["leg 1 missing", -110, -1, -105, 0.5, -1, -1, "acrex_debug_unknown"]
+        ];
+        acrex_debug_relayData = [[[0, 0, 0], "", 5000, true, "test"]];
+        acrex_debug_cells = _cases apply { [worldSize / 2, worldSize / 2, 0] };
+        private _layer = acrex_debug_layer;
+        acrex_debug_layer = "relay";
+        {
+            _x params ["_text", "_direct", "_leg1", "_leg2", "_wantDirect", "_wantRelay", "_wantVia", "_wantColor"];
+            acrex_debug_answers = createHashMap;
+            if (!isNil "_direct") then { acrex_debug_answers set [["d", _forEachIndex], _direct] };
+            if (!isNil "_leg2") then { acrex_debug_answers set [["r", 0, _forEachIndex], _leg2] };
+            acrex_debug_px1 = [_leg1];
+            [_forEachIndex] call acrex_debug_fnc_coverageFinishCell;
+            private _result = acrex_debug_results param [_forEachIndex, []];
+            [_text, _result select [2, 3], [_wantDirect, _wantRelay, _wantVia]] call autotest_fnc_checkEqual;
+            [_text + ": colour", markerColor (acrex_debug_cellMarkers param [_forEachIndex, ""]), _wantColor] call autotest_fnc_checkEqual;
+        } forEach _cases;
+
+        acrex_debug_layer = "gain";
+        [[[0, 0, 0.5, -1, -1]] call acrex_debug_fnc_coverageCellColor] params ["_gain"];
+        ["gain layer: unknown", _gain select 0, "acrex_debug_unknown"] call autotest_fnc_checkEqual;
+        ["the colour exists", isClass (configFile >> "CfgMarkerColors" >> "acrex_debug_unknown")] call autotest_fnc_check;
+        acrex_debug_layer = _layer;
+        [] call acrex_debug_fnc_coverageClear;
+        [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
+    }, 90]
 ]

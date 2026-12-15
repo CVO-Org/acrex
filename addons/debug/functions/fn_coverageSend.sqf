@@ -20,22 +20,25 @@
 */
 
 params ["_key", "_args"];
-[
-    "process_signal",
-    [acre_sys_signal_signalModel, str _key] + _args + [acre_sys_signal_terrainScaling, diag_tickTime, 0, acre_sys_signal_omnidirectionalRadios],
-    2,
-    {
-        params ["_cbArgs", "_result"];
-        _cbArgs params ["_key", "_run"];
-        if (_run != GVAR(run) || { !(_key in GVAR(pending)) }) exitWith {};
-        GVAR(pending) deleteAt _key;
-        GVAR(answers) set [_key, if (_result isEqualTo []) then { -999 } else { _result select 1 }];
-        GVAR(lastAnswer) = diag_tickTime;
-        if ((_key select 0) isEqualTo "t") exitWith {};
-        private _i = _key select -1;
-        private _left = (GVAR(cellLeft) select _i) - 1;
-        GVAR(cellLeft) set [_i, _left];
-        if (_left == 0) then { [_i] call FUNC(coverageFinishCell) };
-    },
-    [_key, GVAR(run)]
-] call acre_sys_core_fnc_callExt;
+// unscheduled: callExt sends first and stores the callback after that, so a script that is paused in between loses the answer
+isNil {
+    [
+        "process_signal",
+        [acre_sys_signal_signalModel, str _key] + _args + [acre_sys_signal_terrainScaling, diag_tickTime, 0, acre_sys_signal_omnidirectionalRadios],
+        2,
+        {
+            params ["_cbArgs", "_result"];
+            _cbArgs params ["_key", "_run"];
+            if (_run != GVAR(run) || { !(_key in GVAR(pending)) }) exitWith {};
+            GVAR(pending) deleteAt _key;
+            GVAR(answers) set [_key, if (_result isEqualTo []) then { -999 } else { _result select 1 }];
+            GVAR(lastAnswer) = diag_tickTime;
+            if ((_key select 0) isEqualTo "t") exitWith {};
+            private _i = _key select -1;
+            private _left = (GVAR(cellLeft) select _i) - 1;
+            GVAR(cellLeft) set [_i, _left];
+            if (_left == 0) then { [_i] call FUNC(coverageFinishCell) };
+        },
+        [_key, GVAR(run)]
+    ] call acre_sys_core_fnc_callExt;
+};

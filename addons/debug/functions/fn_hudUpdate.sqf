@@ -81,13 +81,15 @@ if (GVAR(hudOwnRadio) isNotEqualTo "") then {
     _lines pushBack format ["<t color='%1'>%2</t>", DIARY_ON, format [localize LSTRING(hud_transmitting), [GVAR(hudOwnRadio)] call _fnc_radioName]];
 };
 
-private _rows = (values GVAR(hudRows)) apply { [_x select 6, _x] };
+// newest first; rows of one update have the same time, the index keeps sort from comparing the rows themselves
+private _rows = [];
+{ _rows pushBack [_x select 6, -_forEachIndex, _x] } forEach (values GVAR(hudRows));
 _rows sort false;
 if (_rows isEqualTo []) then {
     _lines pushBack format ["<t color='%1'>%2</t>", DIARY_DIM, localize LSTRING(hud_waiting)];
 };
 {
-    (_x select 1) params ["_speaker", "_listener", "_radio", "_px", "_dBm", "_path", "_time"];
+    (_x select 2) params ["_speaker", "_listener", "_radio", "_px", "_dBm", "_path", "_time"];
     private _live = _now - _time < 1.5;
     private _main = [DIARY_DIM, DIARY_VALUE] select _live;
     private _signal = [format ["%1%2", round (_px * 100), "%"], 5] call _fnc_pad;

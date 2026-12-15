@@ -16,7 +16,8 @@
 * Public: No
 */
 
-#define TX_ID "acre_prc152_id_100"
+// the transmitting radio is a real one (set in the second test): other listeners of ACRE2's event ask ACRE2 about it
+#define TX_ID autotest_hudTx
 #define RX_ID "acre_prc152_id_101"
 #define PAIR (TX_ID + ">" + RX_ID)
 
@@ -39,8 +40,22 @@
 
         private _group = createGroup [west, true];
         private _speaker = _group createUnit ["B_Soldier_F", (getPosATL player) vectorAdd [5, 0, 0], [], 0, "CAN_COLLIDE"];
-        _speaker setName "Hud Speaker";
         _ctx set ["speaker", _speaker];
+
+        if (backpack player isEqualTo "") then {
+            player addBackpack "B_AssaultPack_rgr";
+            _ctx set ["addedBackpack", true];
+        };
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        player addItemToBackpack "ACRE_PRC152";
+        private _fnc_new = { (([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" } };
+        [{ (_this select 0) call (_this select 1) isNotEqualTo [] }, 30, [_before, _fnc_new]] call autotest_fnc_waitFor;
+        autotest_hudTx = (_before call _fnc_new) param [0, ""];
+        ["a radio for the speaker within 30 s", TX_ID isNotEqualTo ""] call autotest_fnc_check;
+        if (TX_ID isEqualTo "") exitWith {};
+        // its own random name: one given with setName right after createUnit did not stay
+        private _speakerName = name _speaker;
+        ["the speaker has a name of its own", !(_speakerName in ["", name player]), _speakerName] call autotest_fnc_check;
 
         ["acre_remoteStartedSpeaking", [_speaker, 1, TX_ID]] call CBA_fnc_localEvent;
         acrex_relay_lastSignal set [PAIR, [0.75, -80, "", diag_tickTime]];
@@ -50,15 +65,15 @@
         private _row = acrex_debug_hudRows getOrDefault [_key, []];
         [format ["row %1", _row]] call autotest_fnc_log;
         ["row for the pair", _row isNotEqualTo []] call autotest_fnc_check;
-        ["speaker, listener", _row select [0, 2], ["Hud Speaker", name player]] call autotest_fnc_checkEqual;
+        ["speaker, listener", _row select [0, 2], [_speakerName, name player]] call autotest_fnc_checkEqual;
         ["radio name", "152" in (_row param [2, ""]), _row param [2, ""]] call autotest_fnc_check;
         ["quality, dBm", _row select [3, 2], [0.75, -80]] call autotest_fnc_checkEqual;
         ["path direct", _row param [5, ""], localize "STR_acrex_debug_path_direct"] call autotest_fnc_checkEqual;
 
         private _text = acrex_debug_hudText;
         [format ["HUD text: %1", _text]] call autotest_fnc_log;
-        ["HUD shows the speaker and the quality", "Hud Speaker" in _text && { "75%" in _text }, _text] call autotest_fnc_check;
-    }, 30],
+        ["HUD shows the speaker and the quality", _speakerName in _text && { "75%" in _text }, _text] call autotest_fnc_check;
+    }, 60],
 
     ["Over a relay: the path names the relay", {
         params ["_ctx"];
@@ -86,6 +101,14 @@
         ["stored, marked as not from this machine", [_stored param [1, ""], _stored param [7, true]], ["Listener X", false]] call autotest_fnc_checkEqual;
         private _text = acrex_debug_hudText;
         ["on the HUD", "Listener X" in _text, _text] call autotest_fnc_check;
+
+        // two rows of the same moment, as one update writes them
+        private _now = diag_tickTime;
+        acrex_debug_hudRows set ["remote@Listener Y", ["Someone", "Listener Y", "AN/PRC-152", 0.3, -100, "direct", _now, false]];
+        acrex_debug_hudRows set ["remote@Listener Z", ["Someone", "Listener Z", "AN/PRC-152", 0.9, -90, "relay", _now, false]];
+        sleep 0.4;
+        _text = acrex_debug_hudText;
+        ["two rows of the same time: both on the HUD", ["Listener Y", "Listener Z"] select { !(_x in _text) }, []] call autotest_fnc_checkEqual;
     }],
 
     ["Rows go after the hold time; the HUD can be hidden", {
@@ -102,5 +125,8 @@
 
         deleteVehicle (_ctx get "speaker");
         deleteVehicle (_ctx get "relay");
+        player removeItem TX_ID;
+        if (_ctx getOrDefault ["addedBackpack", false]) then { removeBackpack player };
+        autotest_hudTx = nil;
     }, 30]
 ]

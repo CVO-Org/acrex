@@ -59,19 +59,22 @@ GVAR(pathAnswers) = createHashMap;
 private _fnc_send = {
     params ["_key", "_leg"];
     _leg params ["_from", "_fromAnt", "_to", "_toAnt", "_power"];
-    [
-        "process_signal",
-        [acre_sys_signal_signalModel, "acrex_debug_path" + str _key, _from, [0, 1, 0], _fromAnt, _to, [0, 1, 0], _toAnt, _f, _power,
-            acre_sys_signal_terrainScaling, diag_tickTime, 0, acre_sys_signal_omnidirectionalRadios],
-        2,
-        {
-            params ["_cbArgs", "_result"];
-            _cbArgs params ["_key", "_run"];
-            if (_run != GVAR(pathRun)) exitWith {};
-            GVAR(pathAnswers) set [_key, if (_result isEqualTo []) then { -999 } else { _result select 1 }];
-        },
-        [_key, GVAR(pathRun)]
-    ] call acre_sys_core_fnc_callExt;
+    // unscheduled, see acrex_debug_fnc_coverageSend
+    isNil {
+        [
+            "process_signal",
+            [acre_sys_signal_signalModel, "acrex_debug_path" + str _key, _from, [0, 1, 0], _fromAnt, _to, [0, 1, 0], _toAnt, _f, _power,
+                acre_sys_signal_terrainScaling, diag_tickTime, 0, acre_sys_signal_omnidirectionalRadios],
+            2,
+            {
+                params ["_cbArgs", "_result"];
+                _cbArgs params ["_key", "_run"];
+                if (_run != GVAR(pathRun)) exitWith {};
+                GVAR(pathAnswers) set [_key, if (_result isEqualTo []) then { -999 } else { _result select 1 }];
+            },
+            [_key, GVAR(pathRun)]
+        ] call acre_sys_core_fnc_callExt;
+    };
 };
 for "_try" from 0 to 2 do {
     { if !(_x in GVAR(pathAnswers)) then { [_x, _y] call _fnc_send } } forEach _legs;
@@ -80,10 +83,12 @@ for "_try" from 0 to 2 do {
     if (count GVAR(pathAnswers) >= count _legs) exitWith {};
 };
 
-// quality of a leg at its receiving end
+// quality of a leg at its receiving end, QUALITY_UNKNOWN when its answer never came (as the lowest value it makes every
+// connection over that leg unknown)
 private _px = createHashMap;
 {
-    private _dBm = GVAR(pathAnswers) getOrDefault [_x, -999];
+    private _dBm = GVAR(pathAnswers) get _x;
+    if (isNil "_dBm") then { _px set [_x, QUALITY_UNKNOWN]; continue };
     (_y select 5) params ["_min", "_max"];
     _px set [_x, [0 max ((_dBm - _min) / (_max - _min)) min 1, 0] select (_dBm < SIGNAL_MIN_VALID)];
 } forEach _legs;

@@ -21,8 +21,9 @@
 GVAR(pathMarkers) = [];
 [false] call FUNC(coverageDraw);   // transmitter and receiver markers, squares unchanged
 
-private _fnc_colorClass = { params ["_q"]; format [QGVAR(q%1), [0, 1 + floor ((_q * 10) min 9.999)] select (_q >= 0.01)] };
+private _fnc_colorClass = { params ["_q"]; if (_q == QUALITY_UNKNOWN) exitWith { QGVAR(unknown) }; format [QGVAR(q%1), [0, 1 + floor ((_q * 10) min 9.999)] select (_q >= 0.01)] };
 private _fnc_html = { params ["_q"]; ((getArray (configFile >> "CfgMarkerColors" >> ([_q] call _fnc_colorClass) >> "color")) select [0, 3]) call BIS_fnc_colorRGBtoHTML };
+private _fnc_percent = { params ["_q"]; if (_q == QUALITY_UNKNOWN) exitWith { "?" }; format ["%1%2", round (_q * 100), "%"] };
 private _fnc_name = {
     params ["_hops", "_kind"];
     if (_kind == 0) exitWith { localize LSTRING(path_direct) };
@@ -60,7 +61,7 @@ private _fnc_name = {
     private _label = createMarkerLocal [format [QGVAR(pathLabel_%1), _forEachIndex], _at];
     _label setMarkerTypeLocal "mil_dot";
     _label setMarkerColorLocal ([_q] call _fnc_colorClass);
-    _label setMarkerTextLocal format ["#%1 %2%3 %4%5", _forEachIndex + 1, round (_q * 100), "%", [_hops, _kind] call _fnc_name, ["", " *"] select _used];
+    _label setMarkerTextLocal format ["#%1 %2 %3%4", _forEachIndex + 1, [_q] call _fnc_percent, [_hops, _kind] call _fnc_name, ["", " *"] select _used];
     GVAR(pathMarkers) pushBack _label;
 } forEach GVAR(paths);
 
@@ -82,11 +83,11 @@ private _lines = [
     private _names = ["TX"] + _hops + ["RX"];
     private _legTexts = [];
     {
-        _legTexts pushBack format ["%1 > %2  <font color='%3'>%4%5</font>", _names select _forEachIndex, _names select (_forEachIndex + 1), [_x] call _fnc_html, round (_x * 100), "%"];
+        _legTexts pushBack format ["%1 > %2  <font color='%3'>%4</font>", _names select _forEachIndex, _names select (_forEachIndex + 1), [_x] call _fnc_html, [_x] call _fnc_percent];
     } forEach _legs;
     private _tag = [["", format ["   <font color='%1'>%2</font>", DIARY_DIM, localize LSTRING(path_chain)]] select (_kind == 2), format ["   <font face='PuristaBold' color='%1'>%2</font>", DIARY_ON, toUpper localize LSTRING(path_used)]] select _used;
-    _lines pushBack format ["<font face='EtelkaMonospacePro' size='11' color='%1'>#%2</font>  <font face='PuristaBold' size='14' color='%3'>%4%5</font>  <font color='%6'>%7</font>%8",
-        DIARY_DIM, [str (_forEachIndex + 1), "  "] joinString "" select [0, 3], [_q] call _fnc_html, round (_q * 100), "%", DIARY_VALUE, [_hops, _kind] call _fnc_name, _tag];
+    _lines pushBack format ["<font face='EtelkaMonospacePro' size='11' color='%1'>#%2</font>  <font face='PuristaBold' size='14' color='%3'>%4</font>  <font color='%5'>%6</font>%7",
+        DIARY_DIM, [str (_forEachIndex + 1), "  "] joinString "" select [0, 3], [_q] call _fnc_html, [_q] call _fnc_percent, DIARY_VALUE, [_hops, _kind] call _fnc_name, _tag];
     _lines pushBack format ["<font face='EtelkaMonospacePro' size='10' color='%1'>       %2</font>", DIARY_DIM, _legTexts joinString "   |   "];
 } forEach GVAR(paths);
 _lines pushBack "";
@@ -102,5 +103,5 @@ if (isNil QGVAR(pathRecord)) then {
 
 private _usedPath = GVAR(paths) select { _x select 5 } param [0, []];
 if (_usedPath isNotEqualTo []) then {
-    hint parseText format [localize LSTRING(hint_paths), count GVAR(paths), round ((_usedPath select 0) * 100), "%", [_usedPath select 1, _usedPath select 4] call _fnc_name];
+    hint parseText format [localize LSTRING(hint_paths), count GVAR(paths), [_usedPath select 0] call _fnc_percent, "", [_usedPath select 1, _usedPath select 4] call _fnc_name];
 };

@@ -101,8 +101,12 @@ diag_log text format ["[acrex_debug] coverage: measuring %1 squares of %2 m, %3 
 [] call FUNC(coverageWaitPending);
 GVAR(px1) = [];
 {
-    private _dBm = GVAR(answers) getOrDefault [["t", _forEachIndex], -999];
-    GVAR(px1) pushBack (if ((_x select 4) isEqualTo "") then { 0 } else { [_dBm, _x select 4] call EFUNC(relay,dbmToPx) });
+    private _dBm = GVAR(answers) get ["t", _forEachIndex];
+    GVAR(px1) pushBack (switch (true) do {
+        case ((_x select 4) isEqualTo ""): { 0 };
+        case (isNil "_dBm"): { QUALITY_UNKNOWN };
+        default { [_dBm, _x select 4] call EFUNC(relay,dbmToPx) };
+    });
 } forEach GVAR(relayData);
 
 {
@@ -119,13 +123,17 @@ GVAR(px1) = [];
 } forEach GVAR(cells);
 [] call FUNC(coverageWaitPending);
 
-// squares whose answers never came count the missing ones as no signal
+// the squares with answers that never came; an answer that still comes now is dropped, or it would finish its square twice
+private _lost = count GVAR(pending);
+GVAR(pending) = createHashMap;
 if !(GVAR(abort)) then { { if (_x > 0) then { [_forEachIndex] call FUNC(coverageFinishCell) } } forEach GVAR(cellLeft) };
-diag_log text format ["[acrex_debug] coverage: %1 - %2 of %3 squares, %4 answers", ["done", "stopped"] select GVAR(abort), count GVAR(results), _total, count GVAR(answers)];
+diag_log text format ["[acrex_debug] coverage: %1 - %2 of %3 squares, %4 answers, %5 missing", ["done", "stopped"] select GVAR(abort), count GVAR(results), _total, count GVAR(answers), _lost];
 
-hint parseText format [
+private _unknown = { QUALITY_UNKNOWN in [_x select 2, _x select 3] } count GVAR(results);
+private _missing = if (_unknown == 0) then { "" } else { "<br/><br/>" + format [localize LSTRING(hint_unknown), _unknown] };
+hint parseText (format [
     localize LSTRING(hint_done),
     count GVAR(results), _cell, _radioName,
-    (GVAR(px1) apply { format ["%1%2", round (_x * 100), "%"] }) joinString " | "
-];
+    (GVAR(px1) apply { [format ["%1%2", round (_x * 100), "%"], "?"] select (_x == QUALITY_UNKNOWN) }) joinString " | "
+] + _missing);
 GVAR(busy) = false;

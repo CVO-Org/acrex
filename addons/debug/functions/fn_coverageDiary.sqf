@@ -114,7 +114,8 @@ private _lines = [
             format ["<font face='PuristaBold' color='%1'>+%2</font>", (_c select [0, 3]) call BIS_fnc_colorRGBtoHTML, [2, 10, 25, 50, 75] select (_x - 1)]
         }
     ) joinString "  "],
-    [localize LSTRING(diary_legendGainText)] call _fnc_dim
+    [localize LSTRING(diary_legendGainText)] call _fnc_dim,
+    [localize LSTRING(diary_legendUnknownText)] call _fnc_dim
 ];
 
 private _text = _lines joinString "<br/>";

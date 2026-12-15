@@ -24,9 +24,10 @@ for "_try" from 0 to COVERAGE_RETRIES do {
     if (count GVAR(pending) == 0 || { GVAR(abort) }) exitWith {};
     if (_try < COVERAGE_RETRIES) then {
         diag_log text format ["[acrex_debug] coverage: %1 answers missing - sending them again", count GVAR(pending)];
-        { [_x, _y] call FUNC(coverageSend) } forEach GVAR(pending);
+        // a copy: answers delete their request while this loop runs
+        { if (_x in GVAR(pending)) then { [_x, _y] call FUNC(coverageSend) } } forEach +GVAR(pending);
     };
 };
 if (count GVAR(pending) > 0 && { !GVAR(abort) }) then {
-    diag_log text format ["[acrex_debug] coverage: %1 answers lost (counted as no signal)", count GVAR(pending)];
+    diag_log text format ["[acrex_debug] coverage: %1 answers lost (shown as unknown)", count GVAR(pending)];
 };
