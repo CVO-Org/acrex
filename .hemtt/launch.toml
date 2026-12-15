@@ -59,11 +59,11 @@ mission = "autotest.VR"
 [housingshots]
 mission = "housingshots.VR"
 
-# Tower measuring: finds a place for the relay cabinet on every tower with a ladder, then quits by itself. Chain it last:
-#   hemtt launch default towermeasure
-# The proposals are in the RPT ([acrex][towermeasure] spot|...), the pictures in <profile>\Screenshots\acrex_towers.
-[towermeasure]
-mission = "towermeasure.VR"
+# Tower shots: pictures of the relay cabinet on every tower of the list, then quits by itself. Chain it last:
+#   hemtt launch default towershots
+# The pictures go to <profile>\Screenshots\acrex_towershots.
+[towershots]
+mission = "towershots.VR"
 
 # Tower placing by hand: opens the editor with the towers and a relay cabinet on each. Move the cabinets and save, the
 # places go to the clipboard and the RPT ([acrex][towerplace]). Chain it last:

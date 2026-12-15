@@ -1,8 +1,0 @@
-// Tower measuring: finds a place for the relay cabinet on the platform of every vanilla tower with a ladder.
-// Run it chained last, after a modset:  hemtt launch default towermeasure
-// init3DEN.sqf starts the preview, init.sqf measures and takes pictures, init3DEN.sqf quits the game once they are done.
-
-onLoadName = "Tower measuring";
-author = "Zorn";
-enableDebugConsole = 1;
-debriefing = 0;

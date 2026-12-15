@@ -1,0 +1,8 @@
+// Tower shots: pictures of the relay cabinet on every tower in addons\relay_towers\CfgTowers.hpp.
+// Run it chained last, after a modset:  hemtt launch default towershots
+// init3DEN.sqf starts the preview, init.sqf takes the pictures, init3DEN.sqf quits the game once they are done.
+
+onLoadName = "Tower shots";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
