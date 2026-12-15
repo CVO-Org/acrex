@@ -16,7 +16,7 @@
 *   - no relay when the direct signal is good (DIRECT_GOOD) or a relay is further than MAX_LEG_DISTANCE from either radio
 *   - the direct signal is asked for first when the radios are close or heard each other directly before, otherwise the
 *     relays first: a direct path behind hills can take long and would hold them up
-*   - while a relay carries the contact, a direct signal that is too weak is only asked for every DIRECT_RETRY seconds
+*   - while a relay carries the contact, a direct signal that is too weak is only asked for now and then (DIRECT_RETRY_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
@@ -84,19 +84,40 @@ private _signal = _this call {
     private _direct = [];
     private _bestPx = 0;
     private _bestDbm = SIGNAL_PENDING;
+    private _ownDirect = GVAR(directSignalFunc) isEqualTo GVAR(acreSignalFunc);
+    private _signature = [_frequency, _power, (_txAntennas select 0) select 0, (_rxAntennas select 0) select 0, acre_sys_signal_signalModel];
+
+    (GVAR(directQuality) getOrDefault [_useKey, [-1e6, 0, SIGNAL_PENDING, [], [], 0, false]])
+        params ["_lastTime", "_lastPx", "_lastDbm", "_lastSignature", "_lastEnds", "_duration", "_waiting"];
+
+    // ACRE2 has answered the last request: its value, and how long it took. -992: the transmission ended in between
+    if (_waiting && { (missionNamespace getVariable [_txId + "_running_count", 0]) <= 0 }) then {
+        private _answer = missionNamespace getVariable [_txId + "_best_signal", SIGNAL_PENDING];
+        _waiting = false;
+        if (_answer != SIGNAL_PENDING) then {
+            _lastDbm = _answer;
+            _lastPx = [_answer, _rxId] call FUNC(dbmToPx);
+            _duration = _now - _lastTime;
+        };
+        GVAR(directQuality) set [_useKey, [_lastTime, _lastPx, _lastDbm, _lastSignature, _lastEnds, _duration, _waiting]];
+    };
+
     private _fnc_direct = {
         _direct = _this call GVAR(directSignalFunc);
         _direct params [ ["_px", 0], ["_dBm", SIGNAL_PENDING] ];
         // ACRE2 calculates the quality from the signal before this one (sys_signal fnc_handleSignalReturn), so the first
         // answer of a transmission has quality 0. A foreign signal function has its own quality
-        if (GVAR(directSignalFunc) isEqualTo GVAR(acreSignalFunc)) then { _px = [_dBm, _rxId] call FUNC(dbmToPx) };
+        if (_ownDirect) then { _px = [_dBm, _rxId] call FUNC(dbmToPx) };
         _bestPx = _px;
         _bestDbm = _dBm;
-        GVAR(directQuality) set [_useKey, [_now, _px, _dBm]];
+        // still waiting: ACRE2 hasn't sent another request, the time of the first one counts
+        if (!_waiting) then { _lastTime = _now };
+        GVAR(directQuality) set [_useKey, [_lastTime, _px, _dBm, _signature, [_txPos0, _rxPos0], _duration, _ownDirect]];
     };
 
-    (GVAR(directQuality) getOrDefault [_useKey, [-1e6, 0, SIGNAL_PENDING]]) params ["_lastTime", "_lastPx", "_lastDbm"];
-    private _directFirst = _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE || { _lastPx > 0 };
+    // how far the radios have moved since the last request
+    private _moved = if (_lastEnds isEqualTo []) then { 1e6 } else { ((_lastEnds select 0) distance _txPos0) max ((_lastEnds select 1) distance _rxPos0) };
+    private _directFirst = _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE || { _lastPx > 0 && { _moved < LEG_MAX_MOVE } };
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
@@ -146,7 +167,14 @@ private _signal = _this call {
 
     if (!_directFirst) then {
         // too weak before and a relay has contact: not every time
-        if (_lastDbm != SIGNAL_PENDING && { _now - _lastTime < DIRECT_RETRY && { _asked findIf { (_x select 0) isEqualTo _inUse } > -1 } }) then {
+        private _retry = ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_RETRY_MAX;
+        if (
+            _lastDbm != SIGNAL_PENDING
+            && { _now - _lastTime < _retry }
+            && { _lastSignature isEqualTo _signature }
+            && { _moved < DIRECT_MOVED }
+            && { _asked findIf { (_x select 0) isEqualTo _inUse } > -1 }
+        ) then {
             _bestDbm = _lastDbm;
         } else {
             _this call _fnc_direct;

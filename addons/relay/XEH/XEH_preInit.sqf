@@ -16,7 +16,8 @@ GVAR(antennaCache) = createHashMap;
 // relay id -> [time, radio IDs of its racks] (acrex_relay_fnc_getRelayRadios)
 GVAR(radioCache) = createHashMap;
 
-// "<tx radio>><rx radio>" -> [time, quality, dBm] of the direct signal (acrex_relay_fnc_getSignal)
+// "<tx radio>><rx radio>" -> the direct signal (acrex_relay_fnc_getSignal):
+// [time of the last request, quality, dBm, frequency/power/antennas/model, positions, seconds it took, waiting for ACRE2]
 GVAR(directQuality) = createHashMap;
 
 // "<tx radio>><rx radio>" -> [time, id of the relay in use]

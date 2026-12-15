@@ -443,12 +443,44 @@
             (_holders select 1) setPosATL [8000, 6000, 0];
             uiSleep 0.5;
 
+            // the way back: the direct signal gets good while the relay carries the call
+            call _fnc_reset;
+            acrex_relay_directSignalFunc = { autotest_directCalls = autotest_directCalls + 1; [0, -150] };
+            [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+            for "_i" from 1 to 5 do { _args call _fnc_ask; uiSleep 0.2 };
+            acrex_relay_directSignalFunc = { autotest_directCalls = autotest_directCalls + 1; [1, -20] };
+            private _worst = 1;
+            private _last = [0, 0];
+            _start = diag_tickTime;
+            private _back = [{
+                params ["_args", "_values"];
+                _values pushBack (_args call acrex_relay_fnc_getSignal);
+                (_values select -1) isEqualTo [1, -20]
+            }, 15, [_args, _last]] call autotest_fnc_waitFor;
+            private _ms2 = round (1000 * (diag_tickTime - _start));
+            { _worst = _worst min (_x select 0) } forEach (_last select [2, count _last]);
+            [format ["%1: back to the direct signal after %2 ms, lowest quality %3", _name, _ms2, _worst]] call autotest_fnc_log;
+            [_name + ": back to the direct signal within 12 s", _back && { _ms2 < 12000 }, _ms2] call autotest_fnc_check;
+            [_name + ": the call didn't drop on the way", _worst > 0, _worst] call autotest_fnc_check;
+
+            // the same, but the receiver moves 100 m: asked at once
+            call _fnc_reset;
+            acrex_relay_directSignalFunc = { [0, -150] };
+            [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+            for "_i" from 1 to 5 do { _args call _fnc_ask; uiSleep 0.2 };
+            acrex_relay_directSignalFunc = { [1, -20] };
+            (_holders select 1) setPosATL [8000, 6100, 0];
+            uiSleep 0.5;
+            [_name + ": moved 100 m, direct signal asked at once", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
+            (_holders select 1) setPosATL [8000, 6000, 0];
+            uiSleep 0.5;
+
             // a good direct signal: no relay is asked
             call _fnc_reset;
             acrex_relay_directSignalFunc = { [1, -20] };
             _args call _fnc_ask;        // relays and direct signal at the same time, the radios are far apart
             call _fnc_reset;
-            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1, -20]];
+            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1, -20, [], [], 0, false]];
             [_name + ": good direct signal", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
             [_name + ": good direct signal, no relay asked", count acrex_relay_legs, 0] call autotest_fnc_checkEqual;
 
@@ -477,5 +509,5 @@
         { player removeItem _x } forEach _radios;
         if (_addedBackpack) then { removeBackpack player };
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    }, 120]
+    }, 200]
 ]

@@ -415,12 +415,12 @@
         _terminal setVariable ["acre_sys_rack_vehicleRacks", [], true];
         [_terminal, _configurations] call acrex_relay_fnc_fillRacks;
         ["rack missing: added", [{ (_this select 0) call (_this select 1) == 1 }, 8, [_terminal, _fnc_racks]] call autotest_fnc_waitFor] call autotest_fnc_check;
-        uiSleep 12;
+        uiSleep 22;
         ["still one after the check", _terminal call _fnc_racks, 1] call autotest_fnc_checkEqual;
         ["and it has its radio", autotest_rackWarnings, []] call autotest_fnc_checkEqual;
         ["acrex_relay_rackRadiosMissing", _handler] call CBA_fnc_removeEventHandler;
 
         [_tower, true] call acrex_relay_fnc_removeRelay;
         deleteVehicle _tower;
-    }, 60]
+    }, 90]
 ]

@@ -36,6 +36,10 @@ private _missing = _configurations select {
     _index == -1
 };
 
+// what is left of the same classes is one too many
+private _extra = _present select { private _class = _x; _configurations findIf { (_x select 0) == _class } != -1 };
+if (_extra isNotEqualTo []) then { ERROR_2("%1: more ACRE2 racks than wanted: %2",_object,_extra); };
+
 if (_missing isEqualTo []) exitWith {
     private _players = (([] call CBA_fnc_players) select RACKS_READY);
     private _radios = { !(_x select 3) && { (_x select 6) isNotEqualTo "" } } count _configurations;

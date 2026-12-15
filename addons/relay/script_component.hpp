@@ -47,9 +47,13 @@
 // radios closer than this (metres) probably hear each other directly: the direct signal is asked for before the relays
 #define DIRECT_FIRST_DISTANCE   2000
 
-// while a relay carries the contact and the direct signal was too weak, the direct signal is asked for this often (seconds):
-// behind hills ACRE2 can need seconds for it, and every other signal waits
-#define DIRECT_RETRY            10
+// while a relay carries the contact and the direct signal was too weak, the direct signal is asked for less often: behind
+// hills ACRE2 can need seconds for it, and every other signal waits. Every DIRECT_RETRY_FACTOR times as long as the last
+// one took, within these limits (seconds) - or at once when an end has moved this far (metres)
+#define DIRECT_RETRY_FACTOR     10
+#define DIRECT_RETRY_MIN        10
+#define DIRECT_RETRY_MAX        30
+#define DIRECT_MOVED            50
 
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
@@ -74,7 +78,8 @@
 // ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
 // works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
 #define RACK_INIT_RETRY         5
-// the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks)
-#define RACK_CHECK_TIME         10
+// the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks).
+// Long on purpose: a rack that comes back late bothers nobody, a second one would stay
+#define RACK_CHECK_TIME         20
 #define RACK_TRIES              5
 #define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }
