@@ -13,10 +13,13 @@
 // Scene "Volumes" - three rows at 8, 16 and 28 m, each row left to right: ACRE's five volume steps,
 // whisper / quiet / normal / loud / shout (curve scale 0.1 / 0.4 / 0.7 / 1.0 / 1.3), all speaking ru.
 //
-// The automatic switching runs each scene with three setting presets in turn (A subtle, B default,
+// Scene "Sight" - two ru speakers 12 m away, the right one behind a concrete wall: only the left one has an icon.
+// After babeldemo_holdTime the wall goes away and the right icon fades in.
+//
+// The automatic switching runs the first two scenes with three setting presets in turn (A subtle, B default,
 // C strong - see babeldemo_presets); a hint names the current one. Applied locally, demo only.
-// After the presets you speak ru for 8 s (babeldemo_holdTime, pretended speaking): ACRE's language box is highlighted (own-language reminder).
-// Then the radio scene, 8 s per look (text style, backdrop, white text): radio lines on the left (see babeldemo_fnc_sceneRadio).
+// Then the sight scene, then the radio scene: the radio lines on the left come in one by one (see babeldemo_fnc_sceneRadio),
+// then babeldemo_holdTime per look (default, with radio names, white base color).
 //
 // Switch your own language with ACRE's babel key (default: Right Alt).
 // Tune the layout live in the debug console (Esc):
@@ -27,7 +30,7 @@
 // The demo runs once and closes the game. To stay in the game afterwards (debug console, before the end):
 //   uiNamespace setVariable ["babeldemo_keepOpen", true];
 
-// seconds per scene and preset, and for the own-language and radio phases
+// seconds per scene and preset, and for the sight and radio phases
 babeldemo_sceneTime = 1;
 babeldemo_holdTime  = 8;
 
@@ -93,6 +96,17 @@ babeldemo_fnc_sceneVolumes = {
     systemChat "Scene Volumes: rows at 8 / 16 / 28 m, left to right: whisper, quiet, normal, loud, shout.";
 };
 
+babeldemo_fnc_sceneSight = {
+    [[
+        ["RU clear",       "ru", 0.7, 12, -12],
+        ["RU behind wall", "ru", 0.7, 12,  12]
+    ]] call babeldemo_fnc_spawn;
+    babeldemo_wall = createVehicle ["Land_CncWall4_F", player getRelPos [9, 12], [], 0, "CAN_COLLIDE"];
+    babeldemo_wall setDir (player getDir babeldemo_wall);
+    hintSilent "Scene Sight\nright speaker behind a wall: no icon";
+    systemChat "Scene Sight: two ru speakers, the right one behind a wall.";
+};
+
 // Scene "Radio" - one speaker 400 m behind you per ACRE radio type, each transmitting on one of your radios,
 // languages alternating ru (known) / pashtu (unknown): one line per radio on the left.
 // Your radios: AN/PRC-343 on block 1 channel 16 ("B1 - CH16"), some on the left or right ear, the first three on PTT 1-3.
@@ -142,8 +156,10 @@ babeldemo_fnc_sceneRadio = {
     } forEach _radios;
     [_speakers] call babeldemo_fnc_spawn;
 
-    // babeldemo_fnc_spawn raised direct speech - switch each to radio on its radio of the player
+    // babeldemo_fnc_spawn raised direct speech - switch each to radio on its radio of the player, one by one:
+    // the lines already there keep their place
     {
+        uiSleep 0.7;
         ["acre_remoteStoppedSpeaking", [_x]] call CBA_fnc_localEvent;
         ["acre_remoteStartedSpeaking", [_x, 1, _radios select _forEachIndex]] call CBA_fnc_localEvent;
     } forEach babeldemo_units;
@@ -153,25 +169,18 @@ babeldemo_fnc_sceneRadio = {
 };
 
 // setting presets, applied locally for this demo only:
-// [name, iconSize, alphaMin, alphaMax, sizeWhisper, sizeShout, sizeEdge]
+// [name, size, opacity]
 babeldemo_presets = [
-    ["A - Subtle",   1.0,  0,    0.6, 0.8, 1.2, 0.6],
-    ["B - Default",  1.25, 0,    0.8, 0.6, 1.4, 0.4],
-    ["C - Strong",   1.6,  0.25, 1.0, 0.4, 2.0, 0.3]
+    ["A - Subtle",   1.0,  0.6],
+    ["B - Default",  1.25, 0.8],
+    ["C - Strong",   1.6,  1.0]
 ];
 
 babeldemo_fnc_preset = {
-    params ["_name", "_iconSize", "_alphaMin", "_alphaMax", "_sizeWhisper", "_sizeShout", "_sizeEdge"];
-    acrex_babel_feedback_set_iconSize    = _iconSize;
-    acrex_babel_feedback_set_alphaMin    = _alphaMin;
-    acrex_babel_feedback_set_alphaMax    = _alphaMax;
-    acrex_babel_feedback_set_sizeWhisper = _sizeWhisper;
-    acrex_babel_feedback_set_sizeShout   = _sizeShout;
-    acrex_babel_feedback_set_sizeEdge    = _sizeEdge;
-    hintSilent format [
-        "Preset %1\nsize %2 | visibility %3-%4%8\nwhisper %5x | shout %6x | edge %7%8",
-        _name, _iconSize, round (_alphaMin * 100), round (_alphaMax * 100), _sizeWhisper, _sizeShout, round (_sizeEdge * 100), "%"
-    ];
+    params ["_name", "_iconSize", "_opacity"];
+    acrex_babel_feedback_set_iconSize = _iconSize;
+    acrex_babel_feedback_set_alphaMax = _opacity;
+    hintSilent format ["Preset %1\nsize %2 | opacity %3%4", _name, _iconSize, round (_opacity * 100), "%"];
 };
 
 // hemtt launch starts the mission once on its own before the editor's preview - run only in the preview
@@ -190,20 +199,12 @@ if !(is3DENPreview) exitWith {};
     // scenes by hand, e.g. with babeldemo_keepOpen after the run
     player addAction ["Babel demo: scene Languages", { call babeldemo_fnc_sceneLanguages }];
     player addAction ["Babel demo: scene Volumes",   { call babeldemo_fnc_sceneVolumes }];
+    player addAction ["Babel demo: scene Sight",     { call babeldemo_fnc_sceneSight }];
     player addAction ["Babel demo: scene Radio",     { [] spawn babeldemo_fnc_sceneRadio }];
-
-    // own-language reminder: without TeamSpeak there is no real speaking, so pretend with ACRE's events
-    player addAction ["Babel demo: pretend I speak (on/off)", {
-        if (acrex_babel_feedback_selfSpeaking) then {
-            ["acre_stoppedSpeaking", [player, false]] call CBA_fnc_localEvent;
-        } else {
-            ["acre_startedSpeaking", [player, false, "", 0]] call CBA_fnc_localEvent;
-        };
-    }];
 
     systemChat "Babel demo: you speak en + ru (now en). Runs once, then the game closes.";
 
-    // one run: both scenes with each preset, own-language reminder, radio - then quit
+    // one run: both scenes with each preset, sight, radio - then quit
     // (no screenshot command here: it leaves out drawIcon3D icons; "[ BABELDEMO ]" lines in the RPT mark the phases)
     {
         _x call babeldemo_fnc_preset;
@@ -214,43 +215,36 @@ if !(is3DENPreview) exitWith {};
         uiSleep babeldemo_sceneTime;
     } forEach babeldemo_presets;
 
-    // own-language reminder: speak ru (not the first language), then back to en
-    diag_log text "[ BABELDEMO ] own language";
-    hintSilent "Own language reminder\nnow speaking RU - ACRE's language box is highlighted";
-    ["ru"] call acre_api_fnc_babelSetSpeakingLanguage;
-    ["acre_startedSpeaking", [player, false, "", 0]] call CBA_fnc_localEvent;
+    // line of sight, at the default size and opacity: wall, then wall gone
+    (babeldemo_presets select 1) call babeldemo_fnc_preset;
+    call babeldemo_fnc_sceneSight;
+    diag_log text "[ BABELDEMO ] sight wall";
     uiSleep babeldemo_holdTime;
-    ["acre_stoppedSpeaking", [player, false]] call CBA_fnc_localEvent;
-    ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+    deleteVehicle babeldemo_wall;
+    hintSilent "Scene Sight\nwall gone: the icon fades in";
+    diag_log text "[ BABELDEMO ] sight clear";
+    uiSleep babeldemo_holdTime;
 
+    diag_log text "[ BABELDEMO ] radio lines";
     call babeldemo_fnc_sceneRadio;
 
-    // radio line looks: text style, backdrop, text color - babeldemo_holdTime each, then back to the settings
-    private _style    = acrex_babel_feedback_set_radioHudTextStyle;
-    private _color    = acrex_babel_feedback_set_colorBase;
-    private _backdrop = acrex_babel_feedback_set_radioHudBackdrop;
-    private _headsetOutline = acrex_babel_feedback_set_radioHudHeadsetOutline;
+    // radio line looks - babeldemo_holdTime each, then back to the settings
+    private _color     = acrex_babel_feedback_set_colorBase;
+    private _showNames = acrex_babel_feedback_set_radioHudName;
     {
-        _x params ["_name", "_styleValue", "_backdropValue", "_colorValue", ["_outlineValue", false]];
-        acrex_babel_feedback_set_radioHudHeadsetOutline = _outlineValue;
-        acrex_babel_feedback_set_radioHudTextStyle = _styleValue;
-        acrex_babel_feedback_set_radioHudBackdrop  = _backdropValue;
-        acrex_babel_feedback_set_colorBase = _colorValue;
+        _x params ["_name", "_namesValue", "_colorValue"];
+        acrex_babel_feedback_set_radioHudName = _namesValue;
+        acrex_babel_feedback_set_colorBase    = _colorValue;
         hintSilent format ["Scene Radio\nlook: %1", _name];
         diag_log text format ["[ BABELDEMO ] radio look %1", _name];
         uiSleep babeldemo_holdTime;
     } forEach [
-        ["thin outline (default)",  2, false, _color],
-        ["thick outline",           3, false, _color],
-        ["shadow",                  1, false, _color],
-        ["thin outline + backdrop", 2, true, _color],
-        ["white base color",        2, false, [1, 1, 1, 1]],
-        ["headset with outline",    2, false, _color, true]
+        ["default",          false, _color],
+        ["with radio names", true,  _color],
+        ["white base color", false, [1, 1, 1, 1]]
     ];
-    acrex_babel_feedback_set_radioHudHeadsetOutline = _headsetOutline;
-    acrex_babel_feedback_set_radioHudTextStyle = _style;
-    acrex_babel_feedback_set_colorBase = _color;
-    acrex_babel_feedback_set_radioHudBackdrop  = _backdrop;
+    acrex_babel_feedback_set_radioHudName = _showNames;
+    acrex_babel_feedback_set_colorBase    = _color;
 
     diag_log text "[ BABELDEMO ] done";
     if (uiNamespace getVariable ["babeldemo_keepOpen", false]) exitWith {

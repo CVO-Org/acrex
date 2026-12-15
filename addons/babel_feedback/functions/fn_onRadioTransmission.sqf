@@ -32,9 +32,10 @@ if (_radioId != "" && { !isNil "acre_sys_modes_fnc_checkAvailability" } && { !is
     _receivers = (_found param [0, []]) param [1, []];
 };
 
-// one entry per unit: [unit, transmitting radio, receiving own radios, until (-1: transmitting)]
+// one entry per unit: [unit, transmitting radio, receiving own radios, until]
+// until: the stop event sets the linger time, the timeout only matters if that event never comes
 private _index = GVAR(radioTransmissions) findIf { (_x select 0) isEqualTo _unit };
-private _entry = [_unit, _radioId, _receivers, -1];
+private _entry = [_unit, _radioId, _receivers, CBA_missionTime + SPEAKING_TIMEOUT];
 if (_index == -1) then {
     GVAR(radioTransmissions) pushBack _entry;
 } else {

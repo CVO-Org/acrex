@@ -2,287 +2,107 @@
 <Project name="acrex">
     <Package name="babel_feedback">
         <Container name="CBA_Settings">
-            <Key ID="STR_acrex_babel_feedback_fadeMode_alpha">
-                <English>Transparency</English>
-                <German>Transparenz</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_fadeMode_both">
-                <English>Transparency and size</English>
-                <German>Transparenz und Größe</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_fadeMode_size">
-                <English>Size</English>
-                <German>Größe</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_radioHud_channel">
-                <English>Ch</English>
-                <German>Kanal</German>
-            </Key>
             <Key ID="STR_acrex_babel_feedback_radioHud_ptt">
                 <English>PTT</English>
                 <German>PTT</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_alphaMax">
-                <English>Maximum visibility</English>
-                <German>Sichtbarkeit maximal</German>
+                <English>Opacity</English>
+                <German>Deckkraft</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_alphaMax_desc">
-                <English>Visibility of a close or loud speaker. 100% = fully opaque.</English>
-                <German>Sichtbarkeit eines nahen oder lauten Sprechers. 100 % = voll deckend.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_alphaMin">
-                <English>Minimum visibility</English>
-                <German>Sichtbarkeit minimal</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_alphaMin_desc">
-                <English>Visibility at the edge of the range, when fading out by transparency. 0% = invisible.</English>
-                <German>Sichtbarkeit am Rand der Reichweite, wenn über die Transparenz ausgeblendet wird. 0 % = unsichtbar.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_cat_colors">
-                <English>6. Colors</English>
-                <German>6. Farben</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_cat_iconStyle">
-                <English>2. Speaker Icon Style</English>
-                <German>2. Sprecher-Icon Stil</German>
+                <English>Opacity of the speech bubble of a close speaker. 100% = fully opaque.</English>
+                <German>Deckkraft der Sprechblase eines nahen Sprechers. 100 % = voll deckend.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_cat_radio">
-                <English>3. Radio</English>
-                <German>3. Funk</German>
+                <English>2. Radio Line</English>
+                <German>2. Funkzeile</German>
             </Key>
-            <Key ID="STR_acrex_babel_feedback_set_cat_radioStyle">
-                <English>4. Radio Style</English>
-                <German>4. Funk Stil</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_cat_reminder">
-                <English>5. Own language</English>
-                <German>5. Eigene Sprache</German>
+            <Key ID="STR_acrex_babel_feedback_set_cat_shared">
+                <English>3. Shared</English>
+                <German>3. Gemeinsam</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorBase">
                 <English>Base color</English>
                 <German>Grundfarbe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorBase_desc">
-                <English>Light color of the whole display: known-language bubble, text, own-language highlight and the active ear of the headset.</English>
-                <German>Helle Farbe der ganzen Anzeige: Sprechblase einer bekannten Sprache, Text, Hervorhebung der eigenen Sprache und das aktive Ohr des Headsets.</German>
+                <English>Light color of the speaker icons and the radio line: bubble of a language you know, text and the active ear of the headset.</English>
+                <German>Helle Farbe der Sprecher-Icons und der Funkzeile: Sprechblase einer Sprache, die du kennst, Text und das aktive Ohr des Headsets.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorContrast">
                 <English>Contrast color</English>
                 <German>Kontrastfarbe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorContrast_desc">
-                <English>Dark color of the whole display: unknown-language bubble, text on the light bubble and the other ear of the headset.</English>
-                <German>Dunkle Farbe der ganzen Anzeige: Sprechblase einer unbekannten Sprache, Text auf der hellen Sprechblase und das andere Ohr des Headsets.</German>
+                <English>Dark color of the speaker icons and the radio line: bubble of a language you don't know, text on the light bubble and the other ear of the headset.</English>
+                <German>Dunkle Farbe der Sprecher-Icons und der Funkzeile: Sprechblase einer Sprache, die du nicht kennst, Text auf der hellen Sprechblase und das andere Ohr des Headsets.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_enabled">
                 <English>Enable</English>
                 <German>Aktivieren</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_enabled_desc">
-                <English>Shows a speech bubble above nearby players who speak a language other than the one you currently speak.</English>
-                <German>Zeigt eine Sprechblase über Spielern in der Nähe, die eine andere Sprache sprechen als die, die du gerade sprichst.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_fadeMode">
-                <English>Fade out by</English>
-                <German>Ausblenden über</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_fadeMode_desc">
-                <English>How the icon fades out the farther away the speaker is.</English>
-                <German>Wie das Icon ausgeblendet wird, je weiter der Sprecher entfernt ist.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_fadeStart">
-                <English>Fade start</English>
-                <German>Ausblenden ab</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_fadeStart_desc">
-                <English>Share of the range from which the icon fades out. 50% = fully visible up to half the range, then fading out to the edge.</English>
-                <German>Anteil der Reichweite, ab dem das Icon ausgeblendet wird. 50 % = bis zur halben Reichweite voll sichtbar, danach bis zum Rand ausblenden.</German>
+                <English>Shows a speech bubble above nearby players who speak a language other than the one you currently speak. The louder they speak, the bigger the bubble; it stays for a moment after they stop.</English>
+                <German>Zeigt eine Sprechblase über Spielern in der Nähe, die eine andere Sprache sprechen als die, die du gerade sprichst. Je lauter sie sprechen, desto größer die Blase; sie bleibt noch kurz stehen, wenn sie aufhören.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_iconSize">
-                <English>Icon size</English>
-                <German>Icon-Größe</German>
+                <English>Size</English>
+                <German>Größe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_iconSize_desc">
-                <English>Size of the speech bubble.</English>
-                <German>Größe der Sprechblase.</German>
+                <English>Size of the speech bubble of a close speaker at normal voice volume.</English>
+                <German>Größe der Sprechblase eines nahen Sprechers bei normaler Sprechlautstärke.</German>
             </Key>
-            <Key ID="STR_acrex_babel_feedback_set_lingerTime">
-                <English>Linger time</English>
-                <German>Nachlaufzeit</German>
+            <Key ID="STR_acrex_babel_feedback_set_lineOfSight">
+                <English>Line of sight</English>
+                <German>Sichtlinie</German>
             </Key>
-            <Key ID="STR_acrex_babel_feedback_set_lingerTime_desc">
-                <English>How many seconds the icon stays after the player stopped speaking.</English>
-                <German>Wie viele Sekunden das Icon stehen bleibt, nachdem der Spieler aufgehört hat zu sprechen.</German>
+            <Key ID="STR_acrex_babel_feedback_set_lineOfSight_desc">
+                <English>Only shows the icon while you can see the speaker: not through walls, vehicles or terrain. Other people standing in between do not hide it.</English>
+                <German>Zeigt das Icon nur, solange du den Sprecher sehen kannst: nicht durch Wände, Fahrzeuge oder Gelände. Andere Personen dazwischen verdecken es nicht.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_radioHud">
                 <English>Enable</English>
                 <German>Aktivieren</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudBackdrop">
-                <English>Dark backdrop</English>
-                <German>Dunkler Hintergrund</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudBackdrop_desc">
-                <English>A dark band behind each line that fades out to the right.</English>
-                <German>Ein dunkles Band hinter jeder Zeile, das nach rechts ausläuft.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudChannel">
-                <English>Show channel</English>
-                <German>Kanal anzeigen</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudChannel_desc">
-                <English>Channel as the radio itself shows it, e.g. AN/PRC-343 "B1 - CH16" (block and channel), AN/PRC-148 "G01 - " and the channel name, AN/PRC-77 "45.00 MHz".</English>
-                <German>Kanal so, wie ihn das Funkgerät selbst anzeigt, z. B. AN/PRC-343 "B1 - CH16" (Block und Kanal), AN/PRC-148 "G01 - " und der Kanalname, AN/PRC-77 "45.00 MHz".</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudEar">
-                <English>Show ear</English>
-                <German>Ohr anzeigen</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudEar_desc">
-                <English>Headset icon: the half of the ear the radio plays on is lit, both halves for stereo.</English>
-                <German>Headset-Symbol: Die Hälfte des Ohrs, auf dem das Funkgerät läuft, leuchtet, bei Stereo beide.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudHeadsetOutline">
-                <English>Headset outline</English>
-                <German>Kontur um das Headset</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudHeadsetOutline_desc">
-                <English>Dark outline around the headset icon, so it also stands out on light ground.</English>
-                <German>Dunkle Kontur um das Headset-Symbol, damit es sich auch vor hellem Grund abhebt.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudIcon">
-                <English>Show radio picture</English>
-                <German>Funkgerät-Bild anzeigen</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudIcon_desc">
-                <English>Picture of the own radio that receives the transmission.</English>
-                <German>Bild des eigenen Funkgeräts, das die Übertragung empfängt.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudLanguage">
-                <English>Show language bubble</English>
-                <German>Sprechblase anzeigen</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudLanguage_desc">
-                <English>Speech bubble with the language abbreviation, or &quot;?&quot; for a language you do not know.</English>
-                <German>Sprechblase mit dem Sprachkürzel, oder &quot;?&quot; bei einer Sprache, die du nicht kennst.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_radioHudName">
                 <English>Show radio name</English>
                 <German>Funkgerät-Name anzeigen</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_radioHudName_desc">
-                <English>Name of the radio, e.g. AN/PRC-152.</English>
-                <German>Name des Funkgeräts, z. B. AN/PRC-152.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudPtt">
-                <English>Show PTT key</English>
-                <German>PTT-Taste anzeigen</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudPtt_desc">
-                <English>PTT 1-3: the push-to-talk key the radio is on. Nothing if it is on none of them.</English>
-                <German>PTT 1-3: die Sprechtaste, auf der das Funkgerät liegt. Nichts, wenn es auf keiner liegt.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudTextStyle">
-                <English>Text style</English>
-                <German>Schriftstil</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_radioHudTextStyle_desc">
-                <English>How the text stands out from the background: plain, shadow, Arma's thin outline or a thick dark outline.</English>
-                <German>Wie sich die Schrift vom Hintergrund abhebt: schlicht, Schatten, Armas dünne Kontur oder eine dicke dunkle Kontur.</German>
+                <English>Adds the name of the radio to the line, e.g. AN/PRC-152.</English>
+                <German>Ergänzt die Zeile um den Namen des Funkgeräts, z. B. AN/PRC-152.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_radioHud_desc">
-                <English>Shows a line on the left for each own radio that receives a transmission in a language other than yours: language, ear, channel, PTT key and radio.</English>
-                <German>Zeigt links eine Zeile für jedes eigene Funkgerät, das eine Übertragung in einer anderen als deiner Sprache empfängt: Sprache, Ohr, Kanal, PTT-Taste und Funkgerät.</German>
+                <English>Shows a line on the left for each of your radios that receives a transmission in a language other than yours: radio, language, ear, channel and PTT key. Works without the speaker icons, too.</English>
+                <German>Zeigt links eine Zeile für jedes deiner Funkgeräte, das eine Übertragung in einer anderen als deiner Sprache empfängt: Funkgerät, Sprache, Ohr, Kanal und PTT-Taste. Funktioniert auch ohne die Sprecher-Icons.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_range">
                 <English>Range</English>
                 <German>Reichweite</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_range_desc">
-                <English>Maximum distance in metres at which the icon is shown, for a speaker at normal voice volume.</English>
-                <German>Maximale Entfernung in Metern, bis zu der das Icon angezeigt wird, bei normaler Sprechlautstärke.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_reminder">
-                <English>Enable</English>
-                <German>Aktivieren</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_reminder_desc">
-                <English>Highlights ACRE's language box (lower left) in the base color while you speak a language other than your first one, so you notice when you are not speaking your own language.</English>
-                <German>Hebt ACREs Sprach-Box (unten links) in der Grundfarbe hervor, solange du eine andere als deine erste Sprache sprichst. So merkst du, wenn du nicht deine eigene Sprache sprichst.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_scaleWithVolume">
-                <English>Range follows voice volume</English>
-                <German>Reichweite folgt der Lautstärke</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_scaleWithVolume_desc">
-                <English>Scales the range by the speaker's ACRE voice volume: shorter when whispering, longer when shouting.</English>
-                <German>Passt die Reichweite an die ACRE-Sprechlautstärke des Sprechers an: kürzer beim Flüstern, weiter beim Schreien.</German>
+                <English>Maximum distance in metres at which the icon is shown, for a speaker at normal voice volume. Shorter when they whisper, longer when they shout. The icon fades out over the second half of the range.</English>
+                <German>Maximale Entfernung in Metern, bis zu der das Icon angezeigt wird, bei normaler Sprechlautstärke. Kürzer beim Flüstern, weiter beim Schreien. Über die zweite Hälfte der Reichweite blendet das Icon aus.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_showUnknownName">
                 <English>Name unknown languages</English>
                 <German>Unbekannte Sprachen benennen</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_showUnknownName_desc">
-                <English>Shows the abbreviation of languages you don't understand instead of &quot;?&quot;.</English>
-                <German>Zeigt bei Sprachen, die du nicht verstehst, das Kürzel statt &quot;?&quot;.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeByVolume">
-                <English>Size shows voice volume</English>
-                <German>Größe zeigt die Lautstärke</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeByVolume_desc">
-                <English>The louder the speaker, the bigger the bubble - also at the same distance. Whisper small, shout big.</English>
-                <German>Je lauter der Sprecher, desto größer die Blase - auch auf gleicher Entfernung. Flüstern klein, Schreien groß.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeEdge">
-                <English>Size at the edge of the range</English>
-                <German>Größe am Rand der Reichweite</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeEdge_desc">
-                <English>How small the bubble gets at the edge of the range, when fading out by size.</English>
-                <German>Wie klein die Blase am Rand der Reichweite wird, wenn über die Größe ausgeblendet wird.</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeShout">
-                <English>Size when shouting</English>
-                <German>Größe beim Schreien</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeShout_desc">
-                <English>Bubble size of a shouting speaker, relative to normal voice volume (1 = same size). Needs "Size shows voice volume".</English>
-                <German>Blasengröße eines schreienden Sprechers, relativ zur normalen Lautstärke (1 = gleich groß). Braucht "Größe zeigt die Lautstärke".</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeWhisper">
-                <English>Size when whispering</English>
-                <German>Größe beim Flüstern</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_set_sizeWhisper_desc">
-                <English>Bubble size of a whispering speaker, relative to normal voice volume (1 = same size). Needs "Size shows voice volume".</English>
-                <German>Blasengröße eines flüsternden Sprechers, relativ zur normalen Lautstärke (1 = gleich groß). Braucht "Größe zeigt die Lautstärke".</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_textStyle_outline">
-                <English>Thin outline</English>
-                <German>Dünne Kontur</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_textStyle_outlineThick">
-                <English>Thick outline</English>
-                <German>Dicke Kontur</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_textStyle_plain">
-                <English>Plain</English>
-                <German>Schlicht</German>
-            </Key>
-            <Key ID="STR_acrex_babel_feedback_textStyle_shadow">
-                <English>Shadow</English>
-                <German>Schatten</German>
+                <English>Shows the abbreviation of languages you don't understand instead of &quot;?&quot;, on the speaker icons and the radio line.</English>
+                <German>Zeigt bei Sprachen, die du nicht verstehst, das Kürzel statt &quot;?&quot;, bei den Sprecher-Icons und in der Funkzeile.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_acrex_babel_feedback_set_cat_icon">
-                <English>1. Speaker Icon</English>
-                <German>1. Sprecher-Icon</German>
+                <English>1. Speaker Icons</English>
+                <German>1. Sprecher-Icons</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_cat_main">
-                <English>ACREX - Babel Icons</English>
-                <German>ACREX - Babel Icons</German>
+                <English>ACREX - Babel - Visual Feedback</English>
+                <German>ACREX - Babel - Visual Feedback</German>
             </Key>
         </Container>
     </Package>

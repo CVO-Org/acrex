@@ -23,8 +23,8 @@ params [ ["_unit", objNull, [objNull]], ["_speakingType", -1, [0]], ["_radioId",
 
 if ( isNull _unit || { !(_speakingType in SPEAKING_TYPES_NEARBY) } ) exitWith {};
 
-// -1: speaking right now
-_unit setVariable [QGVAR(speakingUntil), -1];
+// until the stop event sets the linger time - the timeout only matters if that event never comes
+_unit setVariable [QGVAR(speakingUntil), CBA_missionTime + SPEAKING_TIMEOUT];
 GVAR(speakers) pushBackUnique _unit;
 
 // radio: also listed on the radio HUD, with the own radios that receive it

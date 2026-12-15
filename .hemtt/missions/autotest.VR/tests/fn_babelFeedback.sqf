@@ -4,8 +4,8 @@
 * Remote speakers are simulated: the test sets ACRE's language id on an AI unit and raises
 * ACRE's "acre_remoteStartedSpeaking" / "acre_remoteStoppedSpeaking" events itself,
 * the same way ACRE's fnc_remoteStartSpeaking does. No TeamSpeak needed.
-* What the icon looks like can't be checked here (drawIcon3D is not in screenshots) - only that
-* the speakers are tracked, dropped and drawn without script errors.
+* What the icon looks like can't be checked here (drawIcon3D is not in screenshots), but the list of icons
+* to draw (acrex_babel_feedback_fnc_getIcons) is.
 *
 * Arguments:
 * None
@@ -95,7 +95,9 @@
         ["acre_remoteStartedSpeaking", [_zeus, 6, ""]] call CBA_fnc_localEvent;
 
         ["direct speaker tracked", _speaker in acrex_babel_feedback_speakers] call autotest_fnc_check;
-        ["marked as speaking", _speaker getVariable ["acrex_babel_feedback_speakingUntil", 0], -1] call autotest_fnc_checkEqual;
+        // no linger time yet: far in the future, the timeout for a stop event that never comes
+        private _left = (_speaker getVariable ["acrex_babel_feedback_speakingUntil", 0]) - CBA_missionTime;
+        ["marked as speaking, with the timeout", _left > 60, _left] call autotest_fnc_check;
         ["zeus speaking type ignored", !(_zeus in acrex_babel_feedback_speakers)] call autotest_fnc_check;
 
         // still tracked a few frames later (the draw handler must not drop a speaking unit)
@@ -104,103 +106,81 @@
 
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
         private _until = _speaker getVariable ["acrex_babel_feedback_speakingUntil", 0];
-        ["linger time set", _until > CBA_missionTime, [_until, CBA_missionTime]] call autotest_fnc_check;
+        ["linger time set", _until > CBA_missionTime && _until < CBA_missionTime + 5, [_until, CBA_missionTime]] call autotest_fnc_check;
 
-        private _linger = acrex_babel_feedback_set_lingerTime;
-        private _dropped = [{ !(_this in acrex_babel_feedback_speakers) }, _linger + 5, _speaker] call autotest_fnc_waitFor;
-        ["dropped after the linger time", _dropped, _linger] call autotest_fnc_check;
+        // the linger time runs on mission time, which crawls while the game loads (e.g. ACE terrain init) - wait generously in real time
+        private _dropped = [{ !(_this in acrex_babel_feedback_speakers) }, 30, _speaker] call autotest_fnc_waitFor;
+        ["dropped after the linger time", _dropped] call autotest_fnc_check;
+
+        // connection lost mid-sentence: no stop event, the unit stays
+        ["acre_remoteStartedSpeaking", [_speaker, 1, ""]] call CBA_fnc_localEvent;
+        _speaker setVariable ["acrex_babel_feedback_speakingUntil", CBA_missionTime];
+        { if ((_x select 0) isEqualTo _speaker) then { _x set [3, CBA_missionTime] } } forEach acrex_babel_feedback_radioTransmissions;
+        call acrex_babel_feedback_fnc_draw;
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["no stop event: icon dropped after the timeout", !(_speaker in acrex_babel_feedback_speakers)] call autotest_fnc_check;
+        ["no stop event: radio line dropped after the timeout", (acrex_babel_feedback_radioTransmissions findIf { (_x select 0) isEqualTo _speaker }) == -1] call autotest_fnc_check;
     }, 60],
 
-    ["Draw runs in every fade mode, with and without size by volume", {
+    ["Icon list: language, voice volume and range", {
         params ["_ctx"];
         private _units = _ctx getOrDefault ["units", []];
         if (_units isEqualTo []) exitWith { ["no test units"] call autotest_fnc_skip };
         _units params ["_speaker"];
 
-        private _fadeMode = acrex_babel_feedback_set_fadeMode;
-        private _scale    = acrex_babel_feedback_set_scaleWithVolume;
-        private _sizeByVolume = acrex_babel_feedback_set_sizeByVolume;
+        private _settings = ["range", "iconSize", "alphaMax", "showUnknownName", "lineOfSight"] apply { "acrex_babel_feedback_set_" + _x };
+        private _before   = _settings apply { missionNamespace getVariable _x };
+        { missionNamespace setVariable [_x, [30, 1, 1, false, false] select _forEachIndex] } forEach _settings;
 
+        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+        _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.7];
         ["acre_remoteStartedSpeaking", [_speaker, 0, ""]] call CBA_fnc_localEvent;
 
-        // script errors here are put on this test by the runner
-        {
-            acrex_babel_feedback_set_sizeByVolume = _x;
-            {
-                acrex_babel_feedback_set_fadeMode = _x;
-                call acrex_babel_feedback_fnc_draw;
-            } forEach [0, 1, 2];
-        } forEach [true, false];
+        // the only speaker's drawIcon3D arguments, [] without an icon: 1 colors, 3 size, 6 text
+        private _icon = { ((call acrex_babel_feedback_fnc_getIcons) param [0, []]) param [2, []] };
+        // the drawn position follows a frame later
+        private _setDistance = { _speaker setPosATL (player getRelPos [_this, 0]); uiSleep 0.3 };
 
-        // whispering speaker
+        10 call _setDistance;
+        private _normal = call _icon;
+        ["known language: abbreviation", _normal param [6, ""], "RU"] call autotest_fnc_checkEqual;
+        ["normal volume, close: size from the setting", abs ((_normal param [3, 0]) - 1) < 0.001, _normal param [3, 0]] call autotest_fnc_check;
+
+        _speaker setVariable ["acre_sys_core_languageId", 0];
+        ["my own language: no icon", call _icon, []] call autotest_fnc_checkEqual;
+
+        _speaker setVariable ["acre_sys_core_languageId", 2];
+        private _unknown = call _icon;
+        ["unknown language: ?", _unknown param [6, ""], "?"] call autotest_fnc_checkEqual;
+        private _swapped = +(_normal param [1, []]);
+        reverse _swapped;
+        ["unknown language: colors the other way round", _unknown param [1, []], _swapped] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_set_showUnknownName = true;
+        ["unknown language with the setting on: abbreviation", (call _icon) param [6, ""], "PAS"] call autotest_fnc_checkEqual;
+        _speaker setVariable ["acre_sys_core_languageId", 1];
+
+        // range 30 m at normal volume: whisper about 4 m, shout about 56 m
         _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.1];
-        acrex_babel_feedback_set_scaleWithVolume = true;
+        ["whisper at 10 m: out of range", call _icon, []] call autotest_fnc_checkEqual;
+        _speaker setVariable ["acrex_babel_feedback_voiceScale", 1.3];
+        ["shout at 10 m: bigger", ((call _icon) param [3, 0]) > 1, (call _icon) param [3, 0]] call autotest_fnc_check;
+        45 call _setDistance;
+        ["shout at 45 m: in range", (call _icon) isNotEqualTo []] call autotest_fnc_check;
+        _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.7];
+        ["normal at 45 m: out of range", call _icon, []] call autotest_fnc_checkEqual;
+        25 call _setDistance;
+        private _far = call _icon;
+        ["normal at 25 m: smaller", (_far param [3, 1]) < 1 && (_far param [3, 1]) > 0, _far param [3, 1]] call autotest_fnc_check;
+        private _farAlpha = ((_far param [1, [[]]]) select 0) param [3, 1];
+        ["normal at 25 m: more transparent", _farAlpha < 1 && _farAlpha > 0, _farAlpha] call autotest_fnc_check;
+
         call acrex_babel_feedback_fnc_draw;
 
-        ["speaker still tracked", _speaker in acrex_babel_feedback_speakers] call autotest_fnc_check;
-        ["draw ran", true] call autotest_fnc_check;
-
         // restore
-        acrex_babel_feedback_set_fadeMode        = _fadeMode;
-        acrex_babel_feedback_set_sizeByVolume    = _sizeByVolume;
-        acrex_babel_feedback_set_scaleWithVolume = _scale;
+        { missionNamespace setVariable [_x, _before select _forEachIndex] } forEach _settings;
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
         { deleteVehicle _x } forEach _units;
-    }],
-
-    ["Own language reminder: ACRE's language box highlighted only while speaking another language", {
-        private _reminder = acrex_babel_feedback_set_reminder;
-        private _persist  = acre_sys_list_LanguageHintPersist;
-        private _inBuffer = { (acre_sys_list_hintBuffer findIf { _x isNotEqualTo [] && { (_x select 0) == "acre_cycleLanguage" } }) != -1 };
-        private _speak = {
-            params ["_on"];
-            if (_on) then {
-                ["acre_startedSpeaking", [player, false, "", 0]] call CBA_fnc_localEvent;
-            } else {
-                ["acre_stoppedSpeaking", [player, false]] call CBA_fnc_localEvent;
-            };
-            call acrex_babel_feedback_fnc_updateReminder
-        };
-
-        // spoken: en (first) + ru
-        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
-        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
-        acrex_babel_feedback_set_reminder = true;
-        acre_sys_list_LanguageHintPersist = true;
-
-        ["first language, speaking: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
-        ["speaking flag set by ACRE's event", acrex_babel_feedback_selfSpeaking] call autotest_fnc_check;
-
-        ["ru"] call acre_api_fnc_babelSetSpeakingLanguage;
-        ["other language, speaking: highlighted", call acrex_babel_feedback_fnc_updateReminder, true] call autotest_fnc_checkEqual;
-        ["ACRE's language box shown", call _inBuffer] call autotest_fnc_check;
-
-        ["stopped: not highlighted", [false] call _speak, false] call autotest_fnc_checkEqual;
-        ["speaking flag cleared", acrex_babel_feedback_selfSpeaking, false] call autotest_fnc_checkEqual;
-        ["ACRE keeps its box (persistent hint on)", call _inBuffer] call autotest_fnc_check;
-
-        acre_sys_list_LanguageHintPersist = false;
-        [true] call _speak;
-        [false] call _speak;
-        ["box hidden after speaking (persistent hint off)", call _inBuffer, false] call autotest_fnc_checkEqual;
-
-        acrex_babel_feedback_set_reminder = false;
-        ["setting off: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
-        [false] call _speak;
-
-        // only one language spoken: nothing to remind of
-        acrex_babel_feedback_set_reminder = true;
-        ["ru"] call acre_api_fnc_babelSetSpokenLanguages;
-        ["single language: not highlighted", [true] call _speak, false] call autotest_fnc_checkEqual;
-        [false] call _speak;
-
-        // restore
-        acrex_babel_feedback_set_reminder = _reminder;
-        acre_sys_list_LanguageHintPersist = _persist;
-        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
-        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
-        call acrex_babel_feedback_fnc_updateReminder;
-        ["acre_cycleLanguage"] call acre_sys_list_fnc_hideHint;
     }],
 
     ["Radio HUD: line per receiving own radio for a transmission in another language", {
@@ -243,34 +223,21 @@
         private _ch = [_ownRadio] call acre_api_fnc_getRadioChannel;
         ["PRC-343 channel as on the radio: block and channel", _line param [4, ""], format ["B%1 - CH%2", floor ((_ch - 1) / 16) + 1, (_ch - 1) % 16 + 1]] call autotest_fnc_checkEqual;
 
-        // every element can be switched off
         acrex_babel_feedback_set_radioHudName = false;
-        acrex_babel_feedback_set_radioHudLanguage = false;
         call acrex_babel_feedback_fnc_updateRadioHud;
-        private _reduced = acrex_babel_feedback_radioHudState param [0, []];
-        ["name switched off", _reduced param [6, "x"], ""] call autotest_fnc_checkEqual;
-        ["bubble switched off", _reduced param [1, "x"], ""] call autotest_fnc_checkEqual;
-        acrex_babel_feedback_set_radioHudName = true;
-        acrex_babel_feedback_set_radioHudLanguage = true;
-        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["radio name switched off", (acrex_babel_feedback_radioHudState param [0, []]) param [6, "x"], ""] call autotest_fnc_checkEqual;
 
-        // look settings redraw: thick outline shows the dark copies, backdrop the strips
-        private _lineCtrls = (uiNamespace getVariable ["acrex_babel_feedback_radioHudCtrls", []]) param [0, []];
-        private _style = acrex_babel_feedback_set_radioHudTextStyle;
-        private _backdrop = acrex_babel_feedback_set_radioHudBackdrop;
-        acrex_babel_feedback_set_radioHudTextStyle = 3;
-        acrex_babel_feedback_set_radioHudBackdrop = true;
-        call acrex_babel_feedback_fnc_updateRadioHud;
-        ["thick outline shown", ctrlShown ((_lineCtrls param [4, [controlNull]]) select 0)] call autotest_fnc_check;
-        ["backdrop shown", ctrlShown ((_lineCtrls param [5, [controlNull]]) select 0)] call autotest_fnc_check;
-        acrex_babel_feedback_set_radioHudTextStyle = 1;
-        acrex_babel_feedback_set_radioHudBackdrop = false;
-        call acrex_babel_feedback_fnc_updateRadioHud;
-        ["outline hidden with shadow style", ctrlShown ((_lineCtrls param [4, [controlNull]]) select 0), false] call autotest_fnc_checkEqual;
-        ["backdrop hidden when off", ctrlShown ((_lineCtrls param [5, [controlNull]]) select 0), false] call autotest_fnc_checkEqual;
-        acrex_babel_feedback_set_radioHudTextStyle = _style;
-        acrex_babel_feedback_set_radioHudBackdrop = _backdrop;
-        call acrex_babel_feedback_fnc_updateRadioHud;
+        // the two switches are independent
+        private _enabled = acrex_babel_feedback_set_enabled;
+        acrex_babel_feedback_set_enabled = false;
+        ["speaker icons off: the radio line stays", call acrex_babel_feedback_fnc_updateRadioHud, 1] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_set_enabled = _enabled;
+
+        private _hud = shownHUD;
+        showHUD false;
+        ["game HUD hidden: no line", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        showHUD _hud;
+        ["game HUD back: line back", call acrex_babel_feedback_fnc_updateRadioHud, 1] call autotest_fnc_checkEqual;
 
         private _ctrls = uiNamespace getVariable ["acrex_babel_feedback_radioHudCtrls", []];
         ["line shown on the mission display", ctrlShown ((_ctrls param [0, [controlNull]]) select 0)] call autotest_fnc_check;
@@ -289,9 +256,23 @@
 
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
         // the linger time runs on mission time, which crawls while the game loads (e.g. ACE terrain init) - wait generously in real time
-        private _gone = [{ call acrex_babel_feedback_fnc_updateRadioHud; acrex_babel_feedback_radioTransmissions isEqualTo [] }, acrex_babel_feedback_set_lingerTime + 30] call autotest_fnc_waitFor;
+        private _gone = [{ call acrex_babel_feedback_fnc_updateRadioHud; acrex_babel_feedback_radioTransmissions isEqualTo [] }, 30] call autotest_fnc_waitFor;
         ["dropped after the linger time", _gone] call autotest_fnc_check;
-        ["line hidden", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        ["no line left", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        ["line hidden on the mission display", ctrlShown ((_ctrls param [0, [controlNull]]) select 0), false] call autotest_fnc_checkEqual;
+
+        // two own radios receive the same transmission: one line each, both in the speaker's language
+        acrex_babel_feedback_radioTransmissions = [[_speaker, "", [_ownRadio, _ownRadio], CBA_missionTime + 60]];
+        ["two receiving radios: two lines", call acrex_babel_feedback_fnc_updateRadioHud, 2] call autotest_fnc_checkEqual;
+        private _tops = [0, 1] apply { (ctrlPosition ((_ctrls select _x) select 0)) select 1 };
+        ["second line below the first", (_tops select 1) > (_tops select 0), _tops] call autotest_fnc_check;
+
+        // one of them ends: the first line keeps its place
+        acrex_babel_feedback_radioTransmissions = [[_speaker, "", [_ownRadio], CBA_missionTime + 60]];
+        call acrex_babel_feedback_fnc_updateRadioHud;
+        ["first line keeps its place", (ctrlPosition ((_ctrls select 0) select 0)) select 1, _tops select 0] call autotest_fnc_checkEqual;
+        acrex_babel_feedback_radioTransmissions = [];
+        call acrex_babel_feedback_fnc_updateRadioHud;
 
         // restore
         acrex_babel_feedback_set_radioHud = _radioHud;
@@ -299,5 +280,49 @@
         if (_hadRadios isEqualTo []) then { player removeItem "ACRE_PRC343"; { player removeItem _x } forEach ([] call acre_api_fnc_getCurrentRadioList) };
         ["acre_remoteStoppedSpeaking", [_zeus]] call CBA_fnc_localEvent;
         { deleteVehicle _x } forEach [_speaker, _zeus];
+    }, 60],
+
+    ["Line of sight: no icon through a wall, people in between don't hide it", {
+        private _sightSetting = acrex_babel_feedback_set_lineOfSight;
+        private _range = acrex_babel_feedback_set_range;
+        acrex_babel_feedback_set_lineOfSight = true;
+        acrex_babel_feedback_set_range = 30;
+        ["en", "ru"] call acre_api_fnc_babelSetSpokenLanguages;
+        ["en"] call acre_api_fnc_babelSetSpeakingLanguage;
+
+        private _group = createGroup [civilian, true];
+        private _speaker = _group createUnit ["C_man_1", player getRelPos [12, 0], [], 0, "CAN_COLLIDE"];
+        _speaker disableAI "MOVE";
+        _speaker setVariable ["acre_sys_core_languageId", ["ru"] call acre_api_fnc_babelGetLanguageId];
+        _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.7];
+        ["acre_remoteStartedSpeaking", [_speaker, 0, ""]] call CBA_fnc_localEvent;
+
+        // called every 0.05 s by waitFor, on top of the draw handler - fades in and out meanwhile
+        private _hasIcon = { (call acrex_babel_feedback_fnc_getIcons) isNotEqualTo [] };
+        private _noIcon  = { (call acrex_babel_feedback_fnc_getIcons) isEqualTo [] };
+        ["clear view: icon", [_hasIcon, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        private _bystander = _group createUnit ["C_man_1", player getRelPos [6, 0], [], 0, "CAN_COLLIDE"];
+        _bystander disableAI "MOVE";
+        uiSleep 1.5;
+        ["person in between: icon stays", call _hasIcon] call autotest_fnc_check;
+        deleteVehicle _bystander;
+
+        private _wall = createVehicle ["Land_CncWall4_F", player getRelPos [8, 0], [], 0, "CAN_COLLIDE"];
+        _wall setDir getDir player;
+        ["wall in between: icon gone", [_noIcon, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        acrex_babel_feedback_set_lineOfSight = false;
+        ["setting off: icon through the wall", call _hasIcon] call autotest_fnc_check;
+        acrex_babel_feedback_set_lineOfSight = true;
+
+        deleteVehicle _wall;
+        ["wall removed: icon back", [_hasIcon, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // restore
+        acrex_babel_feedback_set_lineOfSight = _sightSetting;
+        acrex_babel_feedback_set_range = _range;
+        ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
+        deleteVehicle _speaker;
     }, 60]
 ]

@@ -20,9 +20,9 @@ params [ ["_unit", objNull, [objNull]] ];
 
 // radio HUD: the transmission lingers like the icon
 {
-    if ((_x select 0) isEqualTo _unit) then { _x set [3, CBA_missionTime + SET(lingerTime)] };
+    if ((_x select 0) isEqualTo _unit) then { _x set [3, CBA_missionTime + LINGER_TIME] };
 } forEach GVAR(radioTransmissions);
 
 if !(_unit in GVAR(speakers)) exitWith {};
 
-_unit setVariable [QGVAR(speakingUntil), CBA_missionTime + SET(lingerTime)];
+_unit setVariable [QGVAR(speakingUntil), CBA_missionTime + LINGER_TIME];
