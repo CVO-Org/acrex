@@ -288,7 +288,8 @@
         acrex_babel_feedback_set_radioHud = true;
 
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
-        private _gone = [{ call acrex_babel_feedback_fnc_updateRadioHud; acrex_babel_feedback_radioTransmissions isEqualTo [] }, acrex_babel_feedback_set_lingerTime + 5] call autotest_fnc_waitFor;
+        // the linger time runs on mission time, which crawls while the game loads (e.g. ACE terrain init) - wait generously in real time
+        private _gone = [{ call acrex_babel_feedback_fnc_updateRadioHud; acrex_babel_feedback_radioTransmissions isEqualTo [] }, acrex_babel_feedback_set_lingerTime + 30] call autotest_fnc_waitFor;
         ["dropped after the linger time", _gone] call autotest_fnc_check;
         ["line hidden", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
 
