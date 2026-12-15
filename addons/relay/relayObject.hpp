@@ -4,6 +4,8 @@
 // as CBA does for its own masts: the init comes from Extended_InitPost_EventHandlers (XEH\CfgXEH.hpp)
 XEH_ENABLED;
 
+// start values, read once by the server (fnc_initRelayObject): the expressions set them there, without a broadcast.
+// Scripts ask acrex_relay_fnc_isRelayActive for the current state.
 class Attributes {
     class GVAR(active) {
         displayName = CSTRING(attr_active);
@@ -12,16 +14,23 @@ class Attributes {
         control = "Checkbox";
         typeName = "BOOL";
         defaultValue = "true";
-        expression = QUOTE(_this setVariable [ARR_3(QQGVAR(active),_value,true)]);
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(active),_value)]);
     };
     class GVAR(preset) {
         displayName = CSTRING(attr_preset);
         tooltip = CSTRING(attr_preset_desc);
         property = QGVAR(preset);
-        control = "Edit";
+        control = "Combo";
         typeName = "STRING";
         defaultValue = "''";
-        expression = QUOTE(_this setVariable [ARR_3(QQGVAR(preset),_value,true)]);
+        class Values {
+            class none     { name = CSTRING(attr_preset_none); value = ""; };
+            class default1 { name = "default";  value = "default"; };
+            class default2 { name = "default2"; value = "default2"; };
+            class default3 { name = "default3"; value = "default3"; };
+            class default4 { name = "default4"; value = "default4"; };
+        };
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(preset),_value)]);
     };
 };
 

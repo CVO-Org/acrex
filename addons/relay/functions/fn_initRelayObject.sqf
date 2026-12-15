@@ -4,7 +4,8 @@
 * Author: Zorn
 * Init of the relay objects (CfgVehicles with acrex_relay_isRelay = 1): makes them relays with the values of
 * their config and adds their radio racks. Runs on the server, also for objects placed by Zeus.
-* Waits one frame, so the 3DEN attributes (acrex_relay_active, acrex_relay_preset) are set.
+* Waits one frame, so the 3DEN attributes (acrex_relay_active, acrex_relay_preset) are set. They are start values, on
+* the server only: scripts ask acrex_relay_fnc_isRelayActive.
 *
 * Config entries of the object class:
 *   acrex_relay_antenna        - ACRE2 antenna class <STRING>

@@ -7,6 +7,8 @@ class CfgFunctions {
             class addRelay {};
             class addRelayRacks {};
             class calcLeg {};
+            class checkRelays {};
+            class checkSettings {};
             class createRackObject {};
             class dbmToPx {};
             class getAntennas {};
@@ -20,6 +22,7 @@ class CfgFunctions {
             class initRelayObject {};
             class isRelayActive {};
             class isRelayUsable {};
+            class placeRackObject {};
             class registerSignalFunc {};
             class removeRelay {};
             class setRelayActive {};

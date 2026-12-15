@@ -13,6 +13,10 @@
 * and relays further than MAX_LEG_DISTANCE from either radio are left out.
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
+* While a leg is still being calculated and nothing can be heard yet, the result is [0, -992]: ACRE2 then asks again
+* right away and holds the transmission back (sys_core fnc_processRadioSpeaker, the radios' handleMultipleTransmissions).
+* With [0, <direct dBm>] instead, the start of a transmission that only the relay carries would be lost.
+*
 * Arguments:
 * 0: Frequency in MHz <NUMBER>
 * 1: Transmit power in mW <NUMBER>
@@ -34,11 +38,11 @@ private _direct = _this call GVAR(directSignalFunc);
 _direct params [ ["_bestPx", 0], ["_bestDbm", SIGNAL_PENDING] ];
 
 private _useKey = _txId + ">" + _rxId;
-GVAR(lastRelayUse) set [_useKey, ""];
+if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, ""]; };
 
 if !(SET(enabled)) exitWith { _direct };
 
-private _relays = (call FUNC(getRelays)) select { [_x, _rxId, _txId] call FUNC(isRelayUsable) };
+private _relays = (call FUNC(getRelays)) select { _x get "active" && { alive (_x get "object") } };
 if (_relays isEqualTo []) exitWith { _direct };
 
 private _txAntennas = [_txId] call FUNC(getAntennas);
@@ -47,6 +51,7 @@ if (_txAntennas isEqualTo [] || { _rxAntennas isEqualTo [] }) exitWith { _direct
 
 private _txPos0 = (_txAntennas select 0) select 2;
 private _rxPos0 = (_rxAntennas select 0) select 2;
+private _pending = false;
 
 {
     private _relay = _x;
@@ -55,6 +60,9 @@ private _rxPos0 = (_rxAntennas select 0) select 2;
 
     // too far away for either leg: not worth asking the extension
     if (_txPos0 distance _relayPos > MAX_LEG_DISTANCE || { _relayPos distance _rxPos0 > MAX_LEG_DISTANCE }) then { continue };
+
+    // after the distance: this one asks ACRE2 for the radios and their state
+    if !([_relay, _rxId, _txId] call FUNC(isRelayUsable)) then { continue };
 
     // leg 1: transmitter -> relay, one value per transmitter antenna
     private _leg1 = [];
@@ -70,7 +78,7 @@ private _rxPos0 = (_rxAntennas select 0) select 2;
 
     // the best antenna; values still being calculated don't count yet
     _leg1 = _leg1 select { _x != SIGNAL_PENDING };
-    if (_leg1 isEqualTo []) then { continue };
+    if (_leg1 isEqualTo []) then { _pending = true; continue };
 
     private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
     private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
@@ -92,7 +100,7 @@ private _rxPos0 = (_rxAntennas select 0) select 2;
     } forEach _rxAntennas;
 
     _leg2 = _leg2 select { _x != SIGNAL_PENDING };
-    if (_leg2 isEqualTo []) then { continue };
+    if (_leg2 isEqualTo []) then { _pending = true; continue };
 
     private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
     private _px = _px1 min _px2;
@@ -104,8 +112,11 @@ private _rxPos0 = (_rxAntennas select 0) select 2;
         ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
         _bestDbm = _min + _px * (_max - _min);
 
-        GVAR(lastRelayUse) set [_useKey, _relayKey];
+        if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, _relayKey]; };
     };
 } forEach _relays;
+
+// nothing to hear yet, but a relay may still carry it
+if (_pending && { _bestPx <= 0 }) exitWith { [0, SIGNAL_PENDING] };
 
 [_bestPx, _bestDbm]

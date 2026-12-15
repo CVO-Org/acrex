@@ -37,8 +37,12 @@
                 <German>Funk-Preset</German>
             </Key>
             <Key ID="STR_acrex_relay_attr_preset_desc">
-                <English>ACRE2 preset for the relay's radios, e.g. "default2". Empty: ACRE2 picks the preset of the player who sets up the radios.</English>
-                <German>ACRE2-Preset für die Funkgeräte des Relais, z. B. "default2". Leer: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+                <English>ACRE2 preset for the relay's radios. Not set: ACRE2 picks the preset of the player who sets up the radios.</English>
+                <German>ACRE2-Preset für die Funkgeräte des Relais. Nicht gesetzt: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_preset_none">
+                <English>(not set)</English>
+                <German>(nicht gesetzt)</German>
             </Key>
         </Container>
         <Container name="CBA_Settings">
@@ -53,7 +57,7 @@
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_acrex_relay_set_cat_main">
-                <English>ACRE Extended - Relay</English>
+                <English>ACRE Extended - Relays</English>
                 <German>ACRE Extended - Relais</German>
             </Key>
         </Container>

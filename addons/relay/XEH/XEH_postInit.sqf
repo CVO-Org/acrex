@@ -5,6 +5,10 @@ if (isServer && { isNil QGVAR(relays) }) then {
     missionNamespace setVariable [ QGVAR(relays), [], true ];
 };
 
+if (isServer) then {
+    [{ call FUNC(checkRelays) }, RELAY_CHECK_INTERVAL] call CBA_fnc_addPerFrameHandler;
+};
+
 if !(hasInterface) exitWith {};
 
 call FUNC(registerSignalFunc);

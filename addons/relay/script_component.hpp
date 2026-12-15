@@ -1,7 +1,5 @@
 #define COMPONENT relay
 
-
-// This is being used for the Addon's Name and can be "My Addon Template Framework"
 #define COMPONENT_BEAUTIFIED Relay
 
 
@@ -35,8 +33,12 @@
 #define CACHE_CLEANUP_INTERVAL  10
 #define CACHE_MAX_AGE           30
 
+// the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
+#define RELAY_CHECK_INTERVAL    1
+
 // relay defaults when nothing else is given (acrex_relay_fnc_addRelay)
 // ACRE_643CM_VHF_TNC: the antenna of ACRE2's ground spike antenna with mast (sys_gsa)
 #define DEFAULT_ANTENNA         "ACRE_643CM_VHF_TNC"
+// 6 m: about that mast's height. The relay towers set their own height (acrex_relay_antennaHeight in CfgVehicles.hpp)
 #define DEFAULT_ANTENNA_HEIGHT  6
 #define DEFAULT_POWER           5000
