@@ -7,6 +7,7 @@ class CfgFunctions {
             class draw {};
             class getAbbreviation {};
             class getIcons {};
+            class getIconScale {};
             class getSight {};
             class onRadioTransmission {};
             class onRemoteStartedSpeaking {};

@@ -50,6 +50,9 @@
 #define ICON_SIZE_WHISPER       0.6
 #define ICON_SIZE_SHOUT         1.25
 
+// the game's default vertical field of view (fovTop in the player's profile), the icon layout is made for it
+#define FOV_DEFAULT             0.75
+
 // line of sight: seconds between two checks of a speaker, seconds for a full fade in or out
 #define SIGHT_INTERVAL          0.3
 #define SIGHT_FADE_TIME         0.3

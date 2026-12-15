@@ -33,6 +33,7 @@ private _ownLanguage    = call acre_api_fnc_babelGetSpeakingLanguageId;
 private _knownLanguages = missionNamespace getVariable ["ACRE_SPOKEN_LANGUAGES", []];
 private _cameraPos      = positionCameraToWorld [0, 0, 0];
 private _cameraPosASL   = AGLToASL _cameraPos;
+([] call FUNC(getIconScale)) params ["_scaleW", "_scaleH", "_scaleOffset"];
 
 // [bubble, text] colors - index 0: unknown language, 1: known language
 private _colors = [
@@ -91,8 +92,8 @@ private _icons = [];
         ICON_BUBBLE,
         [_color, _textColor],
         _pos,
-        _size,
-        _size,
+        _size * _scaleW,
+        _size * _scaleH,
         0,
         _text,
         0,
@@ -101,7 +102,7 @@ private _icons = [];
         "center",
         false,
         0,
-        GVAR(textOffsetY) * _size
+        GVAR(textOffsetY) * _size * _scaleOffset
     ]];
 } forEach GVAR(speakers);
 
