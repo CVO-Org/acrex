@@ -20,6 +20,7 @@ optionals = []
 extends = "base"
 workshop = [
     "450814997",  # CBA_A3's Workshop ID
+    "751965892",  # ACRE2
     "463939057",  # ACE3
     "3499977893", # Advanced Developer Tools
     "1779063631", # ZEN
@@ -30,6 +31,11 @@ dlc = []
 [test]
 extends = "default"
 mission = "test.VR"
+
+# Babel feedback demo: AI speakers in several languages, to look at the language icon.
+#   hemtt launch default babeldemo
+[babeldemo]
+mission = "babeldemo.VR"
 
 # Unattended test run: switches the mission to autotest.VR. Chain it last, after a modset:
 #   hemtt launch default autotest

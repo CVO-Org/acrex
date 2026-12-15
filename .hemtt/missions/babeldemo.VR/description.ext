@@ -1,0 +1,8 @@
+// Babel feedback demo: AI "speakers" in several languages, volumes and distances, to look at the language icon.
+// Start it with:  hemtt launch default babeldemo
+// The speakers are simulated (ACRE's remote speaking event is raised by init.sqf) - no TeamSpeak needed.
+
+onLoadName = "Babel Feedback Demo";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;
