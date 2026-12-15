@@ -137,7 +137,7 @@
         _speaker setVariable ["acrex_babel_feedback_voiceScale", 0.7];
         ["acre_remoteStartedSpeaking", [_speaker, 0, ""]] call CBA_fnc_localEvent;
 
-        // the only speaker's drawIcon3D arguments, [] without an icon: 1 colors, 3 size, 6 text
+        // the only speaker's drawIcon3D arguments, [] without an icon: 1 colors, 3 width, 6 text, 13 text offset
         private _icon = { ((call acrex_babel_feedback_fnc_getIcons) param [0, []]) param [2, []] };
         // the drawn position follows a frame later
         private _setDistance = { _speaker setPosATL (player getRelPos [_this, 0]); uiSleep 0.3 };
@@ -145,7 +145,9 @@
         8 call _setDistance;
         private _normal = call _icon;
         ["known language: abbreviation", _normal param [6, ""], "RU"] call autotest_fnc_checkEqual;
-        ["normal volume, close: size from the setting", abs ((_normal param [3, 0]) - 1) < 0.001, _normal param [3, 0]] call autotest_fnc_check;
+        ([] call acrex_babel_feedback_fnc_getIconScale) params ["_scaleW", "_scaleH", "_scaleOffset"];
+        ["normal volume, close: size from the setting", abs ((_normal param [3, 0]) - _scaleW) < 0.001 && abs ((_normal param [4, 0]) - _scaleH) < 0.001, _normal select [3, 2]] call autotest_fnc_check;
+        ["text offset follows the interface size", abs ((_normal param [13, 0]) - acrex_babel_feedback_textOffsetY * _scaleOffset) < 0.0001, _normal param [13, 0]] call autotest_fnc_check;
 
         _speaker setVariable ["acre_sys_core_languageId", 0];
         ["my own language: no icon", call _icon, []] call autotest_fnc_checkEqual;
@@ -337,5 +339,20 @@
         acrex_babel_feedback_set_range = _range;
         ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
         deleteVehicle _speaker;
-    }, 60]
+    }, 60],
+
+    ["Icon scale: other screens, interface sizes and fields of view", {
+        // [name, getResolution of that screen, expected factors] - icon and text were measured in game on these screens
+        {
+            _x params ["_name", "_resolution", "_expected"];
+            private _scale = [_resolution] call acrex_babel_feedback_fnc_getIconScale;
+            [_name, vectorMagnitude (_scale vectorDiff _expected) < 0.002, _scale] call autotest_fnc_check;
+        } forEach [
+            ["16:9, interface very large", [960, 540, 720, 540, 1.77778, 1, 0.75, 1.33333, false, 0.8], [1, 1, 1]],
+            ["16:9, interface very small", [1920, 1080, 677, 508, 1.77778, 0.47, 0.75, 1.33333, false, 0.8], [1, 1, 0.47]],
+            ["5:4, interface large", [1280, 1024, 1161, 870, 1.25, 0.85, 0.75, 0.9375, false, 0.8], [1, 1, 0.85]],
+            ["16:9, wide field of view", [1920, 1080, 792, 594, 1.77778, 0.55, 1, 1.77778, false, 0.8], [1.33333, 1.33333, 0.55]],
+            ["wider than the field of view fits", [3424, 1392, 1021, 766, 2.38889, 0.55, 0.75, 1.79167, false, 0.8], [0.97120, 1, 0.55]]
+        ];
+    }]
 ]

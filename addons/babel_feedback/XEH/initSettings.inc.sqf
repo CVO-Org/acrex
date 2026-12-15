@@ -3,6 +3,7 @@
 private _categoryIcon   = [LSTRING(set_cat_main), LSTRING(set_cat_icon)];
 private _categoryRadio  = [LSTRING(set_cat_main), LSTRING(set_cat_radio)];
 private _categoryShared = [LSTRING(set_cat_main), LSTRING(set_cat_shared)];
+private _categoryZeus   = [LSTRING(set_cat_main), LSTRING(set_cat_zeus)];
 
 // Speaker Icons
 [ QSET(enabled),         "CHECKBOX", SETLSTRING(enabled),         _categoryIcon,   true,                    0 ] call CBA_fnc_addSetting;
@@ -15,7 +16,10 @@ private _categoryShared = [LSTRING(set_cat_main), LSTRING(set_cat_shared)];
 [ QSET(radioHud),        "CHECKBOX", SETLSTRING(radioHud),        _categoryRadio,  true,                    0 ] call CBA_fnc_addSetting;
 [ QSET(radioHudName),    "CHECKBOX", SETLSTRING(radioHudName),    _categoryRadio,  false,                   0 ] call CBA_fnc_addSetting;
 
-// Shared by both
+// Shared by all
 [ QSET(showUnknownName), "CHECKBOX", SETLSTRING(showUnknownName), _categoryShared, false,                   0 ] call CBA_fnc_addSetting;
 [ QSET(colorBase),       "COLOR",    SETLSTRING(colorBase),       _categoryShared, COLOR_SAND_LIGHT,        0 ] call CBA_fnc_addSetting;
 [ QSET(colorContrast),   "COLOR",    SETLSTRING(colorContrast),   _categoryShared, COLOR_SAND_DARK,         0 ] call CBA_fnc_addSetting;
+
+// Zeus View
+[ QSET(zeusView),        "CHECKBOX", SETLSTRING(zeusView),        _categoryZeus,   true,                    0 ] call CBA_fnc_addSetting;
