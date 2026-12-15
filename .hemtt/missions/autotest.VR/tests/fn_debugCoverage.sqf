@@ -41,6 +41,10 @@
         ["diary subject", player diarySubjectExists "acrex_debug_coverage"] call autotest_fnc_check;
         ["defaults: grid 100, range 3000, PRC-152 5 W", [acrex_debug_cellSize, acrex_debug_radius, acrex_debug_radioIndex, acrex_debug_power], [100, 3000, 2, 5000]] call autotest_fnc_checkEqual;
 
+        ["radio table: sensitivity and antenna from ACRE2's config", acrex_debug_radios apply { _x select [1, 3] }, [
+            [-110, -50, "ACRE_2HALFINCH_UHF_TNC"], [-116, -50, "ACRE_100CM_VHF_TNC"], [-118, -50, "ACRE_100CM_VHF_TNC"], [-118, -50, "ACRE_123CM_VHF_TNC"]
+        ]] call autotest_fnc_checkEqual;
+
         ["cell", 1] call acrex_debug_fnc_coverageChange;
         ["grid + : 150", acrex_debug_cellSize, 150] call autotest_fnc_checkEqual;
         for "_i" from 1 to 20 do { ["cell", -1] call acrex_debug_fnc_coverageChange };

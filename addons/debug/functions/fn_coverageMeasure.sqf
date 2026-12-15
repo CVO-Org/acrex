@@ -51,7 +51,8 @@ private _rxHeight = 1.5;
 // the relays as the relay addon sees them
 GVAR(relayData) = (call EFUNC(relay,getRelays)) apply {
     ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "", "_relayAnt"];
-    [_pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower), (_x get "active") && { alive (_x get "object") } && { ([_x] call EFUNC(relay,getRelayRadios)) isNotEqualTo [] }]
+    private _radio = ([_x] call EFUNC(relay,getRelayRadios)) param [0, ""];
+    [_pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower), (_x get "active") && { alive (_x get "object") } && { _radio isNotEqualTo "" }, _radio]
 };
 
 // the squares, nearest first, so the map fills from the transmitter outwards
@@ -92,7 +93,7 @@ GVAR(cellLeft) = GVAR(cells) apply { 1 + count GVAR(relayData) };
 private _total = count GVAR(cells);
 diag_log text format ["[acrex_debug] coverage: measuring %1 squares of %2 m, %3 %4 mW from %5", _total, _cell, _radioName, _mW, _txGround];
 
-// leg 1 once per relay: transmitter -> relay (received by the relay's PRC-117F); needed before any square is finished
+// leg 1 once per relay: transmitter -> relay (received by the relay's radio); needed before any square is finished
 {
     _x params ["_pos", "_relayAnt"];
     [["t", _forEachIndex], _txPos, _ant, _pos, _relayAnt, _f, _mW] call FUNC(coverageRequest);
@@ -101,7 +102,7 @@ diag_log text format ["[acrex_debug] coverage: measuring %1 squares of %2 m, %3 
 GVAR(px1) = [];
 {
     private _dBm = GVAR(answers) getOrDefault [["t", _forEachIndex], -999];
-    GVAR(px1) pushBack ([0 max ((_dBm - RELAY_SENS_MIN) / (RELAY_SENS_MAX - RELAY_SENS_MIN)) min 1, 0] select (_dBm < SIGNAL_MIN_VALID));
+    GVAR(px1) pushBack (if ((_x select 4) isEqualTo "") then { 0 } else { [_dBm, _x select 4] call EFUNC(relay,dbmToPx) });
 } forEach GVAR(relayData);
 
 {

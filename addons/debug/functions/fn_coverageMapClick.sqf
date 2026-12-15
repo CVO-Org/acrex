@@ -6,6 +6,7 @@
 * "tx" sets the transmitter and measures, "rx" sets the receiver and shows the connections, "large" / "medium" place
 * a relay, "remove" deletes the nearest relay (within 300 m). After a relay change the map is measured again once the
 * relays have their radios, and the connections are calculated again.
+* In multiplayer only admins and Zeus place and delete relays (acrex_debug_fnc_coverageCanPlace).
 *
 * Arguments:
 * 0: Selected units <ARRAY> (not used)
@@ -23,6 +24,11 @@
 params ["", "_pos"];
 if (GVAR(clickMode) isEqualTo "") exitWith {};
 _pos = [_pos select 0, _pos select 1];
+
+// the relays are real objects for everyone; transmitter and receiver only exist on this machine
+if (GVAR(clickMode) in ["large", "medium", "remove"] && { !(call FUNC(coverageCanPlace)) }) exitWith {
+    hint localize LSTRING(hint_adminOnly);
+};
 
 switch (GVAR(clickMode)) do {
     case "tx": {

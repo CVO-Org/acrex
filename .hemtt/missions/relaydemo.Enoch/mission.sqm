@@ -42,7 +42,7 @@ class AddonsMetaData
 			className="acrex_debug";
 			name="ACRE Extended - Debug";
 			author="OverlordZorn [CVO]";
-			url="https://github.com/OverlordZorn/acrex";
+			url="https://github.com/CVO-Org/acrex";
 		};
 	};
 };

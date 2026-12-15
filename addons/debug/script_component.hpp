@@ -11,6 +11,8 @@
 
 // coverage map: extension requests without an answer at the same time
 #define COVERAGE_PENDING        256
+// in multiplayer: the extension has one queue, shared with ACRE2's own signals of the people talking
+#define COVERAGE_PENDING_MP     16
 
 // coverage map: no answer for this many seconds - the missing requests are sent again (at most COVERAGE_RETRIES times)
 #define COVERAGE_RETRY_AFTER    3
@@ -21,10 +23,6 @@
 
 // ACRE2 treats signal values below this as no signal (sys_signal fnc_handleSignalReturn)
 #define SIGNAL_MIN_VALID        -500
-
-// the relays' rack radios (PRC-117F, CfgAcreComponents): sensitivity for the leg transmitter -> relay
-#define RELAY_SENS_MIN          -118
-#define RELAY_SENS_MAX          -50
 
 // coverage map: marker operations (delete, recolour) per frame, so a large map doesn't freeze the game
 #define QUEUE_PER_FRAME         300

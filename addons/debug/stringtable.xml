@@ -122,6 +122,10 @@
                 <English>whole map</English>
                 <German>ganze Karte</German>
             </Key>
+            <Key ID="STR_acrex_debug_hint_adminOnly">
+                <English>Only admins and Zeus can place or delete relays in multiplayer.</English>
+                <German>Im Mehrspieler können nur Admins und Zeus Relais setzen oder löschen.</German>
+            </Key>
             <Key ID="STR_acrex_debug_hint_click_large">
                 <English>Click on the map: places a large relay.</English>
                 <German>Klick auf die Karte: setzt ein großes Relais.</German>

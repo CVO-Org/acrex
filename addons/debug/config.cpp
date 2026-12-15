@@ -1,5 +1,13 @@
 #include "script_component.hpp"
 
+// Only for DEV builds: a stable build (_DEV_VERSION_ 0, set by .hemtt\scripts\set_RELEASE_VERSION_STABLE.rhai) requires an
+// addon that doesn't exist, so with skipWhenMissingDependencies the game leaves out this whole config
+#if _DEV_VERSION_ == 1
+#define DEV_ONLY "cba_main"
+#else
+#define DEV_ONLY "acrex_debug_only_in_dev_builds"
+#endif
+
 class CfgPatches {
     class ADDON {
 
@@ -18,7 +26,7 @@ class CfgPatches {
 
         // Required addons, used for setting load order.
         // When any of the addons is missing, pop-up warning will appear when launching the game.
-        requiredAddons[] = {QPVAR(main), QPVAR(relay), "cba_main", "A3_Modules_F", "acre_main", "acre_sys_core", "acre_sys_signal"};
+        requiredAddons[] = {QPVAR(main), QPVAR(relay), DEV_ONLY, "A3_Modules_F", "acre_main", "acre_sys_core", "acre_sys_signal"};
 
         // Optional. If this is 1, if any of requiredAddons[] entry is missing in your game the entire config will be ignored and return no error (but in rpt) so useful to make a compat Mod (Since Arma 3 2.14)
         skipWhenMissingDependencies = 1;

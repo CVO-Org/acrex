@@ -5,6 +5,7 @@ class CfgFunctions {
             file = PATH_TO_FUNC;
 
             class coverageAddRelay {};
+            class coverageCanPlace {};
             class coverageCellColor {};
             class coverageChange {};
             class coverageClear {};

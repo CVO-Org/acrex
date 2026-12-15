@@ -32,6 +32,9 @@ GVAR(hudShow) = true;
 if (!isNil QGVAR(hudInitDone)) exitWith {};
 GVAR(hudInitDone) = true;
 
+// the signal function only keeps its results (acrex_relay_lastSignal) while this is on
+EGVAR(relay,trackRelayUse) = true;
+
 GVAR(hudSpeakers) = createHashMap;   // transmitting radio ID -> [unit, still transmitting]
 GVAR(hudRows) = createHashMap;       // row key -> [speaker, listener, radio, quality, dBm, path, time, from this machine]
 GVAR(hudSent) = createHashMap;       // row key -> time it was last sent to the others

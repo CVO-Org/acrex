@@ -6,7 +6,7 @@
 * direct, over each relay (transmitter -> relay -> receiver, as the relay addon calculates it), and over two relays in a
 * chain. The relay addon uses one relay per connection: it takes the best of direct and single relays - marked as
 * "used". Chains are shown for comparison only. Draws the connections on the map and lists them in the diary.
-* A leg's quality: ACRE2's signal at the receiving end (relays: their PRC-117F); a connection's quality: its weakest leg.
+* A leg's quality: ACRE2's signal at the receiving end (relays: their own radio's sensitivity); a connection's quality: its weakest leg.
 *
 * Arguments:
 * None
@@ -30,25 +30,26 @@ private _mW = GVAR(power);
 private _txPos = GVAR(txPos) vectorAdd [0, 0, GVAR(height)];
 private _rxPos = GVAR(rxPos) vectorAdd [0, 0, 1.5];
 
-// usable relays: [name, antenna position, antenna, power]
+// usable relays: [name, antenna position, antenna, power, radio ID]
 private _relays = [];
 {
-    if ((_x get "active") && { alive (_x get "object") } && { ([_x] call EFUNC(relay,getRelayRadios)) isNotEqualTo [] }) then {
+    private _radio = ([_x] call EFUNC(relay,getRelayRadios)) param [0, ""];
+    if ((_x get "active") && { alive (_x get "object") } && { _radio isNotEqualTo "" }) then {
         ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "", "_relayAnt"];
-        _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower)];
+        _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower), _radio];
     };
 } forEach (call EFUNC(relay,getRelays));
 
-// the legs: key -> [tx pos, tx antenna, rx pos, rx antenna, power, received by a relay]
+// the legs: key -> [tx pos, tx antenna, rx pos, rx antenna, power, sensitivity at the receiving end]
 private _legs = createHashMap;
-_legs set [["d"], [_txPos, _ant, _rxPos, _ant, _mW, false]];
+_legs set [["d"], [_txPos, _ant, _rxPos, _ant, _mW, [_sensMin, _sensMax]]];
 {
-    _x params ["", "_pos", "_relayAnt", "_relayMW"];
-    _legs set [["t", _forEachIndex], [_txPos, _ant, _pos, _relayAnt, _mW, true]];
-    _legs set [["r", _forEachIndex], [_pos, _relayAnt, _rxPos, _ant, _relayMW, false]];
+    _x params ["", "_pos", "_relayAnt", "_relayMW", "_radio"];
+    _legs set [["t", _forEachIndex], [_txPos, _ant, _pos, _relayAnt, _mW, [_radio] call EFUNC(relay,getSensitivity)]];
+    _legs set [["r", _forEachIndex], [_pos, _relayAnt, _rxPos, _ant, _relayMW, [_sensMin, _sensMax]]];
     private _i = _forEachIndex;
     {
-        if (_forEachIndex != _i) then { _legs set [["rr", _i, _forEachIndex], [_pos, _relayAnt, _x select 1, _x select 2, _relayMW, true]] };
+        if (_forEachIndex != _i) then { _legs set [["rr", _i, _forEachIndex], [_pos, _relayAnt, _x select 1, _x select 2, _relayMW, [_x select 4] call EFUNC(relay,getSensitivity)]] };
     } forEach _relays;
 } forEach _relays;
 
@@ -83,8 +84,8 @@ for "_try" from 0 to 2 do {
 private _px = createHashMap;
 {
     private _dBm = GVAR(pathAnswers) getOrDefault [_x, -999];
-    private _sens = [[_sensMin, _sensMax], [RELAY_SENS_MIN, RELAY_SENS_MAX]] select (_y select 5);
-    _px set [_x, [0 max ((_dBm - (_sens select 0)) / ((_sens select 1) - (_sens select 0))) min 1, 0] select (_dBm < SIGNAL_MIN_VALID)];
+    (_y select 5) params ["_min", "_max"];
+    _px set [_x, [0 max ((_dBm - _min) / (_max - _min)) min 1, 0] select (_dBm < SIGNAL_MIN_VALID)];
 } forEach _legs;
 
 // the connections: [quality, hops (names), leg qualities, points, kind (0 direct, 1 one relay, 2 chain)]

@@ -24,7 +24,8 @@
 */
 
 params ["_key", "_txPos", "_txAnt", "_rxPos", "_rxAnt", "_f", "_mW"];
-waitUntil { count GVAR(pending) < COVERAGE_PENDING || { GVAR(abort) } };
+private _max = [COVERAGE_PENDING, COVERAGE_PENDING_MP] select isMultiplayer;
+waitUntil { count GVAR(pending) < _max || { GVAR(abort) } };
 if (GVAR(abort)) exitWith {};
 private _args = [_txPos, [0, 1, 0], _txAnt, _rxPos, [0, 1, 0], _rxAnt, _f, _mW];
 GVAR(pending) set [_key, _args];

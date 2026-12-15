@@ -19,14 +19,20 @@
 
 params [["_logic", objNull]];
 
-// [name, sensitivityMin, sensitivityMax (CfgAcreComponents), antenna (default component), frequency in MHz (channel 1 of
-// the default preset), power in mW]
+// [name, sensitivityMin, sensitivityMax, antenna (default component), frequency in MHz (channel 1 of the default preset),
+// power in mW]; sensitivity and antenna as ACRE2 has them (CfgAcreComponents)
 GVAR(radios) = [
-    ["AN/PRC-343",  -110, -50, "ACRE_2HALFINCH_UHF_TNC", 2400,   100],
-    ["AN/PRC-148",  -116, -50, "ACRE_100CM_VHF_TNC",     59.375, 5000],
-    ["AN/PRC-152",  -118, -50, "ACRE_100CM_VHF_TNC",     59.375, 5000],
-    ["AN/PRC-117F", -118, -50, "ACRE_123CM_VHF_TNC",     59.375, 20000]
-];
+    ["AN/PRC-343",  "ACRE_PRC343",  2400,   100],
+    ["AN/PRC-148",  "ACRE_PRC148",  59.375, 5000],
+    ["AN/PRC-152",  "ACRE_PRC152",  59.375, 5000],
+    ["AN/PRC-117F", "ACRE_PRC117F", 59.375, 20000]
+] apply {
+    _x params ["_name", "_class", "_f", "_mW"];
+    ([_class] call EFUNC(relay,getSensitivity)) params ["_sensMin", "_sensMax"];
+    private _components = getArray (configFile >> "CfgAcreComponents" >> _class >> "defaultComponents") apply { _x select 1 };
+    private _antennas = _components select { getNumber (configFile >> "CfgAcreComponents" >> _x >> "type") == 1 };   // ACRE_COMPONENT_ANTENNA
+    [_name, _sensMin, _sensMax, _antennas param [0, ""], _f, _mW]
+};
 
 GVAR(cellSize) = _logic getVariable ["CellSize", 100];
 GVAR(radius) = _logic getVariable ["Radius", 3000];
