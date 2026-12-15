@@ -11,8 +11,16 @@ if (isServer) then {
     [ QGVAR(disconnect), { _this call FUNC(disconnectServer) } ] call CBA_fnc_addEventHandler;
 
     // ACRE2 connects a case radio itself after a mast change (sys_gsa fnc_handleMast); this handler runs right after
-    // ACRE2's own one, before ACRE2's player-based check can drop the connection (acrex_relay_portable_fnc_adoptConnection)
-    [ "acre_sys_gsa_connectGsa", { _this call FUNC(adoptConnection) } ] call CBA_fnc_addEventHandler;
+    // ACRE2's own one, before ACRE2's player-based check can drop the connection
+    [ "acre_sys_gsa_connectGsa", { _this call FUNC(handleConnect) } ] call CBA_fnc_addEventHandler;
+    // when a case lost its ground spike: a mast change disconnects the old one right before it connects the new one
+    [ "acre_sys_gsa_disconnectGsa", {
+        params ["_gsa"];
+        {
+            private _spike = _x getVariable [QGVAR(groundSpike), []];
+            if (_spike isNotEqualTo [] && { (_spike select 0) isEqualTo _gsa }) then { _spike set [4, CBA_missionTime] };
+        } forEach GVAR(cases);
+    } ] call CBA_fnc_addEventHandler;
 };
 
 // racks of a relay case: their states (which radio is mounted) go to the server at once (acrex_relay_portable_fnc_checkCases)
@@ -21,15 +29,22 @@ if (isServer) then {
     { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
 } ] call CBA_fnc_addEventHandler;
 
-// messages from the server to the player who used a case action
-[ QGVAR(notify), { [_this select 0] call CBA_fnc_notify } ] call CBA_fnc_addEventHandler;
+// messages from the server to the player who used a case action: the server sends the key, so that every player reads
+// them in their own language
+[ QGVAR(notify), { [localize (_this select 0)] call CBA_fnc_notify } ] call CBA_fnc_addEventHandler;
 
-// ACRE2's player cable to a ground spike that a relay case took over (acrex_relay_portable_fnc_checkCases): ACRE2
-// lays it from a helper at the ground spike (sys_core fnc_handleConnectorRope); a player's own cable starts elsewhere
+// [ground spike] ACRE2's player cable of this machine starts from (sys_core fnc_handleConnectorRope, type 1), [] without
+GVAR(acreCableGroundSpike) = [];
+[ "acre_sys_core_handleConnectorRopeEvent", {
+    params ["_state", ["_type", 0], ["_from", objNull]];
+    GVAR(acreCableGroundSpike) = [[], [_from]] select (_state && { _type == 1 });
+} ] call CBA_fnc_addEventHandler;
+
+// ACRE2's player cable to a ground spike that a relay case took over (acrex_relay_portable_fnc_adoptConnection); a
+// cable from another ground spike stays. The ground spike can already be deleted here (null), then the cable goes too
 [ QGVAR(dropAcreCable), {
     params ["_gsa"];
-    private _atGsa = (missionNamespace getVariable ["acre_sys_core_connectorRopeHelpers", []]) param [0, objNull];
-    if (!isNull _atGsa && { !isNull _gsa } && { _atGsa distance _gsa < 1 }) then {
+    if (GVAR(acreCableGroundSpike) isEqualTo [_gsa]) then {
         [ "acre_sys_core_handleConnectorRopeEvent", [false] ] call CBA_fnc_localEvent;
     };
 } ] call CBA_fnc_addEventHandler;

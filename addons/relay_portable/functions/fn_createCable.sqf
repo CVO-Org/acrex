@@ -5,6 +5,7 @@
 * Lays ACRE2's antenna cable between a relay case and its ground spike (server, global objects).
 * Like ACRE2's cable from a ground spike to a player (sys_core fnc_handleConnectorRope): a rope between two hidden
 * helper objects, one at the ground spike and one attached to the case.
+* Also remembers where the ground spike stands, for a mast change (acrex_relay_portable_fnc_handleConnect).
 *
 * Arguments:
 * 0: Relay case <OBJECT>
@@ -41,3 +42,5 @@ private _rope = ropeCreate [_atGsa, [0, 0, 0], (_gsa distance _case) + 1.5, nil,
 _atCase ropeAttachTo _rope;
 
 _case setVariable [QGVAR(cable), [_rope, _atGsa, _atCase, _gsa]];
+// last entry: when ACRE2 disconnected it (CBA_missionTime), -1 while connected
+_case setVariable [QGVAR(groundSpike), [_gsa, typeOf _gsa, getPosASL _gsa, vectorDir _gsa, -1]];

@@ -6,7 +6,8 @@
 * - The radio left the case (unmounted) or the case was destroyed: disconnect the ground spike.
 * - The case and the ground spike are more than CONNECT_DISTANCE apart: disconnect (ACRE2's own check measures from
 *   the player who mounted the radio, see acrex_relay_portable_fnc_connectServer).
-* - The ground spike is gone (destroyed, or picked up: ACRE2 disconnected it): remove the cable.
+* - The ground spike is gone (destroyed, deleted, or picked up: ACRE2 disconnected it): disconnect, remove the cable.
+* - The ground spike is marked for the radio, but the radio is not connected to it: give the ground spike free.
 * - ACRE2 connected the radio to another ground spike object (mast mounted or taken off, sys_gsa fnc_handleMast):
 *   take over the connection from ACRE2's check and cable, and lay the case's cable again.
 *
@@ -38,13 +39,22 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
         [_jipId, _case] call CBA_fnc_removeGlobalEventJIP;
     };
 
+    // a mast change is going on, at most 1 s (acrex_relay_portable_fnc_handleConnect)
+    if (_case getVariable [QGVAR(mastChange), false]) then { continue };
+
     private _radio = _case getVariable [QGVAR(connectedRadio), ""];
     // a connection ACRE2 made for the case radio (mast change: disconnected and connected again, maybe between two checks)
     if (_radio isEqualTo "") then {
         private _mounted = ([_case] call FUNC(getCaseRadio)) param [0, ""];
-        if (_mounted isNotEqualTo "" && { !isNull ([_case, _mounted] call FUNC(getCaseGroundSpike)) }) then {
+        private _ready = [_mounted] call FUNC(isRadioReady);
+        if (_ready && { !isNull ([_case, _mounted] call FUNC(getCaseGroundSpike)) }) then {
             _radio = _mounted;
             _case setVariable [QGVAR(connectedRadio), _radio, true];
+        };
+        // half a connection: the ground spike is marked, but the radio is not connected to it
+        if (_radio isEqualTo "" && { _ready } && { ([_case, _mounted] call FUNC(getMarkedGroundSpikes)) isNotEqualTo [] }) then {
+            INFO_2("relay case %1: ground spike still marked for radio %2, given free",_case,_mounted);
+            [_case] call FUNC(disconnectServer);
         };
     };
     if (_radio isEqualTo "") then { continue };
@@ -57,12 +67,15 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
     };
 
     if (isNull _gsa) then {
-        _case setVariable [QGVAR(connectedRadio), "", true];
-        [_case] call FUNC(removeCable);
+        // when ACRE2 ended it (picked up), this changes nothing but the cable; when not (destroyed, deleted, or the
+        // radio's state was reset), the ground spike gets free and the radio gets its own antenna back
+        INFO_2("relay case %1: radio %2 lost its ground spike, disconnected",_case,_radio);
+        [_case, true] call FUNC(disconnectServer);
         continue
     };
 
     if (_case distance _gsa > CONNECT_DISTANCE) then {
+        INFO_4("relay case %1 at %2 disconnected: ground spike at %3 is %4 m away",_case,getPosASL _case,getPosASL _gsa,_case distance _gsa);
         [_case] call FUNC(disconnectServer);
         continue
     };

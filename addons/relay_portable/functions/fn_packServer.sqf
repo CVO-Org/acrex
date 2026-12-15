@@ -22,7 +22,7 @@ params [["_unit", objNull, [objNull]], ["_case", objNull, [objNull]]];
 
 if (!isServer || { !alive _case } || { _case getVariable [QGVAR(packed), false] }) exitWith { false };
 if (([_case] call FUNC(getCaseRadio)) isNotEqualTo []) exitWith {
-    [ QGVAR(notify), [localize LSTRING(removeRadioFirst)], _unit ] call CBA_fnc_targetEvent;
+    [ QGVAR(notify), [LSTRING(removeRadioFirst)], _unit ] call CBA_fnc_targetEvent;
     false
 };
 

@@ -20,6 +20,13 @@
 // the server checks the cases' ground spike connections and cables this often, in seconds
 #define CHECK_INTERVAL          1
 
+// how long connecting waits for a new radio (s): ACRE2 sends its first states after up to 5 s
+#define READY_TIMEOUT           8
+
+// a ground spike connected this long (s) after the old one was disconnected, with or without mast unlike the old one,
+// can come from a mast change (acrex_relay_portable_fnc_handleConnect)
+#define MAST_CHANGE_TIME        3
+
 // ACRE2's cable between a radio and a ground spike (sys_core fnc_handleConnectorRope)
 #define CABLE_HELPER            "acre_sys_core_connectorHelper"
 #define CABLE_ROPE              "acre_sys_core_connectorWire"

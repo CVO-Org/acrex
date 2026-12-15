@@ -20,7 +20,10 @@ class CfgFunctions {
             class findGroundSpike {};
             class getCaseGroundSpike {};
             class getCaseRadio {};
+            class getMarkedGroundSpikes {};
+            class handleConnect {};
             class initCase {};
+            class isRadioReady {};
             class pack {};
             class packServer {};
             class removeAcreCheck {};

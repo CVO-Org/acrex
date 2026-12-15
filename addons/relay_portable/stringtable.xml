@@ -116,6 +116,10 @@
                 <English>No room: the relay case is on the ground</English>
                 <German>Kein Platz: Der Relais-Koffer liegt am Boden</German>
             </Key>
+            <Key ID="STR_acrex_relay_portable_radioStarting">
+                <English>The radio is still starting up, connecting in a moment</English>
+                <German>Das Funkgerät startet noch, die Verbindung folgt gleich</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_removeRadioFirst">
                 <English>Take the radio out of the rack first</English>
                 <German>Zuerst das Funkgerät aus dem Rack nehmen</German>

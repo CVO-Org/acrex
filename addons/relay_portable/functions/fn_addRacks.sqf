@@ -38,13 +38,13 @@ private _racks = CASE_RACKS apply {
 [_case, _racks, localize LSTRING(rackShortName), true, _case getVariable [QEGVAR(relay,preset), ""], {
     if (_this getVariable [QGVAR(radio), ""] isEqualTo "" || { !(_this getVariable [QGVAR(connectAtStart), false]) }) exitWith {};
 
-    // the radio gets its ID from ACRE2 a moment later
-    [{ isNull _this || { ([_this] call FUNC(getCaseRadio)) isNotEqualTo [] } }, {
+    // the radio gets its ID and its first states from ACRE2 a few seconds later
+    [{ isNull _this || { [([_this] call FUNC(getCaseRadio)) param [0, ""]] call FUNC(isRadioReady) } }, {
         if (isNull _this) exitWith {};
         private _gsa = [_this, ([_this] call FUNC(getCaseRadio)) select 0] call FUNC(findGroundSpike);
         if (isNull _gsa) exitWith { WARNING_1("relay case %1: no free ground spike within reach to connect at start",_this); };
         [_this, _gsa] call FUNC(connectServer);
     }, _this, 60, {
-        WARNING_1("relay case %1: radio at start not mounted after 60 s",_this);
+        WARNING_1("relay case %1: radio at start not ready after 60 s",_this);
     }] call CBA_fnc_waitUntilAndExecute;
 }] call EFUNC(relay,addRacks);
