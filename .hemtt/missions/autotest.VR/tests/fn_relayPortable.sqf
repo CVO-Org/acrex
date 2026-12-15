@@ -345,5 +345,42 @@ autotest_relayPortable_fnc_rack = {
         ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
         { deleteVehicle _x } forEach [_case, _gsa];
         player setPosASL AGLToASL ORIGIN;
-    }, 120]
+    }, 120],
+
+    ["A rack of the case that got lost is added again, once", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 80, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_black", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _fnc_racks = { [_this] call acre_sys_rack_fnc_getVehicleRacks };
+        private _ready = [{ count ((_this select 0) call (_this select 1)) >= 3 }, 60, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+
+        // as if ACRE2 had never added it; the case itself has to notice (check 20 s after adding the racks)
+        private _lost = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _left = (_case call _fnc_racks) - [_lost];
+        _case setVariable ["acre_sys_rack_vehicleRacks", _left, true];
+        ["the VRC-110 rack is gone", [count _left, [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack], [2, ""]] call autotest_fnc_checkEqual;
+
+        private _back = [{ ([_this, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack) isNotEqualTo "" }, 40, _case] call autotest_fnc_waitFor;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        ["added again within 40 s", _back, [_lost, _rack]] call autotest_fnc_check;
+
+        private _radio = _ctx getOrDefault ["radio", ""];
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        private _mounted = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor;
+        ["the new rack takes a PRC-152", _mounted] call autotest_fnc_check;
+
+        // the next check: nothing missing any more, no second rack
+        uiSleep 22;
+        private _classes = (_case call _fnc_racks) apply { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) };
+        _classes sort true;
+        ["still three racks after the next check", _classes, ["acre_vrc103", "acre_vrc110", "acre_vrc111"]] call autotest_fnc_checkEqual;
+        ["the radio is still in its rack", [_case] call acrex_relay_portable_fnc_getCaseRadio, [_radio]] call autotest_fnc_checkEqual;
+
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        player setPosASL AGLToASL ORIGIN;
+    }, 160]
 ]
