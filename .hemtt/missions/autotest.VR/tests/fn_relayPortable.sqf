@@ -32,6 +32,36 @@ autotest_relayPortable_fnc_rack = {
 };
 
 /*
+ * Whether a point (ASL) is inside a case: the cable's end may stay in the middle of the case or drop to the ground below it
+ */
+autotest_relayPortable_fnc_inCase = {
+    params ["_point", "_case"];
+    private _middle = _case modelToWorldWorld [0, 0, 0];
+    private _ground = getTerrainHeightASL _middle;
+    (_point vectorDistance [_middle select 0, _middle select 1, _point select 2]) < 0.15 && { (_point select 2) > _ground - 0.1 } && { (_point select 2) < (_middle select 2) + 0.1 }
+};
+
+/*
+ * How loose a rope hangs, from its segments (the ends alone do not show it).
+ * 0: rope, 1: start, 2: end (both ASL)
+ * Returns [its way minus the straight way between the ends, how far it hangs below the straight line at most] in metres
+ */
+autotest_relayPortable_fnc_slack = {
+    params ["_rope", "_from", "_to"];
+    private _points = [_from] + ((ropeSegments _rope) apply { getPosWorld _x }) + [_to];
+    private _way = 0;
+    private _sag = 0;
+    private _flat = (_from vectorDistance [_to select 0, _to select 1, _from select 2]) max 0.01;
+    for "_i" from 1 to (count _points - 1) do {
+        private _point = _points select _i;
+        _way = _way + (_point vectorDistance (_points select (_i - 1)));
+        private _part = ((_from vectorDistance [_point select 0, _point select 1, _from select 2]) / _flat) min 1;
+        _sag = _sag max ((_from select 2) + _part * ((_to select 2) - (_from select 2)) - (_point select 2));
+    };
+    [_way - (_from vectorDistance _to), _sag]
+};
+
+/*
  * The mast of a case's ground spike comes off and on again, twice: it has to stay in place and connected, with one cable.
  * The first ground spike is tilted, like one a script creates on a slope: the new ones stand upright in the same place.
  * 0: the suite's context, 1: distance of the place from ORIGIN, 2: ACRE2's entry for the radio's object is gone, as
@@ -663,5 +693,119 @@ autotest_relayPortable_fnc_mast = {
     ["The same when ACRE2 no longer knows the radio's object", {
         params ["_ctx"];
         [_ctx, 200, true] call autotest_relayPortable_fnc_mast;
+    }, 120],
+
+    ["Cable: starts at the connector of the ground spike, with a mast on top of it", {
+        {
+            _x params ["_title", "_class", "_distance", "_up", "_height"];
+            private _pos = ORIGIN vectorAdd [0, 220 + 20 * _forEachIndex, 0];
+            private _gsa = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
+            _gsa setVectorDirAndUp [[0, 1, 0], _up];
+            // the model of the relay case, without its functions: only the cable counts here
+            private _case = createVehicle ["Land_PlasticCase_01_medium_F", _pos vectorAdd [_distance, 0, 0], [], 0, "CAN_COLLIDE"];
+            [_case, _gsa] call acrex_relay_portable_fnc_createCable;
+            (_case getVariable ["acrex_relay_portable_cable", []]) params [["_rope", objNull], ["_atGsa", objNull], ["_atCase", objNull]];
+            uiSleep 5;
+
+            // the model names only the rod of the ground spike (first visual LOD): the connector sits 7.35 cm above its
+            // top and 9.85 cm to its side
+            private _box = _gsa selectionPosition ["Spike", 1, "BoundingBox"];
+            diag_log text format ["[autotest] cable %1: rod %2, boundingCenter %3, boundingBoxReal %4, connector %5, posASL %6, posWorld %7", _title, _box,
+                boundingCenter _gsa, boundingBoxReal _gsa, [_gsa] call acrex_relay_portable_fnc_getConnectorPos, getPosASL _gsa, getPosWorld _gsa];
+            _box params [["_min", [0, 0, 0]], ["_max", [0, 0, 0]]];
+            [_title + ": the model has the rod", _min isNotEqualTo _max, _box] call autotest_fnc_check;
+            private _middle = (_min vectorAdd _max) vectorMultiply 0.5;
+            private _expected = _gsa modelToWorldWorld [(_middle select 0) - 0.0985, _middle select 1, (_max select 2) + 0.0735];
+            [_title + ": cable starts at the connector", getPosWorld _atGsa vectorDistance _expected < 0.05, [getPosWorld _atGsa, _expected]] call autotest_fnc_check;
+            private _caseEnd = _case modelToWorldWorld [0, 0, 0];
+            private _ends = (ropeEndPosition _rope) apply { AGLToASL _x };
+            [_title + ": the rope's ends are in the case and at the connector", count _ends == 2 && { [_ends select 0, _case] call autotest_relayPortable_fnc_inCase }
+                && { (_ends select 1) vectorDistance _expected < 0.15 }, [_ends, _caseEnd, _expected]] call autotest_fnc_check;
+            // a tense rope has no detour and, with a mast, no sag; the detour over the segments comes out a bit too short
+            private _straight = _expected vectorDistance _caseEnd;
+            diag_log text format ["[autotest] cable %1: segments above the ground %2", _title, (ropeSegments _rope) apply { (getPosWorld _x select 2) - (getTerrainHeightASL getPosWorld _x) }];
+            ([_rope, _caseEnd, _expected] call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
+            [_title + ": the rope hangs loose", _detour > ((0.15 * _straight) min 0.4) && { _class == "vhf30108spike" || { _sag > 0.5 } }, [_detour, _sag]] call autotest_fnc_check;
+            private _above = (_expected select 2) - (getTerrainHeightASL _expected);
+            [_title + ": height above the ground", abs (_above - _height) < 0.1, [_above, _height]] call autotest_fnc_check;
+            [_title + ": longer than the way between its ends", ropeLength _rope > _straight + 0.5 && { ropeLength _rope < _straight + 2 }, [ropeLength _rope, _straight]] call autotest_fnc_check;
+
+            [_case] call acrex_relay_portable_fnc_removeCable;
+            private _gone = [{ _this findIf { !isNull _x } == -1 }, 3, [_rope, _atGsa, _atCase]] call autotest_fnc_waitFor;
+            [_title + ": nothing left after removeCable", _gone, [_rope, _atGsa, _atCase]] call autotest_fnc_check;
+            { deleteVehicle _x } forEach [_case, _gsa];
+            uiSleep 0.1;
+        } forEach [
+            ["without mast, 2 m away", "vhf30108spike", 2, [0, 0, 1], 0.03],
+            ["without mast", "vhf30108spike", 5, [0, 0, 1], 0.03],
+            ["without mast, 9.9 m away", "vhf30108spike", 9.9, [0, 0, 1], 0.03],
+            ["with mast, 2 m away", "vhf30108Item", 2, [0, 0, 1], 4.13],
+            ["with mast", "vhf30108Item", 5, [0, 0, 1], 4.13],
+            ["with mast, 9.9 m away", "vhf30108Item", 9.9, [0, 0, 1], 4.13]
+        ];
+    }, 120],
+
+    ["Cable: stays as it is while the case rests, laid again when the case has been moved", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 380, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        // ACRE2 looks the radios up once a second
+        private _known = [{ ([_this select 0] call acre_sys_radio_fnc_getRadioObject) in [player, _this select 1] }, 15, [_radio, _case]] call autotest_fnc_waitFor;
+        ["ACRE2 knows the radio's object", _known] call autotest_fnc_check;
+        ["connected", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        private _fnc_cable = { (_this getVariable ["acrex_relay_portable_cable", []]) params [["_rope", objNull], "", ["_atCase", objNull]]; [_rope, _atCase] };
+        uiSleep 2;
+        (_case call _fnc_cable) params ["_rope", "_atCase"];
+        private _before = getPosWorld _atCase;
+        uiSleep 20;
+        ["case at rest for 20 s: the same rope", !isNull _rope && { (_case call _fnc_cable) isEqualTo [_rope, _atCase] }, [_rope, _case call _fnc_cable]] call autotest_fnc_check;
+        ["case at rest for 20 s: cable end has not moved", getPosWorld _atCase vectorDistance _before < 0.02, [_before, getPosWorld _atCase]] call autotest_fnc_check;
+
+        // carried (ACE attaches it to the player): not laid again before it is put down
+        private _place = getPosASL _case;
+        _case attachTo [player, [0, 1.2, 0.6]];
+        uiSleep 3;
+        ["case carried: the same rope", (_case call _fnc_cable) select 0, _rope] call autotest_fnc_checkEqual;
+        detach _case;
+        _case setPosASL (_place vectorAdd [0, 1.5, 0]);
+        _case setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
+        private _laid = [{
+            params ["_case", "_rope", "_fnc_cable"];
+            (_case call _fnc_cable) params ["_new", "_atCase"];
+            !isNull _new && { _new isNotEqualTo _rope } && { [getPosWorld _atCase, _case] call autotest_relayPortable_fnc_inCase }
+        }, 5, [_case, _rope, _fnc_cable]] call autotest_fnc_waitFor;
+        ["case put down 1.5 m further: cable laid again within 5 s", _laid, [getPosASL _case, _case call _fnc_cable]] call autotest_fnc_check;
+        ["case still connected to its ground spike", [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _gsa] call autotest_fnc_checkEqual;
+        uiSleep 4;
+        ([(_case call _fnc_cable) select 0, _case modelToWorldWorld [0, 0, 0], _gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos)]
+            call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
+        ["cable laid again: the rope hangs loose", _detour > 0.5 && { _sag > 0.5 }, [_detour, _sag]] call autotest_fnc_check;
+
+        // the ground spike deleted, then the case: no cable left
+        private _cables = { count allMissionObjects "acre_sys_core_connectorHelper" };
+        deleteVehicle _gsa;
+        [{ call _this == 0 }, 5, _cables] call autotest_fnc_waitFor;
+        ["ground spike deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
+        private _gsa2 = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        ["connected to another one", [_case, _gsa2] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        // deleted objects are gone in the next frame
+        [{ call _this == 0 }, 2, _cables] call autotest_fnc_waitFor;
+        ["disconnected: no cable left within 2 s", call _cables, 0] call autotest_fnc_checkEqual;
+        ["connected again", [_case, _gsa2] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        [{ call _this == 0 }, 5, _cables] call autotest_fnc_waitFor;
+        ["case deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
+        deleteVehicle _gsa2;
+        player setPosASL AGLToASL ORIGIN;
     }, 120]
 ]

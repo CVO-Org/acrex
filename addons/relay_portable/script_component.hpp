@@ -31,6 +31,20 @@
 #define CABLE_HELPER            "acre_sys_core_connectorHelper"
 #define CABLE_ROPE              "acre_sys_core_connectorWire"
 
+// the cable connector on the side of ACRE2's ground spike, from the origin of its model (metres; vhf30108spike.p3d and
+// vhf30108.p3d have no memory point for it). The model with mast has the same ground spike on top, MAST_HEIGHT higher
+#define CONNECTOR_POS           [-0.097, -0.003, 0.033]
+#define MAST_HEIGHT             4.093
+// the cable is longer than the distance between its ends, so it hangs down and lies on the ground: by this part of the
+// distance, at most CABLE_SLACK_MAX metres (more than that bulges out of the case when the ground spike is close)
+#define CABLE_SLACK             0.35
+#define CABLE_SLACK_MAX         1.5
+// where the cable's end is placed in the case, in its model space: its middle. It may stay there or drop to the ground
+// below the case (both seen), so don't compare with its height
+#define CABLE_CASE_POS          [0, 0, 0]
+// the cable is laid again when the case has been moved this far (metres)
+#define CABLE_MOVED             0.3
+
 // ACRE2 component type of an antenna (sys_components script_acre_component_defines.hpp)
 #define ACRE_COMPONENT_ANTENNA  1
 

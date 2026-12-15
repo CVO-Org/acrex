@@ -20,6 +20,7 @@ class CfgFunctions {
             class findGroundSpike {};
             class getCaseGroundSpike {};
             class getCaseRadio {};
+            class getConnectorPos {};
             class getMarkedGroundSpikes {};
             class handleConnect {};
             class initCase {};

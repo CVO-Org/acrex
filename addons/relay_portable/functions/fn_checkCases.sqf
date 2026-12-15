@@ -80,7 +80,15 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
         continue
     };
 
-    if (((_case getVariable [QGVAR(cable), []]) param [3, objNull]) isNotEqualTo _gsa) then {
+    (_case getVariable [QGVAR(cable), []]) params ["", "", "", ["_cableGsa", objNull]];
+    if (_cableGsa isNotEqualTo _gsa) then {
         [_gsa, _radio] call FUNC(adoptConnection);
+        continue
+    };
+
+    // the case has been moved: its end of the cable is only placed, not attached (acrex_relay_portable_fnc_createCable).
+    // Not while it is carried or dragged (ACE attaches it to the player), only once it has been put down
+    if (isNull attachedTo _case && { getPosASL _case vectorDistance (_case getVariable [QGVAR(cableCasePos), [0, 0, 0]]) > CABLE_MOVED }) then {
+        [_case, _gsa] call FUNC(createCable);
     };
 } forEach GVAR(cases);

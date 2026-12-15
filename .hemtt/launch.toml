@@ -57,3 +57,9 @@ mission = "autotest.VR"
 #   tools\autotest.ps1 default -Mission autotest_altis
 [autotest_altis]
 mission = "autotest.Altis"
+
+# Cable shots: pictures of the cable between a ground spike (with and without mast) and a relay case, then quits by itself.
+# The pictures go to <profile>\Screenshots\acrex_cable.
+#   hemtt launch default cableshots
+[cableshots]
+mission = "cableshots.VR"
