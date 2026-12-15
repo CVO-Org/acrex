@@ -282,12 +282,12 @@ def sizes(**kw):
         cabinet(i, (i - 3) * (.85 if not kw.get("door", 1) else 1.15), radios=MIXED, **kw)
 
 
-@shot(size=(2400, 1200), eye=(.5, -5.4, 1.7), at=(0, 0, .88), lens=48)
+@shot(size=(2400, 1200), eye=(.5, -5.4, 1.7), at=(0, 0, .88), lens=37)
 def cabinet_sizes():
     sizes(door=0)
 
 
-@shot(size=(2600, 1100), eye=(.4, -6.2, 1.7), at=(-.1, 0, .88), lens=46)
+@shot(size=(2600, 1100), eye=(.4, -6.2, 1.7), at=(-.1, 0, .88), lens=36)
 def cabinet_sizes_open():
     sizes()
 
@@ -299,22 +299,22 @@ def all_mountings(racks, step):
             bpy.ops.mesh.primitive_cylinder_add(radius=.044, depth=2.4, location=((i - 1.5) * step, .30, 1.2))
 
 
-@shot(size=(2400, 1300), eye=(1.5, -4.7, 1.8), at=(0, 0, .95), lens=48)
+@shot(size=(2400, 1300), eye=(1.5, -4.7, 1.8), at=(0, 0, .95), lens=38)
 def cabinet_1_mountings():
     all_mountings(1, 1.0)
 
 
-@shot(size=(2400, 1300), eye=(-2.4, 4.4, 1.9), at=(0, 0, .95), lens=48)
+@shot(size=(2400, 1300), eye=(-2.4, 4.4, 1.9), at=(0, 0, .95), lens=36)
 def cabinet_1_mountings_back():
     all_mountings(1, 1.0)
 
 
-@shot(size=(2400, 1400), eye=(1.6, -5.6, 1.9), at=(0, 0, 1.08), lens=48)
+@shot(size=(2400, 1400), eye=(1.6, -5.6, 1.9), at=(0, 0, 1.08), lens=42)
 def cabinet_3_mountings():
     all_mountings(3, 1.15)
 
 
-@shot(size=(2400, 1400), eye=(-2.9, 5.1, 2.0), at=(0, 0, 1.08), lens=48)
+@shot(size=(2400, 1400), eye=(-2.9, 5.1, 2.0), at=(0, 0, 1.08), lens=40)
 def cabinet_3_mountings_back():
     all_mountings(3, 1.15)
 
