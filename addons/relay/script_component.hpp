@@ -17,21 +17,42 @@
 // ACRE2 asks for a radio pair every 0.2 s while someone transmits
 #define LEG_INTERVAL            0.2
 
-// a leg is not sent again while it waits for the extension - only when no answer came after this many seconds
-#define LEG_TIMEOUT             10
+// a leg whose ends haven't moved keeps its value this long (seconds) before it is calculated again. Moved: further than
+// LEG_MOVED (metres), or turned (cosine of the angle). Each request that changes the transmitter's position makes
+// ACRE2's extension add hills to a list it never clears, and relays are transmitters too - so ask rarely
+#define LEG_REFRESH             20
+#define LEG_MOVED               5
+#define LEG_TURNED              0.9
 
-// a leg value older than this (seconds) is not used: calculated again first
-#define LEG_MAX_AGE             2
+// a leg is not sent again while it waits for the extension - only when no answer came after this many seconds
+#define LEG_TIMEOUT             30
+
+// a leg value is used until the next answer is there - but not when it is older than this (seconds), or when one end is
+// further than LEG_MAX_MOVE (metres) from where it was calculated (teleport, a fast vehicle between two transmissions)
+#define LEG_MAX_AGE             60
+#define LEG_MAX_MOVE            500
 
 // a relay further than this (metres) from the transmitter or the receiver is not calculated
 #define MAX_LEG_DISTANCE        30000
+
+// at most this many relays are calculated per radio pair: the one in use, then the shortest way over the relay
+#define MAX_RELAYS              3
+
+// a relay without contact makes room for the next ones for this many seconds. 0: never more than the first MAX_RELAYS
+#define NO_CONTACT_TIME         10
+
+// direct quality from which no relay is asked
+#define DIRECT_GOOD             0.99
+
+// radios closer than this (metres) probably hear each other directly: the direct signal is asked for before the relays
+#define DIRECT_FIRST_DISTANCE   2000
 
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 
 // cleanup of the leg and radio caches: every this many seconds, entries unused for CACHE_MAX_AGE
 #define CACHE_CLEANUP_INTERVAL  10
-#define CACHE_MAX_AGE           30
+#define CACHE_MAX_AGE           60
 
 // the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
 #define RELAY_CHECK_INTERVAL    1

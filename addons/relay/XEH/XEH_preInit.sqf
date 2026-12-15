@@ -3,7 +3,8 @@
 
 #include "initSettings.inc.sqf"
 
-// leg id -> [signal in dBm, time of the last request, waiting for the extension, time of the answer, [frequency, power] of the answer]
+// leg id -> [signal in dBm, time of the last request, waiting for the extension, time of the answer,
+//            signature (frequency, power, antennas, model ...) and ends (positions, directions) the signal belongs to]
 GVAR(legs) = createHashMap;
 
 // radio base class -> [sensitivityMin, sensitivityMax]
@@ -14,6 +15,15 @@ GVAR(antennaCache) = createHashMap;
 
 // relay id -> [time, radio IDs of its racks] (acrex_relay_fnc_getRelayRadios)
 GVAR(radioCache) = createHashMap;
+
+// "<tx radio>><rx radio>" -> [time, quality of the direct signal] (acrex_relay_fnc_getSignal)
+GVAR(directQuality) = createHashMap;
+
+// "<tx radio>><rx radio>" -> [time, id of the relay in use]
+GVAR(relayInUse) = createHashMap;
+
+// "<tx radio>><rx radio>|<relay id>" -> [time]: this relay had no contact
+GVAR(noContact) = createHashMap;
 
 // "<tx radio>><rx radio>" -> id of the relay that gave the best signal, "" for the direct path
 // only filled while acrex_relay_trackRelayUse is true (tests, debugging): the signal function runs all the time

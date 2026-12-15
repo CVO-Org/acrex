@@ -3,10 +3,11 @@
 /*
 * Author: Zorn
 * Returns the last known signal of one leg (transmitter -> relay or relay -> receiver) and starts a new calculation
-* in ACRE2's extension when the last one is older than LEG_INTERVAL - but not while one is still running (the
-* extension has one queue, shared with ACRE2's own signals). The extension answers asynchronously
-* (acrex_relay_fnc_handleLegReturn); until then -992 ("still calculating") comes back - also when the last value is
-* older than LEG_MAX_AGE or was calculated for another frequency or power.
+* in ACRE2's extension when it is needed: an end has moved or turned, something else has changed (frequency, power,
+* antenna, signal model), or the value is older than LEG_REFRESH. Never while one is still running (the extension has one
+* queue, shared with ACRE2's own signals), and at most every LEG_INTERVAL.
+* The extension answers asynchronously (acrex_relay_fnc_handleLegReturn). The last value counts until then; without one
+* that fits (LEG_MAX_AGE, LEG_MAX_MOVE, other frequency or power) -992 ("still calculating") comes back.
 * Calls the extension directly: ACRE2's getSignalCore keeps one result per transmitter and can't be reused for legs.
 *
 * Arguments:
@@ -31,16 +32,33 @@
 
 params ["_id", "_txPos", "_txDir", "_txAntenna", "_rxPos", "_rxDir", "_rxAntenna", "_frequency", "_power"];
 
-(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, []]]) params ["_dBm", "_requested", "_waiting", "_received", "_signature"];
+(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], []]]) params ["_dBm", "_requested", "_waiting", "_received", "_signature", "_ends"];
 
 private _now = diag_tickTime;
-private _current = [_frequency, _power];
+private _currentSignature = [
+    _frequency, _power, _txAntenna, _rxAntenna,
+    acre_sys_signal_signalModel, acre_sys_signal_terrainScaling, acre_sys_signal_omnidirectionalRadios
+];
+private _currentEnds = [_txPos, _rxPos, _txDir, _rxDir];
+
+private _fits = _signature isEqualTo _currentSignature;
+private _moved = 0;
+private _turned = false;
+if (_fits) then {
+    _ends params ["_oldTxPos", "_oldRxPos", "_oldTxDir", "_oldRxDir"];
+    _moved = (_oldTxPos distance _txPos) max (_oldRxPos distance _rxPos);
+    _turned = (_oldTxDir vectorCos _txDir) min (_oldRxDir vectorCos _rxDir) < LEG_TURNED;
+};
 
 // one request at a time per leg; LEG_TIMEOUT only for an answer that never comes
-private _due = if (_waiting) then { _now - _requested > LEG_TIMEOUT } else { _now - _requested >= LEG_INTERVAL };
+private _due = if (_waiting) then {
+    _now - _requested > LEG_TIMEOUT
+} else {
+    _now - _requested >= LEG_INTERVAL && { !_fits || { _moved > LEG_MOVED || { _turned || { _now - _received > LEG_REFRESH } } } }
+};
 
 if (_due) then {
-    GVAR(legs) set [_id, [_dBm, _now, true, _received, _signature]];
+    GVAR(legs) set [_id, [_dBm, _now, true, _received, _signature, _ends]];
     [
         "process_signal",
         [
@@ -57,11 +75,10 @@ if (_due) then {
         ],
         2,
         FUNC(handleLegReturn),
-        [_id, _current]
+        [_id, _currentSignature, _currentEnds]
     ] call acre_sys_core_fnc_callExt;
 };
 
-// an old value (e.g. after a pause in the transmission) or one for another frequency or power doesn't count
-if (_now - _received > LEG_MAX_AGE || { _signature isNotEqualTo _current }) exitWith { SIGNAL_PENDING };
+if (!_fits || { _moved > LEG_MAX_MOVE || { _now - _received > LEG_MAX_AGE } }) exitWith { SIGNAL_PENDING };
 
 _dBm

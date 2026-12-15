@@ -350,5 +350,128 @@
         { player removeItem _x } forEach _radios;
         if (_ctx getOrDefault ["legBackpack", false]) then { removeBackpack player };
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 120],
+
+    ["At most three relays, values kept while nobody moves", {
+        params ["_ctx"];
+        private _objects = [];
+        private _addedBackpack = backpack player isEqualTo "";
+        if (_addedBackpack) then { player addBackpack "B_AssaultPack_rgr" };
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 2 do { player addItemToBackpack "ACRE_PRC152" };
+        [{ count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 }, 30, _before] call autotest_fnc_waitFor;
+        private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
+        ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
+        if (count _radios < 2) exitWith {};
+        _radios params ["_tx", "_rx"];
+        private _holders = [];
+        {
+            _x params ["_radio", "_pos"];
+            private _holder = objNull;
+            isNil {
+                _holder = createVehicle ["GroundWeaponHolder", _pos, [], 0, "CAN_COLLIDE"];
+                _holder addItemCargoGlobal [_radio, 1];
+                player removeItem _radio;
+            };
+            _holders pushBack _holder;
+            [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
+        } forEach [[_tx, [500, 6000, 0]], [_rx, [8000, 6000, 0]]];
+        _objects append _holders;
+
+        // seven relays on the direct line that hardly send, and one further away that works: the last in the order
+        private _masts = [];
+        for "_i" from 1 to 7 do { _masts pushBack createVehicle ["Land_TTowerSmall_1_F", [3000 + 300 * _i, 6000, 0], [], 0, "CAN_COLLIDE"] };
+        _masts pushBack createVehicle ["Land_TTowerSmall_1_F", [4250, 7500, 0], [], 0, "CAN_COLLIDE"];
+        _objects append _masts;
+        { [_x, [["height", 30], ["power", [0.0000000001, 5000] select (_forEachIndex == 7)]]] call acrex_relay_fnc_addRelay } forEach _masts;
+        private _good = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo (_masts select 7) } select 0) get "id";
+
+        private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
+        private _args = [_f, 5000, _rx, _tx];
+        private _directFunc = acrex_relay_directSignalFunc;
+        private _modelBefore = acre_sys_signal_signalModel;
+        private _fnc_reset = {
+            // answers still on their way would fill the empty leg list again
+            [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+            { _x call { { _this deleteAt _x } forEach (keys _this) } } forEach [acrex_relay_legs, acrex_relay_directQuality, acrex_relay_relayInUse, acrex_relay_noContact];
+        };
+        private _fnc_ask = { _this call acrex_relay_fnc_getSignal };
+        private _fnc_heard = { (_this call acrex_relay_fnc_getSignal) select 0 > 0 };
+        acrex_relay_trackRelayUse = true;
+
+        {
+            _x params ["_model", "_name"];
+            acre_sys_signal_signalModel = _model;
+            [format ["signal model %1 (%2)", _model, _name]] call autotest_fnc_log;
+
+            // nothing to hear directly
+            acrex_relay_directSignalFunc = { [0, -150] };
+            call _fnc_reset;
+            private _first = _args call _fnc_ask;
+            [_name + ": first answer pending", _first, [0, -992]] call autotest_fnc_checkEqual;
+            [_name + ": both legs of three relays asked, no more", count acrex_relay_legs, 6] call autotest_fnc_checkEqual;
+
+            private _start = diag_tickTime;
+            private _heard = [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+            [_name + ": the eighth relay is found", [_heard, acrex_relay_lastRelayUse get (_tx + ">" + _rx)], [true, _good]] call autotest_fnc_checkEqual;
+            [format ["%1: heard after %2 ms", _name, round (1000 * (diag_tickTime - _start))]] call autotest_fnc_log;
+
+            // it stays in use and nothing is calculated again while nobody moves
+            for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
+            private _legs = { ((keys acrex_relay_legs) apply { [_x, (acrex_relay_legs get _x) select 1] }) select { format ["_%1", _good] in (_x select 0) } };
+            private _requests = call _legs;
+            for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
+            [_name + ": nobody moves, no new request for this relay", call _legs, _requests] call autotest_fnc_checkEqual;
+            [_name + ": still over the same relay", acrex_relay_lastRelayUse get (_tx + ">" + _rx), _good] call autotest_fnc_checkEqual;
+
+            // receiver 20 m further: the old value counts until the new one is there
+            (_holders select 1) setPosATL [8020, 6000, 0];
+            uiSleep 0.5;
+            [_name + ": moved 20 m, still heard at once", (_args call _fnc_ask) select 0 > 0] call autotest_fnc_check;
+            [_name + ": moved 20 m, calculated again", (call _legs) isNotEqualTo _requests] call autotest_fnc_check;
+
+            // 2 km further: the old value is worth nothing
+            [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+            (_holders select 1) setPosATL [8000, 8000, 0];
+            uiSleep 0.5;
+            [_name + ": moved 2 km, pending", _args call _fnc_ask, [0, -992]] call autotest_fnc_checkEqual;
+            [_name + ": then heard again", [_fnc_heard, 5, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
+            (_holders select 1) setPosATL [8000, 6000, 0];
+            uiSleep 0.5;
+
+            // a good direct signal: no relay is asked
+            call _fnc_reset;
+            acrex_relay_directSignalFunc = { [1, -20] };
+            _args call _fnc_ask;        // relays and direct signal at the same time, the radios are far apart
+            call _fnc_reset;
+            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1]];
+            [_name + ": good direct signal", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
+            [_name + ": good direct signal, no relay asked", count acrex_relay_legs, 0] call autotest_fnc_checkEqual;
+
+            // 200 m apart with ACRE2's own direct signal: heard with its first answer
+            acrex_relay_directSignalFunc = _directFunc;
+            (_holders select 1) setPosATL [700, 6000, 0];
+            uiSleep 1;
+            call _fnc_reset;
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            missionNamespace setVariable [_tx + "_best_px", 0];
+            missionNamespace setVariable [_tx + "_best_ant", ""];
+            _start = diag_tickTime;
+            private _near = [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+            private _ms = round (1000 * (diag_tickTime - _start));
+            [format ["%1: 200 m, heard within 250 ms", _name], _near && { _ms < 250 }, _ms] call autotest_fnc_check;
+            [_name + ": 200 m, not over a relay", acrex_relay_lastRelayUse get (_tx + ">" + _rx), ""] call autotest_fnc_checkEqual;
+            (_holders select 1) setPosATL [8000, 6000, 0];
+            uiSleep 0.5;
+        } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
+
+        acre_sys_signal_signalModel = _modelBefore;
+        acrex_relay_directSignalFunc = _directFunc;
+        { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
+        { deleteVehicle _x } forEach _objects;
+        { player removeItem _x } forEach _radios;
+        if (_addedBackpack) then { removeBackpack player };
+        ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     }, 120]
 ]

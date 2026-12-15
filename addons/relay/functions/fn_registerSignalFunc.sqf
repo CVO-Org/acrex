@@ -26,15 +26,20 @@ if ( isNil QGVAR(signalFuncWrapper) ) then {
     GVAR(signalFuncWrapper) = { _this call FUNC(getSignal) };
 };
 
+// ACRE2's own direct path; getSignal compares with it to know whether the direct signal comes from ACRE2
+if ( isNil QGVAR(acreSignalFunc) ) then {
+    GVAR(acreSignalFunc) = { _this call acre_sys_signal_fnc_getSignalCore };
+};
+
 private _existing = missionNamespace getVariable "acre_sys_signal_customSignalFunc";
 
 if ( isNil "_existing" ) then {
-    GVAR(directSignalFunc) = { _this call acre_sys_signal_fnc_getSignalCore };
+    GVAR(directSignalFunc) = GVAR(acreSignalFunc);
 } else {
     // registered again while ours is still set: keep the direct path as it is (it may be another mod's function)
     if ( _existing isEqualTo GVAR(signalFuncWrapper) ) exitWith {
         if ( isNil QGVAR(directSignalFunc) ) then {
-            GVAR(directSignalFunc) = { _this call acre_sys_signal_fnc_getSignalCore };
+            GVAR(directSignalFunc) = GVAR(acreSignalFunc);
         };
     };
 

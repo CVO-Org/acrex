@@ -28,7 +28,7 @@ call FUNC(registerSignalFunc);
         private _cache = _x;
         private _old = (keys _cache) select { _now - ((_cache get _x) select 0) > CACHE_MAX_AGE };
         { _cache deleteAt _x } forEach _old;
-    } forEach [GVAR(antennaCache), GVAR(radioCache)];
+    } forEach [GVAR(antennaCache), GVAR(radioCache), GVAR(directQuality), GVAR(relayInUse), GVAR(noContact)];
     if (count GVAR(lastRelayUse) > 500) then { GVAR(lastRelayUse) = createHashMap; };
     if (count GVAR(lastSignal) > 500) then { GVAR(lastSignal) = createHashMap; };
 }, CACHE_CLEANUP_INTERVAL] call CBA_fnc_addPerFrameHandler;
