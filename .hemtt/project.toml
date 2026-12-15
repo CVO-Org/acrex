@@ -1,5 +1,5 @@
-mainprefix = "zrn"     # Ideally, replace "zrn" across the whole repo with your mod's mainprefix, example "t" (without the "")
-prefix = "acrex"             # Ideally, replace "acrex" across the whole repo with your mod's prefix, example "mod" (without the "")
+mainprefix = "zrn"
+prefix = "acrex"
 
 name = "ACRE Extended"
 
