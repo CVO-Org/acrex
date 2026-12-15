@@ -17,7 +17,7 @@
 *    "radio"       - ACRE2 radio ID of the relay's radio: its power, on/off state and sensitivity count <STRING> (default: "")
 *    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
-*    "active"      - relay on at start <BOOL> (default: true)
+*    "active"      - relay on at start (scripts: acrex_relay_fnc_setRelayActive) <BOOL> (default: true)
 *    Unknown keys and values of the wrong type are left out, with a warning in the server's RPT.
 *
 * CBA events, raised on every machine (id: the relay's number, also for objects that no longer exist):

@@ -36,6 +36,9 @@
 // the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
 #define RELAY_CHECK_INTERVAL    1
 
+// "Check relay": seconds per step (acrex_relay_fnc_checkRelay)
+#define CHECK_STEP_TIME         1.5
+
 // relay defaults when nothing else is given (acrex_relay_fnc_addRelay)
 // ACRE_643CM_VHF_TNC: the antenna of ACRE2's ground spike antenna with mast (sys_gsa)
 #define DEFAULT_ANTENNA         "ACRE_643CM_VHF_TNC"

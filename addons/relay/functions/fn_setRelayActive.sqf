@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Switches a relay on or off. Runs on the server; called elsewhere, it is sent to the server.
+* Switches a relay on or off, for mission scripts. Players switch the relay's radio instead: no radio, no relay.
+* Runs on the server; called elsewhere, it is sent to the server.
 *
 * Arguments:
 * 0: Object of the relay <OBJECT>

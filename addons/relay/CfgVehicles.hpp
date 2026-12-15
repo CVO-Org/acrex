@@ -19,15 +19,10 @@ class CfgVehicles {
                 condition = "true";
                 position = "[0,0,0.5]";
 
-                class GVAR(switchOff) {
-                    displayName = CSTRING(switchOff);
-                    condition = QUOTE([_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]] call FUNC(isRelayActive));
-                    statement = QUOTE([ARR_2(_target getVariable [ARR_2(QQGVAR(relayObject),objNull)],false)] call FUNC(switchRelay));
-                };
-                class GVAR(switchOn) {
-                    displayName = CSTRING(switchOn);
-                    condition = QUOTE(alive (_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]) && {!([_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]] call FUNC(isRelayActive))});
-                    statement = QUOTE([ARR_2(_target getVariable [ARR_2(QQGVAR(relayObject),objNull)],true)] call FUNC(switchRelay));
+                class GVAR(check) {
+                    displayName = CSTRING(check);
+                    condition = QUOTE(alive (_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]));
+                    statement = QUOTE([_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]] call FUNC(checkRelay));
                 };
             };
         };
