@@ -32,4 +32,8 @@ GVAR(radioHudLineSize)   = 1;
 [ { call FUNC(updateRadioHud) }, 0.1 ] call CBA_fnc_addPerFrameHandler;
 
 // share the own voice volume, the icon fades by the speaker's volume
-[ { call FUNC(publishVoiceScale) }, VOICE_SCALE_INTERVAL ] call CBA_fnc_addPerFrameHandler;
+[ { call FUNC(publishVoiceScale) }, PUBLISH_INTERVAL ] call CBA_fnc_addPerFrameHandler;
+
+// Zeus view: every client shares its own current language, Zeus sees it next to each player
+[ { call FUNC(publishLanguage) }, PUBLISH_INTERVAL ] call CBA_fnc_addPerFrameHandler;
+addMissionEventHandler [ "Draw3D", { call FUNC(drawZeus) } ];
