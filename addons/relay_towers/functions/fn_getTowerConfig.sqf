@@ -24,7 +24,7 @@ if (isNil QGVAR(towerModels)) then {
     GVAR(towerModels) = createHashMap;
     {
         GVAR(towerModels) set [toLowerANSI getText (_x >> "model"), _x];
-    } forEach ("true" configClasses (configFile >> QGVAR(towers)));
+    } forEach ("getText (_x >> 'model') != ''" configClasses (configFile >> QGVAR(towers)));
 };
 
 GVAR(towerModels) getOrDefault [toLowerANSI (getModelInfo _object select 0), configNull]

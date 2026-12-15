@@ -25,7 +25,7 @@
             [_name + ": antenna class known to ACRE2", isClass (configFile >> "CfgAcreComponents" >> getText (_x >> "antenna"))] call autotest_fnc_check;
             [_name + ": model given", getText (_x >> "model") isNotEqualTo ""] call autotest_fnc_check;
             [_name + ": place is empty or [x, y, z]", count getArray (_x >> "cabinetPosition") in [0, 3]] call autotest_fnc_check;
-        } forEach ("true" configClasses (configFile >> "acrex_relay_towers_towers"));
+        } forEach ("configName _x != 'base'" configClasses (configFile >> "acrex_relay_towers_towers"));
     }],
 
     ["No known tower nearby: nothing is placed", {
@@ -34,7 +34,7 @@
 
     ["Cabinet on a placed tower is a relay until the tower falls", {
         private _position = [4250, 3400, 0];
-        private _tower = createVehicle ["Land_TTowerBig_1_F", _position, [], 0, "CAN_COLLIDE"];
+        private _tower = createVehicle ["Land_Airport_Tower_F", _position, [], 0, "CAN_COLLIDE"];
         private _config = [_tower] call acrex_relay_towers_fnc_getTowerConfig;
         ["tower is known by its model", !isNull _config] call autotest_fnc_check;
         if (getArray (_config >> "cabinetPosition") isEqualTo []) exitWith {
