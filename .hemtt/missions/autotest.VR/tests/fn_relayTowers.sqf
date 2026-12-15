@@ -64,6 +64,27 @@
         deleteVehicle _tower;
     }, 120],
 
+    ["Every radio tower gets its cabinet", {
+        {
+            _x params ["_class", "_expected"];
+            private _tower = createVehicle [_class, [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
+            private _config = [_tower] call acrex_relay_towers_fnc_getTowerConfig;
+            private _cabinet = [_tower, ["prc117f"]] call acrex_relay_towers_fnc_addCabinet;
+            [_class + ": cabinet", typeOf _cabinet, _expected] call autotest_fnc_checkEqual;
+            private _offset = (_tower worldToModel ASLToAGL getPosASL _cabinet) distance getArray (_config >> "cabinetPosition");
+            [_class + ": at its place", _offset < 0.05] call autotest_fnc_check;
+            deleteVehicle _cabinet;
+            deleteVehicle _tower;
+            uiSleep 0.2;
+        } forEach [
+            ["Land_TTowerBig_1_F", "acrex_relay_towers_cabinet"],
+            ["Land_TTowerBig_2_F", "acrex_relay_towers_cabinet"],
+            ["Land_TTowerSmall_1_F", "acrex_relay_towers_mast_cabinet"],
+            ["Land_TTowerSmall_2_F", "acrex_relay_towers_mast_cabinet"],
+            ["Land_Communication_F", "acrex_relay_towers_cabinet"]
+        ];
+    }, 60],
+
     ["Small radio tower: mast cabinet without post, one radio", {
         private _tower = createVehicle ["Land_TTowerSmall_1_F", [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
         private _cabinet = [_tower, ["", "prc152", "prc117f"]] call acrex_relay_towers_fnc_addCabinet;
