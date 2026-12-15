@@ -6,7 +6,7 @@
 * config names one (acrex_relay_fnc_createRackObject) - and stores that object in the relay ("rackObject").
 * The clients find the rack radios from there (acrex_relay_fnc_getRelayRadios): ACRE2 only knows radio IDs on
 * machines with a player, not on a dedicated server. Server only.
-* ACRE2 needs a player to initialise racks, so on an empty server this waits for the first player.
+* ACRE2 needs a player to initialise racks, so on an empty server this waits for the first one (acrex_relay_fnc_initRacks).
 * The rack radios get the preset of the 3DEN attribute acrex_relay_preset; without one,
 * ACRE2 would use the preset of whichever client initialises the rack.
 *
@@ -39,34 +39,20 @@ if (_preset isNotEqualTo "") then {
     [_rackObject, _preset] call acre_api_fnc_setVehicleRacksPreset;
 };
 
-// ACRE2 initialises racks through a player (CBA_fnc_players select 0): wait for one, however long it takes
-[{ ([] call CBA_fnc_players) isNotEqualTo [] || { isNull (_this select 1) } }, {
-    params ["_object", "_rackObject", "_racks"];
-    if (isNull _rackObject) exitWith {};
-
-    // condition {true}: with the default {} ACRE2 calls an empty condition for each player (see #3)
-    [_rackObject, {true}] call acre_api_fnc_initVehicleRacks;
-
-    [{ isNull (_this select 1) || { [_this select 1] call acre_api_fnc_areVehicleRacksInitialized } }, {
-        params ["_object", "_rackObject", "_racks"];
-        if (isNull _rackObject) exitWith {};
-
-        {
-            _x params ["_rackClass", "_radioClass"];
-            [_rackObject, [
-                _rackClass,
-                format ["%1 %2", localize LSTRING(rackName), _forEachIndex + 1],
-                localize LSTRING(rackShortName),
-                false,
-                ["external"],
-                [],
-                _radioClass,
-                [],
-                []
-            ], false, {true}] call acre_api_fnc_addRackToVehicle;
-        } forEach _racks;
-    }, [_object, _rackObject, _racks], 30, {
-        params ["_object"];
-        WARNING_1("relay %1: ACRE2 racks not initialised after 30 s",_object);
-    }] call CBA_fnc_waitUntilAndExecute;
-}, [_object, _rackObject, _racks]] call CBA_fnc_waitUntilAndExecute;
+[_rackObject, {
+    params ["_rackObject", "_racks"];
+    {
+        _x params ["_rackClass", "_radioClass"];
+        [_rackObject, [
+            _rackClass,
+            format ["%1 %2", localize LSTRING(rackName), _forEachIndex + 1],
+            localize LSTRING(rackShortName),
+            false,
+            ["external"],
+            [],
+            _radioClass,
+            [],
+            []
+        ], false, RACKS_READY] call acre_api_fnc_addRackToVehicle;
+    } forEach _racks;
+}, [_rackObject, _racks]] call FUNC(initRacks);

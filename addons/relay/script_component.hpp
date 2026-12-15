@@ -45,3 +45,8 @@
 // 6 m: about that mast's height. The relay towers set their own height (acrex_relay_antennaHeight in CfgVehicles.hpp)
 #define DEFAULT_ANTENNA_HEIGHT  6
 #define DEFAULT_POWER           5000
+
+// ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
+// works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
+#define RACK_INIT_RETRY         5
+#define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }

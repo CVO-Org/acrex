@@ -22,6 +22,7 @@ class CfgFunctions {
             class getSensitivity {};
             class getSignal {};
             class handleLegReturn {};
+            class initRacks {};
             class initRelayObject {};
             class isRelayActive {};
             class isRelayUsable {};

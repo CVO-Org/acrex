@@ -13,6 +13,12 @@ if !(hasInterface) exitWith {};
 
 call FUNC(registerSignalFunc);
 
+// tells the server that this machine can set up racks: next frame, so ACRE2's event handlers exist, and again for each
+// new unit of the player (acrex_relay_fnc_initRacks)
+[{
+    ["unit", { (_this select 0) setVariable [QGVAR(racksReady), true, true] }, true] call CBA_fnc_addPlayerEventHandler;
+}] call CBA_fnc_execNextFrame;
+
 // drop cache entries nobody asked for in a while
 [{
     private _now = diag_tickTime;
