@@ -1,0 +1,49 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* One step of "Check relay" (acrex_relay_fnc_checkRelay): looks at one part of the relay.
+*
+* Arguments:
+* 0: Object of the relay <OBJECT>
+* 1: Step: 0 radio, 1 radio switched on, 2 antenna, 3 the relay as a whole <NUMBER>
+*
+* Return Value:
+* [fine <BOOL>, text <STRING>] <ARRAY>
+*
+* Example:
+* [cursorObject, 0] call acrex_relay_fnc_getRelayFindings
+*
+* Public: No
+*/
+
+params ["_object", "_step"];
+
+private _status = [_object] call FUNC(getRelayStatus);
+if (count _status == 0) exitWith { [false, localize LSTRING(finding_notWorking)] };
+
+private _radio = _status get "radio";
+private _works = _status get "works";
+
+switch (_step) do {
+    case 0: {
+        // a relay set up by a script may do without a radio
+        if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_noRadio)] };
+        [true, format [localize LSTRING(finding_radio), getText (configFile >> "CfgWeapons" >> ([_radio] call acre_api_fnc_getBaseRadio) >> "displayName")]]
+    };
+    case 1: {
+        if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_radioPowerNone)] };
+        private _on = _status get "radioOn";
+        [_on, localize ([LSTRING(finding_radioOff), LSTRING(finding_radioOn)] select _on)]
+    };
+    case 2: {
+        private _antenna = _status get "antenna";
+        if (_antenna isEqualTo "") exitWith { [false, localize LSTRING(finding_noAntenna)] };
+        [true, format [localize LSTRING(finding_antenna), getText (configFile >> "CfgAcreComponents" >> _antenna >> "shortName"), _status get "height"]]
+    };
+    default {
+        // only a mission script can do that, the radio is the switch for players
+        if !(_status get "active") exitWith { [false, localize LSTRING(finding_inactive)] };
+        [_works, localize ([LSTRING(finding_notWorking), LSTRING(finding_working)] select _works)]
+    };
+}
