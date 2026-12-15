@@ -1,0 +1,52 @@
+#define COMPONENT debug
+
+
+// This is being used for the Addon's Name and can be "My Addon Template Framework"
+#define COMPONENT_BEAUTIFIED Debug
+
+
+#include "\zrn\acrex\addons\main\script_mod.hpp"
+#include "\zrn\acrex\addons\main\script_macros.hpp"
+
+
+// coverage map: extension requests without an answer at the same time
+#define COVERAGE_PENDING        256
+// in multiplayer: the extension has one queue, shared with ACRE2's own signals of the people talking
+#define COVERAGE_PENDING_MP     16
+
+// coverage map: no answer for this many seconds - the missing requests are sent again (at most COVERAGE_RETRIES times)
+#define COVERAGE_RETRY_AFTER    3
+#define COVERAGE_RETRIES        3
+
+// coverage map: more squares than this are refused (a 25 m grid on Altis would be 1.4 million)
+#define COVERAGE_MAX_CELLS      30000
+
+// ACRE2 treats signal values below this as no signal (sys_signal fnc_handleSignalReturn)
+#define SIGNAL_MIN_VALID        -500
+
+// coverage map and connections: quality of a path whose answer never came
+#define QUALITY_UNKNOWN         -1
+
+// coverage map: marker operations (delete, recolour) per frame, so a large map doesn't freeze the game
+#define QUEUE_PER_FRAME         300
+
+// coverage map: alpha of a coloured square
+#define CELL_ALPHA              0.5
+
+// connections: no answer within this many seconds - the missing legs are sent again (at most twice)
+#define PATH_RETRY_AFTER        3
+
+// connections: at most this many are drawn on the map (all of them are listed in the diary)
+#define PATHS_DRAWN             6
+
+// diary colours
+#define DIARY_TITLE             "#ffffff"
+#define DIARY_HEAD              "#8fc1e8"
+#define DIARY_DIM               "#9a9a9a"
+#define DIARY_VALUE             "#ffffff"
+#define DIARY_ON                "#ffb84d"
+
+// radio HUD
+#define HUD_INTERVAL            0.25
+#define HUD_SHARE_INTERVAL      0.5
+#define HUD_MAX_ROWS            12

@@ -37,6 +37,16 @@ mission = "test.VR"
 [babeldemo]
 mission = "babeldemo.VR"
 
+# Relay demo on Stratis: the coverage map module (debug addon) with relays on high and low points. Controls: map > Coverage map.
+#   Unattended, with a picture of the map: .\tools\relaydemo.ps1
+#   hemtt launch default relaydemo
+[relaydemo]
+mission = "relaydemo.Stratis"
+
+# The same on Livonia (Contact DLC terrain): .\tools\relaydemo.ps1 -World Enoch
+[relaydemo_enoch]
+mission = "relaydemo.Enoch"
+
 # Unattended test run: switches the mission to autotest.VR. Chain it last, after a modset:
 #   hemtt launch default autotest
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
