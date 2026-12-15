@@ -1,0 +1,649 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="ACRE Extended MP test">
+    <Package name="mptest">
+        <Key ID="STR_mptest_group_start">
+            <English>Getting started</English>
+            <German>Einstieg</German>
+        </Key>
+        <Key ID="STR_mptest_group_relays">
+            <English>Relays</English>
+            <German>Relais</German>
+        </Key>
+        <Key ID="STR_mptest_group_babel">
+            <English>Languages (Babel)</English>
+            <German>Sprachen (Babel)</German>
+        </Key>
+        <Key ID="STR_mptest_group_speaker">
+            <English>Loudspeaker</English>
+            <German>Lautsprecher</German>
+        </Key>
+        <Key ID="STR_mptest_ui_subject">
+            <English>MP test: tasks</English>
+            <German>MP-Test: Aufgaben</German>
+        </Key>
+        <Key ID="STR_mptest_ui_why">
+            <English>Why</English>
+            <German>Warum</German>
+        </Key>
+        <Key ID="STR_mptest_ui_who">
+            <English>Who is needed</English>
+            <German>Wer wird gebraucht</German>
+        </Key>
+        <Key ID="STR_mptest_ui_steps">
+            <English>What to do</English>
+            <German>Was zu tun ist</German>
+        </Key>
+        <Key ID="STR_mptest_ui_detected">
+            <English>Steps with a box are ticked off by the game.</English>
+            <German>Schritte mit Kästchen hakt das Spiel selbst ab.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_expected">
+            <English>What should happen</English>
+            <German>Was passieren soll</German>
+        </Key>
+        <Key ID="STR_mptest_ui_go">
+            <English>Take me there</English>
+            <German>Dorthin teleportieren</German>
+        </Key>
+        <Key ID="STR_mptest_ui_ask">
+            <English>Did it work?</English>
+            <German>Hat es funktioniert?</German>
+        </Key>
+        <Key ID="STR_mptest_ui_askAuto">
+            <English>The game decides this one. Is something wrong anyway?</English>
+            <German>Das entscheidet das Spiel. Stimmt trotzdem etwas nicht?</German>
+        </Key>
+        <Key ID="STR_mptest_ui_works">
+            <English>Works</English>
+            <German>Funktioniert</German>
+        </Key>
+        <Key ID="STR_mptest_ui_broken">
+            <English>Doesn't work</English>
+            <German>Funktioniert nicht</German>
+        </Key>
+        <Key ID="STR_mptest_ui_skip">
+            <English>Skip</English>
+            <German>Überspringen</German>
+        </Key>
+        <Key ID="STR_mptest_ui_note">
+            <English>Add a note</English>
+            <German>Notiz schreiben</German>
+        </Key>
+        <Key ID="STR_mptest_ui_answers">
+            <English>Answers so far</English>
+            <German>Bisherige Antworten</German>
+        </Key>
+        <Key ID="STR_mptest_ui_nobody">
+            <English>Nobody has answered yet.</English>
+            <German>Noch niemand hat geantwortet.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_groupText">
+            <English>Open one of the tasks below. Any order is fine.</English>
+            <German>Öffne eine der Aufgaben darunter. Die Reihenfolge ist egal.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_overview">
+            <English>How it works</English>
+            <German>So geht es</German>
+        </Key>
+        <Key ID="STR_mptest_ui_overviewText">
+            <English>Open the tasks in the map. Each one says what to do, with whom, and what should happen. Click your answer at the end of the text. You can do the tasks in any order.</English>
+            <German>Öffne auf der Karte die Aufgaben. In jeder steht, was zu tun ist, mit wem, und was passieren soll. Klicke am Ende des Textes auf deine Antwort. Die Reihenfolge ist egal.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_openChecklist">
+            <English>Open the checklist</English>
+            <German>Checkliste öffnen</German>
+        </Key>
+        <Key ID="STR_mptest_ui_checks">
+            <English>Run the checks (me and the server)</English>
+            <German>Checks jetzt (ich + Server)</German>
+        </Key>
+        <Key ID="STR_mptest_ui_checksAll">
+            <English>Run the checks (everyone)</English>
+            <German>Checks jetzt (alle Maschinen)</German>
+        </Key>
+        <Key ID="STR_mptest_ui_radios">
+            <English>Give me new radios</English>
+            <German>Funkgeräte neu ausgeben</German>
+        </Key>
+        <Key ID="STR_mptest_ui_die">
+            <English>Test: die and respawn</English>
+            <German>Test: sterben (Respawn)</German>
+        </Key>
+        <Key ID="STR_mptest_ui_destroy">
+            <English>MP test: destroy the tower</English>
+            <German>MP-Test: Turm zerstören</German>
+        </Key>
+        <Key ID="STR_mptest_ui_repair">
+            <English>MP test: repair the tower</English>
+            <German>MP-Test: Turm reparieren</German>
+        </Key>
+        <Key ID="STR_mptest_ui_checklist">
+            <English>ACRE Extended - MP test checklist</English>
+            <German>ACRE Extended - MP-Test Checkliste</German>
+        </Key>
+        <Key ID="STR_mptest_ui_noteLabel">
+            <English>Note:</English>
+            <German>Notiz:</German>
+        </Key>
+        <Key ID="STR_mptest_ui_close">
+            <English>Close</English>
+            <German>Schließen</German>
+        </Key>
+        <Key ID="STR_mptest_ui_yourMark">
+            <English>Your answer:</English>
+            <German>Deine Antwort:</German>
+        </Key>
+        <Key ID="STR_mptest_go_base">
+            <English>Base</English>
+            <German>Basis</German>
+        </Key>
+        <Key ID="STR_mptest_go_station">
+            <English>Loudspeaker station</English>
+            <German>Lautsprecher-Station</German>
+        </Key>
+        <Key ID="STR_mptest_go_medium_tower">
+            <English>Medium tower</English>
+            <German>Medium-Turm</German>
+        </Key>
+        <Key ID="STR_mptest_go_medium_a">
+            <English>Medium, point A</English>
+            <German>Medium, Punkt A</German>
+        </Key>
+        <Key ID="STR_mptest_go_medium_b">
+            <English>Medium, point B</English>
+            <German>Medium, Punkt B</German>
+        </Key>
+        <Key ID="STR_mptest_go_large_tower">
+            <English>Large tower</English>
+            <German>Large-Turm</German>
+        </Key>
+        <Key ID="STR_mptest_go_large_a">
+            <English>Large, point A</English>
+            <German>Large, Punkt A</German>
+        </Key>
+        <Key ID="STR_mptest_go_large_b">
+            <English>Large, point B</English>
+            <German>Large, Punkt B</German>
+        </Key>
+        <Key ID="STR_mptest_E01_title">
+            <English>Wait for the first checks</English>
+            <German>Auf die ersten Checks warten</German>
+        </Key>
+        <Key ID="STR_mptest_E01_why">
+            <English>The game checks first that everyone has the same mods.</English>
+            <German>Das Spiel prüft zuerst, ob alle dieselben Mods haben.</German>
+        </Key>
+        <Key ID="STR_mptest_E01_who">
+            <English>1 player</English>
+            <German>1 Spieler</German>
+        </Key>
+        <Key ID="STR_mptest_E01_1">
+            <English>Wait until the chat says that the checks are done. This takes one to two minutes.</English>
+            <German>Warte, bis im Chat steht, dass die Checks fertig sind. Das dauert ein bis zwei Minuten.</German>
+        </Key>
+        <Key ID="STR_mptest_E01_expected">
+            <English>No line with 'FAIL' shows up in the chat.</English>
+            <German>Im Chat erscheint keine Zeile mit 'FAIL'.</German>
+        </Key>
+        <Key ID="STR_mptest_E02_title">
+            <English>Radios and respawn</English>
+            <German>Funkgeräte und Respawn</German>
+        </Key>
+        <Key ID="STR_mptest_E02_why">
+            <English>You need your radios for every other test, also after you died.</English>
+            <German>Du brauchst deine Funkgeräte für alle anderen Tests, auch nachdem du gestorben bist.</German>
+        </Key>
+        <Key ID="STR_mptest_E02_who">
+            <English>1 player</English>
+            <German>1 Spieler</German>
+        </Key>
+        <Key ID="STR_mptest_E02_1">
+            <English>Look at your inventory: you have three radios (PRC-343, PRC-152 and, in the backpack, PRC-117F).</English>
+            <German>Sieh in dein Inventar: Du hast drei Funkgeräte (PRC-343, PRC-152 und im Rucksack PRC-117F).</German>
+        </Key>
+        <Key ID="STR_mptest_E02_2">
+            <English>Open the PRC-152. Channel 1 is called 'MPT RELAY'.</English>
+            <German>Öffne das PRC-152. Kanal 1 heißt 'MPT RELAY'.</German>
+        </Key>
+        <Key ID="STR_mptest_E02_3">
+            <English>Die: ACE self-interaction, MP-Test, Test: die and respawn.</English>
+            <German>Stirb: ACE-Selbstinteraktion, MP-Test, Test: sterben (Respawn).</German>
+        </Key>
+        <Key ID="STR_mptest_E02_4">
+            <English>Respawn at the base and look at your inventory again.</English>
+            <German>Starte an der Basis neu und sieh wieder in dein Inventar.</German>
+        </Key>
+        <Key ID="STR_mptest_E02_expected">
+            <English>You have all three radios again, and channel 1 is the same as before.</English>
+            <German>Du hast wieder alle drei Funkgeräte, und Kanal 1 ist derselbe wie vorher.</German>
+        </Key>
+        <Key ID="STR_mptest_R01_title">
+            <English>A player who joins later</English>
+            <German>Ein Spieler, der später kommt</German>
+        </Key>
+        <Key ID="STR_mptest_R01_why">
+            <English>Someone who joins late must see that a relay was switched off before.</English>
+            <German>Wer später kommt, muss sehen, dass ein Relais vorher ausgeschaltet wurde.</German>
+        </Key>
+        <Key ID="STR_mptest_R01_who">
+            <English>2 players, one of them joins again during the test</English>
+            <German>2 Spieler, einer davon tritt während des Tests neu bei</German>
+        </Key>
+        <Key ID="STR_mptest_R01_1">
+            <English>At the terminal of the Medium tower: open the rack radio and switch it off.</English>
+            <German>Am Terminal des Medium-Turms: Öffne das Funkgerät im Rack und schalte es aus.</German>
+        </Key>
+        <Key ID="STR_mptest_R01_2">
+            <English>The other player leaves the server and joins again.</English>
+            <German>Der andere Spieler verlässt den Server und kommt wieder.</German>
+        </Key>
+        <Key ID="STR_mptest_R01_3">
+            <English>Switch the rack radio on again.</English>
+            <German>Schaltet das Funkgerät im Rack wieder ein.</German>
+        </Key>
+        <Key ID="STR_mptest_R01_expected">
+            <English>The player who joined later sees the rack radio switched off too.</English>
+            <German>Auch der später gekommene Spieler sieht das Funkgerät ausgeschaltet.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_title">
+            <English>Use the radios at the towers</English>
+            <German>Die Funkgeräte an den Türmen benutzen</German>
+        </Key>
+        <Key ID="STR_mptest_R02_why">
+            <English>Each tower has a terminal with built-in radios that everyone can use.</English>
+            <German>Jeder Turm hat ein Terminal mit eingebauten Funkgeräten, die alle benutzen können.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_who">
+            <English>2 players</English>
+            <German>2 Spieler</German>
+        </Key>
+        <Key ID="STR_mptest_R02_1">
+            <English>Go to the terminal at the foot of the Medium tower.</English>
+            <German>Geh zum Terminal am Fuß des Medium-Turms.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_2">
+            <English>Use its radio: ACE interaction with the terminal.</English>
+            <German>Benutze sein Funkgerät: ACE-Interaktion mit dem Terminal.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_3">
+            <English>Go to the terminal of the Large tower. It has two radios.</English>
+            <German>Geh zum Terminal des Large-Turms. Es hat zwei Funkgeräte.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_4">
+            <English>The second player uses the same radios.</English>
+            <German>Der zweite Spieler benutzt dieselben Funkgeräte.</German>
+        </Key>
+        <Key ID="STR_mptest_R02_expected">
+            <English>Both players can use all three radios. Channel 1 works on each of them.</English>
+            <German>Beide Spieler können alle drei Funkgeräte benutzen. Kanal 1 geht bei jedem.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_title">
+            <English>Talk over a relay</English>
+            <German>Über ein Relais funken</German>
+        </Key>
+        <Key ID="STR_mptest_R03_why">
+            <English>Terrain blocks the radio between two points. The relay on the tower should carry it.</English>
+            <German>Das Gelände blockiert den Funk zwischen zwei Punkten. Das Relais auf dem Turm soll ihn weitergeben.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_who">
+            <English>2 players with TeamSpeak</English>
+            <German>2 Spieler mit TeamSpeak</German>
+        </Key>
+        <Key ID="STR_mptest_R03_1">
+            <English>One player goes to point A, the other to point B.</English>
+            <German>Ein Spieler geht zu Punkt A, der andere zu Punkt B.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_2">
+            <English>Set the PRC-152 to channel 1. One talks, the other listens.</English>
+            <German>Stellt das PRC-152 auf Kanal 1. Einer spricht, der andere hört zu.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_3">
+            <English>Swap: now the other one talks.</English>
+            <German>Tauscht: Jetzt spricht der andere.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_expected">
+            <English>You hear each other clearly.</English>
+            <German>Ihr hört euch klar.</German>
+        </Key>
+        <Key ID="STR_mptest_R03_question">
+            <English>How did you hear the other player?</English>
+            <German>Wie hast du den anderen gehört?</German>
+        </Key>
+        <Key ID="STR_mptest_R03_clear">
+            <English>Clearly</English>
+            <German>Klar</German>
+        </Key>
+        <Key ID="STR_mptest_R03_noisy">
+            <English>With noise</English>
+            <German>Mit Rauschen</German>
+        </Key>
+        <Key ID="STR_mptest_R03_nothing">
+            <English>Not at all</English>
+            <German>Gar nicht</German>
+        </Key>
+        <Key ID="STR_mptest_R04_title">
+            <English>Switch a relay off and on</English>
+            <German>Ein Relais aus- und einschalten</German>
+        </Key>
+        <Key ID="STR_mptest_R04_why">
+            <English>The radio at the tower is the switch: when it is off, the relay is off for everyone.</English>
+            <German>Das Funkgerät am Turm ist der Schalter: Ist es aus, ist das Relais für alle aus.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_who">
+            <English>3 players with TeamSpeak (with 2, one of you walks)</English>
+            <German>3 Spieler mit TeamSpeak (zu zweit läuft einer)</German>
+        </Key>
+        <Key ID="STR_mptest_R04_1">
+            <English>Two players go to point A and point B.</English>
+            <German>Zwei Spieler gehen zu Punkt A und Punkt B.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_2">
+            <English>Someone switches off the radio at the terminal of the Medium tower.</English>
+            <German>Jemand schaltet am Terminal des Medium-Turms das Funkgerät aus.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_3">
+            <English>A and B talk on channel 1 again.</English>
+            <German>A und B sprechen noch einmal auf Kanal 1.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_4">
+            <English>At the tower: ACE interaction, Check relay. It says that the radio is off.</English>
+            <German>Am Turm: ACE-Interaktion, Relais prüfen. Es meldet, dass das Funkgerät aus ist.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_5">
+            <English>Switch the radio on again.</English>
+            <German>Schaltet das Funkgerät wieder ein.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_expected">
+            <English>While the radio is off, A and B hear each other badly or not at all.</English>
+            <German>Solange das Funkgerät aus ist, hören sich A und B schlecht oder gar nicht.</German>
+        </Key>
+        <Key ID="STR_mptest_R04_question">
+            <English>With the radio at the tower off: how did you hear the other player?</English>
+            <German>Als das Funkgerät am Turm aus war: Wie hast du den anderen gehört?</German>
+        </Key>
+        <Key ID="STR_mptest_R04_nothing">
+            <English>Not at all</English>
+            <German>Gar nicht</German>
+        </Key>
+        <Key ID="STR_mptest_R04_weaker">
+            <English>Worse than before</English>
+            <German>Schlechter als vorher</German>
+        </Key>
+        <Key ID="STR_mptest_R04_clear">
+            <English>Just as clearly</English>
+            <German>Genauso klar</German>
+        </Key>
+        <Key ID="STR_mptest_R05_title">
+            <English>Destroy a tower</English>
+            <German>Einen Turm zerstören</German>
+        </Key>
+        <Key ID="STR_mptest_R05_why">
+            <English>A destroyed tower must not carry any radio.</English>
+            <German>Ein zerstörter Turm darf keinen Funk mehr weitergeben.</German>
+        </Key>
+        <Key ID="STR_mptest_R05_who">
+            <English>2 players with TeamSpeak</English>
+            <German>2 Spieler mit TeamSpeak</German>
+        </Key>
+        <Key ID="STR_mptest_R05_1">
+            <English>Destroy a tower: ACE interaction with the tower, MP test: destroy the tower.</English>
+            <German>Zerstört einen Turm: ACE-Interaktion mit dem Turm, MP-Test: Turm zerstören.</German>
+        </Key>
+        <Key ID="STR_mptest_R05_2">
+            <English>The terminal at its foot disappears.</English>
+            <German>Das Terminal an seinem Fuß verschwindet.</German>
+        </Key>
+        <Key ID="STR_mptest_R05_3">
+            <English>Look at it together and try to talk over this tower.</English>
+            <German>Seht es euch zusammen an und versucht, über diesen Turm zu funken.</German>
+        </Key>
+        <Key ID="STR_mptest_R05_expected">
+            <English>The terminal is gone for everyone, and the tower no longer carries your radio.</English>
+            <German>Das Terminal ist für alle weg, und der Turm gibt euren Funk nicht mehr weiter.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_title">
+            <English>Place a relay as Zeus</English>
+            <German>Als Zeus ein Relais setzen</German>
+        </Key>
+        <Key ID="STR_mptest_R06_why">
+            <English>A game master should be able to add relays while you play.</English>
+            <German>Ein Spielleiter soll während des Spiels Relais hinzufügen können.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_who">
+            <English>1 player in a Zeus slot ('Spielleiter') and 2 others with TeamSpeak</English>
+            <German>1 Spieler im Slot 'Spielleiter' (Zeus) und 2 weitere mit TeamSpeak</German>
+        </Key>
+        <Key ID="STR_mptest_R06_1">
+            <English>Zeus places one Medium and one Large relay.</English>
+            <German>Zeus setzt ein Medium- und ein Large-Relais.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_2">
+            <English>Wait until the new terminals have their radios.</English>
+            <German>Wartet, bis die neuen Terminals ihre Funkgeräte haben.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_3">
+            <English>Two players talk over a new relay.</English>
+            <German>Zwei Spieler funken über ein neues Relais.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_4">
+            <English>Zeus repairs a destroyed tower. Write in a note what happens.</English>
+            <German>Zeus repariert einen zerstörten Turm. Schreibt in eine Notiz, was passiert.</German>
+        </Key>
+        <Key ID="STR_mptest_R06_expected">
+            <English>The new relays work for everyone after at most a minute. What a repaired tower does is still open, so please describe it.</English>
+            <German>Die neuen Relais gehen nach höchstens einer Minute für alle. Was ein reparierter Turm tut, ist noch offen, bitte beschreiben.</German>
+        </Key>
+        <Key ID="STR_mptest_R07_title">
+            <English>Relays more than 30 km away</English>
+            <German>Relais in mehr als 30 km Entfernung</German>
+        </Key>
+        <Key ID="STR_mptest_R07_expected">
+            <English>They are not calculated and not used.</English>
+            <German>Sie werden nicht berechnet und nicht benutzt.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_title">
+            <English>Many relays at once</English>
+            <German>Viele Relais auf einmal</German>
+        </Key>
+        <Key ID="STR_mptest_R08_why">
+            <English>The game should stay smooth with many relays.</English>
+            <German>Das Spiel soll auch mit vielen Relais flüssig bleiben.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_who">
+            <English>1 player in a Zeus slot ('Spielleiter') and everyone else</English>
+            <German>1 Spieler im Slot 'Spielleiter' (Zeus) und alle anderen</German>
+        </Key>
+        <Key ID="STR_mptest_R08_1">
+            <English>Zeus places relays until there are at least eight.</English>
+            <German>Zeus setzt Relais, bis es mindestens acht sind.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_2">
+            <English>Everyone talks on channel 1 for a minute, also at the same time.</English>
+            <German>Alle funken eine Minute lang auf Kanal 1, auch gleichzeitig.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_3">
+            <English>Move around and watch how smooth the picture is.</English>
+            <German>Bewegt euch und achtet darauf, wie flüssig das Bild ist.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_expected">
+            <English>The game does not stutter.</English>
+            <German>Das Spiel ruckelt nicht.</German>
+        </Key>
+        <Key ID="STR_mptest_R08_question">
+            <English>How did the game run?</English>
+            <German>Wie lief das Spiel?</German>
+        </Key>
+        <Key ID="STR_mptest_R08_smooth">
+            <English>Smoothly</English>
+            <German>Flüssig</German>
+        </Key>
+        <Key ID="STR_mptest_R08_stutters">
+            <English>It stuttered</English>
+            <German>Es hat geruckelt</German>
+        </Key>
+        <Key ID="STR_mptest_R09_title">
+            <English>Racks on an empty server</English>
+            <German>Racks auf einem leeren Server</German>
+        </Key>
+        <Key ID="STR_mptest_R09_expected">
+            <English>The racks appear after the first player joined.</English>
+            <German>Die Racks erscheinen, nachdem der erste Spieler gekommen ist.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_title">
+            <English>Speech bubble over a speaker</English>
+            <German>Sprechblase über einem Sprecher</German>
+        </Key>
+        <Key ID="STR_mptest_B01_why">
+            <English>A bubble shows that someone speaks a foreign language.</English>
+            <German>Eine Sprechblase zeigt, dass jemand eine fremde Sprache spricht.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_who">
+            <English>2 players with TeamSpeak, one BLUFOR and one OPFOR</English>
+            <German>2 Spieler mit TeamSpeak, einer BLUFOR und einer OPFOR</German>
+        </Key>
+        <Key ID="STR_mptest_B01_1">
+            <English>Stand together, less than 10 m apart.</English>
+            <German>Stellt euch zusammen, weniger als 10 m auseinander.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_2">
+            <English>The OPFOR player speaks directly, not over the radio.</English>
+            <German>Der OPFOR-Spieler spricht direkt, nicht über Funk.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_3">
+            <English>The BLUFOR player looks at the speaker: above them is a bubble with '?'. An interpreter (slot 'Dolmetscher') sees 'RU' instead.</English>
+            <German>Der BLUFOR-Spieler sieht hin: Über dem Sprecher steht eine Sprechblase mit '?'. Der Slot 'Dolmetscher' sieht stattdessen 'RU'.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_4">
+            <English>Walk away slowly during the speech.</English>
+            <German>Geht langsam weg, während gesprochen wird.</German>
+        </Key>
+        <Key ID="STR_mptest_B01_expected">
+            <English>The bubble is there during the speech and fades the farther away you are.</English>
+            <German>Die Sprechblase ist da, solange gesprochen wird, und wird mit der Entfernung blasser.</German>
+        </Key>
+        <Key ID="STR_mptest_B03_title">
+            <English>Language on the radio</English>
+            <German>Sprache im Funk</German>
+        </Key>
+        <Key ID="STR_mptest_B03_why">
+            <English>On the radio you cannot see who speaks, so the screen shows the language.</English>
+            <German>Im Funk siehst du den Sprecher nicht, deshalb zeigt der Bildschirm die Sprache.</German>
+        </Key>
+        <Key ID="STR_mptest_B03_who">
+            <English>2 players with TeamSpeak, one BLUFOR and one OPFOR</English>
+            <German>2 Spieler mit TeamSpeak, einer BLUFOR und einer OPFOR</German>
+        </Key>
+        <Key ID="STR_mptest_B03_1">
+            <English>Both set the PRC-152 to channel 1.</English>
+            <German>Beide stellen das PRC-152 auf Kanal 1.</German>
+        </Key>
+        <Key ID="STR_mptest_B03_2">
+            <English>The OPFOR player talks on the radio.</English>
+            <German>Der OPFOR-Spieler spricht über Funk.</German>
+        </Key>
+        <Key ID="STR_mptest_B03_3">
+            <English>The BLUFOR player watches the screen for a line about the radio.</English>
+            <German>Der BLUFOR-Spieler achtet auf eine Zeile zum Funk auf dem Bildschirm.</German>
+        </Key>
+        <Key ID="STR_mptest_B03_expected">
+            <English>A line shows the language of the transmission. It disappears afterwards.</English>
+            <German>Eine Zeile zeigt die Sprache des Funkspruchs. Danach verschwindet sie.</German>
+        </Key>
+        <Key ID="STR_mptest_B04_title">
+            <English>Speech bubble behind a wall</English>
+            <German>Sprechblase hinter einer Wand</German>
+        </Key>
+        <Key ID="STR_mptest_B04_why">
+            <English>The bubble must not give away someone you cannot see.</English>
+            <German>Die Sprechblase darf niemanden verraten, den du nicht siehst.</German>
+        </Key>
+        <Key ID="STR_mptest_B04_who">
+            <English>2 players with TeamSpeak, one BLUFOR and one OPFOR</English>
+            <German>2 Spieler mit TeamSpeak, einer BLUFOR und einer OPFOR</German>
+        </Key>
+        <Key ID="STR_mptest_B04_1">
+            <English>The OPFOR player speaks directly. The BLUFOR player sees the bubble.</English>
+            <German>Der OPFOR-Spieler spricht direkt. Der BLUFOR-Spieler sieht die Sprechblase.</German>
+        </Key>
+        <Key ID="STR_mptest_B04_2">
+            <English>The OPFOR player keeps speaking and walks behind a wall or a vehicle.</English>
+            <German>Der OPFOR-Spieler spricht weiter und geht hinter eine Wand oder ein Fahrzeug.</German>
+        </Key>
+        <Key ID="STR_mptest_B04_3">
+            <English>Then the OPFOR player comes back out.</English>
+            <German>Dann kommt der OPFOR-Spieler wieder hervor.</German>
+        </Key>
+        <Key ID="STR_mptest_B04_expected">
+            <English>The bubble fades behind the wall and comes back when the speaker is visible again.</English>
+            <German>Die Sprechblase verschwindet hinter der Wand und kommt wieder, wenn der Sprecher wieder zu sehen ist.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_title">
+            <English>Loudspeaker at the station</English>
+            <German>Lautsprecher an der Station</German>
+        </Key>
+        <Key ID="STR_mptest_L01_why">
+            <English>People near the station should hear the radio without having one.</English>
+            <German>Wer an der Station steht, soll den Funk auch ohne eigenes Funkgerät hören.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_who">
+            <English>2 players with TeamSpeak</English>
+            <German>2 Spieler mit TeamSpeak</German>
+        </Key>
+        <Key ID="STR_mptest_L01_1">
+            <English>Go to the loudspeaker station at the base.</English>
+            <German>Geh zur Lautsprecher-Station an der Basis.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_2">
+            <English>ACE interaction with the station: use the PRC-152 and switch its loudspeaker on.</English>
+            <German>ACE-Interaktion mit der Station: Benutze das PRC-152 und schalte seinen Lautsprecher ein.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_3">
+            <English>The other player goes 300 m away and talks on channel 1.</English>
+            <German>Der andere Spieler geht 300 m weg und spricht auf Kanal 1.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_4">
+            <English>Walk around the station and listen.</English>
+            <German>Geh um die Station herum und hör zu.</German>
+        </Key>
+        <Key ID="STR_mptest_L01_expected">
+            <English>The voice comes from the station and gets quieter with distance. More than 150 m away you no longer hear it.</English>
+            <German>Die Stimme kommt von der Station und wird mit der Entfernung leiser. Über 150 m hörst du sie nicht mehr.</German>
+        </Key>
+        <Key ID="STR_mptest_L02_title">
+            <English>A radio without a loudspeaker</English>
+            <German>Ein Funkgerät ohne Lautsprecher</German>
+        </Key>
+        <Key ID="STR_mptest_L02_why">
+            <English>The PRC-117F has no loudspeaker, so there must be no switch for it.</English>
+            <German>Das PRC-117F hat keinen Lautsprecher, also darf es keinen Schalter dafür geben.</German>
+        </Key>
+        <Key ID="STR_mptest_L02_who">
+            <English>1 player</English>
+            <German>1 Spieler</German>
+        </Key>
+        <Key ID="STR_mptest_L02_1">
+            <English>At the loudspeaker station: use the PRC-117F.</English>
+            <German>An der Lautsprecher-Station: Benutze das PRC-117F.</German>
+        </Key>
+        <Key ID="STR_mptest_L02_2">
+            <English>Look for a way to switch its loudspeaker on.</English>
+            <German>Such nach einer Möglichkeit, seinen Lautsprecher einzuschalten.</German>
+        </Key>
+        <Key ID="STR_mptest_L02_expected">
+            <English>There is none.</English>
+            <German>Es gibt keine.</German>
+        </Key>
+        <Key ID="STR_mptest_L02_question">
+            <English>Did you find a loudspeaker switch?</English>
+            <German>Hast du einen Lautsprecher-Schalter gefunden?</German>
+        </Key>
+        <Key ID="STR_mptest_L02_none">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_L02_option">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+    </Package>
+</Project>
