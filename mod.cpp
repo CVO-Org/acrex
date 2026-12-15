@@ -14,7 +14,7 @@ tooltip         = "ACRE Extended";
 tooltipOwned    = "ACRE Extended";                                                                                                          // Tool tip displayed when the mouse is left over, in the main menu
 overview        = "ACRE Extended - extensions for ACRE2";               // Overview text, displayed from the extension menu
 description     = "ACRE Extended";                                                     // Probably in context with action
-action          = "https://github.com/OverlordZorn/acrex";                                                                                                // Website URL, that can accessed from the expansions menu 
+action          = "https://github.com/CVO-Org/acrex";                                                                                                // Website URL, that can accessed from the expansions menu 
 actionName      = "Github";                                                                                                                        // label of button/tooltip in extension menu
 
 overviewPicture = "img\acrex_logo_large_ca.paa";
