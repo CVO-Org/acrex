@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="relay_towers">
+        <Key ID="STR_acrex_relay_towers_attr_radio_1">
+            <English>Radio 1 (bottom)</English>
+            <German>Funkgerät 1 (unten)</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radio_2">
+            <English>Radio 2 (middle)</English>
+            <German>Funkgerät 2 (Mitte)</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radio_3">
+            <English>Radio 3 (top)</English>
+            <German>Funkgerät 3 (oben)</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radio_desc">
+            <English>The radio on this shelf of the cabinet. The relay works as long as one of its radios is switched on.</English>
+            <German>Das Funkgerät auf diesem Boden des Schranks. Das Relais arbeitet, solange eines seiner Funkgeräte eingeschaltet ist.</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radius">
+            <English>Search radius (m)</English>
+            <German>Suchradius (m)</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radius_desc">
+            <English>The module takes the nearest tower it knows within this distance.</English>
+            <German>Das Modul nimmt den nächsten Turm, den es kennt, innerhalb dieser Entfernung.</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_category">
+            <English>ACRE Extended</English>
+            <German>ACRE Extended</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_module">
+            <English>Relay Tower</English>
+            <German>Relais-Turm</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_module_desc">
+            <English>Makes a tower a working radio relay: a cabinet with radios is put on its platform. Place the module at a tower. It takes the nearest one it knows, also if the tower is part of the terrain. If the tower is destroyed, the relay stops.</English>
+            <German>Macht einen Turm zu einem funktionierenden Funkrelais: Auf seine Plattform kommt ein Schrank mit Funkgeräten. Setze das Modul an einen Turm. Es nimmt den nächsten, den es kennt, auch wenn der Turm zur Karte gehört. Wird der Turm zerstört, fällt das Relais aus.</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_noTower">
+            <English>Relay Tower: no known tower within %1 m. Move the module closer, or place a cabinet by hand.</English>
+            <German>Relais-Turm: kein bekannter Turm im Umkreis von %1 m. Setze das Modul näher heran oder platziere einen Schrank von Hand.</German>
+        </Key>
+    </Package>
+</Project>

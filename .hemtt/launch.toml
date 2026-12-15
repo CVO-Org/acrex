@@ -59,6 +59,12 @@ mission = "autotest.VR"
 [housingshots]
 mission = "housingshots.VR"
 
+# Tower measuring: finds a place for the relay cabinet on every tower with a ladder, then quits by itself. Chain it last:
+#   hemtt launch default towermeasure
+# The proposals are in the RPT ([acrex][towermeasure] spot|...), the pictures in <profile>\Screenshots\acrex_towers.
+[towermeasure]
+mission = "towermeasure.VR"
+
 # The slow case of ACRE2's signal calculation needs real terrain: relays behind hills, late in a mission.
 #   tools\autotest.ps1 default -Mission autotest_altis
 [autotest_altis]
