@@ -1,8 +1,11 @@
-# Labels for this repo - applied by the "Github: Sync Labels" workflow (Actions tab -> Run workflow)
-# The pr/* labels are used by release-drafter.yml and release.yml to sort PRs into the changelog
+# Labels for this repo - applied by the "Sync: Labels" workflow (Actions tab -> Run workflow)
+# - pr/*: for pull requests. release-drafter.yml and release.yml sort PRs into the changelog by these labels,
+#   and validate_pr_label.yml requires at least one of them on every PR
+# - i/*:  triage of issues - what the issue is about and what happens with it. Not read by any workflow
 #
 # Colors are hex without "#" and MUST be quoted, otherwise yaml reads e.g. 000000 as the number 0
 # Color scheme: one color per changelog category - lighter shade = less significant label of the same category
+# Issue type labels share the color of the matching pr/* label; issue status labels are muted
 
 settings:
   # false: only create/update the labels listed below
@@ -40,3 +43,31 @@ labels:
   - name: "pr/ignore"
     color: "e1e4e8"
     description: "Excluded from the changelog"
+
+  # Issues - type
+  - name: "i/bug"
+    color: "d73a4a"
+    description: "Issue: something does not work as intended"
+  - name: "i/feature"
+    color: "0e8a16"
+    description: "Issue: request for a new feature"
+  - name: "i/improvement"
+    color: "5ebd6b"
+    description: "Issue: request to improve an existing feature"
+  - name: "i/question"
+    color: "0075ca"
+    description: "Issue: question about usage or behavior"
+
+  # Issues - status
+  - name: "i/needs-info"
+    color: "fbca04"
+    description: "Issue: waiting for more information from the reporter"
+  - name: "i/confirmed"
+    color: "c5def5"
+    description: "Issue: reproduced or accepted"
+  - name: "i/duplicate"
+    color: "e1e4e8"
+    description: "Issue: duplicate of another issue"
+  - name: "i/wontfix"
+    color: "e1e4e8"
+    description: "Issue: will not be done"

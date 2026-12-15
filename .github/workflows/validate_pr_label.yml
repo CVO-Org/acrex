@@ -1,8 +1,8 @@
-# Fails a pull request that has no label.
+# Fails a pull request that has no pr/* label.
 # Documentation: https://github.com/A3-AZ/a3_workflows/tree/main/validate_pr_label
 #
 # Copy this file to .github/workflows/validate_pr_label.yml. Make the job a required status check
-# (Settings -> Branches / Rules) to block merging pull requests without a label.
+# (Settings -> Branches / Rules) to block merging pull requests without a pr/* label.
 
 name: "Validate: PR Label"
 
@@ -27,6 +27,6 @@ jobs:
     steps:
       - name: Check for a label
         uses: A3-AZ/a3_workflows/validate_pr_label@v1
-        # with:
-        #   label-pattern: 'pr/*'   # optional - only labels matching this pattern count
+        with:
+          label-pattern: 'pr/*'     # only labels matching this pattern count, i/* labels are for issues
         #   wait-seconds: 15        # optional - wait on opened/reopened before reading the labels

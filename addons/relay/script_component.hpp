@@ -17,21 +17,84 @@
 // ACRE2 asks for a radio pair every 0.2 s while someone transmits
 #define LEG_INTERVAL            0.2
 
-// a leg is not sent again while it waits for the extension - only when no answer came after this many seconds
-#define LEG_TIMEOUT             10
+// a leg whose ends haven't moved keeps its value this long (seconds) before it is calculated again. Moved: further than
+// LEG_MOVED (metres), or turned (cosine of the angle). Each request that changes the transmitter's position makes
+// ACRE2's extension add hills to a list it never clears, and relays are transmitters too - so ask rarely
+#define LEG_REFRESH             20
+#define LEG_MOVED               5
+#define LEG_TURNED              0.9
 
-// a leg value older than this (seconds) is not used: calculated again first
-#define LEG_MAX_AGE             2
+// a leg is not sent again while it waits for the extension - only when no answer came after this many seconds
+#define LEG_TIMEOUT             30
+
+// a leg value is used until the next answer is there - but not when it is older than this (seconds), or when one end is
+// further than LEG_MAX_MOVE (metres) from where it was calculated (teleport, a fast vehicle between two transmissions)
+#define LEG_MAX_AGE             180
+#define LEG_MAX_MOVE            500
 
 // a relay further than this (metres) from the transmitter or the receiver is not calculated
 #define MAX_LEG_DISTANCE        30000
+
+// ACRE2's multipath model gets slower with every change of the transmitter's position, on paths without reflections: about
+// 30 ms per change, 11 s after 400 (measured, Altis). So with that model the fast one, LOS Simple (about 1 ms), is asked
+// first which relays and which direct paths are worth asking for
+#define MULTIPATH_MODEL         2
+#define ESTIMATE_MODEL          1
+
+// a request that took longer than this (seconds) was a slow one
+#define SLOW_REQUEST            0.25
+
+// a leg weaker than this (dBm, below every radio's sensitivity) is dead: after a slow answer it is asked again only after
+// this many times as long as it took, not moved and moved, at most these seconds
+#define LEG_DEAD                -120
+#define LEG_DEAD_REFRESH        10
+#define LEG_DEAD_MOVED          3
+#define LEG_DEAD_REFRESH_MAX    120
+#define LEG_DEAD_MOVED_MAX      30
+
+// legs of a relay that LOS Simple finds no contact for can take many seconds (14 s measured), and every other signal waits,
+// also that of a teammate close by. So at most one such request on this machine at a time, and when one took longer than
+// REJECTED_SLOW (seconds) for nothing, the next one waits REJECTED_PAUSE times as long as it took - REJECTED_PAUSE_MOVED
+// times once the player has moved DIRECT_MOVED metres. REJECTED_TIMEOUT only for an answer that never comes
+#define REJECTED_SLOW           1
+#define REJECTED_PAUSE          10
+#define REJECTED_PAUSE_MOVED    3
+#define REJECTED_TIMEOUT        120
+
+// how acrex_relay_fnc_calcLeg may ask: always, only as the one rejected request, or not at all (last value only)
+#define ASK_ALWAYS              0
+#define ASK_REJECTED            1
+#define ASK_NEVER               2
+
+// at most this many relays are calculated per radio pair: the one in use, then the shortest way over the relay
+#define MAX_RELAYS              3
+
+// a relay without contact makes room for the next ones for this many seconds. 0: never more than the first MAX_RELAYS
+#define NO_CONTACT_TIME         10
+
+// direct quality from which no relay is asked
+#define DIRECT_GOOD             0.99
+
+// radios closer than this (metres) probably hear each other directly: the direct signal is asked for before the relays
+#define DIRECT_FIRST_DISTANCE   2000
+
+// while a relay carries the contact and the direct signal was too weak, the direct signal is asked for less often: behind
+// hills ACRE2 can need seconds for it, and every other signal waits. Every DIRECT_RETRY_FACTOR times as long as the last
+// one took, within these limits (seconds). Sooner when an end has moved DIRECT_MOVED metres or the frequency, power,
+// antenna or signal model is another one - but never without a pause, or a moving vehicle would fill the queue
+#define DIRECT_RETRY_FACTOR     10
+#define DIRECT_RETRY_MIN        10
+#define DIRECT_RETRY_MAX        30
+#define DIRECT_MOVED            50
+#define DIRECT_CHANGED_FACTOR   3
+#define DIRECT_CHANGED_MIN      2
 
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 
 // cleanup of the leg and radio caches: every this many seconds, entries unused for CACHE_MAX_AGE
 #define CACHE_CLEANUP_INTERVAL  10
-#define CACHE_MAX_AGE           30
+#define CACHE_MAX_AGE           200
 
 // the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
 #define RELAY_CHECK_INTERVAL    1
@@ -49,4 +112,8 @@
 // ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
 // works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
 #define RACK_INIT_RETRY         5
+// the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks).
+// Long on purpose: a rack that comes back late bothers nobody, a second one would stay
+#define RACK_CHECK_TIME         20
+#define RACK_TRIES              5
 #define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }

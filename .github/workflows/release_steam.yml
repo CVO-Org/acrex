@@ -34,14 +34,13 @@ concurrency:
 
 jobs:
   release:
-    if: false # Remove this line once the workflow is set up - see "How to use" above
     uses: A3-AZ/a3_workflows/.github/workflows/release_steam.yml@v1
     with:
       mod-folder: '@zrn_acrex'
-      mod-name: 'Example Mod'
-      workshop-id: '0000000000'
-      # workshop-id-dev: '0000000000'      # without it, pre-releases do nothing
-      # mod-name-dev: 'Example Mod [DEV]'  # default: "<mod-name> [DEV]"
+      mod-name: 'ACRE Extended'
+      workshop-id: '3856463786'
+      workshop-id-dev: '3856465775'
+      mod-name-dev: 'ACRE Extended [DEV]'
       # discord-message-stable: 'Example Mod got updated! ||<@&ROLE_ID>||'  # default: 'Example Mod Stable got updated - Version 1.2.3.'
       # discord-message-dev: 'Example Mod Dev got updated! ||<@&ROLE_ID>||'
       # discord-avatar-url: 'https://raw.githubusercontent.com/<owner>/<repo>/main/img/<logo>.png'

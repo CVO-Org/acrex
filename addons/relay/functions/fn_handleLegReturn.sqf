@@ -19,9 +19,9 @@
 */
 
 params ["_args", "_result"];
-_args params ["_id", "_signature"];
+_args params ["_id", "_signature", "_ends"];
 
-(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, []]]) params ["", "_requested"];
+(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], [], 0]]) params ["", "_requested"];
 
 private _dBm = if (_result isEqualTo []) then {
     WARNING_1("leg %1: no answer from the extension (unknown antenna class?)",_id);
@@ -30,4 +30,18 @@ private _dBm = if (_result isEqualTo []) then {
     _result select 1
 };
 
-GVAR(legs) set [_id, [_dBm, _requested, false, diag_tickTime, _signature]];
+private _now = diag_tickTime;
+private _duration = _now - (_requested max GVAR(lastAnswer));
+GVAR(lastAnswer) = _now;
+
+// the one request for a rejected relay is through; a slow one without contact starts the pause
+if (_id isEqualTo (GVAR(rejected) select 0)) then {
+    GVAR(rejected) set [0, ""];
+    if (_duration > REJECTED_SLOW && { _dBm < LEG_DEAD }) then {
+        GVAR(rejected) set [2, _duration];
+        GVAR(rejected) set [3, _now];
+        GVAR(rejected) set [4, GVAR(rejected) select 5];
+    };
+};
+
+GVAR(legs) set [_id, [_dBm, _requested, false, _now, _signature, _ends, _duration]];

@@ -31,7 +31,8 @@ private _id = _relay get "id";
 if (diag_tickTime - _time < 1) exitWith { _radios };
 
 _radios = ([_rackObject] call acre_sys_rack_fnc_getVehicleRacks) apply { toLower ([_x] call acre_sys_rack_fnc_getMountedRadio) };
-_radios = _radios select { _x isNotEqualTo "" };
+// empty rack: ""; a radio that has no ID yet: its class, which ACRE2 can't be asked about
+_radios = _radios select { "_id_" in _x };
 GVAR(radioCache) set [_id, [diag_tickTime, _radios]];
 
 _radios
