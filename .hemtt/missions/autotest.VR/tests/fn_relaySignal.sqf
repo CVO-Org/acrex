@@ -41,6 +41,10 @@
 
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
         autotest_modelBefore = acre_sys_signal_signalModel;
+        // one relay per transmission: these tests count requests, as before relay chains (suite relayChains)
+        autotest_maxRelaysBefore = acrex_relay_set_maxRelays;
+        ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+        ["one relay per transmission", [{ acrex_relay_set_maxRelays == 1 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
         acre_sys_signal_signalModel = 2;
         [format ["signal model for this suite: LOS Multipath (the profile has %1)", autotest_modelBefore]] call autotest_fnc_log;
         call acrex_relay_fnc_registerSignalFunc;
@@ -723,6 +727,7 @@
         acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
 
         acre_sys_signal_signalModel = autotest_modelBefore;
+        ["acrex_relay_set_maxRelays", autotest_maxRelaysBefore, 0, "server"] call CBA_settings_fnc_set;
         acrex_relay_directSignalFunc = _directFunc;
         { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
         { deleteVehicle _x } forEach _objects;

@@ -27,6 +27,8 @@ if !(_relay get "active") exitWith { false };
 if !(alive (_relay get "object")) exitWith { false };
 
 private _radios = [_relay] call FUNC(getRelayRadios);
+// a ground spike relay works only with a radio connected to a ground spike
+if ((_relay getOrDefault ["groundSpike", false]) && { isNull ([_relay] call FUNC(getRelayGroundSpike)) }) exitWith { false };
 if (_radios isEqualTo []) exitWith {
     isNull (_relay getOrDefault ["rackObject", objNull]) && { (_relay getOrDefault ["mode", MODE_SIMPLE]) isNotEqualTo MODE_TUNED }
 };
@@ -34,4 +36,4 @@ if (_radios isEqualTo []) exitWith {
 // someone transmits over one of the relay's radios, or one of them is the receiver: only the direct path counts
 if (toLower _rxId in _radios || { toLower _txId in _radios }) exitWith { false };
 
-_radios findIf { [_x] call FUNC(isRadioOn) } != -1
+([_relay] call FUNC(getForwardRadios)) findIf { [_x] call FUNC(isRadioOn) } != -1

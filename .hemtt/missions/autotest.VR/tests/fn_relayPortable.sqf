@@ -1,0 +1,811 @@
+/*
+* Author: Zorn
+* Suite: the portable relay case (addon relay_portable).
+* Sets a case up like the self action does (deployServer), mounts a PRC-152 through ACRE2's rack function, connects
+* the case to a ground spike with mast and checks that the relay then uses the ground spike's antenna. Then the ways
+* the connection ends (disconnect, ground spike too far, radio taken out, case destroyed) and packing up.
+*
+* Arguments:
+* None
+*
+* Return Value:
+* Tests <ARRAY>
+*
+* Example:
+* [["relayPortable"]] spawn autotest_fnc_runAll;
+*
+* Public: No
+*/
+
+#define ORIGIN [4600, 2600, 0]
+#define COLOURS ["sand", "olive", "black"]
+
+// globals: the tests run later, from autotest_fnc_runAll, where this file's local variables are gone
+autotest_relayPortable_fnc_relay = {
+    params ["_case"];
+    (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _case } param [0, createHashMap]
+};
+
+autotest_relayPortable_fnc_rack = {
+    params ["_case", "_base"];
+    ([_case] call acre_sys_rack_fnc_getVehicleRacks) select { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) == toLower _base } param [0, ""]
+};
+
+/*
+ * Whether a point (ASL) is inside a case: the cable's end may stay in the middle of the case or drop to the ground below it
+ */
+autotest_relayPortable_fnc_inCase = {
+    params ["_point", "_case"];
+    private _middle = _case modelToWorldWorld [0, 0, 0];
+    private _ground = getTerrainHeightASL _middle;
+    (_point vectorDistance [_middle select 0, _middle select 1, _point select 2]) < 0.15 && { (_point select 2) > _ground - 0.1 } && { (_point select 2) < (_middle select 2) + 0.1 }
+};
+
+/*
+ * How loose a rope hangs, from its segments (the ends alone do not show it).
+ * 0: rope, 1: start, 2: end (both ASL)
+ * Returns [its way minus the straight way between the ends, how far it hangs below the straight line at most] in metres
+ */
+autotest_relayPortable_fnc_slack = {
+    params ["_rope", "_from", "_to"];
+    private _points = [_from] + ((ropeSegments _rope) apply { getPosWorld _x }) + [_to];
+    private _way = 0;
+    private _sag = 0;
+    private _flat = (_from vectorDistance [_to select 0, _to select 1, _from select 2]) max 0.01;
+    for "_i" from 1 to (count _points - 1) do {
+        private _point = _points select _i;
+        _way = _way + (_point vectorDistance (_points select (_i - 1)));
+        private _part = ((_from vectorDistance [_point select 0, _point select 1, _from select 2]) / _flat) min 1;
+        _sag = _sag max ((_from select 2) + _part * ((_to select 2) - (_from select 2)) - (_point select 2));
+    };
+    [_way - (_from vectorDistance _to), _sag]
+};
+
+/*
+ * The mast of a case's ground spike comes off and on again, twice: it has to stay in place and connected, with one cable.
+ * The first ground spike is tilted, like one a script creates on a slope: the new ones stand upright in the same place.
+ * 0: the suite's context, 1: distance of the place from ORIGIN, 2: ACRE2's entry for the radio's object is gone, as
+ * right after the case it was in before has been deleted (ACRE2 then cannot disconnect the old ground spike)
+ */
+autotest_relayPortable_fnc_mast = {
+    params ["_ctx", "_y", "_objectGone"];
+    private _pos = AGLToASL (ORIGIN vectorAdd [0, _y, 0]);
+    player setPosASL _pos;
+    // a clean start: nothing of the tests before
+    private _cables = { count allMissionObjects "acre_sys_core_connectorHelper" };
+    ["no cable left of earlier tests", call _cables, 0] call autotest_fnc_checkEqual;
+
+    private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+    private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+    _gsa setVectorDirAndUp [vectorNormalized [0.5, 0.8, -0.2], vectorNormalized [0.05, 0.25, 1]];
+    private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+    ["three racks within 60 s", _ready] call autotest_fnc_check;
+    private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+    private _radio = _ctx getOrDefault ["radio", ""];
+    [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+    // ACRE2 looks the radios up once a second
+    private _known = [{ ([_this select 0] call acre_sys_radio_fnc_getRadioObject) in [player, _this select 1] }, 15, [_radio, _case]] call autotest_fnc_waitFor;
+    ["ACRE2 knows the radio's object", _known, str ([_radio] call acre_sys_radio_fnc_getRadioObject)] call autotest_fnc_check;
+    ["connected", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+
+    private _place = getPosASL _gsa;
+    private _dir = getDir _gsa;
+    private _table = acre_sys_server_objectIdRelationTable;
+    private _entry = _table getVariable _radio;
+    // ground spikes around the case, cable ends and ACRE2's cable variables, for the log
+    private _fnc_state = {
+        params ["_case"];
+        [
+            (nearestObjects [_case, ["vhf30108Item", "vhf30108spike"], 50]) apply { [typeOf _x, getPosASL _x, getPosWorld _x, vectorUp _x, getDir _x, _x distance _case, local _x, alive _x, damage _x, _x getVariable ["acre_sys_gsa_connectedRadio", ""]] },
+            (allMissionObjects "acre_sys_core_connectorHelper") apply { [getPosASL _x, _x distance _case, owner _x, typeOf attachedTo _x] },
+            acre_sys_core_connectorRope,
+            acre_sys_core_connectorRopeHelpers
+        ]
+    };
+    {
+        _x params ["_title", "_mast", "_class"];
+        private _before = [_case] call _fnc_state;
+        // unscheduled, like the ACE action
+        isNil {
+            if (_objectGone) then { _table setVariable [_radio, [objNull, objNull]] };
+            [player, _gsa, _mast] call acre_sys_gsa_fnc_handleMast;
+        };
+        // longer than both checks of the connection (ours and ACRE2's, 1 s each)
+        uiSleep 3;
+        _gsa = (nearestObjects [_case, [_class], 50]) param [0, objNull];
+        private _log = [_before, [_case] call _fnc_state];
+        [_title + ": connected to the new object", !isNull _gsa && { ([_case] call acrex_relay_portable_fnc_getCaseGroundSpike) isEqualTo _gsa }, _log] call autotest_fnc_check;
+        [_title + ": within 0.5 m of the old place", getPosASL _gsa vectorDistance _place < 0.5, [_place, getPosASL _gsa]] call autotest_fnc_check;
+        [_title + ": upright, same direction", vectorUp _gsa vectorDistance [0, 0, 1] < 0.01 && { abs (getDir _gsa - _dir) < 1 }, [vectorUp _gsa, getDir _gsa, _dir]] call autotest_fnc_check;
+        [_title + ": only the case's cable", call _cables, 2] call autotest_fnc_checkEqual;
+    } forEach [
+        ["mast off", false, "vhf30108spike"], ["mast on", true, "vhf30108Item"],
+        ["mast off again", false, "vhf30108spike"], ["mast on again", true, "vhf30108Item"]
+    ];
+    _table setVariable [_radio, _entry];
+
+    // another ground spike that a player connects right after: no mast change, it stays where it is
+    private _other = createVehicle ["vhf30108spike", ASLToATL (_pos vectorAdd [2, 4, 0]), [], 0, "CAN_COLLIDE"];
+    private _otherPos = getPosASL _other;
+    isNil {
+        ["acre_sys_gsa_disconnectGsa", [_gsa, player, _radio]] call CBA_fnc_serverEvent;
+        ["acre_sys_gsa_connectGsa", [_other, _radio, player]] call CBA_fnc_serverEvent;
+    };
+    uiSleep 3;
+    ["another ground spike: connected, not moved", [
+        [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, getPosASL _other vectorDistance _otherPos < 0.01, getPosASL _gsa vectorDistance _place < 0.5
+    ], [_other, true, true]] call autotest_fnc_checkEqual;
+
+    // disconnected at the case: a mast change does not connect it again
+    [_case] call acrex_relay_portable_fnc_disconnectServer;
+    isNil { [player, _other, true] call acre_sys_gsa_fnc_handleMast };
+    uiSleep 2;
+    ["disconnected by hand: stays disconnected after a mast change", [
+        [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _case getVariable ["acrex_relay_portable_connectedRadio", ""], call _cables
+    ], [objNull, "", 0]] call autotest_fnc_checkEqual;
+
+    [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+    ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+    { deleteVehicle _x } forEach ([_case] + nearestObjects [_case, ["vhf30108Item", "vhf30108spike"], 50]);
+    while { "ACRE_VHF30108MAST" in items player } do { player removeItem "ACRE_VHF30108MAST" };
+    player setPosASL AGLToASL ORIGIN;
+};
+
+[
+    ["Config: case items and deployed cases", {
+        params ["_ctx"];
+        {
+            private _item = "acrex_relay_portable_case_" + _x;
+            private _deployed = "acrex_relay_portable_deployed_" + _x;
+            private _itemCfg = configFile >> "CfgWeapons" >> _item;
+            private _cfg = configFile >> "CfgVehicles" >> _deployed;
+            [_item + " exists, scope 2", [isClass _itemCfg, getNumber (_itemCfg >> "scope")], [true, 2]] call autotest_fnc_checkEqual;
+            [_item + " mass 180 (Kitbag yes, Assault Pack no)", getNumber (_itemCfg >> "ItemInfo" >> "mass"), 180] call autotest_fnc_checkEqual;
+            [_item + " -> " + _deployed, getText (_itemCfg >> "acrex_relay_portable_deployed"), _deployed] call autotest_fnc_checkEqual;
+            [_deployed + " -> " + _item, getText (_cfg >> "acrex_relay_portable_item"), _item] call autotest_fnc_checkEqual;
+            [_deployed + " scope / scopeCurator", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator")], [2, 2]] call autotest_fnc_checkEqual;
+            [_deployed + " no inventory", getNumber (_cfg >> "maximumLoad"), 0] call autotest_fnc_checkEqual;
+            [_deployed + " case actions",
+                ["acrex_relay_check", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
+                 "acrex_relay_portable_pack"]
+                select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
+        } forEach COLOURS;
+        ["self action Deploy", isClass (configFile >> "CfgVehicles" >> "CAManBase" >> "ACE_SelfActions" >> "ACE_Equipment" >> "acrex_relay_portable_deploy")] call autotest_fnc_check;
+        ["deployed cases in CfgPatches units[] (Zeus)", (COLOURS apply { "acrex_relay_portable_deployed_" + _x }) - getArray (configFile >> "CfgPatches" >> "acrex_relay_portable" >> "units"), []] call autotest_fnc_checkEqual;
+    }],
+
+    ["Deploy: only with a case, on foot, on land", {
+        params ["_ctx"];
+        player setPosASL AGLToASL ORIGIN;
+        while { "acrex_relay_portable_case_sand" in items player } do { player removeItem "acrex_relay_portable_case_sand" };
+        ["no case: cannot deploy", [player] call acrex_relay_portable_fnc_canDeploy, false] call autotest_fnc_checkEqual;
+        if (isNull unitBackpack player) then { player addBackpack "B_Kitbag_rgr" };
+        player addItemToBackpack "acrex_relay_portable_case_sand";
+        ["case in the backpack", "acrex_relay_portable_case_sand" in items player] call autotest_fnc_check;
+        ["with a case: can deploy", [player] call acrex_relay_portable_fnc_canDeploy] call autotest_fnc_check;
+        private _children = [player] call acrex_relay_portable_fnc_deploy;
+        ["one deploy child per carried case type", count _children, 1] call autotest_fnc_checkEqual;
+    }],
+
+    ["Deployed case becomes a ground spike relay with three empty racks", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [3, 0, 0]);
+        private _case = [player, "acrex_relay_portable_deployed_sand", _pos, 90] call acrex_relay_portable_fnc_deployServer;
+        _ctx set ["case", _case];
+        ["case created", !isNull _case] call autotest_fnc_check;
+        ["case is on the ground", abs (((getPosATL _case) select 2)) < 0.3, getPosATL _case] call autotest_fnc_check;
+
+        private _listed = [{ ((call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _this }) != -1 }, 5, _case] call autotest_fnc_waitFor;
+        ["in the relay list within 5 s", _listed] call autotest_fnc_check;
+        private _relay = [_case] call autotest_relayPortable_fnc_relay;
+        ["relay setting groundSpike", _relay getOrDefault ["groundSpike", false]] call autotest_fnc_check;
+        ["case in the server's case list", _case in acrex_relay_portable_cases] call autotest_fnc_check;
+
+        private _racks = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        private _rackIds = [_case] call acre_sys_rack_fnc_getVehicleRacks;
+        ["three racks within 60 s", _racks, _rackIds] call autotest_fnc_check;
+        ["rack types", (_rackIds apply { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) }) - ["acre_vrc103", "acre_vrc110", "acre_vrc111"], []] call autotest_fnc_checkEqual;
+        ["racks are empty", [_case] call acrex_relay_portable_fnc_getCaseRadio, []] call autotest_fnc_checkEqual;
+        ["no radio: relay does not work", [_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        ["findings: no radio, no antenna, not working", [0, 1, 2, 3] apply { [_case, _x] call acrex_relay_fnc_getRelayFindings }, [
+            [false, localize "STR_acrex_relay_finding_noRadio"], [false, localize "STR_acrex_relay_finding_radioPowerNone"],
+            [false, localize "STR_acrex_relay_finding_noAntenna"], [false, localize "STR_acrex_relay_finding_notWorking"]
+        ]] call autotest_fnc_checkEqual;
+    }, 90],
+
+    ["Mount a PRC-152: it goes into the VRC-110 rack only", {
+        params ["_ctx"];
+        private _case = _ctx get "case";
+        private _ready = [{ ACRE_DATA_SYNCED && { !isNil "ACRE_SERVER_INIT" } && { ACRE_MAP_LOADED } }, 60] call autotest_fnc_waitFor;
+        ["ACRE2 ready", _ready] call autotest_fnc_check;
+        // ACRE2's radio list throws script errors while the player has no active radio (sys_data fnc_getPlayerRadioList)
+        private _before = if (isNil "ACRE_ACTIVE_RADIO") then { [] } else { [] call acre_api_fnc_getCurrentRadioList };
+        // two: the player keeps one when the other goes into the rack
+        for "_i" from 1 to 2 do { player addItemToBackpack "ACRE_PRC152" };
+        [{ !isNil "ACRE_ACTIVE_RADIO" && { count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 } }, 30, _before] call autotest_fnc_waitFor;
+        private _radio = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" } param [0, ""];
+        ["PRC-152 has an ID", _radio isNotEqualTo "", _radio] call autotest_fnc_check;
+        _ctx set ["radio", _radio];
+
+        private _vrc103 = [_case, "ACRE_VRC103"] call autotest_relayPortable_fnc_rack;
+        private _vrc110 = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        _ctx set ["rack", _vrc110];
+        ["VRC-103 does not take a PRC-152", [_vrc103, "mountableRadio", _radio] call acre_sys_data_fnc_dataEvent, false] call autotest_fnc_checkEqual;
+        ["VRC-110 takes a PRC-152", [_vrc110, "mountableRadio", _radio] call acre_sys_data_fnc_dataEvent, true] call autotest_fnc_checkEqual;
+
+        [_vrc110, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        private _mounted = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor;
+        ["radio mounted in the case within 10 s", _mounted, [_case] call acrex_relay_portable_fnc_getCaseRadio] call autotest_fnc_check;
+        private _left = [{ !(_this in ([] call acre_api_fnc_getCurrentRadioList)) }, 5, _radio] call autotest_fnc_waitFor;
+        ["radio left the player's inventory within 5 s", _left] call autotest_fnc_check;
+        // the relay's radio list is cached for 1 s (acrex_relay_fnc_getRelayRadios)
+        private _relayRadio = [{ ([[_this select 0] call autotest_relayPortable_fnc_relay] call acrex_relay_fnc_getRelayRadios) isEqualTo [toLower (_this select 1)] }, 3, [_case, _radio]] call autotest_fnc_waitFor;
+        ["relay radio = mounted radio within 3 s", _relayRadio] call autotest_fnc_check;
+        ["no ground spike yet: relay does not work", [[_case] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        ["no ground spike near: cannot connect", [_case] call acrex_relay_portable_fnc_canConnect, false] call autotest_fnc_checkEqual;
+    }, 60],
+
+    ["Connect to a ground spike with mast: the relay uses its antenna", {
+        params ["_ctx"];
+        private _case = _ctx get "case";
+        private _radio = _ctx get "radio";
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (getPosASL _case vectorAdd [4, 0, 0]), [], 0, "CAN_COLLIDE"];
+        _ctx set ["gsa", _gsa];
+        ["ground spike near: can connect", [_case] call acrex_relay_portable_fnc_canConnect] call autotest_fnc_check;
+        ["connectServer", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        ["case's ground spike", [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _gsa] call autotest_fnc_checkEqual;
+        ["ground spike marked as connected (ACRE2)", _gsa getVariable ["acre_sys_gsa_connectedRadio", ""], _radio] call autotest_fnc_checkEqual;
+        private _cable = _case getVariable ["acrex_relay_portable_cable", []];
+        ["cable laid", count _cable == 4 && { !isNull (_cable select 0) }, _cable] call autotest_fnc_check;
+        ["second connect refused", [_case, _gsa] call acrex_relay_portable_fnc_connectServer, false] call autotest_fnc_checkEqual;
+
+        private _relay = [_case] call autotest_relayPortable_fnc_relay;
+        private _works = [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _relay] call autotest_fnc_waitFor;
+        ["relay works within 5 s", _works] call autotest_fnc_check;
+        ([_relay] call acrex_relay_fnc_getRelayAntenna) params ["_antennaPos", "", "_antenna"];
+        ["relay antenna: ground spike with mast", _antenna, "ACRE_643CM_VHF_TNC"] call autotest_fnc_checkEqual;
+        private _expected = (getPosASL _gsa) vectorAdd (vectorUp _gsa vectorMultiply 6.43);
+        ["relay antenna 6.43 m above the ground spike", (_antennaPos distance _expected) < 0.01, [_antennaPos, _expected]] call autotest_fnc_check;
+        ["findings: all fine", [0, 1, 2, 3] apply { ([_case, _x] call acrex_relay_fnc_getRelayFindings) select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
+        private _state = [_case] call acrex_relay_fnc_getRelayStatus;
+        ["getRelayStatus: active, works, antenna, height", ["active", "works", "antenna", "height"] apply { _state get _x }, [true, true, "ACRE_643CM_VHF_TNC", 6.43]] call autotest_fnc_checkEqual;
+        ["getRelayStatus: radio and ground spike", [_state get "radio", _state get "groundSpike"],
+            [([_case] call acrex_relay_portable_fnc_getCaseRadio) select 0, [_case] call acrex_relay_portable_fnc_getCaseGroundSpike]] call autotest_fnc_checkEqual;
+        ["getRelayStatus: empty for an object that is no relay", count ([player] call acrex_relay_fnc_getRelayStatus), 0] call autotest_fnc_checkEqual;
+    }, 30],
+
+    ["Connection ends: disconnect, ground spike too far", {
+        params ["_ctx"];
+        private _case = _ctx get "case";
+        private _gsa = _ctx get "gsa";
+        private _relay = [_case] call autotest_relayPortable_fnc_relay;
+
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        ["disconnect: ground spike free", _gsa getVariable ["acre_sys_gsa_connectedRadio", ""], ""] call autotest_fnc_checkEqual;
+        ["disconnect: cable gone", _case getVariable ["acrex_relay_portable_cable", []], []] call autotest_fnc_checkEqual;
+        ["disconnect: relay does not work", [_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+
+        ["connect again", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        _gsa setPosASL ((getPosASL _case) vectorAdd [20, 0, 0]);
+        private _dropped = [{ (_this select 1) getVariable ["acre_sys_gsa_connectedRadio", ""] isEqualTo "" && { ((_this select 0) getVariable ["acrex_relay_portable_cable", []]) isEqualTo [] } }, 6, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["20 m away: connection and cable gone within 6 s", _dropped] call autotest_fnc_check;
+        ["too far: cannot connect", [_case] call acrex_relay_portable_fnc_canConnect, false] call autotest_fnc_checkEqual;
+        _gsa setPosASL ((getPosASL _case) vectorAdd [4, 0, 0]);
+    }, 30],
+
+    ["Connection ends when the radio is taken out; packing needs an empty rack", {
+        params ["_ctx"];
+        private _case = _ctx get "case";
+        private _gsa = _ctx get "gsa";
+        private _radio = _ctx get "radio";
+        ["connect again", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        ["pack refused with a radio inside", [player, _case] call acrex_relay_portable_fnc_packServer, false] call autotest_fnc_checkEqual;
+
+        [_ctx get "rack", player] call acre_sys_rack_fnc_unmountRadio;
+        private _back = [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor;
+        ["radio back with the player", _back] call autotest_fnc_check;
+        private _freed = [{ (_this select 1) getVariable ["acre_sys_gsa_connectedRadio", ""] isEqualTo "" && { ((_this select 0) getVariable ["acrex_relay_portable_cable", []]) isEqualTo [] } }, 5, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["ground spike freed and cable gone within 5 s", _freed] call autotest_fnc_check;
+        private _state = [_radio, "getState", "externalAntennaConnected"] call acre_sys_data_fnc_dataEvent;
+        ["player's radio has its own antenna again", _state param [0, true], false] call autotest_fnc_checkEqual;
+
+        while { "acrex_relay_portable_case_sand" in items player } do { player removeItem "acrex_relay_portable_case_sand" };
+        ["pack", [player, _case] call acrex_relay_portable_fnc_packServer] call autotest_fnc_check;
+        private _gone = [{ isNull (_this select 0) && { "acrex_relay_portable_case_sand" in items player } }, 5, [_case]] call autotest_fnc_waitFor;
+        ["case gone and item back within 5 s", _gone] call autotest_fnc_check;
+        ["relay removed", ((call acrex_relay_fnc_getRelays) findIf { isNull (_x get "object") || { (_x get "object") isEqualTo _case } }) == -1] call autotest_fnc_check;
+    }, 30],
+
+    ["A destroyed case stops relaying and frees the ground spike", {
+        params ["_ctx"];
+        private _gsa = _ctx get "gsa";
+        private _radio = _ctx get "radio";
+        private _case = [player, "acrex_relay_portable_deployed_olive", AGLToASL (ORIGIN vectorAdd [3, 3, 0]), 0] call acrex_relay_portable_fnc_deployServer;
+        _ctx set ["case2", _case];
+        private _racks = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["racks within 60 s", _racks] call autotest_fnc_check;
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor;
+        ["connect", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        private _relay = [_case] call autotest_relayPortable_fnc_relay;
+        ["works", [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        _case setDamage 1;
+        ["destroyed: relay does not work", [_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+        private _freed = [{ (_this select 1) getVariable ["acre_sys_gsa_connectedRadio", ""] isEqualTo "" && { ((_this select 0) getVariable ["acrex_relay_portable_cable", []]) isEqualTo [] } }, 5, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["ground spike freed and cable gone within 5 s", _freed] call autotest_fnc_check;
+    }, 120],
+
+    ["Cleanup", {
+        params ["_ctx"];
+        { deleteVehicle _x } forEach [_ctx getOrDefault ["case", objNull], _ctx getOrDefault ["case2", objNull], _ctx getOrDefault ["gsa", objNull]];
+        while { "acrex_relay_portable_case_sand" in items player } do { player removeItem "acrex_relay_portable_case_sand" };
+        private _gone = [{ ((call acrex_relay_fnc_getRelays) findIf { _x getOrDefault ["groundSpike", false] }) == -1 }, 5] call autotest_fnc_waitFor;
+        ["no case relays left", _gone] call autotest_fnc_check;
+    }],
+
+    ["Connect: one entry per free ground spike in reach, nearest first", {
+        params ["_ctx"];
+        private _radio = (([] call acre_api_fnc_getCurrentRadioList) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) param [0, ""];
+        ["player still has a PRC-152", _radio isNotEqualTo ""] call autotest_fnc_check;
+        _ctx set ["radio", _radio];
+        private _case = [player, "acrex_relay_portable_deployed_black", AGLToASL (ORIGIN vectorAdd [0, 20, 0]), 0] call acrex_relay_portable_fnc_deployServer;
+        _ctx set ["case3", _case];
+        ["racks within 60 s", [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        ["radio mounted", [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        private _base = getPosASL _case;
+        private _gs   = createVehicle ["vhf30108spike", ASLToATL (_base vectorAdd [3, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _gsm  = createVehicle ["vhf30108Item",  ASLToATL (_base vectorAdd [0, 6, 0]), [], 0, "CAN_COLLIDE"];
+        private _far  = createVehicle ["vhf30108Item",  ASLToATL (_base vectorAdd [15, 0, 0]), [], 0, "CAN_COLLIDE"];
+        _ctx set ["spikes", [_gs, _gsm, _far]];
+        private _children = [_case] call acrex_relay_portable_fnc_connectChildren;
+        private _names = _children apply { (_x select 0) select 1 };
+        ["two entries (15 m is out of reach)", count _children, 2, _names] call autotest_fnc_checkEqual;
+        // names: "<type> (<distance> m)"; the distance is to the model centres
+        private _spike = localize "STR_acrex_relay_portable_groundSpike" + " (";
+        private _mast = localize "STR_acrex_relay_portable_groundSpikeMast" + " (";
+        ["nearest first: spike, then spike with mast", [
+            (_names param [0, ""]) select [0, count _spike],
+            (_names param [1, ""]) select [0, count _mast]
+        ], [_spike, _mast], _names] call autotest_fnc_checkEqual;
+        ["connect to the ground spike without mast", [_case, _gs] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        ["connected one gone from the list, the other stays", count ([_case, _radio, true] call acrex_relay_portable_fnc_findGroundSpike), 1] call autotest_fnc_checkEqual;
+        ([[_case] call autotest_relayPortable_fnc_relay] call acrex_relay_fnc_getRelayAntenna) params ["", "", "_antenna"];
+        ["antenna: ground spike without mast", _antenna, "ACRE_243CM_VHF_TNC"] call autotest_fnc_checkEqual;
+    }, 90],
+
+    ["Mast on and off: the case follows ACRE2's new ground spike object", {
+        params ["_ctx"];
+        private _case = _ctx get "case3";
+        private _gs = (_ctx get "spikes") select 0;
+        player addItemToBackpack "ACRE_VHF30108MAST";
+        // unscheduled, like the ACE action: a test runs scheduled and could be paused in the middle of ACRE2's function
+        isNil { [player, _gs, true] call acre_sys_gsa_fnc_handleMast };
+        private _fnc_follows = {
+            params ["_case", "_class"];
+            private _gsa = [_case] call acrex_relay_portable_fnc_getCaseGroundSpike;
+            !isNull _gsa && { typeOf _gsa == _class } && { ((_case getVariable ["acrex_relay_portable_cable", []]) param [3, objNull]) isEqualTo _gsa }
+        };
+        private _on = [{ _this call (_this select 2) }, 5, [_case, "vhf30108Item", _fnc_follows]] call autotest_fnc_waitFor;
+        ["mast on: connected to the new object with mast, cable relaid within 5 s", _on] call autotest_fnc_check;
+        ([[_case] call autotest_relayPortable_fnc_relay] call acrex_relay_fnc_getRelayAntenna) params ["", "", "_antenna"];
+        ["antenna: with mast", _antenna, "ACRE_643CM_VHF_TNC"] call autotest_fnc_checkEqual;
+        private _acreHelpers = missionNamespace getVariable ["acre_sys_core_connectorRopeHelpers", []];
+        ["no ACRE2 player cable left on the case", _acreHelpers findIf { !isNull _x && { attachedTo _x isEqualTo _case } } == -1, _acreHelpers] call autotest_fnc_check;
+
+        isNil { [player, [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, false] call acre_sys_gsa_fnc_handleMast };
+        private _off = [{ _this call (_this select 2) }, 5, [_case, "vhf30108spike", _fnc_follows]] call autotest_fnc_waitFor;
+        ["mast off: connected to the new spike, cable relaid within 5 s", _off] call autotest_fnc_check;
+        ([[_case] call autotest_relayPortable_fnc_relay] call acrex_relay_fnc_getRelayAntenna) params ["", "", "_antenna2"];
+        ["antenna: without mast", _antenna2, "ACRE_243CM_VHF_TNC"] call autotest_fnc_checkEqual;
+    }, 30],
+
+    ["Ground spike picked up: connection and cable end", {
+        params ["_ctx"];
+        private _case = _ctx get "case3";
+        private _gsa = [_case] call acrex_relay_portable_fnc_getCaseGroundSpike;
+        ["connected before", !isNull _gsa] call autotest_fnc_check;
+        isNil { [player, _gsa] call acre_sys_gsa_fnc_pickUp };
+        private _ended = [{ isNull ([_this] call acrex_relay_portable_fnc_getCaseGroundSpike) && { (_this getVariable ["acrex_relay_portable_cable", []]) isEqualTo [] } }, 5, _case] call autotest_fnc_waitFor;
+        ["connection and cable gone within 5 s", _ended] call autotest_fnc_check;
+        ["ground spike gone", [{ isNull _this }, 3, _gsa] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["relay does not work", [[_case] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable, false] call autotest_fnc_checkEqual;
+
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        { deleteVehicle _x } forEach ((_ctx get "spikes") + [_case]);
+        { player removeItem _x } forEach ["ACRE_VHF30108", "ACRE_VHF30108SPIKE", "ACRE_VHF30108MAST"];
+    }, 30],
+
+    ["3DEN: radio at start, connected to the nearest ground spike at start", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 40, 0]);
+        private _gsm = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [5, 0, 0]), [], 0, "CAN_COLLIDE"];
+        // as the 3DEN attributes do: set in the same frame as the object is created, read by its init one frame later
+        private _case = createVehicle ["acrex_relay_portable_deployed_sand", ASLToATL _pos, [], 0, "CAN_COLLIDE"];
+        _case setVariable ["acrex_relay_portable_radio", "ACRE_PRC117F", true];
+        _case setVariable ["acrex_relay_portable_connectAtStart", true, true];
+        _ctx set ["case4", _case];
+        _ctx set ["gsm4", _gsm];
+        private _connected = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseGroundSpike) isEqualTo (_this select 1) }, 60, [_case, _gsm]] call autotest_fnc_waitFor;
+        ["connected to the ground spike within 60 s", _connected] call autotest_fnc_check;
+        private _radio = ([_case] call acrex_relay_portable_fnc_getCaseRadio) param [0, ""];
+        ["radio at start is a PRC-117F", [_radio] call acre_api_fnc_getBaseRadio, "ACRE_PRC117F"] call autotest_fnc_checkEqual;
+        ["in the VRC-103 rack", [[_case, "ACRE_VRC103"] call autotest_relayPortable_fnc_rack] call acre_sys_rack_fnc_getMountedRadio, _radio] call autotest_fnc_checkEqual;
+        private _works = [{ [[_this] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _case] call autotest_fnc_waitFor;
+        ["relay works", _works] call autotest_fnc_check;
+        ["radio can be taken out", [[_case, "ACRE_VRC103"] call autotest_relayPortable_fnc_rack] call acre_sys_rack_fnc_isRadioRemovable] call autotest_fnc_check;
+        { deleteVehicle _x } forEach [_case, _gsm];
+        ["relay removed with the case", [{ ((call acrex_relay_fnc_getRelays) findIf { _x getOrDefault ["groundSpike", false] }) == -1 }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 90],
+
+    ["Connection stays when the player who mounted the radio walks away", {
+        params ["_ctx"];
+        private _radio = _ctx get "radio";
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 60, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        _ctx set ["case5", _case];
+        _ctx set ["gsa5", _gsa];
+        ["racks within 60 s", [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        ["radio mounted", [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["connect", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+
+        player setPosASL (_pos vectorAdd [0, 50, 0]);
+        uiSleep 4;
+        ["player 50 m away for 4 s: still connected", [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _gsa] call autotest_fnc_checkEqual;
+        ["cable still there", ((_case getVariable ["acrex_relay_portable_cable", []]) param [3, objNull]), _gsa] call autotest_fnc_checkEqual;
+        ["relay works", [[_case] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable] call autotest_fnc_check;
+
+        player setPosASL _pos;
+        [[_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        { deleteVehicle _x } forEach [_case, _gsa];
+        player setPosASL AGLToASL ORIGIN;
+    }, 120],
+
+    ["A rack of the case that got lost is added again, once", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 80, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_black", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _fnc_racks = { [_this] call acre_sys_rack_fnc_getVehicleRacks };
+        private _ready = [{ count ((_this select 0) call (_this select 1)) >= 3 }, 60, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+
+        // as if ACRE2 had never added it; the case itself has to notice (check 20 s after adding the racks)
+        private _lost = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _left = (_case call _fnc_racks) - [_lost];
+        _case setVariable ["acre_sys_rack_vehicleRacks", _left, true];
+        ["the VRC-110 rack is gone", [count _left, [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack], [2, ""]] call autotest_fnc_checkEqual;
+
+        private _back = [{ ([_this, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack) isNotEqualTo "" }, 40, _case] call autotest_fnc_waitFor;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        ["added again within 40 s", _back, [_lost, _rack]] call autotest_fnc_check;
+
+        private _radio = _ctx getOrDefault ["radio", ""];
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        private _mounted = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseRadio) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor;
+        ["the new rack takes a PRC-152", _mounted] call autotest_fnc_check;
+
+        // the next check: nothing missing any more, no second rack
+        uiSleep 22;
+        private _classes = (_case call _fnc_racks) apply { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) };
+        _classes sort true;
+        ["still three racks after the next check", _classes, ["acre_vrc103", "acre_vrc110", "acre_vrc111"]] call autotest_fnc_checkEqual;
+        ["the radio is still in its rack", [_case] call acrex_relay_portable_fnc_getCaseRadio, [_radio]] call autotest_fnc_checkEqual;
+
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        player setPosASL AGLToASL ORIGIN;
+    }, 160],
+
+    ["A mounted radio is sent to the server at once", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 100, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _fnc_racks = { [_this] call acre_sys_rack_fnc_getVehicleRacks };
+        private _ready = [{ count ((_this select 0) call (_this select 1)) >= 3 }, 60, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+
+        private _known = [{ ((_this select 0) call (_this select 1)) - acre_sys_data_forceHighPriorityIds isEqualTo [] }, 5, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["ACRE2 sends the states of all three racks at once", _known, [_case call _fnc_racks, acre_sys_data_forceHighPriorityIds]] call autotest_fnc_check;
+
+        // ACRE2 queues the state with the time to send it: 0 = next frame, without the fix 5 s from now
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+        private _times = [];
+        isNil {
+            [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+            {
+                _x params ["", "_id", "_event", "_data", "_time"];
+                if (_id == _rack && { _event == "setState" } && { (_data select 0) == "mountedRadio" }) then { _times pushBack _time };
+            } forEach acre_sys_data_eventQueue;
+        };
+        ["the mounted radio waits for nothing", _times, [0]] call autotest_fnc_checkEqual;
+
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        player setPosASL AGLToASL ORIGIN;
+    }, 100],
+
+    ["A new radio is connected once the server has its first states", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 120, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+
+        ["a radio class without ID is not ready", ["ACRE_PRC152"] call acrex_relay_portable_fnc_isRadioReady, false] call autotest_fnc_checkEqual;
+        ["no radio is not ready", [""] call acrex_relay_portable_fnc_isRadioReady, false] call autotest_fnc_checkEqual;
+        ["the player's radio is ready", [_radio] call acrex_relay_portable_fnc_isRadioReady] call autotest_fnc_check;
+
+        // as on a dedicated server just after the radio was created: ACRE2's first state has not arrived yet
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        private _data = acre_sys_data_radioData getVariable _radio;
+        _data setVariable ["externalAntennaConnected", nil];
+        ["connect: waits", [_case, _gsa] call acrex_relay_portable_fnc_connectServer, false] call autotest_fnc_checkEqual;
+        ["second request: waits too", [_case, _gsa] call acrex_relay_portable_fnc_connectServer, false] call autotest_fnc_checkEqual;
+        ["one wait for the case", _case getVariable ["acrex_relay_portable_connecting", false]] call autotest_fnc_check;
+        uiSleep 2;
+        ["not connected after 2 s, ground spike free", [_case getVariable ["acrex_relay_portable_connectedRadio", ""], _gsa getVariable ["acre_sys_gsa_connectedRadio", ""]], ["", ""]] call autotest_fnc_checkEqual;
+        // now it arrives
+        _data setVariable ["externalAntennaConnected", [false, objNull]];
+        private _connected = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseGroundSpike) isEqualTo (_this select 1) }, 3, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["connected within 3 s after that", _connected] call autotest_fnc_check;
+        ["no wait left", isNil { _case getVariable "acrex_relay_portable_connecting" }] call autotest_fnc_check;
+
+        // something resets the radio's connection: the ground spike must not stay marked as used
+        _data setVariable ["externalAntennaConnected", [false, objNull]];
+        private _free = [{ (_this getVariable ["acre_sys_gsa_connectedRadio", ""]) isEqualTo "" }, 5, _gsa] call autotest_fnc_waitFor;
+        ["connection lost: ground spike free within 5 s", _free] call autotest_fnc_check;
+        ["case not connected, no cable", [_case getVariable ["acrex_relay_portable_connectedRadio", ""], count (_case getVariable ["acrex_relay_portable_cable", []])], ["", 0]] call autotest_fnc_checkEqual;
+        ["can be connected again", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+
+        // half a connection: marked ground spike, but case and radio not connected. Connecting again must work
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        _gsa setVariable ["acre_sys_gsa_connectedRadio", _radio, true];
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        ["disconnect repairs half a connection", _gsa getVariable ["acre_sys_gsa_connectedRadio", ""], ""] call autotest_fnc_checkEqual;
+        _gsa setVariable ["acre_sys_gsa_connectedRadio", _radio, true];
+        private _healed = [{ (_this getVariable ["acre_sys_gsa_connectedRadio", ""]) isEqualTo "" }, 5, _gsa] call autotest_fnc_waitFor;
+        ["and without the player doing anything within 5 s", _healed] call autotest_fnc_check;
+        ["connected again", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+
+        // a radio that never gets the state (ACRE2's component cargo): connected after the wait
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        _data setVariable ["externalAntennaConnected", nil];
+        [_case, _gsa] call acrex_relay_portable_fnc_connectServer;
+        private _late = [{ ([_this select 0] call acrex_relay_portable_fnc_getCaseGroundSpike) isEqualTo (_this select 1) }, 11, [_case, _gsa]] call autotest_fnc_waitFor;
+        ["without the first state: connected within 11 s", _late] call autotest_fnc_check;
+
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        { deleteVehicle _x } forEach [_case, _gsa];
+        player setPosASL AGLToASL ORIGIN;
+    }, 120],
+
+    ["ACRE2 connects a destroyed ground spike: no connection, no cable left", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 140, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        // cable ends: ours and ACRE2's
+        private _before = count allMissionObjects "acre_sys_core_connectorHelper";
+
+        _gsa setDamage 1;
+        ["ground spike destroyed", alive _gsa, false] call autotest_fnc_checkEqual;
+        ["our own connect refuses it", [_case, _gsa] call acrex_relay_portable_fnc_connectServer, false] call autotest_fnc_checkEqual;
+        // as sys_gsa fnc_handleMast does after a mast change; ACRE2 does not check whether the ground spike is destroyed
+        ["acre_sys_gsa_connectGsa", [_gsa, _radio, player]] call CBA_fnc_serverEvent;
+        uiSleep 3;
+        ["case, radio and ground spike not connected", [
+            _case getVariable ["acrex_relay_portable_connectedRadio", ""],
+            ([_radio, "getState", "externalAntennaConnected"] call acre_sys_data_fnc_dataEvent) select 0,
+            _gsa getVariable ["acre_sys_gsa_connectedRadio", ""]
+        ], ["", false, ""]] call autotest_fnc_checkEqual;
+        ["no cable left", count allMissionObjects "acre_sys_core_connectorHelper", _before] call autotest_fnc_checkEqual;
+
+        private _new = createVehicle ["vhf30108spike", ASLToATL (_pos vectorAdd [2, 4, 0]), [], 0, "CAN_COLLIDE"];
+        ["a new ground spike can be connected", [_case, _new] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+
+        // deleted while connected (e.g. by Zeus), and connected again before the case has noticed
+        private _next = createVehicle ["vhf30108spike", ASLToATL (_pos vectorAdd [2, -4, 0]), [], 0, "CAN_COLLIDE"];
+        deleteVehicle _new;
+        waitUntil { isNull _new };
+        ["ground spike deleted: another one can be connected at once", [_case, _next] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        deleteVehicle _next;
+        private _clean = [{ !(([_this, "getState", "externalAntennaConnected"] call acre_sys_data_fnc_dataEvent) select 0) }, 5, _radio] call autotest_fnc_waitFor;
+        ["that one deleted too: radio not connected within 5 s", _clean] call autotest_fnc_check;
+        // deleted objects are gone one frame later
+        [{ count allMissionObjects "acre_sys_core_connectorHelper" == _this }, 2, _before] call autotest_fnc_waitFor;
+        ["no cable left", count allMissionObjects "acre_sys_core_connectorHelper", _before] call autotest_fnc_checkEqual;
+
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        { deleteVehicle _x } forEach [_case, _gsa];
+        player setPosASL AGLToASL ORIGIN;
+    }, 120],
+
+    ["A radio that gets no ID is not connected, nothing is left of it", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 160, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _before = count allMissionObjects "acre_sys_core_connectorHelper";
+
+        // messages: the server sends the key, the player's game translates it
+        autotest_relayPortable_messages = [];
+        private _handler = ["acrex_relay_portable_notify", { autotest_relayPortable_messages pushBack (_this select 0) }] call CBA_fnc_addEventHandler;
+        private _shown = "";
+        isNil {
+            [_case, _gsa, player] call acrex_relay_portable_fnc_connectServer;
+            _shown = str (missionNamespace getVariable ["cba_ui_notifyQueue", []]);
+        };
+        ["acrex_relay_portable_notify", _handler] call CBA_fnc_removeEventHandler;
+        private _key = "STR_acrex_relay_portable_connectFailed";
+        ["no radio: the message is sent as a key", autotest_relayPortable_messages, [_key]] call autotest_fnc_checkEqual;
+        ["the player sees the translated text", (localize _key) in _shown && { !(_key in _shown) }, _shown] call autotest_fnc_check;
+
+        // a rack holds the class of its radio until ACRE2 has given the radio an ID
+        [_rack, "setState", ["mountedRadio", "ACRE_PRC152"]] call acre_sys_data_fnc_dataEvent;
+        ["connect: waits", [_case, _gsa] call acrex_relay_portable_fnc_connectServer, false] call autotest_fnc_checkEqual;
+        private _over = [{ isNil { _this getVariable "acrex_relay_portable_connecting" } }, 12, _case] call autotest_fnc_waitFor;
+        ["the wait ends within 12 s", _over] call autotest_fnc_check;
+        ["case and ground spike as before", [
+            alive _case, alive _gsa,
+            _case getVariable ["acrex_relay_portable_connectedRadio", ""],
+            _gsa getVariable ["acre_sys_gsa_connectedRadio", ""],
+            count allMissionObjects "acre_sys_core_connectorHelper"
+        ], [true, true, "", "", _before]] call autotest_fnc_checkEqual;
+        [_rack, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent;
+        { deleteVehicle _x } forEach [_case, _gsa];
+        player setPosASL AGLToASL ORIGIN;
+    }, 100],
+
+    ["Mast off and on again, twice: the ground spike stays in place and connected", {
+        params ["_ctx"];
+        [_ctx, 180, false] call autotest_relayPortable_fnc_mast;
+    }, 120],
+
+    ["The same when ACRE2 no longer knows the radio's object", {
+        params ["_ctx"];
+        [_ctx, 200, true] call autotest_relayPortable_fnc_mast;
+    }, 120],
+
+    ["Cable: starts at the connector of the ground spike, with a mast on top of it", {
+        {
+            _x params ["_title", "_class", "_distance", "_up", "_height"];
+            private _pos = ORIGIN vectorAdd [0, 220 + 20 * _forEachIndex, 0];
+            private _gsa = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
+            _gsa setVectorDirAndUp [[0, 1, 0], _up];
+            // the model of the relay case, without its functions: only the cable counts here
+            private _case = createVehicle ["Land_PlasticCase_01_medium_F", _pos vectorAdd [_distance, 0, 0], [], 0, "CAN_COLLIDE"];
+            [_case, _gsa] call acrex_relay_portable_fnc_createCable;
+            (_case getVariable ["acrex_relay_portable_cable", []]) params [["_rope", objNull], ["_atGsa", objNull], ["_atCase", objNull]];
+            uiSleep 5;
+
+            // the model names only the rod of the ground spike (first visual LOD): the connector sits 7.35 cm above its
+            // top and 9.85 cm to its side
+            private _box = _gsa selectionPosition ["Spike", 1, "BoundingBox"];
+            diag_log text format ["[autotest] cable %1: rod %2, boundingCenter %3, boundingBoxReal %4, connector %5, posASL %6, posWorld %7", _title, _box,
+                boundingCenter _gsa, boundingBoxReal _gsa, [_gsa] call acrex_relay_portable_fnc_getConnectorPos, getPosASL _gsa, getPosWorld _gsa];
+            _box params [["_min", [0, 0, 0]], ["_max", [0, 0, 0]]];
+            [_title + ": the model has the rod", _min isNotEqualTo _max, _box] call autotest_fnc_check;
+            private _middle = (_min vectorAdd _max) vectorMultiply 0.5;
+            private _expected = _gsa modelToWorldWorld [(_middle select 0) - 0.0985, _middle select 1, (_max select 2) + 0.0735];
+            [_title + ": cable starts at the connector", getPosWorld _atGsa vectorDistance _expected < 0.05, [getPosWorld _atGsa, _expected]] call autotest_fnc_check;
+            private _caseEnd = _case modelToWorldWorld [0, 0, 0];
+            private _ends = (ropeEndPosition _rope) apply { AGLToASL _x };
+            [_title + ": the rope's ends are in the case and at the connector", count _ends == 2 && { [_ends select 0, _case] call autotest_relayPortable_fnc_inCase }
+                && { (_ends select 1) vectorDistance _expected < 0.15 }, [_ends, _caseEnd, _expected]] call autotest_fnc_check;
+            // a tense rope has no detour and, with a mast, no sag; the detour over the segments comes out a bit too short
+            private _straight = _expected vectorDistance _caseEnd;
+            diag_log text format ["[autotest] cable %1: segments above the ground %2", _title, (ropeSegments _rope) apply { (getPosWorld _x select 2) - (getTerrainHeightASL getPosWorld _x) }];
+            ([_rope, _caseEnd, _expected] call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
+            [_title + ": the rope hangs loose", _detour > ((0.15 * _straight) min 0.4) && { _class == "vhf30108spike" || { _sag > 0.5 } }, [_detour, _sag]] call autotest_fnc_check;
+            private _above = (_expected select 2) - (getTerrainHeightASL _expected);
+            [_title + ": height above the ground", abs (_above - _height) < 0.1, [_above, _height]] call autotest_fnc_check;
+            [_title + ": longer than the way between its ends", ropeLength _rope > _straight + 0.5 && { ropeLength _rope < _straight + 2 }, [ropeLength _rope, _straight]] call autotest_fnc_check;
+
+            [_case] call acrex_relay_portable_fnc_removeCable;
+            private _gone = [{ _this findIf { !isNull _x } == -1 }, 3, [_rope, _atGsa, _atCase]] call autotest_fnc_waitFor;
+            [_title + ": nothing left after removeCable", _gone, [_rope, _atGsa, _atCase]] call autotest_fnc_check;
+            { deleteVehicle _x } forEach [_case, _gsa];
+            uiSleep 0.1;
+        } forEach [
+            ["without mast, 2 m away", "vhf30108spike", 2, [0, 0, 1], 0.03],
+            ["without mast", "vhf30108spike", 5, [0, 0, 1], 0.03],
+            ["without mast, 9.9 m away", "vhf30108spike", 9.9, [0, 0, 1], 0.03],
+            ["with mast, 2 m away", "vhf30108Item", 2, [0, 0, 1], 4.13],
+            ["with mast", "vhf30108Item", 5, [0, 0, 1], 4.13],
+            ["with mast, 9.9 m away", "vhf30108Item", 9.9, [0, 0, 1], 4.13]
+        ];
+    }, 120],
+
+    ["Cable: stays as it is while the case rests, laid again when the case has been moved", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 380, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _gsa = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        private _ready = [{ count ([_this] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60, _case] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+        [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+        // ACRE2 looks the radios up once a second
+        private _known = [{ ([_this select 0] call acre_sys_radio_fnc_getRadioObject) in [player, _this select 1] }, 15, [_radio, _case]] call autotest_fnc_waitFor;
+        ["ACRE2 knows the radio's object", _known] call autotest_fnc_check;
+        ["connected", [_case, _gsa] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        private _fnc_cable = { (_this getVariable ["acrex_relay_portable_cable", []]) params [["_rope", objNull], "", ["_atCase", objNull]]; [_rope, _atCase] };
+        uiSleep 2;
+        (_case call _fnc_cable) params ["_rope", "_atCase"];
+        private _before = getPosWorld _atCase;
+        uiSleep 20;
+        ["case at rest for 20 s: the same rope", !isNull _rope && { (_case call _fnc_cable) isEqualTo [_rope, _atCase] }, [_rope, _case call _fnc_cable]] call autotest_fnc_check;
+        ["case at rest for 20 s: cable end has not moved", getPosWorld _atCase vectorDistance _before < 0.02, [_before, getPosWorld _atCase]] call autotest_fnc_check;
+
+        // carried (ACE attaches it to the player): not laid again before it is put down
+        private _place = getPosASL _case;
+        _case attachTo [player, [0, 1.2, 0.6]];
+        uiSleep 3;
+        ["case carried: the same rope", (_case call _fnc_cable) select 0, _rope] call autotest_fnc_checkEqual;
+        detach _case;
+        _case setPosASL (_place vectorAdd [0, 1.5, 0]);
+        _case setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
+        private _laid = [{
+            params ["_case", "_rope", "_fnc_cable"];
+            (_case call _fnc_cable) params ["_new", "_atCase"];
+            !isNull _new && { _new isNotEqualTo _rope } && { [getPosWorld _atCase, _case] call autotest_relayPortable_fnc_inCase }
+        }, 5, [_case, _rope, _fnc_cable]] call autotest_fnc_waitFor;
+        ["case put down 1.5 m further: cable laid again within 5 s", _laid, [getPosASL _case, _case call _fnc_cable]] call autotest_fnc_check;
+        ["case still connected to its ground spike", [_case] call acrex_relay_portable_fnc_getCaseGroundSpike, _gsa] call autotest_fnc_checkEqual;
+        uiSleep 4;
+        ([(_case call _fnc_cable) select 0, _case modelToWorldWorld [0, 0, 0], _gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos)]
+            call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
+        ["cable laid again: the rope hangs loose", _detour > 0.5 && { _sag > 0.5 }, [_detour, _sag]] call autotest_fnc_check;
+
+        // the ground spike deleted, then the case: no cable left
+        private _cables = { count allMissionObjects "acre_sys_core_connectorHelper" };
+        deleteVehicle _gsa;
+        [{ call _this == 0 }, 5, _cables] call autotest_fnc_waitFor;
+        ["ground spike deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
+        private _gsa2 = createVehicle ["vhf30108Item", ASLToATL (_pos vectorAdd [6, 0, 0]), [], 0, "CAN_COLLIDE"];
+        ["connected to another one", [_case, _gsa2] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        [_case] call acrex_relay_portable_fnc_disconnectServer;
+        // deleted objects are gone in the next frame
+        [{ call _this == 0 }, 2, _cables] call autotest_fnc_waitFor;
+        ["disconnected: no cable left within 2 s", call _cables, 0] call autotest_fnc_checkEqual;
+        ["connected again", [_case, _gsa2] call acrex_relay_portable_fnc_connectServer] call autotest_fnc_check;
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        [{ call _this == 0 }, 5, _cables] call autotest_fnc_waitFor;
+        ["case deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
+        deleteVehicle _gsa2;
+        player setPosASL AGLToASL ORIGIN;
+    }, 120]
+]

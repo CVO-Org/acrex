@@ -1,29 +1,50 @@
 # ACRE Extended
 
-Extensions for [ACRE2](https://github.com/IDI-Systems/acre2).
+ACRE Extended adds two things to [ACRE2](https://github.com/IDI-Systems/acre2): on-screen feedback about the languages people speak (Babel), and radio relays that carry transmissions further.
 
 > [!NOTE]
-> Work in progress - nothing below is implemented yet.
+> Early version. Features and settings can still change, and multiplayer is not tested with real players yet. See [Known limits](#known-limits).
 
-## Babel
+## Babel feedback
 
-ACRE2's Babel lets a mission define which languages a player speaks and understands. A player who speaks several languages switches between them with a keybind, but gets little feedback about it: interpreters often forget to switch back after a conversation, or don't notice that the people around them speak another language.
+With ACRE2's Babel, a mission can give players different languages. ACRE Extended shows you who speaks what:
 
-ACRE Extended adds that feedback:
+- **Speaker icon** - an icon above people near you who speak a language other than the one you currently speak. It shows which language it is, or that you don't know it. The farther away they are, the smaller and fainter the icon.
+- **Radio** - the language of a foreign radio transmission, at the side of the screen.
 
-- **Speaker icon** - while someone near you speaks a language other than the one you currently speak, an icon floats above them.
-  - You know the language: the icon shows which one.
-  - You don't know it: the icon marks it as an unknown language.
-- **Radio** - when someone speaks a foreign language over the radio, a radio icon and the language are shown at the side of the screen.
-- **Own language reminder** - while you don't speak your default language, the HUD shows which language you speak.
-- **Zeus** - Zeus sees the current language of every player.
+There is nothing to place in the mission: it works wherever Babel is set up. Each player can turn both parts on and off in the addon options.
+
+## Radio relays
+
+A relay picks up a radio transmission and passes it on. Two radios that can't reach each other, for example because of a mountain between them, can talk if both reach the relay. Players use their radios as usual; ACRE Extended uses the relay whenever it gives a better signal than the direct path.
+
+### Relay towers
+
+For mission makers and Zeus:
+
+1. In the 3DEN editor or in Zeus, open the objects under **ACRE Extended > Radio Relays**.
+2. Place a **Radio Relay (Medium)** or a **Radio Relay (Large)**. The large one has a higher antenna and more power.
+3. Put it on high ground, with as few hills as possible between the relay and the players.
+
+The relay works from the start of the mission. Its radios are on a terminal at the foot of the tower. A destroyed tower stops relaying.
+
+### Relay chains
+
+Relays also pass on to other relays, so a transmission can cross the map over several of them. The weakest section decides how good the signal is. The CBA setting **Relays per transmission** (ACREX - Relays) limits how many relays a transmission goes over: 3 by default, up to 8, and with 1 relays don't pass on to each other.
+
+**Check relay** lists which other relays a relay is connected to and how strong the signal is. A connection can work in one direction only, for example when one relay has much more power. Give your relays a **Relay name** in their 3DEN attributes, and players see that name in the list.
+
+## Known limits
+
+- Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
+- A relay passes on every frequency. You can't limit it to one channel or one side.
 
 ## Requirements
 
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
-<!-- workshop-skip -->
 ## Building from source
 
 Built with [HEMTT](https://github.com/BrettMayson/HEMTT), based on [ZRN-Mod-Template](https://github.com/OverlordZorn/ZRN-Mod-Template).
@@ -31,4 +52,3 @@ Built with [HEMTT](https://github.com/BrettMayson/HEMTT), based on [ZRN-Mod-Temp
 ```
 hemtt build
 ```
-<!-- /workshop-skip -->

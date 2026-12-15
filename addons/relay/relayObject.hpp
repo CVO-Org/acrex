@@ -7,6 +7,15 @@ XEH_ENABLED;
 // start values, read once by the server (fnc_initRelayObject): the expressions set them there, without a broadcast.
 // Scripts ask acrex_relay_fnc_isRelayActive for the current state.
 class Attributes {
+    class GVAR(name) {
+        displayName = CSTRING(attr_name);
+        tooltip = CSTRING(attr_name_desc);
+        property = QGVAR(name);
+        control = "Edit";
+        typeName = "STRING";
+        defaultValue = "''";
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(name),_value)]);
+    };
     class GVAR(active) {
         displayName = CSTRING(attr_active);
         tooltip = CSTRING(attr_active_desc);

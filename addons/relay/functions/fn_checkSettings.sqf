@@ -26,6 +26,7 @@ if (_settings isEqualType []) then {
 };
 
 private _types = createHashMapFromArray [
+    ["name",          ""],
     ["antenna",       ""],
     ["height",        0],
     ["power",         0],
@@ -34,6 +35,7 @@ private _types = createHashMapFromArray [
     ["rackObject",    objNull],
     ["powerFactor",   0],
     ["active",        true],
+    ["groundSpike",   true],
     ["ownRackObject", objNull]      // internal
 ];
 

@@ -39,6 +39,10 @@ call FUNC(registerSignalFunc);
     ["unit", { (_this select 0) setVariable [QGVAR(racksReady), true, true] }, true] call CBA_fnc_addPlayerEventHandler;
 }] call CBA_fnc_execNextFrame;
 
+// relay chains: the map of which relay reaches which
+[{ call FUNC(checkLinks) }, LINK_CHECK_INTERVAL] call CBA_fnc_addPerFrameHandler;
+[{ call FUNC(sendLinks) }] call CBA_fnc_addPerFrameHandler;
+
 // drop cache entries nobody asked for in a while
 [{
     private _now = diag_tickTime;
@@ -48,7 +52,8 @@ call FUNC(registerSignalFunc);
         private _cache = _x;
         private _old = (keys _cache) select { _now - ((_cache get _x) select 0) > CACHE_MAX_AGE };
         { _cache deleteAt _x } forEach _old;
-    } forEach [GVAR(antennaCache), GVAR(radioCache), GVAR(frequencyCache), GVAR(directQuality), GVAR(relayInUse), GVAR(noContact)];
+    } forEach [GVAR(antennaCache), GVAR(radioCache), GVAR(frequencyCache), GVAR(directQuality), GVAR(relayInUse), GVAR(noContact), GVAR(chains)];
+    if (count GVAR(linkQuality) > 50) then { GVAR(linkQuality) = createHashMap; };
     if (count GVAR(lastRelayUse) > 500) then { GVAR(lastRelayUse) = createHashMap; };
     if (count GVAR(lastSignal) > 500) then { GVAR(lastSignal) = createHashMap; };
 }, CACHE_CLEANUP_INTERVAL] call CBA_fnc_addPerFrameHandler;

@@ -6,7 +6,7 @@
 *
 * Arguments:
 * 0: Object of the relay <OBJECT>
-* 1: Step: 0 radio, 1 radio switched on, 2 antenna, 3 the relay as a whole <NUMBER>
+* 1: Step: 0 radio, 1 radio switched on, 2 antenna, 3 the relay as a whole, 4 the other relays it reaches <NUMBER>
 *
 * Return Value:
 * [fine <BOOL>, text <STRING>] <ARRAY>
@@ -44,6 +44,24 @@ switch (_step) do {
         private _antenna = _status get "antenna";
         if (_antenna isEqualTo "") exitWith { [false, localize LSTRING(finding_noAntenna)] };
         [true, format [localize LSTRING(finding_antenna), getText (configFile >> "CfgAcreComponents" >> _antenna >> "shortName"), _status get "height"]]
+    };
+    case 4: {
+        ([_object] call FUNC(getConnections)) params ["_connections", "_pending"];
+        private _texts = _connections apply {
+            _x params ["", "_name", "_to", "_from"];
+            switch (true) do {
+                case (_from == SIGNAL_NONE): { format [localize LSTRING(connection_outgoing), _name, round _to] };
+                case (_to == SIGNAL_NONE): { format [localize LSTRING(connection_incoming), _name, round _from] };
+                case (abs (_to - _from) >= LINK_DIFFERENCE): { format [localize LSTRING(connection_both), _name, round _to, round _from] };
+                default { format [localize LSTRING(connection), _name, round (_to min _from)] };
+            }
+        };
+        if (_pending) then { _texts pushBack localize LSTRING(connection_pending) };
+        if (_texts isEqualTo []) exitWith {
+            // nothing wrong with the only relay
+            [count (call FUNC(getRelays)) < 2, localize LSTRING(finding_noConnections)]
+        };
+        [true, format [localize LSTRING(finding_connections), _texts joinString ", "]]
     };
     default {
         // only a mission script can do that, the radio is the switch for players

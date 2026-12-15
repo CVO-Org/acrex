@@ -111,6 +111,53 @@
 // the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
 #define RELAY_CHECK_INTERVAL    1
 
+// relay chains (setting "Relays per transmission", more than 1): each client keeps a map of which relay reaches which
+// (acrex_relay_fnc_checkLinks, acrex_relay_fnc_sendLinks). How often it looks for changed relays, in seconds
+#define CHAINS_ON               (SET(enabled) && { round SET(maxRelays) > 1 })
+#define LINK_CHECK_INTERVAL     1
+
+// at most this many link requests wait in ACRE2's queue at a time, and only one after an answer that took longer than
+// LINK_SLOW (seconds): calls that are going on use the same queue
+#define LINKS_OPEN              4
+#define LINK_SLOW               0.05
+
+// what a link request asks for: with the multipath model first LOS Simple (STAGE_ESTIMATE), then the real model. Links
+// that LOS Simple rejects are only asked for while nobody transmits (STAGE_REJECTED)
+#define STAGE_ESTIMATE          0
+#define STAGE_REAL              1
+#define STAGE_REJECTED          2
+
+// a link without contact is asked for again after this many seconds, while nobody transmits. The same pause for links that
+// LOS Simple rejects after a slow request for nothing (REJECTED_SLOW)
+#define LINK_RETRY              600
+
+// a relay is at rest when it has moved at most this far (metres) since the last check: only then its links are calculated
+#define LINK_REST               0.5
+
+// no signal, as ACRE2 reports it for a path without any
+#define SIGNAL_NONE             -999
+
+// links are kept for a frequency nobody has asked for in this many seconds. Calculated before anyone asks: only for
+// the player's radios up to LINK_PREPARE_MAX (MHz) - not for the AN/PRC-343 (2400 MHz)
+#define LINK_KEEP               600
+#define LINK_PREPARE_MAX        600
+
+// "Check relay" on a relay without a radio, when this player has no radio either (MHz)
+#define LINK_DEFAULT_FREQUENCY  60
+
+// a chain starts and ends at one of this many relays: those closest to the transmitter, and to the receiver
+#define CHAIN_ENDS              8
+
+// a chain that carries a call is looked for again after this many seconds, sooner when it breaks
+#define CHAIN_PLAN_INTERVAL     1
+
+// a leg value counts in the search for a chain for this many seconds, then the estimate of the fast model counts again:
+// a path that was worse before gets another try
+#define CHAIN_FRESH             30
+
+// "Check relay": shows both directions of a link when they differ by this much (dB) or more
+#define LINK_DIFFERENCE         5
+
 // "Check relay": seconds per step (acrex_relay_fnc_checkRelay)
 #define CHECK_STEP_TIME         1.5
 

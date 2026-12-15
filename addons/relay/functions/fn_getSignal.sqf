@@ -9,6 +9,9 @@
 * Over a relay the signal is the weaker of its two legs:
 *   leg 1: transmitter -> relay, judged with the relay radio's sensitivity (no radio: the receiver's)
 *   leg 2: relay -> receiver, sent with the relay's power, judged with the receiver's sensitivity
+* Over several relays (setting "Relays per transmission") acrex_relay_fnc_getChain looks for the best way; it is used when
+* it is better than the direct path and every single relay. With the setting at 1 this function works as if there were
+* no chains.
 *
 * ACRE2's extension calculates one signal after the other, so relays must not hold up the direct signal:
 *   - at most MAX_RELAYS relays per radio pair: the one in use, then the shortest way over the relay. Only when none of
@@ -22,7 +25,9 @@
 *     values only decide what to ask for, they are never the result
 *   - relays that LOS Simple rejects: one request at a time on this machine, and a pause after a slow one (REJECTED_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
-* v1 ("Relay - Open"): a relay forwards every frequency.
+*   - a chain with contact counts like a relay with contact: nothing slow is asked for that can't be better
+* Which frequencies a relay forwards, and over which of its radios: acrex_relay_fnc_getForwardRadio. Its power and
+* sensitivity are those of that radio. When no relay forwards the frequency, there is only the direct signal.
 *
 * While a leg is still being calculated and nothing can be heard yet, the result is [0, -992]: ACRE2 then asks again
 * right away and holds the transmission back (sys_core fnc_processRadioSpeaker, the radios' handleMultipleTransmissions).
@@ -52,7 +57,15 @@ private _signal = _this call {
 
     if !(SET(enabled)) exitWith { _this call GVAR(directSignalFunc) };
 
-    private _relays = (call FUNC(getRelays)) select { _x get "active" && { alive (_x get "object") } };
+    // the relays that forward this frequency, and the radio each does it over
+    private _relays = [];
+    private _relayRadios = [];
+    {
+        private _relayRadio = [_x, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
+        if (isNil "_relayRadio") then { continue };
+        _relays pushBack _x;
+        _relayRadios pushBack _relayRadio;
+    } forEach (call FUNC(getRelays));
     if (_relays isEqualTo []) exitWith { _this call GVAR(directSignalFunc) };
 
     private _txAntennas = [_txId] call FUNC(getAntennas);
@@ -81,8 +94,7 @@ private _signal = _this call {
     private _rxEnd = [_rxPos0, _rxDir0, _rxAntenna0];
 
     // the order to ask in: [0: in use, 1: by distance, 2: had no contact, the longest ago first; 3 and 4: the same as 1
-    //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality;
-    //                       radio that forwards]
+    //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality]
     private _candidates = [];
     {
         private _antenna = [_x] call FUNC(getRelayAntenna);
@@ -92,26 +104,24 @@ private _signal = _this call {
         // too far away for either leg: not worth asking the extension
         if (_distance1 > MAX_LEG_DISTANCE || { _distance2 > MAX_LEG_DISTANCE }) then { continue };
 
-        // the radio that forwards this frequency; none, also when it is off: not this relay
-        private _relayRadio = [_x, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
-        if (isNil "_relayRadio") then { continue };
-
         private _id = _x get "id";
         private _noContact = (GVAR(noContact) getOrDefault [format ["%1|%2", _useKey, _id], [-1e6]]) select 0;
         private _expected = 1;
         if (_useEstimate) then {
             private _expected1 = [_txEnd, _antenna, _power, format ["acrex_relay_estimate_%1_%2", _txId, _id]] call _fnc_estimate;
-            private _expected2 = [_antenna, _rxEnd, [_x, _relayRadio] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
+            private _expected2 = [_antenna, _rxEnd, [_x, _relayRadios select _forEachIndex] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
             _expected = _expected1 min _expected2;
         };
         _candidates pushBack (switch (true) do {
-            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected, _relayRadio] };
-            case (_now - _noContact < NO_CONTACT_TIME): { [[2, 4] select (_expected == 0), _noContact, _forEachIndex, _antenna, _expected, _relayRadio] };
-            case (_expected == 0): { [3, _distance1 + _distance2, _forEachIndex, _antenna, _expected, _relayRadio] };
-            default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected, _relayRadio] };
+            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected] };
+            case (_now - _noContact < NO_CONTACT_TIME): { [[2, 4] select (_expected == 0), _noContact, _forEachIndex, _antenna, _expected] };
+            case (_expected == 0): { [3, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
+            default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
         });
     } forEach _relays;
-    if (_candidates isEqualTo []) exitWith { _this call GVAR(directSignalFunc) };
+    // a chain can do without a relay that is close enough to both ends
+    private _chains = CHAINS_ON && { count _relays > 1 };
+    if (_candidates isEqualTo [] && { !_chains }) exitWith { _this call GVAR(directSignalFunc) };
     _candidates sort true;
 
     private _direct = [];
@@ -159,7 +169,11 @@ private _signal = _this call {
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
-    // ask for both legs of the first MAX_RELAYS relays: [relay ID, dBm of leg 1, dBm of leg 2, radio that forwards, rejected]
+    private _chain = [0, [], false];
+    if (_chains) then { _chain = [_relays, _frequency, _power, _rxId, _txId, _rxAntennas, _txAntennas, _relayRadios] call FUNC(getChain) };
+    _chain params ["_chainPx", "_chainPath", "_chainPending"];
+
+    // ask for both legs of the first MAX_RELAYS relays: [relay ID, dBm of leg 1, dBm of leg 2, its radio, rejected]
     private _asked = [];
     private _nextWaiting = false;
     private _pending = false;
@@ -173,9 +187,10 @@ private _signal = _this call {
         || { _waiting && { _now - _lastTime > REJECTED_SLOW } };
     private _askRejected = [ASK_REJECTED, ASK_NEVER] select (_limited || _waiting);
 
-    private _hopeful = false;   // a relay in use, or one the fast model finds contact for, is asked and hasn't failed yet
+    // a relay in use, or one the fast model finds contact for, is asked and hasn't failed yet; or a chain
+    private _hopeful = _chainPx > 0 || _chainPending;
     {
-        _x params ["_class", "", "_index", "_relayAntennaData", "_expected", "_relayRadio"];
+        _x params ["_class", "", "_index", "_relayAntennaData", "_expected"];
         private _relay = _relays select _index;
 
         // the fast model hasn't answered yet: that takes a moment only, don't risk a slow request
@@ -192,34 +207,13 @@ private _signal = _this call {
             continue
         };
 
-        _relayAntennaData params ["_relayPos", "_relayDir", "_relayAntenna"];
+        private _relayRadio = _relayRadios select _index;
         private _relayKey = _relay get "id";
         private _ask = [ASK_ALWAYS, _askRejected] select _rejected;
 
-        // leg 1: transmitter -> relay, one value per transmitter antenna
-        private _leg1 = [];
-        {
-            _x params ["_antenna", "", "_pos", "_dir"];
-            _leg1 pushBack ([
-                format ["acrex_relay_%1_%2_%3", _txId, _forEachIndex, _relayKey],
-                _pos, _dir, _antenna,
-                _relayPos, _relayDir, _relayAntenna,
-                _frequency, _power, acre_sys_signal_signalModel, _ask
-            ] call FUNC(calcLeg));
-        } forEach _txAntennas;
-
-        // leg 2: relay -> receiver, one value per receiver antenna
-        private _relayPower = [_relay, _relayRadio] call FUNC(getRelayPower);
-        private _leg2 = [];
-        {
-            _x params ["_antenna", "", "_pos", "_dir"];
-            _leg2 pushBack ([
-                format ["acrex_relay_%1_%2_%3", _relayKey, _rxId, _forEachIndex],
-                _relayPos, _relayDir, _relayAntenna,
-                _pos, _dir, _antenna,
-                _frequency, _relayPower, acre_sys_signal_signalModel, _ask
-            ] call FUNC(calcLeg));
-        } forEach _rxAntennas;
+        // transmitter -> relay, and relay -> receiver
+        private _leg1 = [_txId, _txAntennas, _relayKey, _relayAntennaData, true, _frequency, _power, _ask] call FUNC(calcRelayLeg);
+        private _leg2 = [_rxId, _rxAntennas, _relayKey, _relayAntennaData, false, _frequency, [_relay, _relayRadio] call FUNC(getRelayPower), _ask] call FUNC(calcRelayLeg);
 
         _asked pushBack [_relayKey, _leg1, _leg2, _relayRadio, _rejected];
         if (_class < 2) then { _hopeful = true };
@@ -240,11 +234,11 @@ private _signal = _this call {
         if (
             _lastDbm != SIGNAL_PENDING
             && { _now - _lastTime < _retry }
-            && { _asked findIf {
+            && { _chainPx > 0 || { _asked findIf {
                 // the relay in use, with both legs known
                 (_x select 0) isEqualTo _inUse
                 && { (_x select 1) findIf { _x != SIGNAL_PENDING } > -1 && { (_x select 2) findIf { _x != SIGNAL_PENDING } > -1 } }
-            } > -1 }
+            } > -1 } }
         ) then {
             _bestDbm = _lastDbm;
         } else {
@@ -252,7 +246,7 @@ private _signal = _this call {
         };
     };
 
-    private _contact = false;
+    private _contact = _chainPx > 0;
     private _best = "";
     {
         _x params ["_relayKey", "_leg1", "_leg2", "_relayRadio", "_rejected"];
@@ -276,20 +270,26 @@ private _signal = _this call {
         if (_px > _bestPx) then {
             _bestPx = _px;
             _best = _relayKey;
-
-            // the dBm the receiver would need for this quality
-            ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
-            _bestDbm = _min + _px * (_max - _min);
         };
     } forEach _asked;
 
+    // the best way over the relays; it can be a single one that isn't among the first MAX_RELAYS
+    if (_chainPx > _bestPx) then {
+        _bestPx = _chainPx;
+        _best = [_chainPath, _chainPath select 0] select (count _chainPath == 1);
+    };
+
     if (_best isNotEqualTo "") then {
-        GVAR(relayInUse) set [_useKey, [_now, _best]];
+        // the dBm the receiver would need for this quality
+        ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
+        _bestDbm = _min + _bestPx * (_max - _min);
+
+        if !(_best isEqualType []) then { GVAR(relayInUse) set [_useKey, [_now, _best]] };
         if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, _best]; };
     };
 
     // nothing to hear yet, but a relay may still carry it: one being calculated, or one of the next
-    if (_bestPx <= 0 && { _pending || { !_contact && { _nextWaiting && { NO_CONTACT_TIME > 0 } } } }) exitWith { [0, SIGNAL_PENDING] };
+    if (_bestPx <= 0 && { _pending || { _chainPending || { !_contact && { _nextWaiting && { NO_CONTACT_TIME > 0 } } } } }) exitWith { [0, SIGNAL_PENDING] };
 
     [_bestPx, _bestDbm]
 };

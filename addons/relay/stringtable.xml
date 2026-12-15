@@ -52,6 +52,14 @@
                 <English>Tuned</English>
                 <German>Tuned</German>
             </Key>
+            <Key ID="STR_acrex_relay_attr_name">
+                <English>Relay name</English>
+                <German>Name des Relais</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_name_desc">
+                <English>The name players see, for example when "Check relay" lists the relays this one is connected to. Empty: the name of the object and its map grid.</English>
+                <German>Der Name, den Spieler sehen, zum Beispiel wenn "Relais prüfen" die verbundenen Relais auflistet. Leer: der Name des Objekts und sein Kartenraster.</German>
+            </Key>
             <Key ID="STR_acrex_relay_attr_preset">
                 <English>Radio preset</English>
                 <German>Funk-Preset</German>
@@ -94,6 +102,14 @@
                 <English>Radio transmissions can reach a receiver over a relay when that gives a better signal than the direct path.</English>
                 <German>Funksprüche können einen Empfänger über ein Relais erreichen, wenn das ein besseres Signal ergibt als der direkte Weg.</German>
             </Key>
+            <Key ID="STR_acrex_relay_set_maxRelays">
+                <English>Relays per transmission</English>
+                <German>Relais pro Funkspruch</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_maxRelays_desc">
+                <English>How many relays a transmission can go over at most, one after the other. With 1, relays don't pass on to other relays. More relays reach further; the weakest section decides how good the signal is.</English>
+                <German>Über wie viele Relais hintereinander ein Funkspruch höchstens geht. Bei 1 geben Relais nicht an andere Relais weiter. Mehr Relais reichen weiter; wie gut das Signal ist, bestimmt der schwächste Abschnitt.</German>
+            </Key>
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_acrex_relay_set_cat_main">
@@ -105,6 +121,10 @@
             <Key ID="STR_acrex_relay_check_antenna">
                 <English>Checking the antenna...</English>
                 <German>Antenne wird geprüft...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_check_connections">
+                <English>Looking for other relays...</English>
+                <German>Andere Relais werden gesucht...</German>
             </Key>
             <Key ID="STR_acrex_relay_check_radio">
                 <English>Looking for the radio...</English>
@@ -118,9 +138,33 @@
                 <English>Testing the relay...</English>
                 <German>Relais wird getestet...</German>
             </Key>
+            <Key ID="STR_acrex_relay_connection">
+                <English>%1 (%2 dBm)</English>
+                <German>%1 (%2 dBm)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_connection_both">
+                <English>%1 (outgoing %2 dBm, incoming %3 dBm)</English>
+                <German>%1 (ausgehend %2 dBm, eingehend %3 dBm)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_connection_incoming">
+                <English>%1 (only incoming, %2 dBm)</English>
+                <German>%1 (nur eingehend, %2 dBm)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_connection_outgoing">
+                <English>%1 (only outgoing, %2 dBm)</English>
+                <German>%1 (nur ausgehend, %2 dBm)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_connection_pending">
+                <English>others not measured yet</English>
+                <German>weitere noch nicht gemessen</German>
+            </Key>
             <Key ID="STR_acrex_relay_finding_antenna">
                 <English>Antenna: %1 (%2 m)</English>
                 <German>Antenne: %1 (%2 m)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_connections">
+                <English>Connected to: %1</English>
+                <German>Verbunden mit: %1</German>
             </Key>
             <Key ID="STR_acrex_relay_finding_everyFrequency">
                 <English>every frequency</English>
@@ -141,6 +185,10 @@
             <Key ID="STR_acrex_relay_finding_noAntenna">
                 <English>Antenna: none connected</English>
                 <German>Antenne: keine verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_noConnections">
+                <English>Connected to: no other relay</English>
+                <German>Verbunden mit: keinem anderen Relais</German>
             </Key>
             <Key ID="STR_acrex_relay_finding_noRadio">
                 <English>Radio: none</English>

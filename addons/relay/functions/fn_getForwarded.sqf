@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Returns what a relay forwards right now, from its radios that are on.
+* Returns what a relay forwards right now, from its radios that are on. Nothing when the relay doesn't work.
 *
 * Arguments:
 * 0: Relay <HASHMAP>
@@ -18,10 +18,13 @@
 
 params ["_relay"];
 
+if !([_relay, "", ""] call FUNC(isRelayUsable)) exitWith { [] };
+
 private _tuned = (_relay getOrDefault ["mode", MODE_SIMPLE]) isEqualTo MODE_TUNED;
-private _radios = [_relay] call FUNC(getRelayRadios);
+private _radios = [_relay] call FUNC(getForwardRadios);
 if (_radios isEqualTo []) exitWith {
-    if (!_tuned && { isNull (_relay getOrDefault ["rackObject", objNull]) }) then { [[0, FREQUENCY_ANY]] } else { [] }
+    // works without a radio: mode "simple"
+    [[0, FREQUENCY_ANY]]
 };
 
 private _forwarded = [];

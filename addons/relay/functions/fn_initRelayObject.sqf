@@ -41,6 +41,7 @@ if (!isServer || { is3DEN }) exitWith {};
         ["power",       getNumber (_config >> QGVAR(power))],
         ["powerFactor", getNumber (_config >> QGVAR(powerFactor))],
         ["mode",        _object getVariable [QGVAR(mode), MODE_SIMPLE]],
+        ["name",        _object getVariable [QGVAR(name), ""]],
         ["active",      _object getVariable [QGVAR(active), true]]
     ]] call FUNC(addRelay);
 
