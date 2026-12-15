@@ -21,6 +21,7 @@
 * 7: Frequency in MHz <NUMBER>
 * 8: Transmit power in mW <NUMBER>
 * 9: Signal model of ACRE2 <NUMBER> (default: the player's setting)
+* 10: ASK_ALWAYS, ASK_REJECTED (only while no other rejected request is open) or ASK_NEVER <NUMBER> (default: ASK_ALWAYS)
 *
 * Return Value:
 * Signal in dBm, -992 while unknown <NUMBER>
@@ -31,7 +32,7 @@
 * Public: No
 */
 
-params ["_id", "_txPos", "_txDir", "_txAntenna", "_rxPos", "_rxDir", "_rxAntenna", "_frequency", "_power", ["_model", acre_sys_signal_signalModel]];
+params ["_id", "_txPos", "_txDir", "_txAntenna", "_rxPos", "_rxDir", "_rxAntenna", "_frequency", "_power", ["_model", acre_sys_signal_signalModel], ["_ask", ASK_ALWAYS]];
 
 (GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], [], 0]]) params ["_dBm", "_requested", "_waiting", "_received", "_signature", "_ends", "_duration"];
 
@@ -64,6 +65,16 @@ private _due = if (_waiting) then {
     _now - _requested > LEG_TIMEOUT
 } else {
     _now - _requested >= _interval && { !_fits || { _moved > LEG_MOVED || { _turned || { _now - _received > _refresh } } } }
+};
+
+if (_due && { _ask != ASK_ALWAYS }) then {
+    GVAR(rejected) params ["_openId", "_openSince"];
+    _due = _ask == ASK_REJECTED && { _openId isEqualTo "" || { _now - _openSince > REJECTED_TIMEOUT } };
+    if (_due) then {
+        GVAR(rejected) set [0, _id];
+        GVAR(rejected) set [1, _now];
+        GVAR(rejected) set [4, getPosASL acre_player];
+    };
 };
 
 if (_due) then {

@@ -20,6 +20,7 @@
 *   - with the multipath model, which can take seconds, the fast model LOS Simple is asked first. Relays it finds no
 *     contact for come last, and they and a direct path without contact not at all while a better relay has contact. Its
 *     values only decide what to ask for, they are never the result
+*   - relays that LOS Simple rejects: one request at a time on this machine, and a pause after a slow one (REJECTED_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
@@ -153,10 +154,20 @@ private _signal = _this call {
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
-    // ask for both legs of the first MAX_RELAYS usable relays: [relay ID, dBm of leg 1, dBm of leg 2, relay]
+    // ask for both legs of the first MAX_RELAYS usable relays: [relay ID, dBm of leg 1, dBm of leg 2, relay, rejected]
     private _asked = [];
     private _nextWaiting = false;
     private _pending = false;
+
+    // relays the fast model rejects: one request at a time, behind no direct signal (its time would count as theirs)
+    GVAR(rejected) params ["_openId", "_openSince", "_slowTime", "_slowEnd", "_slowPos"];
+    private _pause = _slowTime * ([REJECTED_PAUSE, REJECTED_PAUSE_MOVED] select (_slowPos distance getPosASL acre_player >= DIRECT_MOVED));
+    // not worth holding the transmission back for
+    private _limited = _now - _slowEnd < _pause
+        || { _openId isNotEqualTo "" && { _now - _openSince > REJECTED_SLOW } }
+        || { _waiting && { _now - _lastTime > REJECTED_SLOW } };
+    private _askRejected = [ASK_REJECTED, ASK_NEVER] select (_limited || _waiting);
+
     private _hopeful = false;   // a relay in use, or one the fast model finds contact for, is asked and hasn't failed yet
     {
         _x params ["_class", "", "_index", "_relayAntennaData", "_expected"];
@@ -166,16 +177,18 @@ private _signal = _this call {
         if (_expected < 0 && { _class > 0 }) then { _pending = true; continue };
 
         // a relay without much hope can hold up everything: only when the better ones have failed
-        if (_expected == 0 && { _class > 0 && { _hopeful } }) then { _nextWaiting = _nextWaiting || { _class < 3 }; continue };
+        if (_expected == 0 && { _class > 0 && { _hopeful } }) then { _nextWaiting = _nextWaiting || { _class < 3 && { !_limited } }; continue };
 
         // enough; relays that haven't had their turn yet can still follow
-        if (count _asked >= MAX_RELAYS) exitWith { _nextWaiting = _nextWaiting || { _class < 3 } };
+        if (count _asked >= MAX_RELAYS) exitWith { _nextWaiting = _nextWaiting || { _class < 3 && { _expected != 0 || { !_limited } } } };
 
         // late: this one asks ACRE2 for the radios and their state
         if !([_relay, _rxId, _txId] call FUNC(isRelayUsable)) then { continue };
 
         _relayAntennaData params ["_relayPos", "_relayDir", "_relayAntenna"];
         private _relayKey = _relay get "id";
+        private _rejected = _expected == 0 && { _class > 0 };
+        private _ask = [ASK_ALWAYS, _askRejected] select _rejected;
 
         // leg 1: transmitter -> relay, one value per transmitter antenna
         private _leg1 = [];
@@ -185,7 +198,7 @@ private _signal = _this call {
                 format ["acrex_relay_%1_%2_%3", _txId, _forEachIndex, _relayKey],
                 _pos, _dir, _antenna,
                 _relayPos, _relayDir, _relayAntenna,
-                _frequency, _power
+                _frequency, _power, acre_sys_signal_signalModel, _ask
             ] call FUNC(calcLeg));
         } forEach _txAntennas;
 
@@ -198,11 +211,11 @@ private _signal = _this call {
                 format ["acrex_relay_%1_%2_%3", _relayKey, _rxId, _forEachIndex],
                 _relayPos, _relayDir, _relayAntenna,
                 _pos, _dir, _antenna,
-                _frequency, _relayPower
+                _frequency, _relayPower, acre_sys_signal_signalModel, _ask
             ] call FUNC(calcLeg));
         } forEach _rxAntennas;
 
-        _asked pushBack [_relayKey, _leg1, _leg2, _relay];
+        _asked pushBack [_relayKey, _leg1, _leg2, _relay, _rejected];
         if (_class < 2) then { _hopeful = true };
     } forEach _candidates;
 
@@ -236,12 +249,12 @@ private _signal = _this call {
     private _contact = false;
     private _best = "";
     {
-        _x params ["_relayKey", "_leg1", "_leg2", "_relay"];
+        _x params ["_relayKey", "_leg1", "_leg2", "_relay", "_rejected"];
 
         // the best antenna; values still being calculated don't count yet
         _leg1 = _leg1 select { _x != SIGNAL_PENDING };
         _leg2 = _leg2 select { _x != SIGNAL_PENDING };
-        if (_leg1 isEqualTo [] || { _leg2 isEqualTo [] }) then { _pending = true; continue };
+        if (_leg1 isEqualTo [] || { _leg2 isEqualTo [] }) then { _pending = _pending || { !(_rejected && _limited) }; continue };
 
         private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
         private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);

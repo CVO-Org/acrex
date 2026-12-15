@@ -551,6 +551,84 @@
             uiSleep 0.5;
         } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
 
+        // only the seven relays that LOS Simple rejects are left: one request at a time
+        [_masts select 7, false] call acrex_relay_fnc_setRelayActive;
+        acrex_relay_directSignalFunc = { [0, -150] };
+        call _fnc_reset;
+        private _fnc_sent = { ((keys acrex_relay_legs) select { !("_estimate_" in _x) }) apply { (acrex_relay_legs get _x) select 1 } };
+        private _fnc_open = { { !("_estimate_" in _x) && { (acrex_relay_legs get _x) select 2 } } count (keys acrex_relay_legs) };
+        private _openMax = [0];
+        private _allAsked = [{
+            params ["_args", "_fnc_sent", "_fnc_open", "_openMax"];
+            _args call acrex_relay_fnc_getSignal;
+            _openMax set [0, (_openMax select 0) max (call _fnc_open)];
+            count (call _fnc_sent) >= 14
+        }, 15, [_args, _fnc_sent, _fnc_open, _openMax]] call autotest_fnc_waitFor;
+        ["rejected relays: without contact all seven are asked", _allAsked, count (call _fnc_sent)] call autotest_fnc_check;
+        ["rejected relays: one request at a time", _openMax select 0, 1] call autotest_fnc_checkEqual;
+
+        // one of them takes 14 s: its request is dated back while it is open, the answer does the rest
+        call _fnc_reset;
+        private _faked = [{
+            private _done = false;
+            isNil {
+                _this call acrex_relay_fnc_getSignal;
+                private _id = acrex_relay_rejected select 0;
+                // relay -> receiver: the other leg has contact, that doesn't count as slow for nothing
+                if (format ["_%1_0", _this select 2] in _id) then {
+                    (acrex_relay_legs get _id) set [1, diag_tickTime - 14];
+                    acrex_relay_lastAnswer = diag_tickTime - 20;
+                    _done = true;
+                };
+            };
+            _done
+        }, 5, _args] call autotest_fnc_waitFor;
+        _faked = _faked && { [{ (acrex_relay_rejected select 0) isEqualTo "" }, 5] call autotest_fnc_waitFor };
+        ["slow rejected request: 14 s noted", _faked && { (acrex_relay_rejected select 2) >= 14 }, acrex_relay_rejected] call autotest_fnc_check;
+
+        // [seconds]: [requests sent meanwhile, last answer]
+        private _fnc_count = {
+            params ["_args", "_seconds", "_fnc_sent"];
+            private _since = diag_tickTime;
+            private _answer = [];
+            while { diag_tickTime - _since < _seconds } do { _answer = _args call acrex_relay_fnc_getSignal; uiSleep 0.1 };
+            [{ _x > _since } count (call _fnc_sent), _answer]
+        };
+        private _quiet = [_args, 5, _fnc_sent] call _fnc_count;
+        [format ["slow rejected request: %1 more requests in the next 5 s, answer %2", _quiet select 0, _quiet select 1]] call autotest_fnc_log;
+        ["slow rejected request: no second one follows", _quiet select 0, 0] call autotest_fnc_checkEqual;
+        ["slow rejected request: no signal, not pending", _quiet select 1, [0, -150]] call autotest_fnc_checkEqual;
+
+        // a teammate 200 m away starts to talk
+        acrex_relay_directSignalFunc = _directFunc;
+        (_holders select 1) setPosATL [700, 6000, 0];
+        uiSleep 1;
+        missionNamespace setVariable [_tx + "_running_count", 0];
+        missionNamespace setVariable [_tx + "_best_signal", -992];
+        missionNamespace setVariable [_tx + "_best_px", 0];
+        missionNamespace setVariable [_tx + "_best_ant", ""];
+        private _talk = diag_tickTime;
+        private _teammate = [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+        private _talkMs = round (1000 * (diag_tickTime - _talk));
+        ["slow rejected request: teammate 200 m away heard within 250 ms", _teammate && { _talkMs < 250 }, _talkMs] call autotest_fnc_check;
+        ["slow rejected request: and still no second one", { _x > _talk } count (call _fnc_sent), 0] call autotest_fnc_checkEqual;
+        (_holders select 1) setPosATL [8000, 6000, 0];
+        uiSleep 0.5;
+
+        // after 50 s: still the pause of 140 s, but not for a player who has moved
+        acrex_relay_directSignalFunc = { [0, -150] };
+        acrex_relay_directQuality = createHashMap;
+        acrex_relay_legs = createHashMap;
+        acrex_relay_rejected set [3, diag_tickTime - 50];
+        ["after 50 s, not moved: no request", ([_args, 1, _fnc_sent] call _fnc_count) select 0, 0] call autotest_fnc_checkEqual;
+        private _playerPos = getPosATL player;
+        player setPosATL (_playerPos vectorAdd [100, 0, 0]);
+        uiSleep 0.5;
+        ["after 50 s, moved 100 m: asked again", (([_args, 1, _fnc_sent] call _fnc_count) select 0) > 0] call autotest_fnc_check;
+        player setPosATL _playerPos;
+        [{ (acrex_relay_rejected select 0) isEqualTo "" }, 5] call autotest_fnc_waitFor;
+        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0]];
+
         acre_sys_signal_signalModel = autotest_modelBefore;
         acrex_relay_directSignalFunc = _directFunc;
         { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;

@@ -202,11 +202,19 @@
         private _ids = (_relays select [0, 7]) apply { _x get "id" };
         private _keys = _ids apply { format ["acrex_relay_%1_%2_0", _x, _rx] };
         private _start = diag_tickTime;
+        // one request at a time, and after a slow one a pause of ten times as long: [time sent, seconds since the last slow
+        // one, seconds that one took]
+        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0]];
+        private _sent = [];
         private _all = [{
-            params ["_args", "_keys"];
+            params ["_args", "_keys", "_sent"];
             _args call acrex_relay_fnc_getSignal;
+            acrex_relay_rejected params ["", "_since", "_slowTime", "_slowEnd"];
+            if (_since > 0 && { _sent isEqualTo [] || { (_sent select -1) select 0 != _since } }) then { _sent pushBack [_since, _since - _slowEnd, _slowTime] };
             _keys findIf { !(_x in acrex_relay_legs) } == -1 && { (_args select 3) + ">" + (_args select 2) in acrex_relay_directQuality }
-        }, 120, [[_ctx get "f", 5000, _rx, _tx], _keys]] call autotest_fnc_waitFor;
+        }, 400, [[_ctx get "f", 5000, _rx, _tx], _keys, _sent]] call autotest_fnc_waitFor;
+        [format ["FALLBACK requests: [s after the start, s since the last slow one, s that took] %1", _sent apply { [round ((_x select 0) - _start), round (_x select 1), _x select 2] }]] call autotest_fnc_log;
+        ["after a slow request none before ten times its duration", _sent findIf { (_x select 1) >= 0 && { (_x select 1) < 10 * (_x select 2) } }, -1] call autotest_fnc_checkEqual;
         private _estimates = _ids apply { round ((acrex_relay_legs getOrDefault [format ["acrex_relay_estimate_%1_%2", _x, _rx], [-992]]) select 0) };
         [format ["FALLBACK all asked after %1 ms | LOS Simple, relays to receiver %2 dBm", round (1000 * (diag_tickTime - _start)), _estimates]] call autotest_fnc_log;
         ["LOS Simple rejects all seven", _estimates findIf { _x > -118 || { _x == -992 } }, -1] call autotest_fnc_checkEqual;
@@ -214,7 +222,7 @@
 
         [_useful get "object", true] call acrex_relay_fnc_setRelayActive;
         ["queue empty again", (_ctx get "radios") call (_ctx get "idle")] call autotest_fnc_check;
-    }, 420],
+    }, 700],
 
     ["Cleanup", {
         params ["_ctx"];

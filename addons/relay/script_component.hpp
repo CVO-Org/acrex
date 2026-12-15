@@ -52,6 +52,20 @@
 #define LEG_DEAD_REFRESH_MAX    120
 #define LEG_DEAD_MOVED_MAX      30
 
+// legs of a relay that LOS Simple finds no contact for can take many seconds (14 s measured), and every other signal waits,
+// also that of a teammate close by. So at most one such request on this machine at a time, and when one took longer than
+// REJECTED_SLOW (seconds) for nothing, the next one waits REJECTED_PAUSE times as long as it took - REJECTED_PAUSE_MOVED
+// times once the player has moved DIRECT_MOVED metres. REJECTED_TIMEOUT only for an answer that never comes
+#define REJECTED_SLOW           1
+#define REJECTED_PAUSE          10
+#define REJECTED_PAUSE_MOVED    3
+#define REJECTED_TIMEOUT        120
+
+// how acrex_relay_fnc_calcLeg may ask: always, only as the one rejected request, or not at all (last value only)
+#define ASK_ALWAYS              0
+#define ASK_REJECTED            1
+#define ASK_NEVER               2
+
 // at most this many relays are calculated per radio pair: the one in use, then the shortest way over the relay
 #define MAX_RELAYS              3
 
