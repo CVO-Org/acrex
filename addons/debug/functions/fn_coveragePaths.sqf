@@ -31,13 +31,13 @@ private _mW = GVAR(power);
 private _txPos = GVAR(txPos) vectorAdd [0, 0, GVAR(height)];
 private _rxPos = GVAR(rxPos) vectorAdd [0, 0, 1.5];
 
-// usable relays: [name, antenna position, antenna, power, radio ID]
+// the relays that forward the frequency, over the radio that does it: [name, antenna position, antenna, power, radio ID]
 private _relays = [];
 {
-    private _radio = ([_x] call EFUNC(relay,getRelayRadios)) param [0, ""];
-    if ((_x get "active") && { alive (_x get "object") } && { _radio isNotEqualTo "" }) then {
+    private _radio = [_x, _f, "", ""] call EFUNC(relay,getForwardRadio);
+    if (!isNil "_radio" && { _radio isNotEqualTo "" }) then {
         ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "", "_relayAnt"];
-        _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower), _radio];
+        _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x, _radio] call EFUNC(relay,getRelayPower), _radio];
     };
 } forEach (call EFUNC(relay,getRelays));
 

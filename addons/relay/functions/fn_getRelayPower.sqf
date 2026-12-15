@@ -7,7 +7,7 @@
 *
 * Arguments:
 * 0: Relay <HASHMAP>
-* 1: Radio ID <STRING> (default: the first one)
+* 1: Radio ID <STRING> (default: the first one it can forward over)
 *
 * Return Value:
 * Power in mW <NUMBER>
@@ -20,7 +20,7 @@
 
 params ["_relay", "_radio"];
 
-if (isNil "_radio") then { _radio = ([_relay] call FUNC(getRelayRadios)) param [0, ""] };
+if (isNil "_radio") then { _radio = ([_relay] call FUNC(getForwardRadios)) param [0, ""] };
 if (_radio isEqualTo "") exitWith { _relay get "power" };
 
 private _channel = [_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent;

@@ -2,8 +2,8 @@
 
 /*
 * Author: Zorn
-* Returns the radios a relay can forward over: all of its radios - but for a ground spike relay only the first one, which
-* is the one connected to the ground spike (acrex_relay_fnc_getRelayGroundSpike).
+* Returns the radios a relay can forward over: all of its radios. A ground spike relay only has the one connected to a
+* ground spike, the others have no antenna; while none is connected (the relay doesn't work then), its first radio.
 * Which of them forwards a frequency: acrex_relay_fnc_getForwardRadio.
 *
 * Arguments:
@@ -21,6 +21,7 @@
 params ["_relay"];
 
 private _radios = [_relay] call FUNC(getRelayRadios);
-if (_relay getOrDefault ["groundSpike", false]) exitWith { _radios select [0, 1] };
+if (count _radios < 2 || { !(_relay getOrDefault ["groundSpike", false]) }) exitWith { _radios };
 
-_radios
+private _connected = _radios findIf { !isNull ([_x] call FUNC(getRadioGroundSpike)) };
+_radios select [_connected max 0, 1]

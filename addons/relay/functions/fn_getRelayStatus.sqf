@@ -35,6 +35,7 @@ if (isNull _object || { _index == -1 }) exitWith { createHashMap };
 private _relay = _relays select _index;
 
 private _radios = [_relay] call FUNC(getRelayRadios);
+private _forwardRadios = [_relay] call FUNC(getForwardRadios);
 
 private _antenna = _relay get "antenna";
 private _height = _relay get "height";
@@ -50,9 +51,9 @@ createHashMapFromArray [
     ["works",    SET(enabled) && { [_relay, "", ""] call FUNC(isRelayUsable) }],     // no radio pair: the relay's own state only
     ["mode",     _relay getOrDefault ["mode", MODE_SIMPLE]],
     ["forwards", [_relay] call FUNC(getForwarded)],
-    ["radio",    _radios param [0, ""]],
+    ["radio",    _forwardRadios param [0, ""]],
     ["radios",   _radios],
-    ["radioOn",  ([_relay] call FUNC(getForwardRadios)) findIf { [_x] call FUNC(isRadioOn) } != -1],
+    ["radioOn",  _forwardRadios findIf { [_x] call FUNC(isRadioOn) } != -1],
     ["antenna",  _antenna],
     ["height",   _height],
     ["groundSpike", _gsa]

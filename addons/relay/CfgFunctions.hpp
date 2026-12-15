@@ -26,6 +26,7 @@ class CfgFunctions {
             class getForwardRadios {};
             class getLink {};
             class getRadioFrequency {};
+            class getRadioGroundSpike {};
             class getRadioRange {};
             class getRelayAntenna {};
             class getRelayFindings {};

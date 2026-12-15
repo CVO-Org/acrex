@@ -32,6 +32,10 @@
             </Key>
         </Container>
         <Container name="Attributes">
+            <Key ID="STR_acrex_relay_portable_attr_channel">
+                <English>Channel at start</English>
+                <German>Kanal beim Start</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_attr_connectAtStart">
                 <English>Connect ground spike at start</English>
                 <German>Ground Spike beim Start verbinden</German>
