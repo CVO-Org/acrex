@@ -19,6 +19,7 @@ GVAR(radioCache) = createHashMap;
 // only filled while acrex_relay_trackRelayUse is true (tests, debugging): the signal function runs all the time
 GVAR(trackRelayUse) = false;
 GVAR(lastRelayUse) = createHashMap;
+GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID, time], for the debug addon's radio HUD
 
 // relays are kept by the server; clients send their changes as server events
 if (isServer) then {
