@@ -62,6 +62,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -SlowPoints # zusätzlich Funk an Punkten, an denen ACRE2 Sekunden für das direkte Signal braucht
 .\tools\mptest-local.ps1 -ZeusView   # zusätzlich die Sprach-Schilder in der Zeus-Ansicht; Client 2 geht am Ende
 .\tools\mptest-local.ps1 -RespawnCheck # nur das: kommt das Relais nach einem Respawn oder mit neuem Funkgerät verspätet?
+.\tools\mptest-local.ps1 -RelayChain # nur das: die Relaisketten, mit spätem Beitritt von Client 2
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -75,7 +76,7 @@ Voraussetzungen: Steam läuft, Arma und TeamSpeak sind geschlossen, kein lokales
 | R01 | Client 2 kommt später dazu und sieht die Liste mit einem vorher per Skript ausgeschalteten Relais und einem vorher ausgeschalteten Rack-Funkgerät |
 | R02 | beide Clients sehen dieselben Rack-Funkgeräte |
 | R03 | zwei Spieler außer Reichweite erreichen sich nur über das Relais; wie viel später als direkt der Anfang einer Übertragung ankommt |
-| R03 "chain" | Relaiskette: mit höchstens einem Relais je Übertragung geht das Signal über das mittlere, mit drei über das mittlere und mindestens ein weiteres, in beide Richtungen und besser. Client 2 kommt dazu, während die Kette schon steht: wie lange seine Karte der Relais braucht, und ob er die Kette nutzt. Mittleres Relais während einer Übertragung aus: auf beiden Clients still; ein Relais der Kette wird während einer Übertragung zerstört. Die übrigen Prüfungen bis R06 laufen mit höchstens einem Relais |
+| R03 "chain" | Relaiskette: mit höchstens einem Relais je Übertragung geht das Signal über das mittlere, mit drei über mehrere, in beide Richtungen mit besserer Qualität. Client 2 kommt dazu, während die Kette schon steht: wie lange seine Karte der Relais braucht, und ob er die Kette nutzt. Mittleres Relais während einer Übertragung aus: auf beiden Clients still; das zählt nur, wenn beide Clients vorher gemessen haben, dass es ohne dieses Relais keinen Weg gibt, sonst steht "condition not met" im Log; ein Relais der Kette wird während einer Übertragung zerstört. Die übrigen Prüfungen bis R06 laufen mit höchstens einem Relais |
 | R04 | Rack-Funkgerät aus: Relais für beide aus; wieder an |
 | R05 | Turm während einer Übertragung zerstört: für beide aus |
 | R06 | dasselbe mit einem Turm, den ein Client erzeugt; danach gelöscht |

@@ -292,6 +292,12 @@ _radio2 = _radio;
 if ( _zeusView ) then { "join" call mptest_fnc_scenarioZeus };
 "join" call mptest_fnc_scenarioChain;
 
+// only the relay chains: tools\mptest-local.ps1 -RelayChain
+if ( "relay chain" in (loadFile "scenario.txt") ) exitWith {
+    "main" call mptest_fnc_scenarioChain;
+    "DONE" call _fnc_runner;
+};
+
 private _task2 = [_player2, "L01"] call _fnc_taskOf;
 ["E01", (_task2 param [0, ""]) isEqualTo "CANCELED", format ["task state for the late joiner | L01 skipped before the join, client 2: %1", _task2]] call _fnc_check;
 
