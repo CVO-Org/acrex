@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="acrex">
     <Package name="housings">
+        <Key ID="STR_acrex_housings_cabinet">
+            <English>Radio Cabinet</English>
+            <German>Funkschrank</German>
+        </Key>
         <Key ID="STR_acrex_housings_colour">
             <English>Color</English>
             <German>Farbe</German>
@@ -33,17 +37,29 @@
             <English>Radio Housings</English>
             <German>Funkgehäuse</German>
         </Key>
-        <Key ID="STR_acrex_housings_mast_cabinet">
-            <English>Mast Radio Cabinet</English>
-            <German>Mast-Funkschrank</German>
+        <Key ID="STR_acrex_housings_mounting">
+            <English>Mounting</English>
+            <German>Befestigung</German>
         </Key>
-        <Key ID="STR_acrex_housings_no_post">
-            <English>Without post</English>
-            <German>Ohne Pfosten</German>
+        <Key ID="STR_acrex_housings_mounting_desc">
+            <English>Ground: the cabinet stands on its own feet. Post: it hangs on its own post, 85 cm higher. Mast: a bracket on its back, for hanging it on a mast that is already there. None: only the box, to put it against anything.</English>
+            <German>Boden: Der Schrank steht auf eigenen Füßen. Pfosten: Er hängt an seinem eigenen Pfosten, 85 cm höher. Mast: mit Halterung an der Rückseite, um ihn an einen vorhandenen Mast zu hängen. Keine: nur der Kasten, um ihn frei irgendwo anzubringen.</German>
         </Key>
-        <Key ID="STR_acrex_housings_no_post_desc">
-            <English>Hides the cabinet's own post, for hanging it on a mast that is already there.</English>
-            <German>Blendet den eigenen Pfosten aus, um den Schrank an einen vorhandenen Mast zu hängen.</German>
+        <Key ID="STR_acrex_housings_mounting_ground">
+            <English>Ground</English>
+            <German>Boden</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_mast">
+            <English>Mast</English>
+            <German>Mast</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_none">
+            <English>None</English>
+            <German>Keine</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_post">
+            <English>Post</English>
+            <German>Pfosten</German>
         </Key>
         <Key ID="STR_acrex_housings_open_door">
             <English>Door open</English>
@@ -61,6 +77,14 @@
             <English>The case starts with its lid open.</English>
             <German>Der Koffer ist von Anfang an offen.</German>
         </Key>
+        <Key ID="STR_acrex_housings_racks">
+            <English>Racks</English>
+            <German>Racks</German>
+        </Key>
+        <Key ID="STR_acrex_housings_racks_desc">
+            <English>How many radios the cabinet has room for. It gets 30 cm taller with each rack. Radios set for a rack that is not there are not shown.</English>
+            <German>Für wie viele Funkgeräte der Schrank Platz hat. Mit jedem Rack wird er 30 cm höher. Funkgeräte für ein Rack, das es nicht gibt, werden nicht angezeigt.</German>
+        </Key>
         <Key ID="STR_acrex_housings_radio_1">
             <English>Radio</English>
             <German>Funkgerät</German>
@@ -73,6 +97,14 @@
             <English>Radio 3</English>
             <German>Funkgerät 3</German>
         </Key>
+        <Key ID="STR_acrex_housings_radio_4">
+            <English>Radio 4</English>
+            <German>Funkgerät 4</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_5">
+            <English>Radio 5</English>
+            <German>Funkgerät 5</German>
+        </Key>
         <Key ID="STR_acrex_housings_radio_desc">
             <English>Radio in the slot. Only its model for now, it can't be used yet.</English>
             <German>Funkgerät im Einschub. Vorerst nur das Modell, es lässt sich noch nicht benutzen.</German>
@@ -84,10 +116,6 @@
         <Key ID="STR_acrex_housings_relay_case">
             <English>Relay Case</English>
             <German>Relaiskoffer</German>
-        </Key>
-        <Key ID="STR_acrex_housings_tower_cabinet">
-            <English>Tower Radio Cabinet</English>
-            <German>Turm-Funkschrank</German>
         </Key>
         <Key ID="STR_acrex_housings_wear">
             <English>Wear</English>

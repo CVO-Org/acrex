@@ -6,6 +6,8 @@ class CfgFunctions {
 
             class placeRadio {};
             class setLook {};
+            class setMounting {};
+            class setRacks {};
             class setRadio {};
 
         };

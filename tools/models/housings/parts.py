@@ -495,15 +495,16 @@ def case_model():
     return m
 
 
-# ---------- cabinets: one builder for the one on a mast and the one on a tower's platform ----------
+# ---------- radio cabinet: 1 to 5 racks in one model ----------
 
 RIM, TRAY = .024, .030       # frame around the opening; height of a tray's floor above its shelf
 DOOR_OPEN = 112              # degrees
-# width, depth, height of the box, heights of the shelves (a slot each, counted from below)
-MAST = (.50, .40, .60, (.172,))
-TOWER = (.56, .42, 1.12, (.170, .470, .770))
-MAST_Z, MAST_GAP = .95, .09  # the box's lower edge above the ground, its back in front of the post's axis
-TOWER_LEG = .10
+# width, depth, height of the box, heights of the shelves (a slot each, counted from below), by the number of racks:
+# the sizes only differ in height, 30 cm per rack, and grow upwards: one model holds them all, the game shows one
+CABINETS = {n: (.56, .42, .60 if n == 1 else .52 + .30 * (n - 1), tuple(.170 + .30 * i for i in range(n))) for n in range(1, 6)}
+MAST_GAP = .09               # from the box's back to the axis of the mast it hangs on
+CABINET_LEG = .10
+POST_LIFT = .85              # how much higher the box hangs on its own post than it stands on its feet
 
 
 def trays():
@@ -595,7 +596,11 @@ def power_unit():
         screws(u, .25, .095, .007, 0, -.0025)
 
 
-def cabinet_items(name, size, post=False):
+def gland_x(w, i):
+    return w / 2 - .08 - i * .06
+
+
+def cabinet_items(name, size):
     w, d, h, shelves = size
     b = item(name + "_body", "cabinet", 1.0)
     b.hollow((w, d, h), RIM, d - .012, (0, 0, 0), "paint", "paint", .003)
@@ -608,8 +613,7 @@ def cabinet_items(name, size, post=False):
         b.box((w + .10, .006, .016), (0, -d / 2 - .047, -.006), "paint", .002, lod=2)
         for s in (-1, 1):
             b.box((.006, d + .08, .016), (s * (w / 2 + .047), 0, -.006), "paint", .002, lod=2)
-    if not post:
-        b.splash = (0, .22)
+    b.splash = (0, .22)
     b.use(items["breakers"], (-.02, d - .012, h - .115), lod=2)
     b.use(items["earth_cabinet"], (w / 2, d * .80, .050), (0, 0, 90))
     b.text("GND", (w / 2 + .0002, d * .80, .072), .011, (90, 0, 90))
@@ -622,7 +626,7 @@ def cabinet_items(name, size, post=False):
     with b.at((0, d / 2 - .015, h + .045), (7, 0, 0)):
         for x in (-w / 2 + .05, 0, w / 2 - .05):
             for y in (-d / 2 + .03, d / 2 - .03):
-                if post or y < 0:
+                if y < 0:            # the glands are at the back
                     b.use(items["screw_cabinet"], (x, y, .004), (-90, 0, 0))
     for s in (-1, 1):
         for i in range(7):
@@ -640,25 +644,9 @@ def cabinet_items(name, size, post=False):
         b.box((w - 2 * RIM, .004, .006), (0, -.001, z), "rubber", .001, skip=("+y",), lod=1)
     # cables along the right wall, from the power unit past every shelf
     x, y = w / 2 - RIM - .012, d - .030
-    top = h - .012 if h > 1 else RIM
     b.tube([(.10, .20, .075), (.16, .22, .060), (x - .02, y - .05, .070), (x, y, .11), (x, y, .20), (x, y, h - .10), (x, y, h - RIM)], .006, "cable", 6, 3, lod=2)
-    if post:
-        for x in (-.08, 0, .08):     # cable glands below
-            b.cyl(.014, .022, (x, d * .62, -.011), "black", "-z", 10, .011, "+", lod=2)
-        with b.at((0, d, 0)):        # clamps that hold it to the post
-            for z in (.12, h - .12):
-                b.box((.20, MAST_GAP - .044, .045), (0, (MAST_GAP - .044) / 2, z), "galv", .003, skip=("-y",), lod=3)
-                b.box((.20, .022, .045), (0, MAST_GAP + .060, z), "galv", .003, lod=3)
-                for s in (-1, 1):
-                    b.cyl(.006, .140, (s * .080, MAST_GAP + .015, z), "galv", "y", 8, None, "+", lod=2)
-                    b.cyl(.011, .009, (s * .080, MAST_GAP + .0755, z), "galv", "y", 6, None, "+")
-    else:
-        for x in (-w / 2 + .035, w / 2 - .035):
-            for y in (.035, d - .035):
-                b.box((.04, .04, TOWER_LEG), (x, y, -TOWER_LEG / 2), "galv", .002, skip=("+z",), lod=3)
-                b.box((.07, .07, .006), (x, y, -TOWER_LEG + .003), "galv", .001, lod=1)
-        for i in range(3):           # glands on the roof, one antenna cable each
-            b.cyl(.016, .030, (w / 2 - .20 + i * .06, d - .075, h + .067), "black", "z", 10, .012, "+", lod=2)
+    for i in range(len(shelves)):    # glands on the roof, one antenna cable per radio
+        b.cyl(.016, .030, (gland_x(w, i), d - .075, h + .067), "black", "z", 10, .012, "+", lod=2)
 
     # the door, hinged on the left: x from 0 to w, its outside at y = -.014
     q = item(name + "_door", "cabinet", 1.1)
@@ -675,11 +663,8 @@ def cabinet_items(name, size, post=False):
     q.box((.030, .012, .050), (w - .055, .013, h * .52), "galv", .0015, skip=("-y",), lod=2)
     for z in (h * .25, h * .78):
         q.box((.016, .014, .012), (w - .060, .013, z), "black", .0010, skip=("-y",))
-    if not post:
-        q.splash = (0, .20)
-        q.use(items["cab_plate"], (.085, -.015, h * .52), lod=2)
-    else:
-        q.use(items["cab_plate"], (.075, -.015, h * .52), lod=2)
+    q.splash = (0, .20)
+    q.use(items["cab_plate"], (.085, -.015, h * .52), lod=2)
     for i in range(8):
         q.box((w * .5, .006, .011), (w / 2, -.0165, .085 + i * .019), "paint", .0015, (30, 0, 0), lod=2)
     with q.at((w - .040, -.015, h * .52)):
@@ -689,6 +674,46 @@ def cabinet_items(name, size, post=False):
         q.cyl(.007, .003, (0, -.0095, -.050), "galv", "-y", 10, None, "+")
     q.use(items["door_sign"], (w / 2, -.015, h - .105), lod=2)
     q.use(items["door_log"], (w / 2, .007, h * .60), lod=2)
+
+
+def bracket_item(name, size):
+    """What holds a cabinet of this size to a mast: two rails over the back wall and two clamps. Placed like its body."""
+    w, d, h, shelves = size
+    k = item(name + "_bracket", "cabinet", 1.0)
+    low = .12 if h < .7 else .20
+    with k.at((0, d, 0)):
+        for z in (low, h - low):
+            k.box((w - .06, .014, .060), (0, .007, z), "galv", .002, skip=("-y",), lod=3)
+            for s in (-1, 1):
+                k.cyl(.010, .008, (s * (w / 2 - .065), .018, z), "galv", "y", 6, None, "+")
+            k.box((.24, MAST_GAP - .044, .045), (0, (MAST_GAP - .044) / 2, z), "galv", .003, skip=("-y",), lod=3)
+            k.box((.24, .022, .045), (0, MAST_GAP + .060, z), "galv", .003, lod=3)
+            for s in (-1, 1):
+                k.cyl(.006, .140, (s * .10, MAST_GAP + .015, z), "galv", "y", 8, None, "+", lod=2)
+                k.cyl(.011, .009, (s * .10, MAST_GAP + .0755, z), "galv", "y", 6, None, "+")
+
+
+def feet_item():
+    w, d, h, shelves = CABINETS[1]
+    g = item("cabinet_feet", "cabinet", 1.0)
+    for x in (-w / 2 + .035, w / 2 - .035):
+        for y in (.035, d - .035):
+            g.box((.04, .04, CABINET_LEG), (x, y, -CABINET_LEG / 2), "galv", .002, skip=("+z",), lod=3)
+            g.box((.07, .07, .006), (x, y, -CABINET_LEG + .003), "galv", .001, lod=1)
+
+
+def post_item(name, size):
+    """The cabinet's own post. Origin: its axis on the ground."""
+    top = CABINET_LEG + POST_LIFT + size[2] + .20
+    p = item(name + "_post", "cabinet", .45)
+    p.splash = (0, .30)
+    p.cyl(.050, top, (0, 0, top / 2), "galv", "z", 16, None, "", lod=3)
+    p.cyl(.053, .012, (0, 0, top + .004), "black", "z", 16, .046, "+", lod=3)
+    p.box((.24, .24, .012), (0, 0, .006), "galv", .002, skip=("-z",), lod=3)
+    for a in (45, 135, 225, 315):
+        with p.at((0, 0, 0), (0, 0, a)):
+            p.box((.055, .006, .060), (.075, 0, .042), "galv", .001, (0, 0, 0), skip=("-z",), lod=2)
+            p.cyl(.011, .010, (.128, 0, .017), "galv", "z", 6, None, "+")
 
 
 def door_papers():
@@ -706,67 +731,68 @@ def door_papers():
         q.box((.150, .0004, .0012), (0, .0014, .045 - j * .018), "dark", skip=("-y",))
 
 
-def post_item():
-    """Own post for the mast cabinet, hidden when it hangs on something else."""
-    p = item("post", "cabinet", .45)
-    p.splash = (0, .30)
-    p.cyl(.050, 1.75, (0, 0, .875), "galv", "z", 16, None, "", lod=3)
-    p.cyl(.053, .012, (0, 0, 1.754), "black", "z", 16, .046, "+", lod=3)
-    p.box((.24, .24, .012), (0, 0, .006), "galv", .002, skip=("-z",), lod=3)
-    for a in (45, 135, 225, 315):
-        with p.at((0, 0, 0), (0, 0, a)):
-            p.box((.055, .006, .060), (.075, 0, .042), "galv", .001, (0, 0, 0), skip=("-z",), lod=2)
-            p.cyl(.011, .010, (.128, 0, .017), "galv", "z", 6, None, "+")
-
-
-def cabinet_model(name, size, post=False):
-    w, d, h, shelves = size
-    m = new_model(name)
-    base = place((0, -MAST_GAP - d, MAST_Z)) if post else place((0, -d / 2, TOWER_LEG))
+def cabinet_model():
+    """All sizes in one model. Selections: size_<racks> (the box), door_<racks>, bracket_<racks>, post_<racks>, ground (the
+    feet) and the trays of every slot; which of them show is up to the game (acrex_housings_fnc_setRacks). Everything but the
+    feet and the posts hangs on the bone lift, which raises the cabinet when it is on its post. The slots' memory points stay
+    down: acrex_housings_fnc_placeRadio adds the lift itself, so it needn't wait for the animation."""
+    w, d, _, shelves = CABINETS[5]
+    m = new_model("cabinet")
+    base = place((0, -d / 2, CABINET_LEG))
     p, pt = m["parts"], m["points"]
-    p.append((name + "_body", base, []))
     unit = base @ place((-w / 2 + RIM + .145, .060, RIM))
-    p.append(("power_unit", unit, []))
-    p.append(("lamp", unit @ place((-.060, -.003, .056)), ["lamp"]))
+    p.append(("power_unit", unit, ["lift"]))
+    p.append(("lamp", unit @ place((-.060, -.003, .056)), ["lamp", "lift"]))
     for i, z in enumerate(shelves, 1):
         t = base @ place((0, .030, z))
         mounts_at(m, i, t, RADIOS, "tray_")
         slot_points(m, i, t, tray_frames())
-    door = base @ place((-w / 2, 0, 0))
-    p.append((name + "_door", door, ["door"]))
-    if post:
-        p.append(("post", Matrix(), ["post"]))
-    hinge = base @ Vector((-w / 2 - .004, -.008, h / 2))
+        pt["antenna" + (f"_{i}" if i > 1 else "")] = base @ Vector((gland_x(w, i - 1), d - .075, CABINETS[i][2] + .085))
+    p.append(("cabinet_feet", base, ["ground"]))
+    pt["mast"] = base @ Vector((0, d + MAST_GAP, CABINETS[1][2] / 2))     # on the axis of the mast in the bracket
+    hinge = base @ Vector((-w / 2 - .004, -.008, CABINETS[1][2] / 2))
     pt["door_axis"], pt["door_axis_end"] = hinge + Vector((0, 0, .2)), hinge - Vector((0, 0, .2))
-    pt["door_grip"] = door @ Vector((w - .040, -.045, h * .50))
-    m["psel"] = {"door_grip": ["door"]}
-    m["turn"] = {"door": DOOR_OPEN}
     pt["switch"] = unit @ Vector((-.095, -.02, .056))
     pt["lamp_point"] = unit @ Vector((-.060, -.006, .056))
-    pt["action"] = base @ Vector((0, 0, h / 2))
-    for i in range(1 if post else 3):
-        q = Vector((0, d * .62, -.03)) if post else Vector((w / 2 - .20 + i * .06, d - .075, h + .085))
-        pt["antenna" + (f"_{i + 1}" if i else "")] = base @ q
-    # an open box, so the inside can be reached: back, sides, bottom, top, shelves, door
+    pt["action"] = base @ Vector((0, 0, CABINETS[1][2] / 2))
+    m["turn"], m["hide"] = {}, {}
+    m["psel"] = {k: ["lift"] for k in pt if not k.startswith(("slot_", "door_axis"))}
+    pt["lift_axis"], pt["lift_axis_end"] = Vector((0, 0, 0)), Vector((0, 0, POST_LIFT))
+    m["parent"] = ("lift", ("ground", "post_"))      # the bone everything hangs on, and what doesn't
     T = .03
 
     def at(size, loc, sel=""):
         return size, tuple(base @ Vector(loc)), sel
-    m["geo"] = [at((w, T, h), (0, d - T / 2, h / 2)), at((T, d - T, h), (-w / 2 + T / 2, (d - T) / 2, h / 2)), at((T, d - T, h), (w / 2 - T / 2, (d - T) / 2, h / 2)),
-                at((w - 2 * T, d - T, T), (0, (d - T) / 2, T / 2)), at((w + .10, d + .10, .05), (0, d / 2 - .015, h + .035))]
-    m["geo"] += [at((w - 2 * T, d - .05, .02), (0, d / 2, z - .01)) for z in shelves]
-    m["geo"].append(at((w, .025, h), (0, -.014, h / 2), "door"))
-    m["shadow"] = [at((w - .01, d - .02, h - .01), (0, d / 2 + .005, h / 2)), at((w + .07, d + .07, .008), (0, d / 2 - .015, h + .003)),
-                   at((w - .02, .008, h - .02), (0, -.009, h / 2), "door")]
-    if post:
-        m["geo"].append(((.10, .10, 1.76), (0, 0, .88), "post"))
-        m["shadow"].append(((.07, .07, 1.74), (0, 0, .87), "post"))
-    else:
-        for x in (-w / 2 + .035, w / 2 - .035):
-            for y in (.035, d - .035):
-                m["geo"].append(at((.04, .04, TOWER_LEG), (x, y, -TOWER_LEG / 2)))
-                # no shadow boxes for the legs: hardly visible, and the game warned about this model's shadow LOD
-    m["mass"] = 60 if post else 90
+    for n, (w, d, h, shelves) in CABINETS.items():
+        size, name = f"size_{n}", f"door_{n}"
+        p.append((f"cabinet_{n}_body", base, [size]))
+        door = base @ place((-w / 2, 0, 0))
+        p.append((f"cabinet_{n}_door", door, [name]))
+        p.append((f"cabinet_{n}_bracket", base, [f"bracket_{n}"]))
+        pt[f"door_grip_{n}"] = door @ Vector((w - .040, -.045, h * .50))
+        m["psel"][f"door_grip_{n}"] = [name]
+        m["turn"][name] = ("door", DOOR_OPEN)
+        m["hide"][name] = size
+        axis = place((0, d / 2 + MAST_GAP, 0))
+        p.append((f"cabinet_{n}_post", axis, [f"post_{n}"]))
+        high = CABINET_LEG + POST_LIFT + h + .20
+        m["geo"].append(((.10, .10, high), (0, d / 2 + MAST_GAP, high / 2), f"post_{n}"))
+        m["shadow"].append(((.07, .07, high - .02), (0, d / 2 + MAST_GAP, high / 2 - .01), f"post_{n}"))
+        # an open box, so the inside can be reached: back, sides, bottom, top, shelves, door
+        m["geo"] += [at((w, T, h), (0, d - T / 2, h / 2), size), at((T, d - T, h), (-w / 2 + T / 2, (d - T) / 2, h / 2), size),
+                     at((T, d - T, h), (w / 2 - T / 2, (d - T) / 2, h / 2), size),
+                     at((w - 2 * T, d - T, T), (0, (d - T) / 2, T / 2), size), at((w + .10, d + .10, .05), (0, d / 2 - .015, h + .035), size)]
+        m["geo"] += [at((w - 2 * T, d - .05, .02), (0, d / 2, z - .01), size) for z in shelves]
+        m["geo"].append(at((w, .025, h), (0, -.014, h / 2), name))
+        m["shadow"] += [at((w - .01, d - .02, h - .01), (0, d / 2 + .005, h / 2), size),
+                        at((w + .07, d + .07, .008), (0, d / 2 - .015, h + .003), size), at((w - .02, .008, h - .02), (0, -.009, h / 2), name)]
+    for k in ("geo", "shadow"):      # the power unit, also so that these LODs have the bone lift
+        m[k].append(((.24, .19, .09), tuple(unit @ Vector((0, .10, .0475))), "lift"))
+    for x in (-w / 2 + .035, w / 2 - .035):
+        for y in (.035, d - .035):
+            m["geo"].append(at((.04, .04, CABINET_LEG), (x, y, -CABINET_LEG / 2), "ground"))
+            # no shadow boxes for the legs: hardly visible, and the game warned about this model's shadow LOD
+    m["mass"] = 90
     return m
 
 
@@ -866,9 +892,11 @@ def build_all():
     trays()
     breakers()
     power_unit()
-    post_item()
     door_papers()
-    cabinet_items("mast_cabinet", MAST, True)
-    cabinet_items("tower_cabinet", TOWER)
+    for n, size in CABINETS.items():
+        cabinet_items(f"cabinet_{n}", size)
+        bracket_item(f"cabinet_{n}", size)
+        post_item(f"cabinet_{n}", size)
+    feet_item()
     radio_items()
-    return [desk_model(), case_model(), cabinet_model("mast_cabinet", MAST, True), cabinet_model("tower_cabinet", TOWER)] + radio_models()
+    return [desk_model(), case_model(), cabinet_model()] + radio_models()

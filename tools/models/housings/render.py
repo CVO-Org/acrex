@@ -74,8 +74,9 @@ def material(sel, tex, colour, wear):
     return m
 
 
-def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=None, lod=0):
-    """Puts a p3d into the scene. show: the mounts to show; turn: {selection: degrees}."""
+def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=None, lod=0, lift=0):
+    """Puts a p3d into the scene. show: the mounts to show; turn: {selection: degrees};
+    lift: metres the cabinet goes up on its post."""
     d = mlod.load(os.path.join(DATA, name + ".p3d"))
     vis = [l for l in d["lods"] if l["res"] < 1000]
     L = vis[min(lod, len(vis) - 1)]
@@ -84,11 +85,16 @@ def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=N
     mem = {n: rd(p["pos"]) for l in d["lods"] if abs(l["res"] / 1e15 - 1) < .01 for p in l["points"] for n in p["sel"]}
     P = [rd(p["pos"]) for p in L["points"]]
     for s, deg in (turn or {}).items():
-        a, b = mem[s + "_axis"], mem[s + "_axis_end"]
+        ax = s.split("_")[0]         # door_3 turns around door_axis
+        a, b = mem[ax + "_axis"], mem[ax + "_axis_end"]
         R = Matrix.Translation(a) @ Matrix.Rotation(math.radians(deg), 4, (b - a).normalized()) @ Matrix.Translation(-a)
         for i, p in enumerate(L["points"]):
             if s in p["sel"]:
                 P[i] = R @ P[i]
+    if lift:
+        for i, p in enumerate(L["points"]):
+            if not any(s == "ground" or s.startswith("post_") for s in p["sel"]):
+                P[i] = P[i] + Vector((0, 0, lift))
     faces, uvs, mats, slots = [], [], [], []
     for f in L["faces"]:
         if any((s.startswith("mount_") and s not in show) or s in hide for s in f["sel"]):
@@ -173,15 +179,22 @@ def case(x=0, y=0, a=0, radio="prc117f", colour="black", wear="light", lid=108, 
         radio_in(mem, 1, radio, m)
 
 
-def cabinet(name, x=0, y=0, a=0, radios=("prc117f",), colour="gray", wear="light", door=112, z=0, **kw):
+def cabinet(racks, x=0, y=0, a=0, radios=("prc117f",), colour="gray", wear="light", door=112, z=0, mounting="ground", **kw):
+    """Shows the size and the mounting like acrex_housings_fnc_setRacks and setMounting do."""
     m = T(x, y, z, a)
-    _, mem = load(name, m, colour, wear, show=[f"mount_{i}_{k or 'empty'}" for i, k in enumerate(radios, 1)], turn={"door": door}, **kw)
+    hide = {f"{k}_{n}" for n in range(1, 6) for k in ("size", "door", "bracket", "post") if n != racks}
+    hide |= {"ground"} if mounting != "ground" else set()
+    hide |= {f"bracket_{racks}"} if mounting not in ("mast", "post") else set()
+    hide |= {f"post_{racks}"} if mounting != "post" else set()
+    lift = .85 if mounting == "post" else 0
+    radios = (tuple(radios) + (None,) * racks)[:racks]
+    _, mem = load("cabinet", m, colour, wear, hide=hide, show=[f"mount_{i}_{k or 'empty'}" for i, k in enumerate(radios, 1)],
+                  turn={f"door_{racks}": door}, lift=lift, **kw)
     for i, k in enumerate(radios, 1):
         if k and door:
-            radio_in(mem, i, k, m)
+            radio_in(mem, i, k, m @ Matrix.Translation((0, 0, lift)))
 
 
-TOWER = ("sem70", "prc117f", "prc77")
 SHOTS = {}
 
 
@@ -261,77 +274,99 @@ def case_back():
     case(-.75, .2, 0)
 
 
-@shot(size=(910, 512), eye=(.55, -1.75, 1.15), at=(0, .04, .30), lens=50, preview=True)
-def preview_relay_case():
-    case(a=14)
+MIXED = ("sem70", "prc117f", "prc77", "prc152", "prc148")
 
 
-@shot(size=(1500, 1500), eye=(1.55, -2.9, 1.75), at=(-.02, -.25, .92), lens=50)
-def mast_full():
-    cabinet("mast_cabinet")
+def sizes(**kw):
+    for i in range(1, 6):
+        cabinet(i, (i - 3) * (.85 if not kw.get("door", 1) else 1.15), radios=MIXED, **kw)
 
 
-@shot(size=(1800, 1300), eye=(.42, -1.95, 1.62), at=(-.08, -.35, 1.25), lens=50)
-def mast_close():
-    cabinet("mast_cabinet", radios=("sem70",))
+@shot(size=(2400, 1200), eye=(.5, -5.4, 1.7), at=(0, 0, .88), lens=48)
+def cabinet_sizes():
+    sizes(door=0)
 
 
-@shot(size=(2000, 1200), eye=(0, -3.6, 1.9), at=(0, 0, 1.12), lens=48)
-def mast_looks():
-    for i, (c, w) in enumerate((("gray", "new"), ("olive", "light"), ("black", "weathered"), ("sand", "weathered"))):
-        cabinet("mast_cabinet", -1.2 + i * .8, 0, -12, colour=c, wear=w, door=0)
+@shot(size=(2600, 1100), eye=(.4, -6.2, 1.7), at=(-.1, 0, .88), lens=46)
+def cabinet_sizes_open():
+    sizes()
 
 
-@shot(size=(1500, 1300), eye=(-1.35, 1.75, 1.75), at=(0, -.2, 1.15), lens=50)
-def mast_back():
-    cabinet("mast_cabinet", door=0)
+def all_mountings(racks, step):
+    for i, k in enumerate(("ground", "post", "mast", "none")):
+        cabinet(racks, (i - 1.5) * step, radios=MIXED, door=0, mounting=k)
+        if k == "mast":              # something to hang on
+            bpy.ops.mesh.primitive_cylinder_add(radius=.044, depth=2.4, location=((i - 1.5) * step, .30, 1.2))
 
 
-@shot(size=(2200, 1000), eye=(.35, -3.3, 1.7), at=(0, -.3, 1.22), lens=62)
-def mast_radios():
-    for i, k in enumerate((None, "prc77", "prc152", "prc148")):
-        cabinet("mast_cabinet", -1.35 + i * .95, 0, 0, radios=(k,))
+@shot(size=(2400, 1300), eye=(1.5, -4.7, 1.8), at=(0, 0, .95), lens=48)
+def cabinet_1_mountings():
+    all_mountings(1, 1.0)
 
 
-@shot(size=(1400, 1600), eye=(1.15, -2.9, 1.55), at=(-.10, -.05, .62), lens=52)
-def tower_full():
-    cabinet("tower_cabinet", radios=TOWER)
+@shot(size=(2400, 1300), eye=(-2.4, 4.4, 1.9), at=(0, 0, .95), lens=48)
+def cabinet_1_mountings_back():
+    all_mountings(1, 1.0)
+
+
+@shot(size=(2400, 1400), eye=(1.6, -5.6, 1.9), at=(0, 0, 1.08), lens=48)
+def cabinet_3_mountings():
+    all_mountings(3, 1.15)
+
+
+@shot(size=(2400, 1400), eye=(-2.9, 5.1, 2.0), at=(0, 0, 1.08), lens=48)
+def cabinet_3_mountings_back():
+    all_mountings(3, 1.15)
+
+
+@shot(size=(2400, 1600), eye=(1.8, -6.6, 2.1), at=(0, 0, 1.38), lens=48)
+def cabinet_5_mountings():
+    all_mountings(5, 1.15)
+
+
+@shot(size=(2400, 1600), eye=(-3.1, 6.1, 2.2), at=(0, 0, 1.38), lens=48)
+def cabinet_5_mountings_back():
+    all_mountings(5, 1.15)
+
+
+@shot(size=(1800, 1100), eye=(.35, -1.75, .95), at=(-.06, 0, .42), lens=48)
+def cabinet_1_close():
+    cabinet(1, radios=("sem70",))
 
 
 @shot(size=(1700, 1300), eye=(.30, -1.75, 1.15), at=(-.02, 0, .72), lens=48)
-def tower_close():
-    cabinet("tower_cabinet", radios=("prc117f", "prc152", "prc77"), colour="olive")
+def cabinet_3_close():
+    cabinet(3, radios=("prc117f", "prc152", "prc77"), colour="olive")
 
 
 @shot(size=(2000, 1300), eye=(0, -4.6, 1.9), at=(0, 0, .62), lens=55)
-def tower_looks():
+def cabinet_looks():
     for i, (c, w) in enumerate((("gray", "weathered"), ("olive", "light"), ("black", "light"), ("sand", "new"))):
-        cabinet("tower_cabinet", -1.35 + i * .9, 0, -14, colour=c, wear=w, door=0, radios=TOWER)
+        cabinet(3, -1.35 + i * .9, 0, -14, colour=c, wear=w, door=0, radios=MIXED)
 
 
 @shot(size=(2200, 1300), eye=(0, -4.2, 2.1), at=(0, 0, .62), lens=48)
 def all_housings():
     desk(-1.55, -.25, 12)
     case(-.85, -.25, 14, radio="prc77")
-    cabinet("mast_cabinet", .10, 0)
-    cabinet("tower_cabinet", 1.25, -.1, radios=TOWER)
-
-
-@shot(size=(910, 512), eye=(.95, -2.5, 1.75), at=(-.04, -.25, 1.02), lens=44, preview=True)
-def preview_mast_cabinet():
-    cabinet("mast_cabinet")
-
-
-@shot(size=(910, 512), eye=(.95, -2.7, 1.45), at=(-.10, -.05, .64), lens=44, preview=True)
-def preview_tower_cabinet():
-    cabinet("tower_cabinet", radios=TOWER)
+    cabinet(1, .10, 0)
+    cabinet(3, 1.25, -.1, radios=MIXED)
 
 
 # the editor's preview pictures go straight into the addon
+@shot(size=(910, 512), eye=(.95, -2.7, 1.45), at=(-.10, -.05, .64), lens=44, preview=True)
+def preview_cabinet():
+    cabinet(3, radios=MIXED)
+
+
+@shot(size=(910, 512), eye=(.55, -1.75, 1.15), at=(0, .04, .30), lens=50, preview=True)
+def preview_relay_case():
+    case(a=14)
+
+
 @shot(size=(910, 512), eye=(.80, -1.40, .60), at=(0, 0, .155), lens=60, preview=True)
 def preview_desk_station():
     desk()
-
 
 def main():
     os.makedirs(OUT, exist_ok=True)

@@ -5,6 +5,7 @@
 * Shows a radio in a slot of a housing, or an empty slot: the fitting mount, and the radio's model in it. That is the
 * in-game radio's own model, or a placeholder where it has none that fits (acrex_housings_radios in the config).
 * Only the looks; no ACRE2 rack and no radio item yet.
+* A slot above the cabinet's size shows nothing, its radio is kept for when the cabinet gets bigger (acrex_housings_fnc_setRacks).
 * Local effect: the 3DEN attributes run it on every machine.
 *
 * Arguments:
@@ -32,8 +33,16 @@ if (_fitting isEqualTo []) exitWith { objNull };
 _radio = toLowerANSI _radio;
 if !(_radio in _fitting) then { _radio = "" };
 
+private _radios = _housing getVariable [QGVAR(radios), createHashMap];
+_radios set [_slot, _radio];
+_housing setVariable [QGVAR(radios), _radios];
+
+private _racks = getNumber (configOf _housing >> QGVAR(racks));
+private _hasSlot = _racks == 0 || { _slot <= (_housing getVariable [QGVAR(racks), _racks]) };
+if (!_hasSlot) then { _radio = "" };
+
 {
-    private _shown = _x == ([_radio, "empty"] select (_radio == ""));
+    private _shown = _hasSlot && { _x == ([_radio, "empty"] select (_radio == "")) };
     _housing animateSource [format ["mount_%1_%2", _slot, _x], parseNumber !_shown, true];
 } forEach (["empty"] + _fitting);
 
