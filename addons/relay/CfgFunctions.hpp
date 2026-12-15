@@ -12,6 +12,7 @@ class CfgFunctions {
             class checkSettings {};
             class createRackObject {};
             class dbmToPx {};
+            class fillRacks {};
             class getAntennas {};
             class getRelayAntenna {};
             class getRelayPower {};

@@ -39,20 +39,10 @@ if (_preset isNotEqualTo "") then {
     [_rackObject, _preset] call acre_api_fnc_setVehicleRacksPreset;
 };
 
-[_rackObject, {
-    params ["_rackObject", "_racks"];
-    {
-        _x params ["_rackClass", "_radioClass"];
-        [_rackObject, [
-            _rackClass,
-            format ["%1 %2", localize LSTRING(rackName), _forEachIndex + 1],
-            localize LSTRING(rackShortName),
-            false,
-            ["external"],
-            [],
-            _radioClass,
-            [],
-            []
-        ], false, RACKS_READY] call acre_api_fnc_addRackToVehicle;
-    } forEach _racks;
-}, [_rackObject, _racks]] call FUNC(initRacks);
+private _configurations = _racks apply {
+    _x params ["_rackClass", "_radioClass"];
+    [_rackClass, "", localize LSTRING(rackShortName), false, ["external"], [], _radioClass, [], []]
+};
+{ _x set [1, format ["%1 %2", localize LSTRING(rackName), _forEachIndex + 1]] } forEach _configurations;
+
+[_rackObject, { _this call FUNC(fillRacks) }, [_rackObject, _configurations]] call FUNC(initRacks);

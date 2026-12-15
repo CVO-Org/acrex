@@ -9,7 +9,21 @@ if (isServer) then {
     [{ call FUNC(checkRelays) }, RELAY_CHECK_INTERVAL] call CBA_fnc_addPerFrameHandler;
 };
 
+if (isServer) then {
+    [QGVAR(rackRadiosMissing), {
+        params ["_object", "_found", "_wanted"];
+        WARNING_3("%1: only %2 of %3 relay racks have a radio",_object,_found,_wanted);
+    }] call CBA_fnc_addEventHandler;
+};
+
 if !(hasInterface) exitWith {};
+
+// the server asks one player's machine: a dedicated server doesn't know the radios (acrex_relay_fnc_fillRacks)
+[QGVAR(checkRackRadios), {
+    params ["_object", "_wanted"];
+    private _found = { "_id_" in ([_x] call acre_sys_rack_fnc_getMountedRadio) } count ([_object] call acre_sys_rack_fnc_getVehicleRacks);
+    if (_found < _wanted) then { [QGVAR(rackRadiosMissing), [_object, _found, _wanted]] call CBA_fnc_serverEvent };
+}] call CBA_fnc_addEventHandler;
 
 call FUNC(registerSignalFunc);
 

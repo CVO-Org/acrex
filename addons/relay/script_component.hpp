@@ -74,4 +74,7 @@
 // ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
 // works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
 #define RACK_INIT_RETRY         5
+// the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks)
+#define RACK_CHECK_TIME         10
+#define RACK_TRIES              5
 #define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }

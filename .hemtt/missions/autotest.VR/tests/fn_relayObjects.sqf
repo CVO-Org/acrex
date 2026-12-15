@@ -404,6 +404,22 @@
         ["ready: the relay gets its radio", _radio] call autotest_fnc_check;
         ["and works", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works"] call autotest_fnc_check;
 
+        // a rack that got lost: added again, once; nothing happens when all are there
+        private _configurations = [["ACRE_VRC103", "Relay 1", "Relay", false, ["external"], [], "ACRE_PRC117F", [], []]];
+        private _fnc_racks = { count ([_this] call acre_api_fnc_getVehicleRacks) };
+        autotest_rackWarnings = [];
+        private _handler = ["acrex_relay_rackRadiosMissing", { autotest_rackWarnings pushBack _this }] call CBA_fnc_addEventHandler;
+        [_terminal, _configurations] call acrex_relay_fnc_fillRacks;
+        uiSleep 3;
+        ["rack is there: no second one", _terminal call _fnc_racks, 1] call autotest_fnc_checkEqual;
+        _terminal setVariable ["acre_sys_rack_vehicleRacks", [], true];
+        [_terminal, _configurations] call acrex_relay_fnc_fillRacks;
+        ["rack missing: added", [{ (_this select 0) call (_this select 1) == 1 }, 8, [_terminal, _fnc_racks]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        uiSleep 12;
+        ["still one after the check", _terminal call _fnc_racks, 1] call autotest_fnc_checkEqual;
+        ["and it has its radio", autotest_rackWarnings, []] call autotest_fnc_checkEqual;
+        ["acrex_relay_rackRadiosMissing", _handler] call CBA_fnc_removeEventHandler;
+
         [_tower, true] call acrex_relay_fnc_removeRelay;
         deleteVehicle _tower;
     }, 60]
