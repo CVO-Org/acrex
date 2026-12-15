@@ -383,6 +383,7 @@
         private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
         uiSleep 7;
         ["not initialised while nobody is ready", [_terminal] call acre_api_fnc_areVehicleRacksInitialized, false] call autotest_fnc_checkEqual;
+        ["relay doesn't work without its radio", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works", false] call autotest_fnc_checkEqual;
 
         player setVariable ["acrex_relay_racksReady", true, true];
         private _radio = [{
@@ -390,6 +391,7 @@
             count _relay > 0 && { count ([_relay] call acrex_relay_fnc_getRelayRadios) == 1 }
         }, 15, _tower] call autotest_fnc_waitFor;
         ["ready: the relay gets its radio", _radio] call autotest_fnc_check;
+        ["and works", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works"] call autotest_fnc_check;
 
         [_tower, true] call acrex_relay_fnc_removeRelay;
         deleteVehicle _tower;
