@@ -1,7 +1,8 @@
 // Pictures of the relay cabinet on every known tower, put there the way the module does it. To look for cabinets that float
 // or stand in the tower's parts. The RPT gets "[acrex][towershots] ..." lines:
 //   tower|<class>|<racks>|<height above the tower's position>|<floor below the base, in metres, x for none>
-//   shot|<name>|true              pictures in Screenshots\acrex_towershots: <class>_front, _left, _back, _right, _foot, _far
+//   shot|<name>|true              pictures in Screenshots\acrex_towershots: <class>_front, _left, _back, _right, _foot, _far;
+//                                 hanging on a mast also _clampN_side, _clampN_back, _clampN_above (N = 1 below, 2 above)
 //   done|true
 
 if !( hasInterface ) exitWith {};
@@ -81,6 +82,19 @@ towershots_fnc_shot = {
         ];
         private _foot = ASLToAGL _base;
         [_cam, _class + "_foot", _foot vectorAdd (_fwd vectorMultiply 1.3) vectorAdd (_side vectorMultiply 0.9) vectorAdd [0, 0, 0.35], _foot vectorAdd [0, 0, 0.1], 0.8] call towershots_fnc_shot;
+
+        // do the clamps grip something? The mast's axis is 30 cm behind the cabinet's middle (parts.py)
+        if (_cabinet getVariable ["acrex_housings_mounting", ""] == "mast") then {
+            private _low = [0.2, 0.12] select (_racks == 1);
+            private _boxHeight = [0.52 + 0.3 * (_racks - 1), 0.6] select (_racks == 1);
+            {
+                private _clamp = _cabinet modelToWorld [0, -0.3, 0.1 + _x];
+                private _name = format ["%1_clamp%2", _class, _forEachIndex + 1];
+                [_cam, _name + "_side", _clamp vectorAdd (_side vectorMultiply 0.8) vectorAdd (_fwd vectorMultiply -0.25) vectorAdd [0, 0, 0.1], _clamp, 0.8] call towershots_fnc_shot;
+                [_cam, _name + "_back", _clamp vectorAdd (_fwd vectorMultiply -0.9) vectorAdd [0, 0, 0.1], _clamp, 0.8] call towershots_fnc_shot;
+                [_cam, _name + "_above", _clamp vectorAdd (_fwd vectorMultiply -0.45) vectorAdd (_side vectorMultiply -0.3) vectorAdd [0, 0, 0.55], _clamp, 0.8] call towershots_fnc_shot;
+            } forEach [_low, _boxHeight - _low];
+        };
 
         deleteVehicle _cabinet;
         deleteVehicle _tower;
