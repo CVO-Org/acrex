@@ -203,7 +203,7 @@ private _fnc_idOf = {
 
 // ---------------------------------------------------------------- R09 empty server
 [{ !isNil "mptest_pairs" }, 120] call _fnc_waitFor;
-uiSleep EMPTY_TIME;
+uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt")));
 private _players = [] call CBA_fnc_players;
 private _racks = (call acrex_relay_fnc_getRelays) apply { count ([_x getOrDefault ["rackObject", objNull]] call acre_api_fnc_getVehicleRacks) };
 ["R09", _players isEqualTo [] && { count _racks == 2 } && { _racks findIf { _x > 0 } == -1 },
@@ -248,6 +248,18 @@ _ready1 params [["_core1", false], ["_checks1", false], ["_radio", ""], ["_jip1"
 _radio1 = _radio;
 ["E01", _core1 && { _checks1 } && { _radio1 isNotEqualTo "" }, format ["client 1 ready | ACRE2 running %1, start checks done %2, radio '%3', %4 fps", _core1, _checks1, _radio1, _fps1]] call _fnc_check;
 
+// only these stages, several in one round are possible: tools\mptest-local.ps1 -RelayCase, -RelayChain, -TunedRelay
+private _relayCase = "relay case" in (loadFile "scenario.txt");
+private _rounds = ["relay chain", "tuned relay"] select { _x in (loadFile "scenario.txt") };
+private _all = !_relayCase && { _rounds isEqualTo [] };
+private _withChain = _all || { "relay chain" in _rounds };
+private _withTuned = _all || { "tuned relay" in _rounds };
+private _fnc_rounds = {
+    if ( "relay chain" in _rounds ) then { "main" call mptest_fnc_scenarioChain };
+    if ( "tuned relay" in _rounds ) then { "main" call mptest_fnc_scenarioTuned };
+};
+if ( _relayCase ) then { "before" call mptest_fnc_scenarioCase };
+
 // ---------------------------------------------------------------- R01 join in progress, with a relay switched off before
 private _idMedium = relay_medium call _fnc_idOf;
 private _idLarge = relay_large call _fnc_idOf;
@@ -274,9 +286,10 @@ private _zeusView = "zeus view" in (loadFile "scenario.txt");
 if ( _zeusView ) then { "before" call mptest_fnc_scenarioZeus };
 
 // a chain of relays that is there before client 2 joins
-"before" call mptest_fnc_scenarioChain;
+// (the Tuned stage needs its places)
+if ( _withChain || _withTuned ) then { "before" call mptest_fnc_scenarioChain };
 // and a Tuned relay on another channel
-"before" call mptest_fnc_scenarioTuned;
+if ( _withTuned ) then { "before" call mptest_fnc_scenarioTuned };
 
 "START client2" call _fnc_runner;
 if !( [{ count ([] call CBA_fnc_players) >= 2 }, 420] call _fnc_waitFor ) exitWith {
@@ -292,17 +305,18 @@ _radio2 = _radio;
 ["E01", _core2 && { _checks2 } && { _radio2 isNotEqualTo "" }, format ["client 2 ready | ACRE2 running %1, start checks done %2, radio '%3', %4 fps", _core2, _checks2, _radio2, _fps2]] call _fnc_check;
 
 if ( _zeusView ) then { "join" call mptest_fnc_scenarioZeus };
-"join" call mptest_fnc_scenarioChain;
-"join" call mptest_fnc_scenarioTuned;
-
-// only the relay chains: tools\mptest-local.ps1 -RelayChain
-if ( "relay chain" in (loadFile "scenario.txt") ) exitWith {
-    "main" call mptest_fnc_scenarioChain;
-    "DONE" call _fnc_runner;
+if ( _withChain || _withTuned ) then {
+    // a connected relay case isn't part of these checks
+    private _connectedCase = (missionNamespace getVariable ["mptest_caseBefore", []]) param [0, objNull];
+    [_connectedCase, false] call acrex_relay_fnc_setRelayActive;
+    "join" call mptest_fnc_scenarioChain;
+    if ( _withTuned ) then { "join" call mptest_fnc_scenarioTuned };
+    [_connectedCase, true] call acrex_relay_fnc_setRelayActive;
+    uiSleep 3;
 };
-// only Simple and Tuned: tools\mptest-local.ps1 -TunedRelay
-if ( "tuned relay" in (loadFile "scenario.txt") ) exitWith {
-    "main" call mptest_fnc_scenarioTuned;
+
+if ( _rounds isNotEqualTo [] && { !_relayCase } ) exitWith {
+    call _fnc_rounds;
     "DONE" call _fnc_runner;
 };
 
@@ -352,6 +366,18 @@ private _fnc_pathTime = {
 // the checks of single relays expect one relay ID
 private _maxRelays = acrex_relay_set_maxRelays;
 ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+
+// the relay case, then the other stages of the same round
+if ( _relayCase ) exitWith {
+    "after" call mptest_fnc_scenarioCase;
+    if ( _rounds isNotEqualTo [] ) then {
+        ["acrex_relay_set_maxRelays", _maxRelays max 3, 0, "server"] call CBA_settings_fnc_set;
+        // the case stage switched it off
+        [_player1, "switchRelay", [relay_medium, true]] call _fnc_ask;
+        call _fnc_rounds;
+    };
+    "DONE" call _fnc_runner;
+};
 
 // ---------------------------------------------------------------- R03 direct reference: 200 m apart, no relay on
 [_player1, "switchRelay", [relay_medium, false]] call _fnc_ask;

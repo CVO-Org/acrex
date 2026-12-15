@@ -25,6 +25,8 @@
     .\tools\mptest-local.ps1
     .\tools\mptest-local.ps1 -NoBuild
     .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear?
+    .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
+    .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
 #>
 param(
@@ -42,10 +44,16 @@ param(
     [switch] $RespawnCheck,
     # Also the language tags in the Zeus view (addon babel_feedback). Client 2 leaves at the end of the round.
     [switch] $ZeusView,
+    # Only the portable relay case (addon relay_portable): set up, mount, connect, pack, delete, late joiner.
+    [switch] $RelayCase,
+    # With -RelayCase: only the late joiner, mast changes, a case from the mission and a radio from a rack (cases 10, 11, 13, 14).
+    [switch] $Short,
+    # With -RelayCase: only the cable between case and ground spike, also for the late joiner.
+    [switch] $Cable,
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
-    # Give up after this many minutes (from the start of the server).
-    [int] $TimeoutMinutes = 35,
+    # Give up after this many minutes (from the start of the server). 0: 35, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
+    [int] $TimeoutMinutes = 0,
     [int] $Port = 2402,
     # Workshop IDs to load besides this mod: CBA_A3, ACRE2, ACE3, ZEN.
     [string[]] $Workshop = @('450814997', '751965892', '463939057', '1779063631'),
@@ -55,6 +63,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?
 $games = @(Get-Process arma3, arma3_x64, arma3server, arma3server_x64, arma3diag_x64 -ErrorAction SilentlyContinue)
@@ -94,7 +103,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' })
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' })
 if (-not $?) { throw 'Packing the mission failed' }
 # own name, so a mission somebody put there is never touched
 $missionPbo = Join-Path $armaDir 'MPMissions\acrex_mptest_local.Altis.pbo'

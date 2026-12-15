@@ -1,0 +1,565 @@
+/*
+* Author: Zorn
+* The portable relay case (addon relay_portable) on a dedicated server with two clients, a round of its own:
+* tools\mptest-local.ps1 -RelayCase. Part of mptest_fnc_scenario and only called from there: uses its local functions
+* and variables (_fnc_ask, _fnc_check, _player1, ...). Client 1 acts, client 2 is the other player.
+* The cases have the numbers of the relay addon's list, those about mast changes come first; all are logged under R06.
+*
+* Arguments:
+* 0: "before": before client 2 joins (case 10 needs a connected relay case then), "after": everything else <STRING>
+*
+* Return Value:
+* None
+*
+* Example:
+* "before" call mptest_fnc_scenarioCase;
+*
+* Public: No
+*/
+
+// the server and the other client have to know a mounted radio after this many ms (ACRE2 holds it back for 5000)
+#define MOUNT_LIMIT 1000
+// the connection has to end this many ms after the radio was taken out
+#define UNMOUNT_LIMIT 2000
+// after a mast change the ground spike has to stand this close (m) to its first place
+#define PLACE_LIMIT 0.5
+// the cable starts this high (m) above the foot of the ground spike, with and without mast, give or take CABLE_LIMIT
+#define CABLE_MAST 4.126
+#define CABLE_SPIKE 0.033
+#define CABLE_LIMIT 0.15
+// it hangs loose: its way is longer than the straight one by this part of it, at most CABLE_DETOUR_MAX (m); with a mast it also
+// hangs this far (m) below that line
+#define CABLE_DETOUR 0.15
+#define CABLE_DETOUR_MAX 0.4
+#define CABLE_SAG 0.5
+// its end in the case lies between the middle of the case and the ground, give or take this (m)
+#define CABLE_HEIGHT_LIMIT 0.1
+// the case rests for this many seconds: the end may move this far (m), and it stays the same rope
+#define CABLE_REST 20
+#define CABLE_REST_LIMIT 0.05
+// it is held at both ends: no more than this (m) between an end and the next segment
+#define CABLE_GAP 1
+// the case is moved this far (m), the cable has to be laid again within CABLE_AGAIN ms
+#define CABLE_MOVE 1.5
+#define CABLE_AGAIN 3000
+
+params ["_phase"];
+
+private _fnc_act = { // [unit, step, arguments ...] -> answer
+    params ["_unit"];
+    [_unit, "relayCase", _this select [1], 60] call _fnc_ask
+};
+private _fnc_note = { ["R06", "INFO", "2P relay case, " + _this] call mptest_fnc_log };
+private _fnc_verdict = { params ["_ok", "_text"]; ["R06", _ok, "relay case, " + _text] call _fnc_check };
+
+// ms from one time to another, also over a full hour
+private _fnc_since = { params ["_from", "_to"]; private _ms = _to - _from; if ( _ms < -1800000 ) then { _ms = _ms + 3600000 }; _ms };
+
+private _fnc_machines = { [_player1, _player2] select { !isNull _x } };
+// what the server and the clients know: [server, client 1, client 2], written to the log
+private _fnc_states = {
+    params ["_title"];
+    private _states = [[_case, _gsa, _radio] call mptest_fnc_caseState];
+    { _states pushBack (([_x, "state", _case, _gsa, _radio] call _fnc_act) param [0, []]) } forEach (call _fnc_machines);
+    { format ["%1, %2 | [case, racks, sent at once, mounted, connected: case, ground spike, antenna state [on, this one], cable ends, ropes] %3", _title, ["server", "client 1", "client 2"] select _forEachIndex, _x] call _fnc_note } forEach _states;
+    _states
+};
+// every machine: connected to this ground spike, with a cable
+private _fnc_connected = {
+    _this findIf { !((_x param [3, []]) isEqualTo [_radio] && { (_x select 4) isEqualTo _radio } && { (_x select 5) isEqualTo _radio } && { (_x select 6) isEqualTo [true, true] } && { (_x select 7) == 2 }) } == -1
+};
+// every machine: ground spike free, no cable
+private _fnc_free = { _this findIf { (_x param [5, "?"]) isNotEqualTo "" || { (_x select 7) != 0 } } == -1 };
+private _fnc_disconnected = { (_this call _fnc_free) && { _this findIf { (_x select 4) isNotEqualTo "" || { (_x select 6) isNotEqualTo [false, false] } } == -1 } };
+
+// a new case with a ground spike with mast next to it, set up by client 1: into _case and _gsa
+private _spikeClass = "vhf30108Item";
+// upright like one a player deploys (ACRE2 sys_gsa fnc_deploy), or tilted with the slope like one created without a direction
+private _spikeUpright = true;
+private _fnc_spike = {
+    private _spike = createVehicle [_spikeClass, [(_site select 0) + 4, _site select 1, 0], [], 0, "CAN_COLLIDE"];
+    if ( _spikeUpright ) then {
+        _spike setDir 30;
+        _spike setPosASL [(_site select 0) + 4, _site select 1, getTerrainHeightASL [(_site select 0) + 4, _site select 1]];
+        _spike setVectorUp [0, 0, 1];
+    };
+    _spike
+};
+private _fnc_deploy = {
+    private _place = [_site select 0, _site select 1, getTerrainHeightASL _site];
+    _case = ([_player1, "deploy", _place] call _fnc_act) param [0, objNull];
+    _gsa = call _fnc_spike;
+    [{ count ([_case] call acre_sys_rack_fnc_getVehicleRacks) >= 3 }, 60] call _fnc_waitFor;
+    // the server tells the clients about the racks once a second
+    uiSleep 3;
+};
+// ACRE2 gives a new radio the state "no ground spike" and sends it up to 5 s late: a connection made before that would be
+// lost on the server (case 12)
+private _fnc_newRadio = { _radio = ([_player1, "giveRadio"] call _fnc_act) param [0, ""]; uiSleep 7 };
+
+private _fnc_watch = {
+    ["start", _case, _gsa] call mptest_fnc_caseWatch;
+    { [_x, "watch", _case, _gsa] call _fnc_act } forEach (call _fnc_machines);
+};
+private _fnc_unwatch = {
+    private _changes = [["stop"] call mptest_fnc_caseWatch];
+    { _changes pushBack (([_x, "stop"] call _fnc_act) param [0, []]) } forEach (call _fnc_machines);
+    _changes
+};
+// ms after a time until the value (1 mounted radios, 2 connected: case, 3 connected: ground spike) was this one, per machine, -1: never
+private _fnc_delays = {
+    params ["_changes", "_from", "_index", "_value"];
+    _changes apply {
+        private _delay = -1;
+        {
+            private _ms = [_from, _x select 0] call _fnc_since;
+            private _there = ((_x select 1) select _index) isEqualTo _value;
+            // from before: 0 when it was like this already
+            if ( _ms < 0 ) then { _delay = [-1, 0] select _there; continue };
+            if ( _there && { _delay < 0 } ) exitWith { _delay = _ms };
+        } forEach _x;
+        _delay
+    }
+};
+
+// mount the radio, maybe with an event half a second later; how long until everyone knows it
+private _fnc_mount = {
+    params ["_title", "_unit", ["_event", objNull]];
+    call _fnc_watch;
+    private _times = [_unit, "mount", _case, _radio, _event] call _fnc_act;
+    uiSleep 7;
+    private _changes = call _fnc_unwatch;
+    private _delays = [_changes, _times param [0, 0], 1, [_radio]] call _fnc_delays;
+    [_delays findIf { _x < 0 || { _x > MOUNT_LIMIT } } == -1, format ["%1 | everyone knows the mounted radio after [server, client 1, client 2] %2 ms (limit %3, -1: never), event after %4 ms",
+        _title, _delays, MOUNT_LIMIT, if ( (_times param [1, -1]) < 0 ) then { "-" } else { _times call _fnc_since }]] call _fnc_verdict;
+    if ( _delays findIf { _x < 0 } != -1 ) then { format ["%1, changes [ms since the full hour, [case, mounted, connected: case, ground spike]] | mounted at %2: %3", _title, _times param [0, 0], _changes] call _fnc_note };
+};
+private _fnc_unmount = {
+    params ["_title", "_unit"];
+    call _fnc_watch;
+    private _time = ([_unit, "unmount", _case] call _fnc_act) param [0, 0];
+    uiSleep 4;
+    private _changes = call _fnc_unwatch;
+    private _out = [_changes, _time, 1, []] call _fnc_delays;
+    private _ended = [_changes, _time, 3, ""] call _fnc_delays;
+    [(_out select 0) >= 0 && { (_out select 0) <= MOUNT_LIMIT } && { _ended findIf { _x < 0 || { _x > UNMOUNT_LIMIT } } == -1 },
+        format ["%1 | [server, client 1, client 2]: radio out after %2 ms (server: limit %3), ground spike free after %4 ms (limit %5)", _title, _out, MOUNT_LIMIT, _ended, UNMOUNT_LIMIT]] call _fnc_verdict;
+};
+private _fnc_event = { // [event, arguments] from client 1, then time to arrive
+    ([_player1, "event"] + _this) call _fnc_act;
+    uiSleep 3;
+};
+// both directions: [audible over the case, silent after the first second, text]
+private _fnc_contact = {
+    private _pair = [[_player1, _player2, 6] call _fnc_transmit, [_player2, _player1, 6] call _fnc_transmit];
+    private _id = _case call _fnc_idOf;
+    [
+        _pair findIf { (_x select 1) <= 0 || { (_x select 3) isNotEqualTo _id } } == -1,
+        _pair findIf { (_x param [13, 0]) > 0 } == -1,
+        format ["1->2 and 2->1: quality %1, after the first second %2, relay %3 (the case is %4), over it from ms %5", _pair apply { _x select 1 }, _pair apply { _x param [13, 0] }, _pair apply { _x select 3 }, _id, _pair apply { _x select 7 }]
+    ]
+};
+
+private _fnc_trace = { // [title, seconds]: into the log of every machine
+    params ["_title", "_seconds"];
+    { [_x, "trace", _title, _case, [_radio, _seconds]] call _fnc_act } forEach (call _fnc_machines);
+    [_title, _case, _radio, _seconds] call mptest_fnc_caseTrace;
+};
+// how far the ground spike is from its first place on every machine, as a check
+private _fnc_inPlace = {
+    params ["_title", "_place"];
+    private _where = [[getPosASL _gsa, local _gsa, vectorUp _gsa, vectorDir _gsa, getPosWorld _gsa]];
+    { _where pushBack ([_x, "where", _gsa] call _fnc_act) } forEach (call _fnc_machines);
+    private _off = _where apply { ((_x param [0, [0, 0, 0]]) vectorDistance _place) };
+    [_off findIf { _x > PLACE_LIMIT } == -1, format ["%1 stands at the first place | [server, client 1, client 2] %2 m off (limit %3), local %4, positions %5", _title, _off, PLACE_LIMIT, _where apply { _x param [1, "?"] }, _where apply { _x param [0, "?"] }]] call _fnc_verdict;
+    private _lean = _where apply { acos (1 min ((_x param [2, [0, 0, -1]]) vectorCos [0, 0, 1])) };
+    [_lean findIf { _x > 1 } == -1, format ["%1 stands upright | [server, client 1, client 2] %2 degrees (limit 1), [vectorUp, vectorDir, getPosWorld] %3", _title, _lean, _where apply { _x select [2, 3] }]] call _fnc_verdict;
+    if ( _off findIf { _x > PLACE_LIMIT } != -1 ) then { mptest_caseMastFailed = true };
+};
+// _unit takes the mast off or puts it on: the new ground spike (then in _gsa) stands at the first place and is connected, on every machine
+private _fnc_changeMast = {
+    params ["_title", "_mast", "_class", "_unit", "_place"];
+    format ["11: %1, the old object | %2, [ASL, local, vectorUp, vectorDir, getPosWorld] %3", _title, typeOf _gsa, [getPosASL _gsa, local _gsa, vectorUp _gsa, vectorDir _gsa, getPosWorld _gsa]] call _fnc_note;
+    ["11, " + _title, 3] call _fnc_trace;
+    [_unit, "mast", _gsa, _mast] call _fnc_act;
+    uiSleep 4;
+    // ACRE2 creates a new object some metres off, the server puts it back to the first place: on every machine
+    _gsa = (nearestObjects [_case, ["vhf30108Item", "vhf30108spike"], 50]) param [0, objNull];
+    _states = ["11, " + _title] call _fnc_states;
+    [format ["11: %1, the new object", _title], _place] call _fnc_inPlace;
+    private _ok = typeOf _gsa isEqualTo _class && { _states call _fnc_connected };
+    [_ok, format ["11: %1, the case is connected to the new object | %2, %3 m from the case, alive %4, damage %5", _title, typeOf _gsa, _case distance _gsa, alive _gsa, damage _gsa]] call _fnc_verdict;
+    if !( _ok ) then { mptest_caseMastFailed = true };
+    _ok
+};
+
+// the cable on every machine: exactly one, from the case to the connector of the ground spike (on top of the mast), hanging
+// loose and held at both ends. Returns the end in the case, per machine: [net ID, ASL]
+private _fnc_cable = {
+    params ["_title"];
+    private _cables = [[_case, _gsa] call mptest_fnc_caseCable];
+    { _cables pushBack ([_x, "cable", _case, _gsa] call _fnc_act) } forEach (call _fnc_machines);
+    private _mast = _gsa isKindOf "vhf30108Item";
+    private _height = [CABLE_SPIKE, CABLE_MAST] select _mast;
+    private _fnc_near = { _this >= 0 && { _this <= CABLE_LIMIT } };
+    private _fnc_bad = { _cables findIf _this != -1 };
+    private _places = !({
+        _x params [["_ends", -1], ["_ropes", -1], ["_spikeEnd", [-1, -1]], ["_caseEnd", [-1, -1, -1]], ["_ropeEnds", [-1, -1]]];
+        _ends != 2 || { _ropes != 1 } || { abs ((_spikeEnd select 0) - _height) > CABLE_LIMIT } || { !((_spikeEnd select 1) call _fnc_near) } || { !((_caseEnd select 0) call _fnc_near) } || { (_caseEnd select 1) < -CABLE_HEIGHT_LIMIT } || { (_caseEnd select 2) < -CABLE_HEIGHT_LIMIT } || { _ropeEnds findIf { !(_x call _fnc_near) } != -1 }
+    } call _fnc_bad);
+    [_places, format ["%1, one cable from the case to the connector of the ground spike | %2, expected %3 m above its foot (limit %4) | [server, client 1, client 2] [cable ends, ropes, [m above the foot, m beside its rod], [m beside the middle of the case, m above the ground, m below the middle], rope's ends [m from the end in the case, m from the one at the connector]] %5", _title, typeOf _gsa, _height, CABLE_LIMIT, _cables apply { _x select [0, 5] }]] call _fnc_verdict;
+    private _loose = !({
+        (_x param [5, []]) params [["_segments", 0], ["_gapCase", -1], ["_gapSpike", -1], ["_detour", -1], ["_sag", -1], ["_straight", -1]];
+        _segments < 3 || { _gapCase > CABLE_GAP } || { _gapSpike > CABLE_GAP } || { _detour <= ((CABLE_DETOUR * _straight) min CABLE_DETOUR_MAX) } || { _mast && { _sag <= CABLE_SAG } }
+    } call _fnc_bad);
+    [_loose, format ["%1, the cable hangs loose and is held at both ends | limits: detour over %2 of the straight way, at most %3 m, sag with mast over %4 m, gap up to %5 m | [server, client 1, client 2] [segments, gap at the case, gap at the ground spike, detour, sag, straight way] %6, m of rope %7", _title, CABLE_DETOUR, CABLE_DETOUR_MAX, CABLE_SAG, CABLE_GAP, _cables apply { _x param [5, []] }, _cables apply { _x param [6, -1] }]] call _fnc_verdict;
+    _cables apply { [_x param [7, ""], _x param [8, []]] }
+};
+private _fnc_picture = { // [name for the runner, unit that looks]
+    params ["_name", "_unit"];
+    [_unit, "look", _case, _gsa] call _fnc_act;
+    ("PICTURE " + _name) call _fnc_runner;
+    uiSleep 9;
+};
+
+private _site = (getPosATL relay_medium) getPos [20, 90];
+// nothing but the cable: one mast off and on, then client 2 joins
+private _cableOnly = "relay case cable" in (loadFile "scenario.txt");
+// only the cases about mast changes, a case from the mission and a radio from a rack
+private _short = "relay case short" in (loadFile "scenario.txt");
+
+// ---------------------------------------------------------------- before client 2: a connected case for the late joiner
+if ( _phase isEqualTo "before" ) exitWith {
+    mptest_caseMastFailed = false;
+    private _case = objNull;
+    private _gsa = objNull;
+    private _radio = "";
+    [_player1, "teleport", [_site getPos [3, 180]]] call _fnc_ask;
+    // the first change starts from a tilted one here, in case 11 from an upright one
+    _spikeUpright = _cableOnly;
+    call _fnc_deploy;
+    _spikeUpright = true;
+    call _fnc_newRadio;
+    ["10, before client 2 joins, mount and connect", _player1, ["acrex_relay_portable_connect", [_case, _gsa, _player1]]] call _fnc_mount;
+    private _states = ["10, before client 2 joins"] call _fnc_states;
+    [_states call _fnc_connected, "10: connected before client 2 joins"] call _fnc_verdict;
+    private _place = getPosASL _gsa;
+    "10, connected with mast" call _fnc_cable;
+    if ( _cableOnly ) then { ["cablemast", _player1] call _fnc_picture };
+    ["mast taken off before client 2 joins", false, "vhf30108spike", _player1, _place] call _fnc_changeMast;
+    "10, mast taken off" call _fnc_cable;
+    if ( _cableOnly ) then { ["cablespike", _player1] call _fnc_picture };
+    ["mast put on before client 2 joins", true, "vhf30108Item", _player1, _place] call _fnc_changeMast;
+    "10, mast put on" call _fnc_cable;
+    mptest_caseBefore = [_case, _gsa, _radio, _place];
+};
+
+mptest_caseBefore params ["_case", "_gsa", "_radio", "_place"];
+{ [_player1, "switchRelay", [_x, false]] call _fnc_ask } forEach [relay_medium, relay_large];
+
+// ---------------------------------------------------------------- 10: what the late joiner knows
+private _states = ["10, client 2 joined late"] call _fnc_states;
+private _racks = _states apply { _x param [1, []] };
+[_states call _fnc_connected && { count (_racks select 0) == 3 } && { _racks findIf { _x isNotEqualTo (_racks select 0) } == -1 } && { (_states select 2) param [2, false] },
+    "10: the late joiner knows racks, radio, connection and cable, and sends the racks at once"] call _fnc_verdict;
+
+["10: client 2 joined after two mast changes, the ground spike", _place] call _fnc_inPlace;
+if !( _states call _fnc_connected ) then { mptest_caseMastFailed = true };
+
+"10, client 2 joined after two mast changes" call _fnc_cable;
+// a case that isn't connected has no cable to look at
+if ( _cableOnly || { !_short && { _states call _fnc_connected } } ) then {
+    { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
+    // on the slope: the end in the case only lies on the ground, it must not slide, and the server must not lay the cable again
+    private _fnc_rope = { (_case getVariable ["acrex_relay_portable_cable", []]) param [0, objNull] };
+    private _before = "10, case at rest, start" call _fnc_cable;
+    private _rope = call _fnc_rope;
+    private _casePlace = getPosASL _case;
+    private _restStart = diag_tickTime;
+    private _ropes = [_rope];
+    ["cableclient2", _player2] call _fnc_picture;
+    while { diag_tickTime < _restStart + CABLE_REST } do {
+        uiSleep 0.5;
+        _ropes pushBackUnique (call _fnc_rope);
+    };
+    private _after = "10, case at rest, end" call _fnc_cable;
+    _ropes pushBackUnique (call _fnc_rope);
+    [!isNull _rope && { count _ropes == 1 }, format ["10: case at rest for %1 s, the same rope on the server | ropes %2, case moved by %3 m", CABLE_REST, _ropes, (getPosASL _case) vectorDistance _casePlace]] call _fnc_verdict;
+    private _drift = [];
+    {
+        _x params ["_id", "_pos"];
+        (_before select _forEachIndex) params ["_idBefore", "_posBefore"];
+        _drift pushBack (if ( _id isEqualTo "" || { _id isNotEqualTo _idBefore } || { count _pos != 3 } || { count _posBefore != 3 } ) then { -1 } else { _pos vectorDistance _posBefore });
+    } forEach _after;
+    [_drift findIf { _x < 0 || { _x > CABLE_REST_LIMIT } } == -1, format ["10: case at rest for %1 s, the end in the case stays where it is | [server, client 1, client 2] moved by %2 m (limit %3, -1: another one or none), [net ID, ASL] %4, before %5", CABLE_REST, _drift, CABLE_REST_LIMIT, _after, _before]] call _fnc_verdict;
+    private _first = _after apply { _x select 0 };
+
+    // moved like by a player who puts it down somewhere else: one new cable, at the new place
+    private _old = _first select 0;
+    private _place = getPosASL _case;
+    private _new = [_place select 0, (_place select 1) + CABLE_MOVE, 0];
+    _new set [2, (_place select 2) + getTerrainHeightASL _new - getTerrainHeightASL _place];
+    private _start = diag_tickTime;
+    _case setPosASL _new;
+    private _laid = [{
+        private _id = ([_case, _gsa] call mptest_fnc_caseCable) select 7;
+        _id isNotEqualTo "" && { _id isNotEqualTo _old }
+    }, 5] call _fnc_waitFor;
+    private _ms = round ((diag_tickTime - _start) * 1000);
+    [_laid && { _ms <= CABLE_AGAIN }, format ["10: case moved by %1 m, the cable is laid again | after %2 ms (limit %3), case from %4 to %5", CABLE_MOVE, _ms, CABLE_AGAIN, _place, getPosASL _case]] call _fnc_verdict;
+    uiSleep 5;
+    private _moved = ("10, case moved" call _fnc_cable) apply { _x select 0 };
+    [_moved findIf { _x isEqualTo "" || { _x in _first } } == -1, format ["10: case moved, a new cable on every machine | net ID of its end at the case %1, before %2", _moved, _first]] call _fnc_verdict;
+    _states = ["10, case moved"] call _fnc_states;
+    [_states call _fnc_connected, "10: case moved, still connected everywhere"] call _fnc_verdict;
+
+    ["acrex_relay_portable_disconnect", [_case]] call _fnc_event;
+    _states = ["10, disconnected"] call _fnc_states;
+    [_states call _fnc_disconnected, "10: disconnected, ground spike free and cable gone everywhere"] call _fnc_verdict;
+    if ( _cableOnly ) exitWith {};
+
+    ["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+    _states = ["10, connected again"] call _fnc_states;
+    [_states call _fnc_connected, "10: connected again at the new place"] call _fnc_verdict;
+};
+if ( _cableOnly ) exitWith { { if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa] };
+
+// ---------------------------------------------------------------- 4 and 10: contact over the case
+private _far = [];
+{
+    if ( _far isEqualTo [] ) then { _far = [_player1, "farPair", [_case, mptest_candidates getOrDefault [_x, []], _radio1], 300] call _fnc_ask };
+} forEach ["medium", "large"];
+if ( _far isEqualTo [] ) then {
+    "4 and 10, not tested: no two points found that reach each other only over the case" call _fnc_note;
+} else {
+    format ["4, points | [A, B, direct dBm, A to case, case to B, limit dBm, pairs calculated, ms per path] %1", _far] call _fnc_note;
+    [_player1, "teleport", [_far select 0]] call _fnc_ask;
+    [_player2, "teleport", [_far select 1]] call _fnc_ask;
+    uiSleep 8;
+    private _with = call _fnc_contact;
+    [_with select 0, format ["4 and 10: contact over the case, also for the late joiner | %1", _with select 2]] call _fnc_verdict;
+
+    if ( _short ) exitWith {};
+    ["acrex_relay_portable_disconnect", [_case]] call _fnc_event;
+    private _without = call _fnc_contact;
+    [_without select 1, format ["4: no contact with the case disconnected | %1", _without select 2]] call _fnc_verdict;
+
+    ["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+    private _again = call _fnc_contact;
+    [_again select 0, format ["4 and 6: contact again after connecting again | %1", _again select 2]] call _fnc_verdict;
+};
+["10: client 2, who joined late, takes the radio out", _player2] call _fnc_unmount;
+["10, after client 2 took the radio out"] call _fnc_states;
+{ deleteVehicle _x } forEach [_case, _gsa];
+{ [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
+uiSleep 2;
+
+// ---------------------------------------------------------------- 11: mast off and on while connected, twice, a dropped radio
+private _fnc_connectedCase = {
+    call _fnc_deploy;
+    call _fnc_newRadio;
+    ["11, mount and connect", _player1, ["acrex_relay_portable_connect", [_case, _gsa, _player1]]] call _fnc_mount;
+};
+call _fnc_connectedCase;
+_place = getPosASL _gsa;
+{
+    _x params ["_title", "_mast", "_class", "_client"];
+    _title = format ["%1 by client %2", _title, _client];
+    if ( [_title, _mast, _class, [_player1, _player2] select (_client - 1), _place] call _fnc_changeMast ) then { continue };
+
+    // not connected: then nothing of the connection may be left
+    [_states findIf { (_x select 4) isNotEqualTo "" || { !((_x select 5) in ["", "gone"]) } || { (_x select 6) isNotEqualTo [false, false] } || { (_x select 7) != 0 } } == -1,
+        format ["11: %1, not connected, but no cable and no half connection left | cable ends [server, client 1, client 2] %2", _title, _states apply { _x select 7 }]] call _fnc_verdict;
+
+    // what a second try does, then go on with a new case
+    [format ["11, %1, before the second connect", _title], 0] call _fnc_trace;
+    ["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+    _states = [format ["11, %1, connected by hand", _title]] call _fnc_states;
+    format ["11, %1 | connected by hand afterwards: %2", _title, _states call _fnc_connected] call _fnc_note;
+    { if !( isNull _x ) then { deleteVehicle _x } } forEach ([_case, _gsa] + allMissionObjects "acre_sys_core_connectorHelper");
+    uiSleep 2;
+    // the next change needs what this one should have left: ACRE2 offers no mast for a ground spike that has one
+    _spikeClass = _class;
+    call _fnc_connectedCase;
+    _spikeClass = "vhf30108Item";
+    _place = getPosASL _gsa;
+} forEach [["mast taken off", false, "vhf30108spike", 1], ["mast put on", true, "vhf30108Item", 1], ["mast taken off", false, "vhf30108spike", 2], ["mast put on", true, "vhf30108Item", 2]];
+
+["11, take the radio out", _player1] call _fnc_unmount;
+private _holder = ([_player1, "drop", _radio] call _fnc_act) param [0, objNull];
+private _picked = ([_player2, "pickUp", _radio, _holder] call _fnc_act) param [0, false];
+[_picked, "11: client 2 has the radio client 1 dropped"] call _fnc_verdict;
+if ( _picked ) then {
+    ["11, before client 2 connects", 0] call _fnc_trace;
+    ["11: mounted by client 2, connect half a second later", _player2, ["acrex_relay_portable_connect", [_case, _gsa, _player2]]] call _fnc_mount;
+    _states = ["11, mounted by client 2"] call _fnc_states;
+    [_states call _fnc_connected, "11: connected with the radio client 2 mounted"] call _fnc_verdict;
+};
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
+
+// both directions at the points of case 4: there is no contact without the case
+private _fnc_contactAt = {
+    params ["_title"];
+    if ( _far isEqualTo [] ) exitWith { format ["%1, contact not tested: no points", _title] call _fnc_note };
+    { [[_player1, _player2] select _forEachIndex, "teleport", [_x]] call _fnc_ask } forEach (_far select [0, 2]);
+    uiSleep 8;
+    private _contact = call _fnc_contact;
+    [_contact select 0, format ["%1, contact both ways over the case | %2", _title, _contact select 2]] call _fnc_verdict;
+};
+
+// ---------------------------------------------------------------- 13: a case from the mission with a radio, connected at the start. Its radio gets its ID later
+isNil {
+    _gsa = call _fnc_spike;
+    _case = createVehicle ["acrex_relay_portable_deployed_olive", [_site select 0, _site select 1, 0], [], 0, "CAN_COLLIDE"];
+    _case setVariable ["acrex_relay_portable_radio", "ACRE_PRC152", true];
+    _case setVariable ["acrex_relay_portable_connectAtStart", true, true];
+};
+private _start = diag_tickTime;
+private _fnc_readRadio = { _radio = ([_case] call acrex_relay_portable_fnc_getCaseRadio) param [0, ""] };
+private _fnc_ready = { (_states call _fnc_connected) && { (toLower _radio) find "_id_" != -1 } };
+private _firstReady = -1;
+private _lost = false;
+for "_second" from 1 to 40 do {
+    waitUntil { uiSleep 0.05; diag_tickTime - _start >= _second };
+    call _fnc_readRadio;
+    _states = [format ["13, after %1 s", round (diag_tickTime - _start)]] call _fnc_states;
+    private _ready = call _fnc_ready;
+    if ( _ready && { _firstReady < 0 } ) then { _firstReady = round (diag_tickTime - _start) };
+    if ( !_ready && { _firstReady >= 0 } ) then { _lost = true };
+    // 20 s in all, and 10 s more than it took to connect
+    if ( diag_tickTime - _start > (20 max (_firstReady + 10)) ) exitWith {};
+};
+[call _fnc_ready && { !_lost }, format ["13: radio and connection at the start | radio '%1', connected everywhere after %2 s (-1: never), lost again meanwhile %3", _radio, _firstReady, _lost]] call _fnc_verdict;
+"13" call _fnc_contactAt;
+["acrex_relay_portable_disconnect", [_case]] call _fnc_event;
+_states = ["13, disconnected"] call _fnc_states;
+[_states call _fnc_disconnected, "13: disconnected, ground spike free and cable gone everywhere"] call _fnc_verdict;
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
+
+// ---------------------------------------------------------------- 14: a player transmits and receives with a radio that was in a rack, no relay in use.
+// ACRE2's findAntenna must not log an error then: the script errors in the RPTs count, this test doesn't call it here by itself
+{ [_x, "teleport", [_site getPos [3 + 200 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
+call _fnc_deploy;
+call _fnc_newRadio;
+["14: mount", _player1] call _fnc_mount;
+["14, take it out again", _player1] call _fnc_unmount;
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
+uiSleep 2;
+private _heard = call {
+    private _radio1 = _radio;
+    [[_player1, _player2, 6] call _fnc_transmit, [_player2, _player1, 6] call _fnc_transmit]
+};
+[_heard findIf { (_x select 1) <= 0 } == -1, format ["14: 200 m apart, client 1 with radio '%1' that was in a rack | 1->2 and 2->1: quality %2", _radio, _heard apply { _x select 1 }]] call _fnc_verdict;
+
+// the cases below have nothing to do with mast changes. With a fault there they would have to be repeated anyway
+if ( _short || { mptest_caseMastFailed } ) exitWith {
+    format ["cases 1 to 9 and 12 not run | short round %1, fault after a mast change %2", _short, mptest_caseMastFailed] call _fnc_note;
+};
+{ [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
+uiSleep 2;
+
+// ---------------------------------------------------------------- 1: set up
+call _fnc_deploy;
+_radio = "";
+_states = ["1, set up by client 1"] call _fnc_states;
+_racks = _states apply { _x param [1, []] };
+[_states findIf { !(_x param [0, false]) } == -1 && { count (_racks select 0) == 3 } && { _racks findIf { _x isNotEqualTo (_racks select 0) } == -1 } && { (_states select [1]) findIf { !(_x select 2) } == -1 } && { count allMissionObjects "acrex_relay_portable_deployed_olive" == 1 },
+    "1: one case, the same three racks everywhere, both clients send them at once"] call _fnc_verdict;
+
+// ---------------------------------------------------------------- 2 and 3: mount, connect half a second later
+call _fnc_newRadio;
+["2: mounted by client 1", _player1] call _fnc_mount;
+["2, take it out again", _player1] call _fnc_unmount;
+["2 and 3: mounted again, connect half a second later", _player1, ["acrex_relay_portable_connect", [_case, _gsa, _player1]]] call _fnc_mount;
+_states = ["3, connected"] call _fnc_states;
+[_states call _fnc_connected, "3: connected within 1 s after mounting, the same everywhere, with cable"] call _fnc_verdict;
+
+// ---------------------------------------------------------------- 5: the player who mounted the radio goes away
+[_player1, "teleport", [_site getPos [40, 180]]] call _fnc_ask;
+uiSleep 6;
+_states = ["5, client 1 is 40 m away"] call _fnc_states;
+[_states call _fnc_connected, "5: still connected with client 1 40 m away"] call _fnc_verdict;
+[_player1, "teleport", [_site getPos [3, 180]]] call _fnc_ask;
+
+// ---------------------------------------------------------------- 6: disconnect and connect again
+["acrex_relay_portable_disconnect", [_case]] call _fnc_event;
+_states = ["6, disconnected"] call _fnc_states;
+[_states call _fnc_disconnected, "6: disconnected, ground spike free and cable gone everywhere"] call _fnc_verdict;
+["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+_states = ["6, connected again"] call _fnc_states;
+[_states call _fnc_connected, "6: connected again"] call _fnc_verdict;
+
+// ---------------------------------------------------------------- 7: packing with a radio inside
+["7, take the radio out", _player1] call _fnc_unmount;
+{
+    _x params ["_title", "_early"];
+    if ( _early ) then {
+        ["7: mounted, pack half a second later", _player1, ["acrex_relay_portable_pack", [_player1, _case]]] call _fnc_mount;
+    } else {
+        ["acrex_relay_portable_pack", [_player1, _case]] call _fnc_event;
+    };
+    _states = ["7, " + _title] call _fnc_states;
+    private _have = [_player1, "have", _radio] call _fnc_act;
+    [_states findIf { !(_x param [0, false]) || { (_x select 3) isNotEqualTo [_radio] } } == -1 && { (_have param [3, -1]) + (_have param [4, -1]) == 0 },
+        format ["7: packing refused, %1 | packed cases with client 1 and on the ground %2", _title, _have select [3, 2]]] call _fnc_verdict;
+} forEach [["half a second after mounting", true], ["later", false]];
+
+// ---------------------------------------------------------------- 8: take the radio out while connected, then pack
+if !( isNull _case ) then {
+    ["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+    _states = ["8, connected"] call _fnc_states;
+    private _before = _states call _fnc_connected;
+    ["8: radio taken out while connected", _player1] call _fnc_unmount;
+    _states = ["8, radio taken out"] call _fnc_states;
+    private _have = [_player1, "have", _radio] call _fnc_act;
+    [_before && { _states call _fnc_disconnected } && { _have param [0, false] } && { (_have select 1) isNotEqualTo "" } && { (_have select 1) isEqualTo (_have select 2) },
+        format ["8: disconnected, client 1 has the radio with its own antenna | connected before %1, [has it, its antenna, antenna of the other PRC-152] %2", _before, _have select [0, 3]]] call _fnc_verdict;
+
+    ["acrex_relay_portable_pack", [_player1, _case]] call _fnc_event;
+    _states = ["8, packed"] call _fnc_states;
+    _have = [_player1, "have", _radio] call _fnc_act;
+    [_states findIf { _x param [0, true] } == -1 && { (_have param [3, 0]) + (_have param [4, 0]) == 1 },
+        format ["8: packed, case gone everywhere, exactly one item | with client 1 and on the ground %1", _have select [3, 2]]] call _fnc_verdict;
+    [_player1, "clear"] call _fnc_act;
+};
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
+
+// ---------------------------------------------------------------- 9: a connected case is deleted
+{
+    _x params ["_title", "_onClient"];
+    call _fnc_deploy;
+    call _fnc_newRadio;
+    [format ["9, %1, mount and connect", _title], _player1, ["acrex_relay_portable_connect", [_case, _gsa, _player1]]] call _fnc_mount;
+    _states = [format ["9, %1, before", _title]] call _fnc_states;
+    private _before = _states call _fnc_connected;
+    if ( _onClient ) then { [_player2, "delete", [_case]] call _fnc_ask } else { deleteVehicle _case };
+    uiSleep 4;
+    _states = [format ["9, %1, after", _title]] call _fnc_states;
+    [_before && { _states findIf { _x param [0, true] } == -1 } && { _states call _fnc_free },
+        format ["9: %1, ground spike free and cable gone | connected before %2", _title, _before]] call _fnc_verdict;
+    { if !( isNull _x ) then { deleteVehicle _x } } forEach ([_gsa] + allMissionObjects "acre_sys_core_connectorHelper");
+    uiSleep 2;
+} forEach [["deleted by the server", false], ["deleted by client 2", true]];
+
+// ---------------------------------------------------------------- 12: a radio that is only a moment old: it has to work like any other
+call _fnc_deploy;
+_radio = ([_player1, "giveRadio"] call _fnc_act) param [0, ""];
+["12: a radio that is only a moment old", _player1, ["acrex_relay_portable_connect", [_case, _gsa, _player1]]] call _fnc_mount;
+private _soon = (["12, after 7 s"] call _fnc_states) call _fnc_connected;
+// the addon waits for the first states of the radio, they take up to 5 s
+uiSleep 3;
+_states = ["12, after 10 s"] call _fnc_states;
+[_states call _fnc_connected, format ["12: connected everywhere after 10 s | after 7 s already %1", _soon]] call _fnc_verdict;
+uiSleep 12;
+_states = ["12, after 22 s"] call _fnc_states;
+[_states call _fnc_connected, "12: still connected everywhere after 22 s"] call _fnc_verdict;
+"12" call _fnc_contactAt;
+
+["acrex_relay_portable_disconnect", [_case]] call _fnc_event;
+_states = ["12, disconnected"] call _fnc_states;
+[_states call _fnc_disconnected, "12: disconnected, ground spike free and cable gone everywhere"] call _fnc_verdict;
+["acrex_relay_portable_connect", [_case, _gsa, _player1]] call _fnc_event;
+_states = ["12, connected again"] call _fnc_states;
+[_states call _fnc_connected, "12: connected again"] call _fnc_verdict;
+"12, connected again" call _fnc_contactAt;
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
