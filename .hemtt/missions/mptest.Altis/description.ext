@@ -90,6 +90,7 @@ class CfgFunctions {
             class scenario {};
             class scenarioClient {};
             class scenarioChain {};
+            class chainWatch {};
             class someoneAt {};
             class speakerStation {};
             class survey {};

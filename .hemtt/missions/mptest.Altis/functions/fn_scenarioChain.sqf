@@ -1,60 +1,105 @@
 /*
 * Author: Zorn
 * The relay chains in the unattended two-player scenario (called by mptest_fnc_scenario on the server, uses its functions
-* and variables). Both players stand where only the medium tower's place reaches both. There stands a relay now, and one
-* more next to each player, all with much more power than the players' radios: player -> relay next to them -> middle ->
-* relay next to the other player is the best way, and with one relay per transmission only the middle one is.
+* and variables). Both players stand where only the medium tower's place reaches both. There stands a relay, and one more
+* next to each player, as strong as the players' radios but with a better and higher antenna: player -> relay next to them
+* -> middle -> relay next to the other player is the best way, and with one relay per transmission only the middle one is.
 * The results belong to R03 and begin with "2P chain".
 *
+* Stages:
+*   "before"  before client 2 joins: places the three relays
+*   "join"    client 2 has joined: its map of the relays and how long it took, the chain in both directions; removes them
+*   "main"    one relay per transmission against a chain, the middle relay switched off, one destroyed while in use
+*
 * Arguments:
-* None
+* Stage <STRING>
 *
 * Return Value:
 * None
 *
 * Example:
-* call mptest_fnc_scenarioChain
+* "main" call mptest_fnc_scenarioChain
 *
 * Public: No
 */
 
 // mW
-#define CHAIN_POWER 500000
+#define CHAIN_POWER 5000
+#define TRANSMISSION 12
 
+private _stage = _this;
+
+if ( _stage isEqualTo "before" ) then {
+    private _far = [_player1, "farPair", [relay_medium, mptest_candidates getOrDefault ["medium", []], _radio1], 300] call _fnc_ask;
+    ["R03", "INFO", format ["2P chain: places out of direct range | [A, B, direct dBm, A to relay, relay to B, limit dBm, pairs calculated, ms per path] %1", _far]] call mptest_fnc_log;
+    mptest_chainPlaces = if ( _far isEqualTo [] ) then { [] } else { [_far select 0, getPosATL relay_medium, _far select 1] };
+};
+if ( mptest_chainPlaces isEqualTo [] ) exitWith {
+    ["R03", "INFO", format ["2P chain: not tested (%1), no points out of direct range", _stage]] call mptest_fnc_log;
+};
+mptest_chainPlaces params ["_placeA", "", "_placeB"];
+
+private _fnc_place = {
+    mptest_chainMasts = [];
+    {
+        private _pos = _x vectorAdd ([[15, 0, 0], [0, 15, 0], [15, 0, 0]] select _forEachIndex);
+        _pos set [2, 0];
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", _pos, [], 0, "CAN_COLLIDE"];
+        _mast setPosATL _pos;
+        mptest_chainMasts pushBack _mast;
+        [_mast, [["height", 12], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
+    } forEach mptest_chainPlaces;
+};
+private _fnc_remove = {
+    { [_x] call acrex_relay_fnc_removeRelay; deleteVehicle _x } forEach mptest_chainMasts;
+    uiSleep 3;
+};
 private _fnc_setMax = {
     ["acrex_relay_set_maxRelays", _this, 0, "server"] call CBA_settings_fnc_set;
     uiSleep 3;
 };
-
-// only the three relays of this test
-private _others = ((call acrex_relay_fnc_getRelays) select { _x get "active" }) apply { _x get "object" };
-{ [_x, false] call acrex_relay_fnc_setRelayActive } forEach _others;
-
-_farPositions call _fnc_goTo;
-private _masts = [];
-{
-    _x set [2, 0];
-    private _mast = createVehicle ["Land_TTowerSmall_1_F", _x, [], 0, "CAN_COLLIDE"];
-    _mast setPosATL _x;
-    _masts pushBack _mast;
-    [_mast, [["height", 12], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
-} forEach [
-    (_farPositions select 0) vectorAdd [15, 0, 0],
-    (getPosATL _tower2) vectorAdd [0, 15, 0],
-    (_farPositions select 1) vectorAdd [15, 0, 0]
-];
-(_masts apply { _x call _fnc_idOf }) params ["_id1", "_idMiddle", "_id2"];
-
-// [quality, relays used] per direction
+private _fnc_stand = {
+    [_player1, "teleport", [_placeA]] call _fnc_ask;
+    [_player2, "teleport", [_placeB]] call _fnc_ask;
+    uiSleep 5;
+};
+// per direction [quality, relays used, first audible ms, gaps [ms, length]]
 private _fnc_ways = {
     uiSleep 3;
-    ([[_player1, _player2, 6] call _fnc_transmit, [_player2, _player1, 6] call _fnc_transmit]) apply { [_x select 1, _x select 3, _x select 0, _x select 14] }
+    private _answers = [[_player1, _player2, 6] call _fnc_transmit, [_player2, _player1, 6] call _fnc_transmit];
+    _answers apply { [_x select 1, _x select 3, _x select 0, _x select 14] }
 };
+
+if ( _stage isEqualTo "before" ) exitWith { call _fnc_place };
+
+if ( _stage isEqualTo "join" ) exitWith {
+    (mptest_chainMasts apply { _x call _fnc_idOf }) params ["_id1", "_idMiddle", "_id2"];
+
+    // before the first transmission, so nothing has asked for the map but the client itself
+    private _maps = [_player1, _player2] apply { ([_x, "chainMap"] call _fnc_ask) param [0, []] };
+    private _map2 = _maps select 1;
+    ["R03", _map2 param [0, false], format ["chain: late joiner has its map of the relays | client 2: %1 s after its mission start, %2 s after ACRE2 had loaded the terrain, %3 links on %4 frequencies, %5 requests; client 1 [ready, s, s, links, frequencies, requests] %6",
+        _map2 param [1, -1], _map2 param [2, -1], _map2 param [3, -1], _map2 param [4, -1], _map2 param [5, -1], _maps select 0]] call _fnc_check;
+
+    call _fnc_stand;
+    private _chain = call _fnc_ways;
+    ["R03", (_chain apply { _x select 1 }) isEqualTo [[_id1, _idMiddle, _id2], [_id2, _idMiddle, _id1]],
+        format ["chain: late joiner, three relays in a row, both directions | relays %1, [quality, relays, first audible ms, gaps] %2", [_id1, _idMiddle, _id2], _chain]] call _fnc_check;
+    call _fnc_remove;
+};
+
+// ---------------------------------------------------------------- "main": only the three relays of this test
+private _others = ((call acrex_relay_fnc_getRelays) select { _x get "active" }) apply { _x get "object" };
+{ [_x, false] call acrex_relay_fnc_setRelayActive } forEach _others;
+call _fnc_place;
+mptest_chainMasts params ["_mast1", "_mastMiddle"];
+(mptest_chainMasts apply { _x call _fnc_idOf }) params ["_id1", "_idMiddle", "_id2"];
+call _fnc_stand;
 
 1 call _fnc_setMax;
 private _single = call _fnc_ways;
-["R03", _single findIf { (_x select 0) <= 0 || { !((_x select 1) isEqualType 0) } } == -1,
-    format ["chain: one relay per transmission | relays %1, per direction [quality, relay, first audible ms, gaps] %2", [_id1, _idMiddle, _id2], _single]] call _fnc_check;
+["R03", _single findIf { (_x select 0) <= 0 || { (_x select 1) isNotEqualTo _idMiddle } } == -1,
+    format ["chain: one relay per transmission, only the middle one | relays %1, per direction [quality, relay, first audible ms, gaps] %2", [_id1, _idMiddle, _id2], _single]] call _fnc_check;
 
 3 call _fnc_setMax;
 private _chain = call _fnc_ways;
@@ -63,13 +108,30 @@ private _chain = call _fnc_ways;
 ["R03", (_chain select 0 select 0) > (_single select 0 select 0) && { (_chain select 1 select 0) > (_single select 1 select 0) } && { _chain findIf { (_x select 3) isNotEqualTo [] } == -1 },
     format ["chain: better than one relay, without gaps | one relay %1, chain %2", _single apply { _x select 0 }, _chain apply { _x select 0 }]] call _fnc_check;
 
-// the relay next to the transmitter is destroyed while the chain carries the transmission
-private _key = [_player2, "listen", [_player1 call _fnc_speakerId, _player1, _radio1, 12]] call _fnc_send;
+// the middle relay switched off while the chain carries a transmission: silent on both clients
+{
+    _x params ["_from", "_to", "_radio", "_name"];
+    private _key = [_to, "listen", [_from call _fnc_speakerId, _from, _radio, TRANSMISSION]] call _fnc_send;
+    uiSleep 5;
+    [_mastMiddle, false] call acrex_relay_fnc_setRelayActive;
+    ([_key, TRANSMISSION + 20] call _fnc_answer) params [["_first", -1], ["_best", 0], ["_last", -1]];
+    ["R03", _first >= 0 && { _last > 3000 } && { _last < 7500 }, format ["chain: middle relay switched off about 5 s into a transmission, %1 | audible from %2 to %3 ms of %4, best quality %5",
+        _name, _first, _last, TRANSMISSION * 1000, _best]] call _fnc_check;
+    private _silent = call _fnc_ways;
+    ["R03", _silent findIf { (_x select 0) > 0 } == -1, format ["chain: no contact without the middle relay, both directions | [quality, relays, first audible ms, gaps] %1", _silent]] call _fnc_check;
+    [_mastMiddle, true] call acrex_relay_fnc_setRelayActive;
+    uiSleep 3;
+} forEach [[_player1, _player2, _radio1, "1->2"], [_player2, _player1, _radio2, "2->1"]];
+private _again = call _fnc_ways;
+["R03", (_again apply { _x select 1 }) isEqualTo [[_id1, _idMiddle, _id2], [_id2, _idMiddle, _id1]], format ["chain: middle relay on again | [quality, relays, first audible ms, gaps] %1", _again]] call _fnc_check;
+
+// the relay next to the transmitter is destroyed while the chain carries the transmission: it goes on over the others
+private _key = [_player2, "listen", [_player1 call _fnc_speakerId, _player1, _radio1, TRANSMISSION]] call _fnc_send;
 uiSleep 5;
-(_masts select 0) setDamage 1;
-([_key, 32] call _fnc_answer) params [["_first", -1], ["_best", 0], ["_last", -1], ["_used", ""], "", "", ["_course", []], "", "", "", "", "", "", "", ["_gaps", []]];
-["R03", _first >= 0 && { _gaps isEqualTo [] } && { !(_used isEqualTo "") } && { !(_id1 in ([_used, [_used]] select !(_used isEqualType []))) },
+_mast1 setDamage 1;
+([_key, TRANSMISSION + 20] call _fnc_answer) params [["_first", -1], ["_best", 0], ["_last", -1], ["_used", ""], "", "", ["_course", []], "", "", "", "", "", "", "", ["_gaps", []]];
+["R03", _first >= 0 && { _gaps isEqualTo [] } && { _used isNotEqualTo "" } && { !(_id1 in ([[_used], _used] select (_used isEqualType []))) },
     format ["chain: a relay of it destroyed during a transmission, it goes on over the others | audible from %1 to %2 ms, gaps [ms, length] %3, relays at the end %4, best quality %5, course [ms, quality, dBm, relays] %6", _first, _last, _gaps, _used, _best, _course]] call _fnc_check;
 
-{ [_x] call acrex_relay_fnc_removeRelay; deleteVehicle _x } forEach _masts;
+call _fnc_remove;
 { [_x, true] call acrex_relay_fnc_setRelayActive } forEach _others;

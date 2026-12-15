@@ -273,6 +273,9 @@ private _task1 = [_player1, "L01"] call _fnc_taskOf;
 private _zeusView = "zeus view" in (loadFile "scenario.txt");
 if ( _zeusView ) then { "before" call mptest_fnc_scenarioZeus };
 
+// a chain of relays that is there before client 2 joins
+"before" call mptest_fnc_scenarioChain;
+
 "START client2" call _fnc_runner;
 if !( [{ count ([] call CBA_fnc_players) >= 2 }, 420] call _fnc_waitFor ) exitWith {
     ["E01", false, "second client joined | not within 420 s"] call _fnc_check;
@@ -287,6 +290,7 @@ _radio2 = _radio;
 ["E01", _core2 && { _checks2 } && { _radio2 isNotEqualTo "" }, format ["client 2 ready | ACRE2 running %1, start checks done %2, radio '%3', %4 fps", _core2, _checks2, _radio2, _fps2]] call _fnc_check;
 
 if ( _zeusView ) then { "join" call mptest_fnc_scenarioZeus };
+"join" call mptest_fnc_scenarioChain;
 
 private _task2 = [_player2, "L01"] call _fnc_taskOf;
 ["E01", (_task2 param [0, ""]) isEqualTo "CANCELED", format ["task state for the late joiner | L01 skipped before the join, client 2: %1", _task2]] call _fnc_check;
@@ -715,7 +719,7 @@ _farPositions call _fnc_goTo;
 if ( _slowPoints ) then { ["at the end", _tower2] call _fnc_slowRound };
 
 // ---------------------------------------------------------------- R03 over several relays in a row
-call mptest_fnc_scenarioChain;
+"main" call mptest_fnc_scenarioChain;
 ["acrex_relay_set_maxRelays", _maxRelays, 0, "server"] call CBA_settings_fnc_set;
 
 call _fnc_voiceRound;
