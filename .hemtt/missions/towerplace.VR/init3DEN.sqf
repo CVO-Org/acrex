@@ -118,7 +118,21 @@ if !( uiNamespace getVariable ["towerplace_started", false] ) then {
     if !( is3DEN ) exitWith {};
     private _log = uiNamespace getVariable "towerplace_fnc_log";
     private _objects = all3DENEntities select 0;
-    if (_objects findIf { typeOf _x == CABINET } > -1) exitWith { ["ready", "saved towers kept"] call _log };
+    private _cabinets = _objects select { typeOf _x == CABINET };
+    if (_cabinets isNotEqualTo []) exitWith {
+        {
+            private _cabinet = _x;
+            private _tower = ([_objects select { _x isKindOf "Building" && { typeOf _x != CABINET } }, [], { _x distance2D _cabinet }, "ASCEND"] call BIS_fnc_sortBy) param [0, objNull];
+            private _spot = _tower worldToModel ASLToAGL getPosASL _cabinet;
+            private _entry = [_tower] call (uiNamespace getVariable "towerplace_fnc_entry");
+            private _listed = getArray (_entry >> "cabinetPosition");
+            private _off = if (_listed isEqualTo []) then { "x" } else { (_spot distance _listed) toFixed 2 };
+            private _racks = _cabinet getVariable ["acrex_housings_racks", -1];
+            private _mounting = _cabinet getVariable ["acrex_housings_mounting", "?"];
+            ["saved", typeOf _tower, (_spot apply { _x toFixed 2 }) joinString ",", "off list " + _off, str _racks, _mounting] call _log;
+        } forEach _cabinets;
+        ["ready", "saved towers kept"] call _log;
+    };
 
     private _player = _objects select 0;
     private _origin = (getPosATL _player) vectorAdd [0, SPACING, 0];
