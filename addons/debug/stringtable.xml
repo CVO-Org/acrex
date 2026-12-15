@@ -265,8 +265,8 @@
                 <German>Verbindungen ausblenden</German>
             </Key>
             <Key ID="STR_acrex_debug_diary_pathsNote">
-                <English>* used: the relay addon takes the best of direct and one relay. Chains of two relays are only shown for comparison - the relay addon does not chain relays.</English>
-                <German>* genutzt: Das Relais-Addon nimmt das Beste aus direkt und einem Relais. Ketten aus zwei Relais sind nur zum Vergleich - das Relais-Addon verkettet keine Relais.</German>
+                <English>* used: the relay addon takes the best connection, with as many relays as the setting "Relays per transmission" allows. Chains of more than two relays are not listed here.</English>
+                <German>* genutzt: Das Relais-Addon nimmt die beste Verbindung, mit so vielen Relais, wie die Einstellung "Relais pro Funkspruch" erlaubt. Ketten aus mehr als zwei Relais stehen hier nicht.</German>
             </Key>
             <Key ID="STR_acrex_debug_diary_pathsRecalc">
                 <English>Calculate again</English>
@@ -321,8 +321,8 @@
                 <German>Empfänger</German>
             </Key>
             <Key ID="STR_acrex_debug_path_chain">
-                <English>chain, not used</English>
-                <German>Kette, nicht genutzt</German>
+                <English>chain</English>
+                <German>Kette</German>
             </Key>
             <Key ID="STR_acrex_debug_path_direct">
                 <English>direct</English>

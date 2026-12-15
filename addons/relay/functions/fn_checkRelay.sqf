@@ -2,8 +2,8 @@
 
 /*
 * Author: Zorn
-* ACE action "Check relay": one progress bar per step (radio, radio switched on, antenna, whole relay), then a hint with
-* all findings. Calls itself for the next step. Raises the local CBA event "acrex_relay_checked" [object, findings].
+* ACE action "Check relay": one progress bar per step (radio, radio switched on, antenna, whole relay, and with relay chains
+* the other relays it reaches - only when it works), then a hint with all findings. Calls itself for the next step. Raises the local CBA event "acrex_relay_checked" [object, findings].
 *
 * Arguments:
 * 0: Object of the relay <OBJECT>
@@ -22,6 +22,11 @@
 params ["_object", ["_step", 0], ["_findings", []]];
 
 private _titles = [LSTRING(check_radio), LSTRING(check_radioPower), LSTRING(check_antenna), LSTRING(check_relay)];
+if (CHAINS_ON) then {
+    // already in the first step, so the values are there in the last one
+    if (_step == 0) then { [_object] call FUNC(getConnections) };
+    if (_step < 4 || { (_findings select 3) select 0 }) then { _titles pushBack LSTRING(check_connections) };
+};
 
 if (_step >= count _titles) exitWith {
     private _lines = _findings apply {

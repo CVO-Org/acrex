@@ -75,6 +75,7 @@ Voraussetzungen: Steam läuft, Arma und TeamSpeak sind geschlossen, kein lokales
 | R01 | Client 2 kommt später dazu und sieht die Liste mit einem vorher per Skript ausgeschalteten Relais und einem vorher ausgeschalteten Rack-Funkgerät |
 | R02 | beide Clients sehen dieselben Rack-Funkgeräte |
 | R03 | zwei Spieler außer Reichweite erreichen sich nur über das Relais; wie viel später als direkt der Anfang einer Übertragung ankommt |
+| R03 "chain" | Relaiskette: mit höchstens einem Relais je Übertragung geht das Signal über das mittlere, mit drei über alle drei, in beide Richtungen und besser; ein Relais der Kette wird während einer Übertragung zerstört. Die übrigen Prüfungen bis R06 laufen mit höchstens einem Relais |
 | R04 | Rack-Funkgerät aus: Relais für beide aus; wieder an |
 | R05 | Turm während einer Übertragung zerstört: für beide aus |
 | R06 | dasselbe mit einem Turm, den ein Client erzeugt; danach gelöscht |

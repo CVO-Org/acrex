@@ -331,6 +331,10 @@ private _fnc_pathTime = {
 };
 ["at the start", relay_medium] call _fnc_pathTime;
 
+// the checks of single relays expect one relay ID
+private _maxRelays = acrex_relay_set_maxRelays;
+["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+
 // ---------------------------------------------------------------- R03 direct reference: 200 m apart, no relay on
 [_player1, "switchRelay", [relay_medium, false]] call _fnc_ask;
 private _positions = createHashMapFromArray (mptest_points apply { [_x select 0, _x select 2] });
@@ -675,6 +679,8 @@ private _idTower2 = -1;
 [_player1, "switchRelay", [_tower2, false]] call _fnc_ask;
 
 // ---------------------------------------------------------------- R08 load: both transmit at once, without and with six relays
+// with relay chains: the clients calculate the links between the new relays meanwhile
+["acrex_relay_set_maxRelays", _maxRelays max 3, 0, "server"] call CBA_settings_fnc_set;
 private _fnc_load = {
     params ["_name"];
     private _keys = [
@@ -707,6 +713,10 @@ _farPositions call _fnc_goTo;
 { [_player2, "delete", [_x]] call _fnc_ask } forEach _relays;
 ["at the end", _tower2] call _fnc_pathTime;
 if ( _slowPoints ) then { ["at the end", _tower2] call _fnc_slowRound };
+
+// ---------------------------------------------------------------- R03 over several relays in a row
+call mptest_fnc_scenarioChain;
+["acrex_relay_set_maxRelays", _maxRelays, 0, "server"] call CBA_settings_fnc_set;
 
 call _fnc_voiceRound;
 

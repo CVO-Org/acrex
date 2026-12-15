@@ -69,6 +69,15 @@ class CfgVehicles {
                 defaultValue = "false"; \
                 expression = QUOTE(_this setVariable [ARR_2(QQGVAR(connectAtStart),_value)]); \
             }; \
+            class EGVAR(relay,name) { \
+                displayName = ECSTRING(relay,attr_name); \
+                tooltip = ECSTRING(relay,attr_name_desc); \
+                property = QEGVAR(relay,name); \
+                control = "Edit"; \
+                typeName = "STRING"; \
+                defaultValue = "''"; \
+                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,name),_value)]); \
+            }; \
             class EGVAR(relay,active) { \
                 displayName = ECSTRING(relay,attr_active); \
                 tooltip = ECSTRING(relay,attr_active_desc); \

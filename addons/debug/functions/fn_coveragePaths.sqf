@@ -4,8 +4,9 @@
 * Author: Zorn
 * Every connection from the transmitter (acrex_debug_txPos) to the receiver (acrex_debug_rxPos) with the current radio:
 * direct, over each relay (transmitter -> relay -> receiver, as the relay addon calculates it), and over two relays in a
-* chain. The relay addon uses one relay per connection: it takes the best of direct and single relays - marked as
-* "used". Chains are shown for comparison only. Draws the connections on the map and lists them in the diary.
+* chain. The one the relay addon uses is marked as "used": the best of direct, single relays and - with its setting
+* "Relays per transmission" at 2 or more - chains. Chains of more than two relays are not shown.
+* Draws the connections on the map and lists them in the diary.
 * A leg's quality: ACRE2's signal at the receiving end (relays: their own radio's sensitivity); a connection's quality: its weakest leg.
 *
 * Arguments:
@@ -111,10 +112,10 @@ private _paths = [[_px get ["d"], [], [_px get ["d"]], [_tx2, _rx2], 0]];
 } forEach _relays;
 _paths = [_paths, [], { (_x select 0) * 10 - (_x select 4) * 0.001 }, "DESCEND"] call BIS_fnc_sortBy;
 
-// the one the relay addon uses: the best of direct and single relays (direct on a tie)
-private _single = _paths select { (_x select 4) < 2 };
-private _used = _single select 0;
-{ if ((_x select 0) > (_used select 0) || { (_x select 0) == (_used select 0) && { (_x select 4) == 0 } }) then { _used = _x } } forEach _single;
+// the one the relay addon uses: the best, with fewer relays on a tie
+private _usable = _paths select { (_x select 4) <= round EGVAR(relay,set_maxRelays) };
+private _used = _usable select 0;
+{ if ((_x select 0) > (_used select 0) || { (_x select 0) == (_used select 0) && { (_x select 4) < (_used select 4) } }) then { _used = _x } } forEach _usable;
 GVAR(paths) = _paths apply { _x + [_x isEqualTo _used] };
 diag_log text format ["[acrex_debug] paths: %1 connections, %2 legs (%3 answered), used: %4 %5", count _paths, count _legs, count GVAR(pathAnswers), _used select 1, _used select 0];
 

@@ -14,7 +14,7 @@ addMissionEventHandler ["BuildingChanged", {
 // result of the last "Check relay": true = the relay works
 ["acrex_relay_checked", {
     params ["", "_findings"];
-    mptest_relayCheck = (_findings select -1) select 0;
+    mptest_relayCheck = (_findings select 3) select 0;
 }] call CBA_fnc_addEventHandler;
 
 [] spawn mptest_fnc_taskServer;

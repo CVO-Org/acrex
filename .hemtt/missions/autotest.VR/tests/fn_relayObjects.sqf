@@ -99,7 +99,10 @@
         private _on = [{ ([_this] call acrex_relay_fnc_getRelayStatus) get "works" }, 5, _medium] call autotest_fnc_waitFor;
         ["radio on: relay works", _on] call autotest_fnc_check;
 
-        // the ACE action: four progress bars, then the findings
+        // the ACE action: a progress bar per step, then the findings. With relay chains the last step is the other relays it reaches
+        private _maxRelays = acrex_relay_set_maxRelays;
+        ["acrex_relay_set_maxRelays", 3, 0, "server"] call CBA_settings_fnc_set;
+        [{ acrex_relay_set_maxRelays == 3 }, 5] call autotest_fnc_waitFor;
         autotest_relayChecked = [];
         private _handler = ["acrex_relay_checked", { autotest_relayChecked = _this }] call CBA_fnc_addEventHandler;
         private _cfg = configOf _medium >> "ACE_Actions" >> "ACE_MainActions" >> "acrex_relay_check";
@@ -107,12 +110,22 @@
         ["ACE condition", call compile getText (_cfg >> "condition")] call autotest_fnc_check;
         call compile getText (_cfg >> "statement");
         ["check done within 15 s", [{ autotest_relayChecked isNotEqualTo [] }, 15] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["four findings, all fine", (autotest_relayChecked param [1, []]) apply { _x select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
+        ["five findings, all fine", (autotest_relayChecked param [1, []]) apply { _x select 0 }, [true, true, true, true, true]] call autotest_fnc_checkEqual;
         [format ["findings %1", autotest_relayChecked param [1, []]]] call autotest_fnc_log;
+        private _large = _ctx get "large";
+        ["connected to the large relay", (([_medium] call acrex_relay_fnc_getConnections) select 0) apply { _x select 0 }, [_large]] call autotest_fnc_checkEqual;
+
+        // one relay per transmission: without that step
+        ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+        [{ acrex_relay_set_maxRelays == 1 }, 5] call autotest_fnc_waitFor;
+        autotest_relayChecked = [];
+        call compile getText (_cfg >> "statement");
+        [{ autotest_relayChecked isNotEqualTo [] }, 15] call autotest_fnc_waitFor;
+        ["one relay per transmission: four findings, all fine", (autotest_relayChecked param [1, []]) apply { _x select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
+        ["acrex_relay_set_maxRelays", _maxRelays, 0, "server"] call CBA_settings_fnc_set;
         ["acrex_relay_checked", _handler] call CBA_fnc_removeEventHandler;
         hint "";
 
-        private _large = _ctx get "large";
         _large setDamage 1;
         ["destroyed large relay is not active", [_large] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
     }, 60],
