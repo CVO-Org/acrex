@@ -342,11 +342,20 @@
         ["id can't be changed, height can", [([_tower] call _fnc_relay) get "id", ([_tower] call _fnc_relay) get "height"], [_id, 15]] call autotest_fnc_checkEqual;
         ["the caller's hashmap stays as it was", count _given, 2] call autotest_fnc_checkEqual;
 
-        // no longer a relay: the terminal goes, the tower stays
+        // no longer a relay: the terminal stays by default and is used again
         ["removeRelay accepted", [_tower] call acrex_relay_fnc_removeRelay] call autotest_fnc_check;
+        uiSleep 2;
+        ["terminal kept", alive _terminal] call autotest_fnc_check;
+        ["event removed", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        [_tower] call acrex_relay_fnc_addRelay;
+        ["relay again: same terminal, same racks", [([_tower] call _fnc_relay) get "ownRackObject", ([_tower] call _fnc_relay) get "rackObject"], [_terminal, _terminal]] call autotest_fnc_checkEqual;
+        private _id = ([_tower] call _fnc_relay) get "id";
+
+        // with the second argument the terminal goes too, the tower stays
+        [_tower, true] call acrex_relay_fnc_removeRelay;
         ["terminal deleted", [{ isNull _this }, 5, _terminal] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["tower still there", alive _tower] call autotest_fnc_check;
-        ["event removed", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        ["event removed again", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
 
         // destroyed, then deleted
         [_tower] call acrex_relay_fnc_addRelay;
@@ -361,5 +370,28 @@
 
         { _x call CBA_fnc_removeEventHandler } forEach _handlers;
         autotest_relayEvents = nil;
-    }, 90]
+    }, 90],
+
+    ["Racks wait until the player's machine is ready (joining player)", {
+        ["this machine reported ready", player getVariable ["acrex_relay_racksReady", false]] call autotest_fnc_check;
+
+        // as on a dedicated server: the player is listed, but ACRE2 isn't ready on their machine yet
+        player setVariable ["acrex_relay_racksReady", false, true];
+        private _tower = createVehicle ["acrex_relay_medium", [4300, 5200, 0], [], 0, "CAN_COLLIDE"];
+        private _placed = [{ !isNull (_this getVariable ["acrex_relay_rackObject", objNull]) }, 5, _tower] call autotest_fnc_waitFor;
+        ["terminal placed", _placed] call autotest_fnc_check;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+        uiSleep 7;
+        ["not initialised while nobody is ready", [_terminal] call acre_api_fnc_areVehicleRacksInitialized, false] call autotest_fnc_checkEqual;
+
+        player setVariable ["acrex_relay_racksReady", true, true];
+        private _radio = [{
+            private _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
+            count _relay > 0 && { count ([_relay] call acrex_relay_fnc_getRelayRadios) == 1 }
+        }, 15, _tower] call autotest_fnc_waitFor;
+        ["ready: the relay gets its radio", _radio] call autotest_fnc_check;
+
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+        deleteVehicle _tower;
+    }, 60]
 ]

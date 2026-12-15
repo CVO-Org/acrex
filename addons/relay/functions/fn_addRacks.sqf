@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Adds ACRE2 racks to an object, reached on foot from outside ("external"). Server only.
-* ACRE2 initialises racks through a player, so on an empty server this waits for the first one.
+* ACRE2 initialises racks through a player: on an empty server this waits for the first one (acrex_relay_fnc_initRacks).
 * The racks get the preset of the 3DEN attribute "Radio preset" (acrex_relay_preset); without one, ACRE2 would use the
 * preset of whichever client initialises them.
 *
@@ -32,25 +32,12 @@ if (_preset isNotEqualTo "") then {
     [_object, _preset] call acre_api_fnc_setVehicleRacksPreset;
 };
 
-[{ ([] call CBA_fnc_players) isNotEqualTo [] || { isNull (_this select 0) } }, {
-    params ["_object"];
-    if (isNull _object) exitWith {};
+[_object, {
+    params ["_object", "_racks", "_shortName", "_removable", "_onAdded"];
+    {
+        _x params ["_rackClass", "_radioClass", "_name"];
+        [_object, [_rackClass, _name, _shortName, _removable, ["external"], [], _radioClass, [], []], false, RACKS_READY] call acre_api_fnc_addRackToVehicle;
+    } forEach _racks;
 
-    // condition {true}: with the default {} ACRE2 calls an empty condition for each player (see #3)
-    [_object, {true}] call acre_api_fnc_initVehicleRacks;
-
-    [{ isNull (_this select 0) || { [_this select 0] call acre_api_fnc_areVehicleRacksInitialized } }, {
-        params ["_object", "_racks", "_shortName", "_removable", "_onAdded"];
-        if (isNull _object) exitWith {};
-
-        {
-            _x params ["_rackClass", "_radioClass", "_name"];
-            [_object, [_rackClass, _name, _shortName, _removable, ["external"], [], _radioClass, [], []], false, {true}] call acre_api_fnc_addRackToVehicle;
-        } forEach _racks;
-
-        _object call _onAdded;
-    }, _this, 30, {
-        params ["_object"];
-        WARNING_1("%1: ACRE2 racks not initialised after 30 s",_object);
-    }] call CBA_fnc_waitUntilAndExecute;
-}, [_object, _racks, _shortName, _removable, _onAdded]] call CBA_fnc_waitUntilAndExecute;
+    _object call _onAdded;
+}, [_object, _racks, _shortName, _removable, _onAdded]] call FUNC(initRacks);
