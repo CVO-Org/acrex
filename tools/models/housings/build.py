@@ -461,11 +461,11 @@ def model_cfg(models):
     for m in models:
         # bones of the box LODs (geometry, shadow) first: such a LOD holds only these, and the game complains about a bone
         # whose number is higher than their count ("Subskeleton index out of range")
-        # whose parent has to come before its children
+        # With a parent, the game counts its children right after it, so the loose bones have to come first
         parent, loose = m.get("parent", ("", ()))
         shadow, geo = ({s for _, _, s in m[k] if s} for k in ("shadow", "geo"))
         bones = sorted({s for _, _, sels in m["parts"] for s in sels if s != "lamp"},
-                       key=lambda b: (b != parent, b not in shadow, b not in geo, b))
+                       key=lambda b: (b not in geo, bool(parent) and not b.startswith(loose), b != parent, b not in shadow, b))
         m["bones"] = bones
         out += [f"    class acrex_housings_{m['name']}_skeleton: Default {{", "        skeletonBones[] = {" +
                 ", ".join(f'"{b}", "{parent if b != parent and not b.startswith(loose or ("-",)) else ""}"' for b in bones) + "};", "    };"]

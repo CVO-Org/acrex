@@ -791,7 +791,8 @@ def cabinet_model():
     for x in (-w / 2 + .035, w / 2 - .035):
         for y in (.035, d - .035):
             m["geo"].append(at((.04, .04, CABINET_LEG), (x, y, -CABINET_LEG / 2), "ground"))
-            # no shadow boxes for the legs: hardly visible, and the game warned about this model's shadow LOD
+            # in the shadow too: both LODs have to hold the same bones, or the game warns about their numbers
+            m["shadow"].append(at((.03, .03, CABINET_LEG - .01), (x, y, -CABINET_LEG / 2), "ground"))
     m["mass"] = 90
     return m
 
