@@ -36,6 +36,12 @@
 // connections: no answer within this many seconds - the missing legs are sent again (at most twice)
 #define PATH_RETRY_AFTER        3
 
+// connections: the limits of the relay addon, the same values as MAX_LEG_DISTANCE, CHAIN_ENDS and DIRECT_GOOD in its
+// script_component.hpp, so that "used" is what it really takes
+#define PATH_MAX_LEG            30000
+#define PATH_CHAIN_ENDS         8
+#define PATH_DIRECT_GOOD        0.99
+
 // connections: at most this many are drawn on the map (all of them are listed in the diary)
 #define PATHS_DRAWN             6
 

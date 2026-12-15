@@ -213,7 +213,7 @@
             _x params ["_q", "_hops", "_legs", "", "_kind", "_used"];
             [format ["#%1 %2 %3 legs %4 kind %5%6", _forEachIndex + 1, _q toFixed 2, _hops, _legs apply { _x toFixed 2 }, _kind, ["", " USED"] select _used]] call autotest_fnc_log;
         } forEach _paths;
-        // n relays: 1 direct + n single + n (n - 1) chains
+        // n relays: 1 direct + n single + n (n - 1) pairs. With two relays there's nothing longer
         ["connections: direct, one per relay, chains", count _paths, 1 + _count + _count * (_count - 1)] call autotest_fnc_checkEqual;
         ["one direct", { (_x select 4) == 0 } count _paths, 1] call autotest_fnc_checkEqual;
         private _unsorted = [];
@@ -224,7 +224,10 @@
         ["exactly one used", count _used, 1] call autotest_fnc_checkEqual;
         private _max = round acrex_relay_set_maxRelays;
         [format ["the used one has at most as many relays as allowed (%1)", _max], (_used param [0, [0, [], [], [], 9]]) select 4 <= _max] call autotest_fnc_check;
-        ["the used one is the best of those", (_used param [0, [0]]) select 0, selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 })] call autotest_fnc_checkEqual;
+        // no relay when the direct signal is good, as in acrex_relay_fnc_getSignal
+        private _direct = ((_paths select { (_x select 4) == 0 }) param [0, [0]]) select 0;
+        private _wanted = if (_direct >= 0.99) then { _direct } else { selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 }) };
+        ["the used one is the best of those, or a good direct one", (_used param [0, [0]]) select 0, _wanted] call autotest_fnc_checkEqual;
         ["lines on the map", acrex_debug_pathMarkers select { markerShape _x == "POLYLINE" } isNotEqualTo [] || { (_paths select 0 select 0) < 0.01 }] call autotest_fnc_check;
         ["receiver marker", markerType "acrex_debug_rx", "mil_end"] call autotest_fnc_checkEqual;
         ["diary record of the connections", !isNil "acrex_debug_pathRecord"] call autotest_fnc_check;
