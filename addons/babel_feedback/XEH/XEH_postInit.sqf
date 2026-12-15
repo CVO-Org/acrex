@@ -8,7 +8,7 @@ GVAR(speakers) = [];
 // icon layout - variables instead of macros, so they can be tuned live in the debug console
 GVAR(iconHeight)    = 0.45;     // metres above the head
 GVAR(textSize)      = 0.03;     // per icon size unit
-GVAR(textOffsetY)   = -0.026;   // per icon size unit, negative = up
+GVAR(textOffsetY)   = -0.047;   // per icon size unit, negative = up - in UI units, see FUNC(getIconScale)
 
 [ "acre_remoteStartedSpeaking", { _this call FUNC(onRemoteStartedSpeaking) } ] call CBA_fnc_addEventHandler;
 [ "acre_remoteStoppedSpeaking", { _this call FUNC(onRemoteStoppedSpeaking) } ] call CBA_fnc_addEventHandler;

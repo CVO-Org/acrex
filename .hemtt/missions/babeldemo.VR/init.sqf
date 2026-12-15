@@ -27,7 +27,7 @@
 //
 // Switch your own language with ACRE's babel key (default: Right Alt).
 // Tune the layout live in the debug console (Esc):
-//   acrex_babel_feedback_textOffsetY = -0.026;
+//   acrex_babel_feedback_textOffsetY = -0.047;
 //   acrex_babel_feedback_textSize    = 0.03;
 //   acrex_babel_feedback_iconHeight  = 0.45;
 // Slower switching: babeldemo_sceneTime = 5;

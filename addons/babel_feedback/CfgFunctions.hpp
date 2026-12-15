@@ -8,6 +8,7 @@ class CfgFunctions {
             class drawZeus {};
             class getAbbreviation {};
             class getIcons {};
+            class getIconScale {};
             class getSight {};
             class getZeusIcons {};
             class onRadioTransmission {};
