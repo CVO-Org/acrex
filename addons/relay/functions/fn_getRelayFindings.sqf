@@ -29,11 +29,15 @@ switch (_step) do {
     case 0: {
         // a relay set up by a script may do without a radio
         if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_noRadio)] };
-        [true, format [localize LSTRING(finding_radio), getText (configFile >> "CfgWeapons" >> ([_radio] call acre_api_fnc_getBaseRadio) >> "displayName")]]
+        private _names = (_status get "radios") apply { getText (configFile >> "CfgWeapons" >> ([_x] call acre_api_fnc_getBaseRadio) >> "displayName") };
+        [true, format [localize LSTRING(finding_radio), _names joinString ", "]]
     };
     case 1: {
         if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_radioPowerNone)] };
         private _on = _status get "radioOn";
+        private _radios = _status get "radios";
+        private _count = { [_x] call FUNC(isRadioOn) } count _radios;
+        if (_on && { _count < count _radios }) exitWith { [true, format [localize LSTRING(finding_radiosOn), _count, count _radios]] };
         [_on, localize ([LSTRING(finding_radioOff), LSTRING(finding_radioOn)] select _on)]
     };
     case 2: {
@@ -44,6 +48,17 @@ switch (_step) do {
     default {
         // only a mission script can do that, the radio is the switch for players
         if !(_status get "active") exitWith { [false, localize LSTRING(finding_inactive)] };
-        [_works, localize ([LSTRING(finding_notWorking), LSTRING(finding_working)] select _works)]
+        if (_radio isEqualTo "" && { (_status get "mode") isEqualTo MODE_TUNED }) exitWith { [false, localize LSTRING(finding_tunedNoRadio)] };
+        if (!_works) exitWith { [false, localize LSTRING(finding_notWorking)] };
+        private _forwards = (_status get "forwards") apply {
+            _x params ["_min", "_max"];
+            switch (true) do {
+                case (_max >= FREQUENCY_ANY): { localize LSTRING(finding_everyFrequency) };
+                case (_min == _max): { format ["%1 MHz", _min toFixed 4] };
+                default { format ["%1 - %2 MHz", _min, _max] };
+            }
+        };
+        if (_forwards isEqualTo []) exitWith { [false, localize LSTRING(finding_forwardsNothing)] };
+        [true, format ["%1<br/>%2", localize LSTRING(finding_working), format [localize LSTRING(finding_forwards), _forwards joinString ", "]]]
     };
 }

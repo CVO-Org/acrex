@@ -14,8 +14,13 @@ class CfgFunctions {
             class dbmToPx {};
             class fillRacks {};
             class getAntennas {};
+            class getForwarded {};
+            class getForwardRadio {};
+            class getRadioFrequency {};
+            class getRadioRange {};
             class getRelayAntenna {};
             class getRelayPower {};
+            class getRelayRacks {};
             class getRelayRadios {};
             class getRelays {};
             class getRelayFindings {};
@@ -25,11 +30,13 @@ class CfgFunctions {
             class handleLegReturn {};
             class initRacks {};
             class initRelayObject {};
+            class isRadioOn {};
             class isRelayActive {};
             class isRelayUsable {};
             class placeRackObject {};
             class registerSignalFunc {};
             class removeRelay {};
+            class setRackChannels {};
             class setRelayActive {};
             class updateRelay {};
 

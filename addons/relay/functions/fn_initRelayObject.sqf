@@ -40,10 +40,11 @@ if (!isServer || { is3DEN }) exitWith {};
         ["height",      getNumber (_config >> QGVAR(antennaHeight))],
         ["power",       getNumber (_config >> QGVAR(power))],
         ["powerFactor", getNumber (_config >> QGVAR(powerFactor))],
+        ["mode",        _object getVariable [QGVAR(mode), MODE_SIMPLE]],
         ["active",      _object getVariable [QGVAR(active), true]]
     ]] call FUNC(addRelay);
 
-    private _racks = getArray (_config >> QGVAR(racks));
+    private _racks = [_object] call FUNC(getRelayRacks);
     if (_racks isNotEqualTo []) then {
         [_object, _racks] call FUNC(addRelayRacks);
     };

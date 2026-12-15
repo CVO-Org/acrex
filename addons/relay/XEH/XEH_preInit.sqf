@@ -19,6 +19,12 @@ GVAR(rejected) = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
 // radio base class -> [sensitivityMin, sensitivityMax]
 GVAR(sensitivity) = createHashMap;
 
+// radio base class -> [lowest, highest frequency a relay forwards over it] (acrex_relay_fnc_getRadioRange)
+GVAR(radioRange) = createHashMap;
+
+// radio id -> [time, frequency it is set to] (acrex_relay_fnc_getRadioFrequency)
+GVAR(frequencyCache) = createHashMap;
+
 // radio id -> [time, antennas] (acrex_relay_fnc_getAntennas)
 GVAR(antennaCache) = createHashMap;
 

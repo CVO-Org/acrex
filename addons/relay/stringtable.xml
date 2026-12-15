@@ -20,17 +20,69 @@
                 <English>The relay forwards radio transmissions from the start of the mission.</English>
                 <German>Das Relais leitet Funksprüche ab Missionsbeginn weiter.</German>
             </Key>
+            <Key ID="STR_acrex_relay_attr_channel1">
+                <English>Channel of radio 1</English>
+                <German>Kanal von Funkgerät 1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_channel2">
+                <English>Channel of radio 2</English>
+                <German>Kanal von Funkgerät 2</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_channel3">
+                <English>Channel of radio 3</English>
+                <German>Kanal von Funkgerät 3</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_channel_desc">
+                <English>The channel the radio starts on. With "Tuned", the relay forwards the frequency of this channel. Players can change it on the radio.</English>
+                <German>Der Kanal, auf dem das Funkgerät startet. Bei "Tuned" leitet das Relais die Frequenz dieses Kanals weiter. Spieler können ihn am Funkgerät ändern.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_mode">
+                <English>Forwarding</English>
+                <German>Weiterleitung</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_mode_desc">
+                <English>Simple: the relay forwards everything in the frequency range of its radios. Tuned: it forwards only the frequency each of its radios is set to, so sides with different frequencies stay separate.</English>
+                <German>Simple: Das Relais leitet alles im Frequenzbereich seiner Funkgeräte weiter. Tuned: Es leitet nur die Frequenz weiter, auf die jedes seiner Funkgeräte eingestellt ist. Seiten mit verschiedenen Frequenzen bleiben so getrennt.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_mode_simple">
+                <English>Simple</English>
+                <German>Simple</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_mode_tuned">
+                <English>Tuned</English>
+                <German>Tuned</German>
+            </Key>
             <Key ID="STR_acrex_relay_attr_preset">
                 <English>Radio preset</English>
                 <German>Funk-Preset</German>
             </Key>
             <Key ID="STR_acrex_relay_attr_preset_desc">
-                <English>The set of channels the relay's own radio starts with. ACRE2 missions can have up to four of them, e.g. one per side. Only matters when players also talk over the relay's radio: the relay itself forwards every frequency. Most missions can leave this at "(not set)".</English>
-                <German>Der Satz Kanäle, mit dem das eigene Funkgerät des Relais startet. ACRE2-Missionen können bis zu vier davon haben, z. B. einen pro Seite. Nur wichtig, wenn Spieler auch über das Funkgerät des Relais sprechen: Das Relais selbst leitet jede Frequenz weiter. Die meisten Missionen können es auf "(nicht gesetzt)" lassen.</German>
+                <English>The set of channels the relay's own radio starts with. ACRE2 missions can have up to four of them, e.g. one per side. With "Tuned", its channels decide what the relay forwards. With "Simple", it only matters when players also talk over the relay's radio.</English>
+                <German>Der Satz Kanäle, mit dem das eigene Funkgerät des Relais startet. ACRE2-Missionen können bis zu vier davon haben, z. B. einen pro Seite. Bei "Tuned" entscheiden seine Kanäle, was das Relais weiterleitet. Bei "Simple" ist er nur wichtig, wenn Spieler auch über das Funkgerät des Relais sprechen.</German>
             </Key>
             <Key ID="STR_acrex_relay_attr_preset_none">
                 <English>(not set)</English>
                 <German>(nicht gesetzt)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_radio1">
+                <English>Radio 1</English>
+                <German>Funkgerät 1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_radio2">
+                <English>Radio 2</English>
+                <German>Funkgerät 2</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_radio3">
+                <English>Radio 3</English>
+                <German>Funkgerät 3</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_radio_desc">
+                <English>The radio in this rack of the relay. Without any radio, a Simple relay forwards every frequency and a Tuned relay nothing.</English>
+                <German>Das Funkgerät in diesem Rack des Relais. Ganz ohne Funkgerät leitet ein Relais mit "Simple" jede Frequenz weiter und mit "Tuned" nichts.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_radio_none">
+                <English>(none)</English>
+                <German>(keines)</German>
             </Key>
         </Container>
         <Container name="CBA_Settings">
@@ -70,6 +122,18 @@
                 <English>Antenna: %1 (%2 m)</English>
                 <German>Antenne: %1 (%2 m)</German>
             </Key>
+            <Key ID="STR_acrex_relay_finding_everyFrequency">
+                <English>every frequency</English>
+                <German>jede Frequenz</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_forwards">
+                <English>Forwards: %1</English>
+                <German>Leitet weiter: %1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_forwardsNothing">
+                <English>Relay: forwards nothing</English>
+                <German>Relais: leitet nichts weiter</German>
+            </Key>
             <Key ID="STR_acrex_relay_finding_inactive">
                 <English>Relay: switched off by the mission</English>
                 <German>Relais: von der Mission abgeschaltet</German>
@@ -101,6 +165,14 @@
             <Key ID="STR_acrex_relay_finding_radioPowerNone">
                 <English>Radio: nothing to switch on</English>
                 <German>Funkgerät: nichts zum Einschalten</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_radiosOn">
+                <English>Radios: %1 of %2 switched on</English>
+                <German>Funkgeräte: %1 von %2 eingeschaltet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_tunedNoRadio">
+                <English>Relay: "Tuned" forwards nothing without a radio</English>
+                <German>Relais: "Tuned" leitet ohne Funkgerät nichts weiter</German>
             </Key>
             <Key ID="STR_acrex_relay_finding_working">
                 <English>Relay: working</English>

@@ -81,7 +81,8 @@ private _signal = _this call {
     private _rxEnd = [_rxPos0, _rxDir0, _rxAntenna0];
 
     // the order to ask in: [0: in use, 1: by distance, 2: had no contact, the longest ago first; 3 and 4: the same as 1
-    //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality]
+    //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality;
+    //                       radio that forwards]
     private _candidates = [];
     {
         private _antenna = [_x] call FUNC(getRelayAntenna);
@@ -91,19 +92,23 @@ private _signal = _this call {
         // too far away for either leg: not worth asking the extension
         if (_distance1 > MAX_LEG_DISTANCE || { _distance2 > MAX_LEG_DISTANCE }) then { continue };
 
+        // the radio that forwards this frequency; none, also when it is off: not this relay
+        private _relayRadio = [_x, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
+        if (isNil "_relayRadio") then { continue };
+
         private _id = _x get "id";
         private _noContact = (GVAR(noContact) getOrDefault [format ["%1|%2", _useKey, _id], [-1e6]]) select 0;
         private _expected = 1;
         if (_useEstimate) then {
             private _expected1 = [_txEnd, _antenna, _power, format ["acrex_relay_estimate_%1_%2", _txId, _id]] call _fnc_estimate;
-            private _expected2 = [_antenna, _rxEnd, [_x] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
+            private _expected2 = [_antenna, _rxEnd, [_x, _relayRadio] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
             _expected = _expected1 min _expected2;
         };
         _candidates pushBack (switch (true) do {
-            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected] };
-            case (_now - _noContact < NO_CONTACT_TIME): { [[2, 4] select (_expected == 0), _noContact, _forEachIndex, _antenna, _expected] };
-            case (_expected == 0): { [3, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
-            default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
+            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected, _relayRadio] };
+            case (_now - _noContact < NO_CONTACT_TIME): { [[2, 4] select (_expected == 0), _noContact, _forEachIndex, _antenna, _expected, _relayRadio] };
+            case (_expected == 0): { [3, _distance1 + _distance2, _forEachIndex, _antenna, _expected, _relayRadio] };
+            default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected, _relayRadio] };
         });
     } forEach _relays;
     if (_candidates isEqualTo []) exitWith { _this call GVAR(directSignalFunc) };
@@ -154,7 +159,7 @@ private _signal = _this call {
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
-    // ask for both legs of the first MAX_RELAYS usable relays: [relay ID, dBm of leg 1, dBm of leg 2, relay, rejected]
+    // ask for both legs of the first MAX_RELAYS relays: [relay ID, dBm of leg 1, dBm of leg 2, radio that forwards, rejected]
     private _asked = [];
     private _nextWaiting = false;
     private _pending = false;
@@ -170,7 +175,7 @@ private _signal = _this call {
 
     private _hopeful = false;   // a relay in use, or one the fast model finds contact for, is asked and hasn't failed yet
     {
-        _x params ["_class", "", "_index", "_relayAntennaData", "_expected"];
+        _x params ["_class", "", "_index", "_relayAntennaData", "_expected", "_relayRadio"];
         private _relay = _relays select _index;
 
         // the fast model hasn't answered yet: that takes a moment only, don't risk a slow request
@@ -186,9 +191,6 @@ private _signal = _this call {
             _nextWaiting = _nextWaiting || { _class == 1 || { _class == 3 && { !_limited } } };
             continue
         };
-
-        // late: this one asks ACRE2 for the radios and their state
-        if !([_relay, _rxId, _txId] call FUNC(isRelayUsable)) then { continue };
 
         _relayAntennaData params ["_relayPos", "_relayDir", "_relayAntenna"];
         private _relayKey = _relay get "id";
@@ -207,7 +209,7 @@ private _signal = _this call {
         } forEach _txAntennas;
 
         // leg 2: relay -> receiver, one value per receiver antenna
-        private _relayPower = [_relay] call FUNC(getRelayPower);
+        private _relayPower = [_relay, _relayRadio] call FUNC(getRelayPower);
         private _leg2 = [];
         {
             _x params ["_antenna", "", "_pos", "_dir"];
@@ -219,7 +221,7 @@ private _signal = _this call {
             ] call FUNC(calcLeg));
         } forEach _rxAntennas;
 
-        _asked pushBack [_relayKey, _leg1, _leg2, _relay, _rejected];
+        _asked pushBack [_relayKey, _leg1, _leg2, _relayRadio, _rejected];
         if (_class < 2) then { _hopeful = true };
     } forEach _candidates;
 
@@ -253,14 +255,13 @@ private _signal = _this call {
     private _contact = false;
     private _best = "";
     {
-        _x params ["_relayKey", "_leg1", "_leg2", "_relay", "_rejected"];
+        _x params ["_relayKey", "_leg1", "_leg2", "_relayRadio", "_rejected"];
 
         // the best antenna; values still being calculated don't count yet
         _leg1 = _leg1 select { _x != SIGNAL_PENDING };
         _leg2 = _leg2 select { _x != SIGNAL_PENDING };
         if (_leg1 isEqualTo [] || { _leg2 isEqualTo [] }) then { _pending = _pending || { !(_rejected && _limited) }; continue };
 
-        private _relayRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
         private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
         private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
         private _px = _px1 min _px2;
