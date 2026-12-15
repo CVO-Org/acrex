@@ -23,7 +23,12 @@ if !( hasInterface ) exitWith {};
 // (the cabinet is 0.56 x 0.42 m)
 #define TRIES [[0.36, 0.30, 0.75], [0.29, 0.22, 0.50]]
 // only these classes, [] for every tower
-#define ONLY ["Land_TTowerBig_1_F", "Land_TTowerBig_2_F", "Land_Smokestack_02_F"]
+#define ONLY [ \
+    "Land_TTowerBig_1_F", "Land_TTowerBig_2_F", "Land_Airport_Tower_F", "Land_Airport_01_controlTower_F", \
+    "Land_ControlTower_02_F", "Land_LightHouse_F", "Land_Lighthouse_03_green_F", "Land_Lighthouse_03_red_F", \
+    "Land_ReservoirTower_F", "Land_SM_01_reservoirTower_F", "Land_spp_Tower_F", "Land_Sawmill_01_illuminati_tower_F", \
+    "Land_Crane_F", "Land_SCF_01_chimney_F", "Land_Smokestack_01_F", "Land_Smokestack_01_factory_F", "Land_Smokestack_02_F" \
+]
 
 towermeasure_fnc_log = { diag_log text ("[acrex][towermeasure] " + (_this joinString "|")); };
 
@@ -40,10 +45,11 @@ towermeasure_fnc_shot = {
     ["shot", _name, str _ok] call towermeasure_fnc_log;
 };
 
-// height ASL of the first surface below a point, -1 without a flat one
+// height ASL of the first floor below a point, -1 without a flat one. The roadway LOD is what players walk on: the grating
+// of the radio towers is missing in the geometry LOD
 towermeasure_fnc_floor = {
     params ["_x0", "_y0", "_top", "_depth"];
-    private _hits = lineIntersectsSurfaces [[_x0, _y0, _top], [_x0, _y0, _top - _depth], objNull, objNull, true, 1, "GEOM", "NONE"];
+    private _hits = lineIntersectsSurfaces [[_x0, _y0, _top], [_x0, _y0, _top - _depth], objNull, objNull, true, 1, "ROADWAY", "GEOM"];
     if (_hits isEqualTo []) exitWith { -1 };
     (_hits select 0) params ["_pos", "_normal"];
     [-1, _pos select 2] select (_normal select 2 > 0.95)

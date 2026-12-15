@@ -18,7 +18,7 @@ class GVAR(towers) {
         powerFactor = 2;
     };
 
-    // not measured yet: towermeasure.VR found no free spot. Height as on the Radio Relay (Large), which uses this model
+    // not measured yet: the mission found no floor in its first runs. Height as on the Radio Relay (Large), which uses this model
     class TTowerBig_1: base {
         model = "ttowerbig_1_f.p3d";
         antennaHeight = 40;
@@ -107,5 +107,11 @@ class GVAR(towers) {
         cabinetPosition[] = {-3.61, 2.59, 10.75};
         cabinetDir = 135;
         antennaHeight = 46;
+    };
+    class Smokestack_02: base {
+        model = "smokestack_02_f.p3d";
+        cabinetPosition[] = {-1.51, -0.12, 19.03};
+        cabinetDir = 45;
+        antennaHeight = 49;
     };
 };
