@@ -43,7 +43,8 @@ if ( mptest_chainPlaces isEqualTo [] ) exitWith {
 };
 mptest_chainPlaces params ["_placeA", "", "_placeB"];
 
-private _fnc_place = {
+private _fnc_place = { // antenna height in metres
+    private _height = _this;
     mptest_chainMasts = [];
     {
         private _pos = _x vectorAdd ([[15, 0, 0], [0, 15, 0], [15, 0, 0]] select _forEachIndex);
@@ -51,7 +52,7 @@ private _fnc_place = {
         private _mast = createVehicle ["Land_TTowerSmall_1_F", _pos, [], 0, "CAN_COLLIDE"];
         _mast setPosATL _pos;
         mptest_chainMasts pushBack _mast;
-        [_mast, [["height", CHAIN_HEIGHT], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
+        [_mast, [["height", _height], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
     } forEach mptest_chainPlaces;
 };
 private _fnc_remove = {
@@ -83,7 +84,7 @@ private _fnc_isBetter = {
     } == -1
 };
 
-if ( _stage isEqualTo "before" ) exitWith { call _fnc_place };
+if ( _stage isEqualTo "before" ) exitWith { CHAIN_HEIGHT call _fnc_place };
 
 if ( _stage isEqualTo "join" ) exitWith {
     (mptest_chainMasts apply { _x call _fnc_idOf }) params ["_id1", "_idMiddle", "_id2"];
@@ -108,9 +109,8 @@ if ( _stage isEqualTo "join" ) exitWith {
 // ---------------------------------------------------------------- "main": only the three relays of this test
 private _others = ((call acrex_relay_fnc_getRelays) select { _x get "active" }) apply { _x get "object" };
 { [_x, false] call acrex_relay_fnc_setRelayActive } forEach _others;
-call _fnc_place;
-mptest_chainMasts params ["_mast1", "_mastMiddle"];
-(mptest_chainMasts apply { _x call _fnc_idOf }) params ["_id1", "_idMiddle", "_id2"];
+mptest_chainMasts = [];
+private _ids = [];
 call _fnc_stand;
 
 // without the middle relay there must be no other way, measured by both clients (the direct one: see "places out of direct
@@ -119,17 +119,22 @@ call _fnc_stand;
 private _needed = false;
 {
     private _height = _x;
-    { [_x, [["height", _height]]] call acrex_relay_fnc_updateRelay } forEach mptest_chainMasts;
+    // new relays: a place less than 5 m away counts as the same one
+    call _fnc_remove;
+    _height call _fnc_place;
+    _ids = mptest_chainMasts apply { _x call _fnc_idOf };
     uiSleep 5;
     private _links = [
-        [_player1, "chainLinks", [_radio1, _id1, _id2], 60] call _fnc_ask,
-        [_player2, "chainLinks", [_radio2, _id2, _id1], 60] call _fnc_ask
+        [_player1, "chainLinks", [_radio1, _ids select 0, _ids select 2], 60] call _fnc_ask,
+        [_player2, "chainLinks", [_radio2, _ids select 2, _ids select 0], 60] call _fnc_ask
     ];
     _needed = _links findIf { !(_x param [0, false]) } == -1;
     ["R03", "INFO", format ["2P chain: antennas at %1 m, the middle relay is needed: %2 | per client [no contact, limit dBm, [relay next to it > other outer relay, back, own radio > other outer relay, back] in dBm] %3", _height, _needed, _links]] call mptest_fnc_log;
     if ( _needed ) then { break };
 } forEach CHAIN_HEIGHTS;
 if ( !_needed ) then { ["R03", "INFO", "2P chain: middle relay switched off | condition not met, not tested: the others have contact without it"] call mptest_fnc_log };
+mptest_chainMasts params ["_mast1", "_mastMiddle"];
+_ids params ["_id1", "_idMiddle", "_id2"];
 
 1 call _fnc_setMax;
 private _single = call _fnc_ways;
