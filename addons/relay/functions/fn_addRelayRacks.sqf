@@ -29,7 +29,10 @@ if !(isServer) exitWith {};
 
 // the racks go on a low object at the foot of the relay (acrex_relay_rackObject), see acrex_relay_fnc_createRackObject
 private _rackObject = [_object] call FUNC(createRackObject);
-[_object, [["rackObject", _rackObject]]] call FUNC(updateRelay);
+[_object, [
+    ["rackObject", _rackObject],
+    ["ownRackObject", [_rackObject, objNull] select (_rackObject isEqualTo _object)]
+]] call FUNC(updateRelay);
 
 private _preset = _object getVariable [QGVAR(preset), ""];
 if (_preset isNotEqualTo "") then {

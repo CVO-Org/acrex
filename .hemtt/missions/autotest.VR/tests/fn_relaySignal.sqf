@@ -95,6 +95,7 @@
         // signal of the pair as ACRE asks for it every 0.2 s: call repeatedly so the asynchronous legs arrive
         private _fnc_measure = {
             params ["_tx", "_rx", "_f", "_mW"];
+            acrex_relay_trackRelayUse = true;
             missionNamespace setVariable [_tx + "_running_count", 0];
             missionNamespace setVariable [_tx + "_best_signal", -992];
             missionNamespace setVariable [_tx + "_best_ant", ""];
@@ -308,6 +309,32 @@
         ["relay used", _result select 1, _id] call autotest_fnc_checkEqual;
         ["leg 1 weaker than leg 2", _px1 < _px2, [_px1, _px2]] call autotest_fnc_check;
         ["quality = leg 1 (the weaker leg)", abs (((_result select 0) select 0) - _px1) < 0.001, [(_result select 0) select 0, _px1]] call autotest_fnc_check;
+
+        // legs still being calculated: "pending" while nothing can be heard, so ACRE2 holds the transmission back
+        private _directFunc = acrex_relay_directSignalFunc;
+        uiSleep 1;
+        acrex_relay_directSignalFunc = { [0, -150] };
+        acrex_relay_legs = createHashMap;
+        private _first = [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
+        ["direct not audible, legs unknown: pending", _first, [0, -992]] call autotest_fnc_checkEqual;
+        private _answers = [_first];
+        private _heard = [{
+            params ["_args", "_answers"];
+            private _answer = _args call acrex_relay_fnc_getSignal;
+            _answers pushBack _answer;
+            (_answer select 0) > 0
+        }, 5, [[_f, LOW_POWER, _rx, _tx], _answers]] call autotest_fnc_waitFor;
+        ["then heard over the relay", _heard, _answers param [count _answers - 1]] call autotest_fnc_check;
+        ["only pending before that, never 'no signal'", _answers findIf { (_x select 0) <= 0 && { (_x select 1) != -992 } }, -1] call autotest_fnc_checkEqual;
+
+        acrex_relay_directSignalFunc = { [0.33, -70] };
+        uiSleep 1;
+        acrex_relay_legs = createHashMap;
+        ["direct audible, legs unknown: direct value", [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0.33, -70]] call autotest_fnc_checkEqual;
+        [_mast, false] call acrex_relay_fnc_setRelayActive;
+        acrex_relay_directSignalFunc = { [0, -150] };
+        ["relay off: no signal, not pending", [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0, -150]] call autotest_fnc_checkEqual;
+        acrex_relay_directSignalFunc = _directFunc;
 
         // registering twice keeps a foreign direct function (review 7)
         private _custom = { [0.33, -70] };

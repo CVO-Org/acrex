@@ -7,7 +7,8 @@
 *
 * Arguments:
 * 0: Object of the relay <OBJECT>
-* 1: Settings to change <HASHMAP or ARRAY of [key, value]> - keys as in acrex_relay_fnc_addRelay
+* 1: Settings to change <HASHMAP or ARRAY of [key, value]> - keys as in acrex_relay_fnc_addRelay;
+*    unknown keys and values of the wrong type are left out, with a warning in the server's RPT
 *
 * Return Value:
 * Accepted <BOOL>
@@ -30,16 +31,18 @@ if !(isServer) exitWith {
     true
 };
 
-if (_settings isEqualType []) then { _settings = createHashMapFromArray _settings; };
+_settings = [_settings] call FUNC(checkSettings);
 
-private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select { !isNull (_x get "object") };
+private _relays = missionNamespace getVariable [QGVAR(relays), []];
 private _index = _relays findIf { (_x get "object") isEqualTo _object };
 if (_index == -1) exitWith { false };
 
-// id and object stay
-_settings deleteAt "id";
-_settings deleteAt "object";
+// switching has its own function (and event)
+private _active = _settings deleteAt "active";
+
 (_relays select _index) merge [_settings, true];
 missionNamespace setVariable [ QGVAR(relays), _relays, true ];
+
+if (!isNil "_active") then { [_object, _active] call FUNC(setRelayActive); };
 
 true

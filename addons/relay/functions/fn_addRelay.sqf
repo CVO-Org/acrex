@@ -17,7 +17,14 @@
 *    "radio"       - ACRE2 radio ID of the relay's radio: its power, on/off state and sensitivity count <STRING> (default: "")
 *    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
-*    "active"      - relay on at start <BOOL> (default: true)
+*    "active"      - relay on at start (scripts: acrex_relay_fnc_setRelayActive) <BOOL> (default: true)
+*    Unknown keys and values of the wrong type are left out, with a warning in the server's RPT.
+*
+* CBA events, raised on every machine (id: the relay's number, also for objects that no longer exist):
+*    "acrex_relay_added"         - [object, id]
+*    "acrex_relay_activeChanged" - [object, active, id]
+*    "acrex_relay_removed"       - [object, id]: acrex_relay_fnc_removeRelay or the object was deleted (then objNull)
+*    "acrex_relay_destroyed"     - [object, id]
 *
 * Return Value:
 * Accepted <BOOL>
@@ -40,34 +47,37 @@ if !(isServer) exitWith {
     true
 };
 
-if (_settings isEqualType []) then { _settings = createHashMapFromArray _settings; };
+_settings = [_settings] call FUNC(checkSettings);
 
-private _relays = (missionNamespace getVariable [QGVAR(relays), []]) select { !isNull (_x get "object") };
+private _relays = missionNamespace getVariable [QGVAR(relays), []];
 
-private _index = _relays findIf { (_x get "object") isEqualTo _object };
-if (_index != -1) exitWith {
-    _settings deleteAt "id";
-    _settings deleteAt "object";
+if (_relays findIf { (_x get "object") isEqualTo _object } != -1) exitWith {
     _settings deleteAt "active";
-    (_relays select _index) merge [_settings, true];
-    missionNamespace setVariable [ QGVAR(relays), _relays, true ];
-    true
+    [_object, _settings] call FUNC(updateRelay)
 };
 
+// terminal kept by acrex_relay_fnc_removeRelay
+private _terminal = _object getVariable [QGVAR(rackObject), objNull];
+
+private _id = GVAR(nextRelayId);
+GVAR(nextRelayId) = _id + 1;
+
 private _relay = createHashMapFromArray [
-    ["id",          GVAR(nextRelayId)],
-    ["object",      _object],
-    ["antenna",     _settings getOrDefault ["antenna",     DEFAULT_ANTENNA]],
-    ["height",      _settings getOrDefault ["height",      DEFAULT_ANTENNA_HEIGHT]],
-    ["power",       _settings getOrDefault ["power",       DEFAULT_POWER]],
-    ["radio",       _settings getOrDefault ["radio",       ""]],
-    ["rackObject",  _settings getOrDefault ["rackObject",  objNull]],
-    ["powerFactor", _settings getOrDefault ["powerFactor", 1]],
-    ["active",      _settings getOrDefault ["active",      true]]
+    ["id",             _id],
+    ["object",         _object],
+    ["antenna",        DEFAULT_ANTENNA],
+    ["height",         DEFAULT_ANTENNA_HEIGHT],
+    ["power",          DEFAULT_POWER],
+    ["radio",          ""],
+    ["rackObject",     _terminal],
+    ["powerFactor",    1],
+    ["active",         true],
+    ["ownRackObject",  _terminal]   // created by acrex_relay_fnc_createRackObject
 ];
-GVAR(nextRelayId) = GVAR(nextRelayId) + 1;
+_relay merge [_settings, true];
 
 _relays pushBack _relay;
 missionNamespace setVariable [ QGVAR(relays), _relays, true ];
+[ QGVAR(added), [_object, _id] ] call CBA_fnc_globalEvent;
 
 true

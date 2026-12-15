@@ -1,6 +1,32 @@
 class CfgVehicles {
     class Land_TTowerSmall_1_F;
     class Land_TTowerBig_1_F;
+    class Land_DataTerminal_01_F;
+
+    // carries the racks at the foot of a relay (acrex_relay_fnc_createRackObject); own class for the ACE actions
+    class GVAR(terminal): Land_DataTerminal_01_F {
+        scope = 1;
+        scopeCurator = 0;
+        displayName = CSTRING(relay);
+
+        XEH_ENABLED;
+
+        class ACE_Actions {
+            class ACE_MainActions {
+                displayName = CSTRING(relay);
+                selection = "";
+                distance = 4;
+                condition = "true";
+                position = "[0,0,0.5]";
+
+                class GVAR(check) {
+                    displayName = CSTRING(check);
+                    condition = QUOTE(alive (_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]));
+                    statement = QUOTE([_target getVariable [ARR_2(QQGVAR(relayObject),objNull)]] call FUNC(checkRelay));
+                };
+            };
+        };
+    };
 
     // placeholders on vanilla towers; own models later (#5)
     // racks on a low object at the foot (rackObject, rackOffset): ACRE2 measures the rack access to the model centre,
@@ -20,7 +46,7 @@ class CfgVehicles {
         GVAR(racks)[] = {
             {"ACRE_VRC103", "ACRE_PRC117F"}
         };
-        GVAR(rackObject) = "Land_DataTerminal_01_F";
+        GVAR(rackObject) = QGVAR(terminal);
         GVAR(rackOffset)[] = {3, -3};
 
         #include "relayObject.hpp"
@@ -42,7 +68,7 @@ class CfgVehicles {
             {"ACRE_VRC103", "ACRE_PRC117F"},
             {"ACRE_VRC103", "ACRE_PRC117F"}
         };
-        GVAR(rackObject) = "Land_DataTerminal_01_F";
+        GVAR(rackObject) = QGVAR(terminal);
         GVAR(rackOffset)[] = {6, -6};
 
         #include "relayObject.hpp"

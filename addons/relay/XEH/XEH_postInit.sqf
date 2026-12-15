@@ -5,6 +5,10 @@ if (isServer && { isNil QGVAR(relays) }) then {
     missionNamespace setVariable [ QGVAR(relays), [], true ];
 };
 
+if (isServer) then {
+    [{ call FUNC(checkRelays) }, RELAY_CHECK_INTERVAL] call CBA_fnc_addPerFrameHandler;
+};
+
 if !(hasInterface) exitWith {};
 
 call FUNC(registerSignalFunc);
@@ -20,4 +24,5 @@ call FUNC(registerSignalFunc);
         { _cache deleteAt _x } forEach _old;
     } forEach [GVAR(antennaCache), GVAR(radioCache)];
     if (count GVAR(lastRelayUse) > 500) then { GVAR(lastRelayUse) = createHashMap; };
+    if (count GVAR(lastSignal) > 500) then { GVAR(lastSignal) = createHashMap; };
 }, CACHE_CLEANUP_INTERVAL] call CBA_fnc_addPerFrameHandler;

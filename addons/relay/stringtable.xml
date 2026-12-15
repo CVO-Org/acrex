@@ -2,25 +2,13 @@
 <Project name="acrex">
     <Package name="relay">
         <Container name="Actions">
+            <Key ID="STR_acrex_relay_check">
+                <English>Check relay</English>
+                <German>Relais prüfen</German>
+            </Key>
             <Key ID="STR_acrex_relay_relay">
                 <English>Radio Relay</English>
                 <German>Funk-Relais</German>
-            </Key>
-            <Key ID="STR_acrex_relay_switchOff">
-                <English>Switch relay off</English>
-                <German>Relais ausschalten</German>
-            </Key>
-            <Key ID="STR_acrex_relay_switchOn">
-                <English>Switch relay on</English>
-                <German>Relais einschalten</German>
-            </Key>
-            <Key ID="STR_acrex_relay_switchedOff">
-                <English>Relay switched off</English>
-                <German>Relais ausgeschaltet</German>
-            </Key>
-            <Key ID="STR_acrex_relay_switchedOn">
-                <English>Relay switched on</English>
-                <German>Relais eingeschaltet</German>
             </Key>
         </Container>
         <Container name="Attributes">
@@ -37,8 +25,12 @@
                 <German>Funk-Preset</German>
             </Key>
             <Key ID="STR_acrex_relay_attr_preset_desc">
-                <English>ACRE2 preset for the relay's radios, e.g. "default2". Empty: ACRE2 picks the preset of the player who sets up the radios.</English>
-                <German>ACRE2-Preset für die Funkgeräte des Relais, z. B. "default2". Leer: ACRE2 nimmt das Preset des Spielers, der die Funkgeräte einrichtet.</German>
+                <English>The set of channels the relay's own radio starts with. ACRE2 missions can have up to four of them, e.g. one per side. Only matters when players also talk over the relay's radio: the relay itself forwards every frequency. Most missions can leave this at "(not set)".</English>
+                <German>Der Satz Kanäle, mit dem das eigene Funkgerät des Relais startet. ACRE2-Missionen können bis zu vier davon haben, z. B. einen pro Seite. Nur wichtig, wenn Spieler auch über das Funkgerät des Relais sprechen: Das Relais selbst leitet jede Frequenz weiter. Die meisten Missionen können es auf "(nicht gesetzt)" lassen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_attr_preset_none">
+                <English>(not set)</English>
+                <German>(nicht gesetzt)</German>
             </Key>
         </Container>
         <Container name="CBA_Settings">
@@ -53,8 +45,66 @@
         </Container>
         <Container name="CBA_Settings_Categories">
             <Key ID="STR_acrex_relay_set_cat_main">
-                <English>ACRE Extended - Relay</English>
-                <German>ACRE Extended - Relais</German>
+                <English>ACREX - Relays</English>
+                <German>ACREX - Relais</German>
+            </Key>
+        </Container>
+        <Container name="Check">
+            <Key ID="STR_acrex_relay_check_antenna">
+                <English>Checking the antenna...</English>
+                <German>Antenne wird geprüft...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_check_radio">
+                <English>Looking for the radio...</English>
+                <German>Funkgerät wird gesucht...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_check_radioPower">
+                <English>Checking the radio...</English>
+                <German>Funkgerät wird geprüft...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_check_relay">
+                <English>Testing the relay...</English>
+                <German>Relais wird getestet...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_antenna">
+                <English>Antenna: %1 (%2 m)</English>
+                <German>Antenne: %1 (%2 m)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_inactive">
+                <English>Relay: switched off by the mission</English>
+                <German>Relais: von der Mission abgeschaltet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_noAntenna">
+                <English>Antenna: none connected</English>
+                <German>Antenne: keine verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_noRadio">
+                <English>Radio: none</English>
+                <German>Funkgerät: keines</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_notWorking">
+                <English>Relay: not working</English>
+                <German>Relais: arbeitet nicht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_radio">
+                <English>Radio: %1</English>
+                <German>Funkgerät: %1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_radioOff">
+                <English>Radio: switched off</English>
+                <German>Funkgerät: ausgeschaltet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_radioOn">
+                <English>Radio: switched on</English>
+                <German>Funkgerät: eingeschaltet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_radioPowerNone">
+                <English>Radio: nothing to switch on</English>
+                <German>Funkgerät: nichts zum Einschalten</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_working">
+                <English>Relay: working</English>
+                <German>Relais: arbeitet</German>
             </Key>
         </Container>
         <Container name="Objects">
