@@ -21,8 +21,8 @@
 #define VOICE_SCALE_NORMAL      0.7
 #define VOICE_SCALE_SHOUT       1.3
 
-// how often the own voice volume is checked and published, in seconds
-#define VOICE_SCALE_INTERVAL    1
+// how often the own voice volume and language are checked and published, in seconds
+#define PUBLISH_INTERVAL        1
 
 // ACRE2 speaking types (acre main script_macros.hpp)
 #define SPEAKING_TYPE_DIRECT    0
@@ -54,6 +54,20 @@
 #define SIGHT_INTERVAL          0.3
 #define SIGHT_FADE_TIME         0.3
 
+// Zeus view: display of the Zeus interface, and the value published while the mission has no Babel languages
+#define ZEUS_DISPLAY            312
+#define LANGUAGE_NONE           -1
+// Zeus view, tag by distance to the camera in metres: hidden beyond the range, fading out over its second half;
+// ZEUS_SIZE up to ZEUS_SIZE_DISTANCE, then smaller, but never below the share ZEUS_SIZE_MIN of it
+#define ZEUS_RANGE              600
+#define ZEUS_SIZE               0.9
+#define ZEUS_SIZE_DISTANCE      50
+#define ZEUS_SIZE_MIN           0.5
+#define ZEUS_OPACITY            0.9
+// shift on the screen, in UI units per size unit: tag to the right of the head, next tag of the same vehicle below
+#define ZEUS_OFFSET_X           0.029
+#define ZEUS_STACK_OFFSET       0.037
+
 // radio HUD: most lines at once, fallback picture for a radio without one
 #define RADIO_HUD_MAX           8
 #define RADIO_HUD_ICON          "\a3\ui_f\data\IGUI\Cfg\simpleTasks\types\radio_ca.paa"
@@ -64,6 +78,8 @@
 #define COLOR_SAND_DARK         [0.235, 0.212, 0.114, 1]
 
 #define ICON_BUBBLE             QPATHTOF(data\bubble_ca.paa)
+// Zeus tag: plate without a tail, the text fits it with the same size and offset as in the speech bubble
+#define ICON_ZEUS_TAG           QPATHTOF(data\tag_ca.paa)
 // radio HUD headset: whole headset, halves with a soft edge for the ear the radio plays on
 #define ICON_HEADSET            QPATHTOF(data\headset_ca.paa)
 #define ICON_HEADSET_LEFT       QPATHTOF(data\headset_left_ca.paa)

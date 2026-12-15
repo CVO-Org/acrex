@@ -16,10 +16,14 @@
 // Scene "Sight" - two ru speakers 12 m away, the right one behind a concrete wall: only the left one has an icon.
 // After babeldemo_holdTime the wall goes away and the right icon fades in.
 //
+// Scene "Zeus" - opens the Zeus interface above a group of twelve people, three more far away and a vehicle with crew, speaking en, ru and pashtu.
+// Every one has a tag with the current language; two in front also talk and
+// have a speech bubble as well. There is only one player here, so the demo draws the tags of the AI itself.
+//
 // The automatic switching runs the first two scenes with three setting presets in turn (A subtle, B default,
 // C strong - see babeldemo_presets); a hint names the current one. Applied locally, demo only.
 // Then the sight scene, then the radio scene: the radio lines on the left come in one by one (see babeldemo_fnc_sceneRadio),
-// then babeldemo_holdTime per look (default, with radio names, white base color).
+// then babeldemo_holdTime per look (default, with radio names, white base color). The Zeus scene comes last.
 //
 // Switch your own language with ACRE's babel key (default: Right Alt).
 // Tune the layout live in the debug console (Esc):
@@ -168,6 +172,64 @@ babeldemo_fnc_sceneRadio = {
     systemChat format ["Scene Radio: %1 radios, ru and pashtu alternating.", count _radios];
 };
 
+babeldemo_fnc_sceneZeus = {
+    { deleteVehicle _x } forEach babeldemo_units;
+    babeldemo_units = [];
+
+    private _group = createGroup [civilian, true];
+    private _languages = ["en", "ru", "pashtu"] apply { [_x] call acre_api_fnc_babelGetLanguageId };
+    for "_i" from 0 to 11 do {
+        private _unit = _group createUnit ["C_man_1", player modelToWorld [(_i % 4) * 5 - 7.5, 15 + floor (_i / 4) * 12, 0], [], 0, "CAN_COLLIDE"];
+        _unit disableAI "MOVE";
+        _unit setDir (_unit getDir player);
+        _unit setVariable ["acrex_babel_feedback_languageId", _languages select (_i % 3)];
+        babeldemo_units pushBack _unit;
+    };
+    // far away: smaller and fainter tags
+    {
+        private _unit = _group createUnit ["C_man_1", player modelToWorld _x, [], 0, "CAN_COLLIDE"];
+        _unit disableAI "MOVE";
+        _unit setVariable ["acrex_babel_feedback_languageId", _languages select (_forEachIndex % 3)];
+        babeldemo_units pushBack _unit;
+    } forEach [[-12, 100, 0], [0, 200, 0], [40, 400, 0]];
+
+    private _vehicle = createVehicle ["B_MRAP_01_F", player modelToWorld [16, 25, 0], [], 0, "CAN_COLLIDE"];
+    {
+        private _unit = _group createUnit ["C_man_1", [0, 0, 0], [], 0, "NONE"];
+        _unit setVariable ["acrex_babel_feedback_languageId", _x];
+        _unit moveInAny _vehicle;
+        babeldemo_units pushBack _unit;
+    } forEach [_languages select 0, _languages select 1];
+    babeldemo_units pushBack _vehicle;
+
+    // two of them talk
+    {
+        _x setVariable ["acre_sys_core_languageId", _x getVariable "acrex_babel_feedback_languageId"];
+        ["acre_remoteStartedSpeaking", [_x, 0, ""]] call CBA_fnc_localEvent;
+    } forEach (babeldemo_units select [1, 2]);
+
+    if (isNull (getAssignedCuratorLogic player)) then {
+        babeldemo_zeusModule = (createGroup sideLogic) createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+    };
+    if (isNil "babeldemo_zeusDraw") then {
+        babeldemo_zeusDraw = addMissionEventHandler ["Draw3D", {
+            if (isNull findDisplay 312 || { !acrex_babel_feedback_set_zeusView }) exitWith {};
+            { drawIcon3D (_x select 2) } forEach ([babeldemo_units select { _x isKindOf "CAManBase" }] call acrex_babel_feedback_fnc_getZeusIcons);
+        }];
+    };
+    // right after the mission start the game ignores both commands - repeat them until the interface is open
+    private _end = diag_tickTime + 30;
+    waitUntil {
+        if (isNull (getAssignedCuratorLogic player)) then { player assignCurator babeldemo_zeusModule } else { openCuratorInterface };
+        uiSleep 1;
+        (!isNull findDisplay 312 && { !isNull curatorCamera }) || { diag_tickTime > _end }
+    };
+    diag_log text format ["[ BABELDEMO ] zeus interface open: %1, curator %2", !isNull findDisplay 312, getAssignedCuratorLogic player];
+    private _cameraPos = AGLToASL (player modelToWorld [0, -4, 10]);
+    curatorCamera setPosASL _cameraPos;
+    curatorCamera setVectorDirAndUp [_cameraPos vectorFromTo (AGLToASL (player modelToWorld [2, 22, 0])), [0, 0, 1]];
+};
+
 // setting presets, applied locally for this demo only:
 // [name, size, opacity]
 babeldemo_presets = [
@@ -200,11 +262,12 @@ if !(is3DENPreview) exitWith {};
     player addAction ["Babel demo: scene Languages", { call babeldemo_fnc_sceneLanguages }];
     player addAction ["Babel demo: scene Volumes",   { call babeldemo_fnc_sceneVolumes }];
     player addAction ["Babel demo: scene Sight",     { call babeldemo_fnc_sceneSight }];
+    player addAction ["Babel demo: scene Zeus",      { [] spawn babeldemo_fnc_sceneZeus }];
     player addAction ["Babel demo: scene Radio",     { [] spawn babeldemo_fnc_sceneRadio }];
 
     systemChat "Babel demo: you speak en + ru (now en). Runs once, then the game closes.";
 
-    // one run: both scenes with each preset, sight, radio - then quit
+    // one run: both scenes with each preset, sight, radio, Zeus - then quit
     // (no screenshot command here: it leaves out drawIcon3D icons; "[ BABELDEMO ]" lines in the RPT mark the phases)
     {
         _x call babeldemo_fnc_preset;
@@ -245,6 +308,11 @@ if !(is3DENPreview) exitWith {};
     ];
     acrex_babel_feedback_set_radioHudName = _showNames;
     acrex_babel_feedback_set_colorBase    = _color;
+
+    call babeldemo_fnc_sceneZeus;
+    diag_log text "[ BABELDEMO ] zeus";
+    uiSleep babeldemo_holdTime;
+    (findDisplay 312) closeDisplay 2;
 
     diag_log text "[ BABELDEMO ] done";
     if (uiNamespace getVariable ["babeldemo_keepOpen", false]) exitWith {
