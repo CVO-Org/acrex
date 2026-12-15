@@ -7,8 +7,9 @@
 * - Known language: the language abbreviation.
 * - Unknown language: "?" (or the abbreviation, if the setting allows it).
 * The speaker's voice volume (published by every client with FUNC(publishVoiceScale)) sets:
-* - the range: whisper short, shout long - the icon fades out (transparency and size) towards it,
-* - the icon size: whisper small, shout big, also at the same distance.
+* - the range: whisper short, shout long - the icon gets more transparent towards it,
+* - the icon size at the same distance: whisper small, shout big.
+* The icon also gets smaller with the distance in metres, whatever the range.
 *
 * Arguments:
 * None
@@ -71,7 +72,8 @@ private _icons = [];
     } else {
         linearConversion [VOICE_SCALE_NORMAL, VOICE_SCALE_SHOUT, _voiceScale, 1, ICON_SIZE_SHOUT, true]
     };
-    private _size = SET(iconSize) * _volumeSize * linearConversion [0, 1, _fade, ICON_SIZE_EDGE, 1, true];
+    private _distanceSize = (ICON_SIZE_DISTANCE / (_distance max ICON_SIZE_DISTANCE)) ^ ICON_SIZE_FALLOFF;
+    private _size = SET(iconSize) * ((_volumeSize * _distanceSize) max ICON_SIZE_MIN);
 
     private _isKnown = _languageId in _knownLanguages;
     private _text  = ["?", [_languageId] call FUNC(getAbbreviation)] select (_isKnown || { SET(showUnknownName) });

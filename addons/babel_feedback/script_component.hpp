@@ -37,12 +37,18 @@
 // a speaker whose stop event never arrives (connection lost mid-sentence) is dropped after this time, in seconds
 #define SPEAKING_TIMEOUT        120
 
-// icon fade with distance: fully visible up to this share of the range, then smaller and more transparent
-#define ICON_FADE_START         0.5
-// icon size, relative to the size setting: at the edge of the range, when whispering, when shouting (normal volume: 1)
-#define ICON_SIZE_EDGE          0.4
+// icon opacity with distance: full up to this share of the range, then down to 0 at its edge
+#define ICON_FADE_START         0.25
+// icon size with distance: full size up to this many metres, then (ICON_SIZE_DISTANCE / distance) ^ ICON_SIZE_FALLOFF,
+// but never below ICON_SIZE_MIN. By the real distance, not the share of the range: a shout carries farther, and its icon
+// would otherwise be bigger than that of a closer speaker
+#define ICON_SIZE_DISTANCE      10
+#define ICON_SIZE_FALLOFF       0.75
+#define ICON_SIZE_MIN           0.3
+// icon size by voice volume, at the same distance: when whispering, when shouting (normal volume: 1).
+// With the falloff above, a shout looks as big as a normal voice at about three quarters of the distance
 #define ICON_SIZE_WHISPER       0.6
-#define ICON_SIZE_SHOUT         1.4
+#define ICON_SIZE_SHOUT         1.25
 
 // line of sight: seconds between two checks of a speaker, seconds for a full fade in or out
 #define SIGHT_INTERVAL          0.3
