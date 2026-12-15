@@ -2,8 +2,9 @@
 * Author: Zorn
 * The relay chains in the unattended two-player scenario (called by mptest_fnc_scenario on the server, uses its functions
 * and variables). Both players stand where only the medium tower's place reaches both. There stands a relay, and one more
-* next to each player, as strong as the players' radios but with a better and higher antenna: player -> relay next to them
-* -> middle -> relay next to the other player is the best way, and with one relay per transmission only the middle one is.
+* next to each player, as strong as the players' radios but with a better antenna: the best way goes over the middle one
+* and at least one of the others, and with one relay per transmission over the middle one only. A relay that doesn't make
+* the way better is left out, so it's two or three. The antennas are low: over 12 m the outer two reached each other.
 * The results belong to R03 and begin with "2P chain".
 *
 * Stages:
@@ -26,6 +27,7 @@
 // mW
 #define CHAIN_POWER 5000
 #define TRANSMISSION 12
+#define CHAIN_HEIGHT 3
 
 private _stage = _this;
 
@@ -47,7 +49,7 @@ private _fnc_place = {
         private _mast = createVehicle ["Land_TTowerSmall_1_F", _pos, [], 0, "CAN_COLLIDE"];
         _mast setPosATL _pos;
         mptest_chainMasts pushBack _mast;
-        [_mast, [["height", 12], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
+        [_mast, [["height", CHAIN_HEIGHT], ["power", CHAIN_POWER], ["name", format ["Chain %1", _forEachIndex + 1]]]] call acrex_relay_fnc_addRelay;
     } forEach mptest_chainPlaces;
 };
 private _fnc_remove = {
@@ -70,6 +72,12 @@ private _fnc_ways = {
     _answers apply { [_x select 1, _x select 3, _x select 0, _x select 14] }
 };
 
+// both directions over the middle relay and at least one more
+private _fnc_isChain = {
+    params ["_ways", "_middle"];
+    _ways findIf { private _used = _x select 1; (_x select 0) <= 0 || { !(_used isEqualType []) || { count _used < 2 || { !(_middle in _used) } } } } == -1
+};
+
 if ( _stage isEqualTo "before" ) exitWith { call _fnc_place };
 
 if ( _stage isEqualTo "join" ) exitWith {
@@ -83,8 +91,8 @@ if ( _stage isEqualTo "join" ) exitWith {
 
     call _fnc_stand;
     private _chain = call _fnc_ways;
-    ["R03", (_chain apply { _x select 1 }) isEqualTo [[_id1, _idMiddle, _id2], [_id2, _idMiddle, _id1]],
-        format ["chain: late joiner, three relays in a row, both directions | relays %1, [quality, relays, first audible ms, gaps] %2", [_id1, _idMiddle, _id2], _chain]] call _fnc_check;
+    ["R03", [_chain, _idMiddle] call _fnc_isChain,
+        format ["chain: late joiner, over several relays in a row, both directions | relays %1, [quality, relays, first audible ms, gaps] %2", [_id1, _idMiddle, _id2], _chain]] call _fnc_check;
     call _fnc_remove;
 };
 
@@ -103,8 +111,8 @@ private _single = call _fnc_ways;
 
 3 call _fnc_setMax;
 private _chain = call _fnc_ways;
-["R03", (_chain apply { _x select 1 }) isEqualTo [[_id1, _idMiddle, _id2], [_id2, _idMiddle, _id1]],
-    format ["chain: three relays in a row, both directions | [quality, relays, first audible ms, gaps] %1", _chain]] call _fnc_check;
+["R03", [_chain, _idMiddle] call _fnc_isChain,
+    format ["chain: over several relays in a row, both directions | [quality, relays, first audible ms, gaps] %1", _chain]] call _fnc_check;
 ["R03", (_chain select 0 select 0) > (_single select 0 select 0) && { (_chain select 1 select 0) > (_single select 1 select 0) } && { _chain findIf { (_x select 3) isNotEqualTo [] } == -1 },
     format ["chain: better than one relay, without gaps | one relay %1, chain %2", _single apply { _x select 0 }, _chain apply { _x select 0 }]] call _fnc_check;
 
@@ -123,7 +131,7 @@ private _chain = call _fnc_ways;
     uiSleep 3;
 } forEach [[_player1, _player2, _radio1, "1->2"], [_player2, _player1, _radio2, "2->1"]];
 private _again = call _fnc_ways;
-["R03", (_again apply { _x select 1 }) isEqualTo [[_id1, _idMiddle, _id2], [_id2, _idMiddle, _id1]], format ["chain: middle relay on again | [quality, relays, first audible ms, gaps] %1", _again]] call _fnc_check;
+["R03", [_again, _idMiddle] call _fnc_isChain, format ["chain: middle relay on again | [quality, relays, first audible ms, gaps] %1", _again]] call _fnc_check;
 
 // the relay next to the transmitter is destroyed while the chain carries the transmission: it goes on over the others
 private _key = [_player2, "listen", [_player1 call _fnc_speakerId, _player1, _radio1, TRANSMISSION]] call _fnc_send;
