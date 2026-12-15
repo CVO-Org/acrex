@@ -22,21 +22,25 @@
                 <English>3. Shared</English>
                 <German>3. Gemeinsam</German>
             </Key>
+            <Key ID="STR_acrex_babel_feedback_set_cat_zeus">
+                <English>4. Zeus View</English>
+                <German>4. Zeus-Ansicht</German>
+            </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorBase">
                 <English>Base color</English>
                 <German>Grundfarbe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorBase_desc">
-                <English>Light color of the speaker icons and the radio line: bubble of a language you know, text and the active ear of the headset.</English>
-                <German>Helle Farbe der Sprecher-Icons und der Funkzeile: Sprechblase einer Sprache, die du kennst, Text und das aktive Ohr des Headsets.</German>
+                <English>Light color of the speaker icons, the radio line and the Zeus tags: bubble of a language you know, text and the active ear of the headset.</English>
+                <German>Helle Farbe der Sprecher-Icons, der Funkzeile und der Zeus-Schilder: Sprechblase einer Sprache, die du kennst, Text und das aktive Ohr des Headsets.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorContrast">
                 <English>Contrast color</English>
                 <German>Kontrastfarbe</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_colorContrast_desc">
-                <English>Dark color of the speaker icons and the radio line: bubble of a language you don't know, text on the light bubble and the other ear of the headset.</English>
-                <German>Dunkle Farbe der Sprecher-Icons und der Funkzeile: Sprechblase einer Sprache, die du nicht kennst, Text auf der hellen Sprechblase und das andere Ohr des Headsets.</German>
+                <English>Dark color of the speaker icons, the radio line and the Zeus tags: bubble of a language you don't know, tag, text on the light bubble and the other ear of the headset.</English>
+                <German>Dunkle Farbe der Sprecher-Icons, der Funkzeile und der Zeus-Schilder: Sprechblase einer Sprache, die du nicht kennst, Schild, Text auf der hellen Sprechblase und das andere Ohr des Headsets.</German>
             </Key>
             <Key ID="STR_acrex_babel_feedback_set_enabled">
                 <English>Enable</English>
@@ -93,6 +97,14 @@
             <Key ID="STR_acrex_babel_feedback_set_showUnknownName_desc">
                 <English>Shows the abbreviation of languages you don't understand instead of &quot;?&quot;, on the speaker icons and the radio line.</English>
                 <German>Zeigt bei Sprachen, die du nicht verstehst, das Kürzel statt &quot;?&quot;, bei den Sprecher-Icons und in der Funkzeile.</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_zeusView">
+                <English>Enable</English>
+                <German>Aktivieren</German>
+            </Key>
+            <Key ID="STR_acrex_babel_feedback_set_zeusView_desc">
+                <English>While you have the Zeus interface open, shows a small tag next to every player with the language they currently speak, even if they are not talking. Players without this mod have no tag.</English>
+                <German>Zeigt bei geöffneter Zeus-Oberfläche neben jedem Spieler ein kleines Schild mit der Sprache, die er gerade spricht, auch wenn er nichts sagt. Spieler ohne diese Mod haben kein Schild.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">

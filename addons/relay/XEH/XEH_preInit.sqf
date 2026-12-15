@@ -35,11 +35,34 @@ GVAR(relayInUse) = createHashMap;
 // "<tx radio>><rx radio>|<relay id>" -> [time]: this relay had no contact
 GVAR(noContact) = createHashMap;
 
-// "<tx radio>><rx radio>" -> id of the relay that gave the best signal, "" for the direct path
+// relay chains. The map of this client: [relay ID, relay ID, frequency] -> [signal in dBm, signature (settings, place of
+// both relays, power), rejected by LOS Simple and not measured, time, to be asked again]. How: acrex_relay_fnc_checkLinks
+GVAR(links) = createHashMap;
+GVAR(linkRevision) = 0;                 // goes up with every new value
+GVAR(linkRequests) = 0;                 // requests sent to ACRE2's extension, for tests
+GVAR(linkFrequencies) = createHashMap;  // frequency -> time somebody needed it
+GVAR(linkSettings) = [];                // signal model and its options the map belongs to
+GVAR(linkPlaces) = createHashMap;       // relay ID -> [position, direction, antenna class, number of the place]
+GVAR(linkPlaceCount) = 0;
+GVAR(linkMoving) = createHashMap;       // relay ID -> [position, direction, antenna class at the last check, its time, links dropped]
+GVAR(linkRetried) = 0;                  // time of the last look for links without contact to ask for again
+GVAR(linkForwards) = [];                // [frequencies, [[relay ID, [[radio ID, power] per frequency, [] when it doesn't forward]], ...]]
+GVAR(linkQueue) = [];                   // [[key in links, STAGE_*, signature], ...]
+GVAR(linkRejected) = [];                // the same for links that LOS Simple rejects
+GVAR(linkOpen) = [];                    // [[leg ID, key, STAGE_*, signature, time sent], ...]
+GVAR(linkDuration) = 0;                 // seconds the last link request took
+
+// "<tx radio>><rx radio>" -> [time of the last use, relay IDs of the chain in use, time of the last search]
+GVAR(chains) = createHashMap;
+
+// [frequency, receiver type, relay IDs, their radios] -> [link revision, links as qualities] (acrex_relay_fnc_getChain)
+GVAR(linkQuality) = createHashMap;
+
+// "<tx radio>><rx radio>" -> id of the relay that gave the best signal, "" for the direct path, a list of ids for a chain
 // only filled while acrex_relay_trackRelayUse is true (tests, debugging): the signal function runs all the time
 GVAR(trackRelayUse) = false;
 GVAR(lastRelayUse) = createHashMap;
-GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID, time], for the debug addon's radio HUD
+GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID or list, time], for the debug addon's radio HUD
 
 // relays are kept by the server; clients send their changes as server events
 if (isServer) then {

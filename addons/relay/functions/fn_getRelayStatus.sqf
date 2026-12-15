@@ -13,8 +13,9 @@
 *   "works"   - forwards transmissions right now <BOOL>
 *   "radio"   - ACRE2 radio ID of the relay's radio, "" without one <STRING>
 *   "radioOn" - that radio is switched on <BOOL>
-*   "antenna" - ACRE2 antenna class <STRING>
-*   "height"  - antenna height above the relay's position, in metres <NUMBER>
+*   "antenna" - ACRE2 antenna class, "" for a ground spike relay without a connected ground spike <STRING>
+*   "height"  - antenna height above the relay's position or the ground spike, in metres <NUMBER>
+*   "groundSpike" - connected ground spike, objNull without one <OBJECT>
 *
 * Example:
 * [cursorObject] call acrex_relay_fnc_getRelayStatus
@@ -37,11 +38,21 @@ if (_radio isNotEqualTo "") then {
     _radioOn = !isNil "_state" && { _state isEqualTo 1 };
 };
 
+private _antenna = _relay get "antenna";
+private _height = _relay get "height";
+private _gsa = objNull;
+if (_relay get "groundSpike") then {
+    _gsa = [_relay] call FUNC(getRelayGroundSpike);
+    _antenna = getText (configOf _gsa >> "AcreComponents" >> "componentName");
+    _height = getNumber (configFile >> "CfgAcreComponents" >> _antenna >> "height");
+};
+
 createHashMapFromArray [
     ["active",  [_object] call FUNC(isRelayActive)],
     ["works",   SET(enabled) && { [_relay, "", ""] call FUNC(isRelayUsable) }],     // no radio pair: the relay's own state only
     ["radio",   _radio],
     ["radioOn", _radioOn],
-    ["antenna", _relay get "antenna"],
-    ["height",  _relay get "height"]
+    ["antenna", _antenna],
+    ["height",  _height],
+    ["groundSpike", _gsa]
 ]

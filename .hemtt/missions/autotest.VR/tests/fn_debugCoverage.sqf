@@ -222,8 +222,9 @@
         ["a connection's quality is its weakest leg", _paths select { (_x select 0) != selectMin (_x select 2) }, []] call autotest_fnc_checkEqual;
         private _used = _paths select { _x select 5 };
         ["exactly one used", count _used, 1] call autotest_fnc_checkEqual;
-        ["the used one is not a chain", (_used param [0, [0, [], [], [], 2]]) select 4 < 2] call autotest_fnc_check;
-        ["the used one is the best of direct and one relay", (_used param [0, [0]]) select 0, selectMax (_paths select { (_x select 4) < 2 } apply { _x select 0 })] call autotest_fnc_checkEqual;
+        private _max = round acrex_relay_set_maxRelays;
+        [format ["the used one has at most as many relays as allowed (%1)", _max], (_used param [0, [0, [], [], [], 9]]) select 4 <= _max] call autotest_fnc_check;
+        ["the used one is the best of those", (_used param [0, [0]]) select 0, selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 })] call autotest_fnc_checkEqual;
         ["lines on the map", acrex_debug_pathMarkers select { markerShape _x == "POLYLINE" } isNotEqualTo [] || { (_paths select 0 select 0) < 0.01 }] call autotest_fnc_check;
         ["receiver marker", markerType "acrex_debug_rx", "mil_end"] call autotest_fnc_checkEqual;
         ["diary record of the connections", !isNil "acrex_debug_pathRecord"] call autotest_fnc_check;
