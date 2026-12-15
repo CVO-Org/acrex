@@ -2,13 +2,14 @@
 
 /*
 * Author: Zorn
-* Puts a radio cabinet on the platform of a known tower and makes it a relay. Server only.
+* Puts a radio cabinet on a known tower and makes it a relay. Server only.
 * The cabinet is the relay, not the tower: variables on terrain buildings can get lost when the game streams them, and
 * ACRE2 measures the rack access to the object's centre, which on a tall tower is out of reach (#5, #32).
 *
 * Arguments:
 * 0: Tower (acrex_relay_towers_fnc_findTower) <OBJECT>
 * 1: Radios from the lowest shelf up: "prc117f", "prc152", "prc148", "" for an empty one <ARRAY> (default: ["prc117f"])
+*    A cabinet with fewer shelves takes the first ones that are not empty
 * 2: Relay on at start <BOOL> (default: true)
 * 3: ACRE2 preset of the radios, "" for none <STRING> (default: "")
 * 4: Colour <STRING> (default: "gray")
@@ -41,7 +42,7 @@ if (_offset isEqualTo []) exitWith { objNull };
 private _position = _tower modelToWorldWorld _offset;
 private _dir = getNumber (_config >> "cabinetDir");
 
-private _cabinet = createVehicle [QGVAR(cabinet), [0, 0, 0], [], 0, "CAN_COLLIDE"];
+private _cabinet = createVehicle [getText (_config >> "cabinet"), [0, 0, 0], [], 0, "CAN_COLLIDE"];
 _cabinet allowDamage false;
 _cabinet setPosASL _position;
 _cabinet setVectorDirAndUp [_tower vectorModelToWorld [sin _dir, cos _dir, 0], [0, 0, 1]];
@@ -53,6 +54,12 @@ GVAR(placed) pushBack [
     getPosASL _tower,
     getModelInfo _tower select 0
 ];
+
+// the mast cabinet only has one shelf
+private _shelves = count getArray (configOf _cabinet >> QEGVAR(housings,slots));
+if (count _radios > _shelves) then {
+    _radios = (_radios select { _x != "" }) select [0, _shelves];
+};
 
 private _jipId = [QGVAR(dress), [_cabinet, _colour, _wear, _radios]] call CBA_fnc_globalEventJIP;
 [_jipId, _cabinet] call CBA_fnc_removeGlobalEventJIP;   // only once the cabinet is gone

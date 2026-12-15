@@ -24,6 +24,7 @@
             private _name = configName _x;
             [_name + ": antenna class known to ACRE2", isClass (configFile >> "CfgAcreComponents" >> getText (_x >> "antenna"))] call autotest_fnc_check;
             [_name + ": model given", getText (_x >> "model") isNotEqualTo ""] call autotest_fnc_check;
+            [_name + ": cabinet class known", isClass (configFile >> "CfgVehicles" >> getText (_x >> "cabinet"))] call autotest_fnc_check;
             [_name + ": place is empty or [x, y, z]", count getArray (_x >> "cabinetPosition") in [0, 3]] call autotest_fnc_check;
         } forEach ("configName _x != 'base'" configClasses (configFile >> "acrex_relay_towers_towers"));
     }],
@@ -34,7 +35,7 @@
 
     ["Cabinet on a placed tower is a relay until the tower falls", {
         private _position = [4250, 3400, 0];
-        private _tower = createVehicle ["Land_Airport_Tower_F", _position, [], 0, "CAN_COLLIDE"];
+        private _tower = createVehicle ["Land_TTowerBig_1_F", _position, [], 0, "CAN_COLLIDE"];
         private _config = [_tower] call acrex_relay_towers_fnc_getTowerConfig;
         ["tower is known by its model", !isNull _config] call autotest_fnc_check;
         if (getArray (_config >> "cabinetPosition") isEqualTo []) exitWith {
@@ -61,5 +62,21 @@
         private _gone = [{ isNull (_this select 0) }, 10, [_cabinet]] call autotest_fnc_waitFor;
         ["cabinet gone within 10 s after the tower was destroyed", _gone] call autotest_fnc_check;
         deleteVehicle _tower;
-    }, 120]
+    }, 120],
+
+    ["Small radio tower: mast cabinet without post, one radio", {
+        private _tower = createVehicle ["Land_TTowerSmall_1_F", [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
+        private _cabinet = [_tower, ["", "prc152", "prc117f"]] call acrex_relay_towers_fnc_addCabinet;
+        ["mast cabinet placed", typeOf _cabinet, "acrex_relay_towers_mast_cabinet"] call autotest_fnc_checkEqual;
+        private _hidden = [{ (_this select 0) animationSourcePhase "post" == 1 }, 5, [_cabinet]] call autotest_fnc_waitFor;
+        ["its post is hidden", _hidden] call autotest_fnc_check;
+        ["it stands at the tower", _cabinet distance2D _tower < 1] call autotest_fnc_check;
+
+        private _works = [{ ([_this select 0] call acrex_relay_fnc_getRelayStatus) getOrDefault ["works", false] }, 30, [_cabinet]] call autotest_fnc_waitFor;
+        ["relay works within 30 s", _works] call autotest_fnc_check;
+        ["one rack, for the first radio", count ([_cabinet] call acre_api_fnc_getVehicleRacks), 1] call autotest_fnc_checkEqual;
+
+        deleteVehicle _cabinet;
+        deleteVehicle _tower;
+    }, 60]
 ]

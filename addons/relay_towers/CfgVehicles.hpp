@@ -13,6 +13,23 @@
         }; \
     }
 
+// the point of the ACE menu, near the cabinet's door: FRONT metres ahead of the cabinet's base, HEIGHT metres above it
+#define CABINET_ACTIONS(FRONT,HEIGHT) \
+    class ACE_Actions { \
+        class ACE_MainActions { \
+            displayName = ECSTRING(relay,relay); \
+            selection = ""; \
+            distance = 4; \
+            condition = "true"; \
+            position = QUOTE([ARR_3(0,FRONT,HEIGHT)]); \
+            class GVAR(check) { \
+                displayName = ECSTRING(relay,check); \
+                condition = "alive _target"; \
+                statement = QUOTE([_target] call EFUNC(relay,checkRelay)); \
+            }; \
+        }; \
+    }
+
 class CfgVehicles {
     class Logic;
     class Module_F: Logic {
@@ -104,28 +121,30 @@ class CfgVehicles {
         };
     };
 
-    // the cabinet the module places: it is the relay and carries the racks, so it needs the ACE actions
+    // the cabinets the module places: they are the relay and carry the racks, so they need the ACE actions
+    class EGVAR(housings,base);
     class EGVAR(housings,tower_cabinet);
+    class EGVAR(housings,mast_cabinet): EGVAR(housings,base) {
+        class AnimationSources;
+    };
     class GVAR(cabinet): EGVAR(housings,tower_cabinet) {
         scope = 1;
         scopeCurator = 0;
 
         XEH_ENABLED;
+        CABINET_ACTIONS(0.2,0.8);
+    };
 
-        class ACE_Actions {
-            class ACE_MainActions {
-                displayName = ECSTRING(relay,relay);
-                selection = "";
-                distance = 4;
-                condition = "true";
-                position = "[0,0.2,0.8]";
+    // hangs on a mast that is already there: without its post
+    class GVAR(mast_cabinet): EGVAR(housings,mast_cabinet) {
+        scope = 1;
+        scopeCurator = 0;
 
-                class GVAR(check) {
-                    displayName = ECSTRING(relay,check);
-                    condition = "alive _target";
-                    statement = QUOTE([_target] call EFUNC(relay,checkRelay));
-                };
-            };
+        XEH_ENABLED;
+        CABINET_ACTIONS(0.5,1.25);
+
+        class AnimationSources: AnimationSources {
+            class post { source = "user"; animPeriod = 0; initPhase = 1; };
         };
     };
 };

@@ -5,36 +5,65 @@ class EditorData
 	angleGridStep=1.5707964;
 	scaleGridStep=1;
 	autoGroupingDist=10;
-	toggles=1;
+	toggles=9;
 	class ItemIDProvider
 	{
-		nextID=2;
+		nextID=78;
+	};
+	class LayerIndexProvider
+	{
+		nextID=23;
 	};
 	class Camera
 	{
-		pos[]={1703.9,7,5178.6};
-		dir[]={0,-0.4,0.9};
-		up[]={0,0.9,0.4};
-		aside[]={1,0,0};
+		pos[]={1821.9346,30.527882,5066.1343};
+		dir[]={-0.004640196,-0.12444638,0.97698009};
+		up[]={-0.00059225562,0.97695428,0.12444776};
+		aside[]={0.99994832,1.4348188e-06,0.0047619329};
 	};
 };
 binarizationWanted=0;
 sourceName="towerplace";
 addons[]=
 {
-	"A3_Characters_F"
+	"A3_Characters_F",
+	"A3_Characters_F_Exp_Civil",
+	"A3_Structures_F_Ind_Transmitter_Tower",
+	"acrex_housings",
+	"cba_xeh"
 };
 class AddonsMetaData
 {
 	class List
 	{
-		items=1;
+		items=4;
 		class Item0
 		{
 			className="A3_Characters_F";
 			name="Arma 3 Alpha - Characters and Clothing";
 			author="Bohemia Interactive";
 			url="https://www.arma3.com";
+		};
+		class Item1
+		{
+			className="A3_Characters_F_Exp";
+			name="Arma 3 Apex - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item2
+		{
+			className="A3_Structures_F_Ind";
+			name="Arma 3 - Industrial Structures";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item3
+		{
+			className="acrex_housings";
+			name="ACRE Extended - Housings";
+			author="OverlordZorn [CVO]";
+			url="https://github.com/CVO-Org/acrex";
 		};
 	};
 };
@@ -50,11 +79,9 @@ class Mission
 		timeOfChanges=1800.0002;
 		startWeather=0;
 		startWind=0;
-		startWaves=0;
 		forecastWeather=0;
 		forecastWind=0;
 		forecastWaves=0;
-		forecastLightnings=0;
 		wavesForced=1;
 		windForced=1;
 		year=2035;
@@ -67,7 +94,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=1;
+		items=24;
 		class Item0
 		{
 			dataType="Group";
@@ -80,7 +107,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1703.9,5.0014391,5181.6};
+						position[]={1703.9,5.0014391,5181.6001};
 					};
 					side="Civilian";
 					flags=6;
@@ -96,6 +123,389 @@ class Mission
 			{
 			};
 			id=0;
+		};
+		class Item1
+		{
+			dataType="Layer";
+			name="TTowerBig_1_F";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1703.9,24.28492,5241.6001};
+					};
+					side="Empty";
+					flags=5;
+					class Attributes
+					{
+					};
+					id=2;
+					type="Land_TTowerBig_1_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1704.245,27.201553,5242.2642};
+					};
+					side="Empty";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=77;
+					type="acrex_housings_tower_cabinet";
+					atlOffset=0.11338615;
+				};
+			};
+			id=4;
+			atlOffset=19.413151;
+		};
+		class Item2
+		{
+			dataType="Layer";
+			name="TTowerBig_2_F";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1763.906,28.231331,5241.6401};
+					};
+					side="Empty";
+					flags=5;
+					class Attributes
+					{
+					};
+					id=5;
+					type="Land_TTowerBig_2_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1764.307,29.014999,5241.7573};
+						angles[]={0,1.5707964,0};
+					};
+					side="Empty";
+					class Attributes
+					{
+					};
+					id=6;
+					type="acrex_housings_tower_cabinet";
+					atlOffset=24.014999;
+				};
+			};
+			id=7;
+			atlOffset=12.0075;
+		};
+		class Item3
+		{
+			dataType="Layer";
+			name="TTowerSmall_1_F";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1823.9,9.9837723,5241.6001};
+					};
+					side="Empty";
+					flags=5;
+					class Attributes
+					{
+					};
+					id=8;
+					type="Land_TTowerSmall_1_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1823.9224,5,5241.6187};
+					};
+					side="Empty";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=73;
+					type="acrex_housings_mast_cabinet";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="acrex_housings_no_post";
+							expression="_this animateSource ['post', parseNumber _value, true]";
+							class Value
+							{
+								class data
+								{
+									singleType="BOOL";
+									value=1;
+								};
+							};
+						};
+						nAttributes=1;
+					};
+				};
+			};
+			id=10;
+		};
+		class Item4
+		{
+			dataType="Layer";
+			name="TTowerSmall_2_F";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1883.9,13.478737,5241.6001};
+					};
+					side="Empty";
+					flags=5;
+					class Attributes
+					{
+					};
+					id=11;
+					type="Land_TTowerSmall_2_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1884.2826,5,5241.0742};
+					};
+					side="Empty";
+					flags=4;
+					class Attributes
+					{
+					};
+					id=74;
+					type="acrex_housings_mast_cabinet";
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="acrex_housings_no_post";
+							expression="_this animateSource ['post', parseNumber _value, true]";
+							class Value
+							{
+								class data
+								{
+									singleType="BOOL";
+									value=1;
+								};
+							};
+						};
+						nAttributes=1;
+					};
+				};
+			};
+			id=13;
+		};
+		class Item5
+		{
+			dataType="Layer";
+			name="Communication_F";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1943.9,21.563423,5241.6001};
+					};
+					side="Empty";
+					flags=5;
+					class Attributes
+					{
+					};
+					id=14;
+					type="Land_Communication_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={1943.917,5.2729998,5242.2681};
+						angles[]={0,0.015341444,0};
+					};
+					side="Empty";
+					class Attributes
+					{
+					};
+					id=76;
+					type="acrex_housings_tower_cabinet";
+					atlOffset=0.27299976;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="acrex_housings_open_door";
+							expression="_this animateSource ['door', parseNumber _value, true]";
+							class Value
+							{
+								class data
+								{
+									singleType="BOOL";
+									value=0;
+								};
+							};
+						};
+						nAttributes=1;
+					};
+				};
+			};
+			id=16;
+			atlOffset=0.23887491;
+		};
+		class Item6
+		{
+			dataType="Layer";
+			name="Airport_Tower_F";
+			id=19;
+			atlOffset=6.0973005;
+		};
+		class Item7
+		{
+			dataType="Layer";
+			name="Airport_01_controlTower_F";
+			id=22;
+			atlOffset=9.1769257;
+		};
+		class Item8
+		{
+			dataType="Layer";
+			name="ControlTower_02_F";
+			id=25;
+			atlOffset=6.460743;
+		};
+		class Item9
+		{
+			dataType="Layer";
+			name="LightHouse_F";
+			id=28;
+			atlOffset=9.8235188;
+		};
+		class Item10
+		{
+			dataType="Layer";
+			name="Lighthouse_03_red_F";
+			id=31;
+			atlOffset=5.1362629;
+		};
+		class Item11
+		{
+			dataType="Layer";
+			name="Lighthouse_03_green_F";
+			id=34;
+			atlOffset=5.1362629;
+		};
+		class Item12
+		{
+			dataType="Layer";
+			name="ReservoirTower_F";
+			id=37;
+			atlOffset=4.2034397;
+		};
+		class Item13
+		{
+			dataType="Layer";
+			name="SM_01_reservoirTower_F";
+			id=40;
+			atlOffset=4.2019758;
+		};
+		class Item14
+		{
+			dataType="Layer";
+			name="WaterTower_01_F";
+			id=43;
+			atlOffset=4.1157589;
+		};
+		class Item15
+		{
+			dataType="Layer";
+			name="spp_Tower_F";
+			id=46;
+			atlOffset=24.09763;
+		};
+		class Item16
+		{
+			dataType="Layer";
+			name="Sawmill_01_illuminati_tower_F";
+			id=49;
+			atlOffset=10.140375;
+		};
+		class Item17
+		{
+			dataType="Layer";
+			name="Crane_F";
+			id=52;
+			atlOffset=12.013325;
+		};
+		class Item18
+		{
+			dataType="Layer";
+			name="SCF_01_chimney_F";
+			id=55;
+			atlOffset=27.26635;
+		};
+		class Item19
+		{
+			dataType="Layer";
+			name="Smokestack_01_F";
+			id=58;
+			atlOffset=20.041851;
+		};
+		class Item20
+		{
+			dataType="Layer";
+			name="Smokestack_01_factory_F";
+			id=61;
+			atlOffset=20.041851;
+		};
+		class Item21
+		{
+			dataType="Layer";
+			name="Smokestack_02_F";
+			id=64;
+			atlOffset=21.655155;
+		};
+		class Item22
+		{
+			dataType="Layer";
+			name="Smokestack_03_F";
+			id=67;
+			atlOffset=4.7913246;
+		};
+		class Item23
+		{
+			dataType="Layer";
+			name="Radar_F";
+			id=70;
+			atlOffset=4.1168365;
 		};
 	};
 };

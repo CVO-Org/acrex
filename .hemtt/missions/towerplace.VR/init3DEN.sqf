@@ -2,11 +2,13 @@
 //   1. Move and turn the cabinets to where they should stand.
 //   2. Save the mission: every save writes the entries for addons\relay_towers\CfgTowers.hpp to the clipboard and the RPT
 //      ("[acrex][towerplace] ..."). cabinetDir and cabinetPosition follow the tower, so it may be moved and turned too.
-// Another tower: place it and a Tower Radio Cabinet (acrex_housings_tower_cabinet) on it. A cabinet belongs to the nearest
-// building. A tower whose cabinet is deleted is left out.
+// Another tower: place it and a Tower Radio Cabinet on it, or a Mast Radio Cabinet to hang on a thin mast (tick "Without post").
+// A cabinet belongs to the nearest building. A tower whose cabinet is deleted is left out.
 // The towers are only set up while the mission has no cabinet, so saved work stays.
 
 #define CABINET "acrex_housings_tower_cabinet"
+#define MAST_CABINET "acrex_housings_mast_cabinet"
+#define CABINETS [CABINET, MAST_CABINET]
 // metres between the towers, towers per row, farthest tower a cabinet can belong to
 #define SPACING 60
 #define COLUMNS 5
@@ -40,8 +42,8 @@ uiNamespace setVariable ["towerplace_fnc_entry", {
 uiNamespace setVariable ["towerplace_fnc_export", {
     private _log = uiNamespace getVariable "towerplace_fnc_log";
     private _objects = all3DENEntities select 0;
-    private _cabinets = _objects select { typeOf _x == CABINET };
-    private _towers = _objects select { _x isKindOf "Building" && { typeOf _x != CABINET } };
+    private _cabinets = _objects select { typeOf _x in CABINETS };
+    private _towers = _objects select { _x isKindOf "Building" && { !(typeOf _x in CABINETS) } };
     private _text = [];
     private _models = [];
     private _problems = [];
@@ -78,13 +80,16 @@ uiNamespace setVariable ["towerplace_fnc_export", {
 
         _text append [
             format ["    class %1: base {", _name],
-            format ["        model = ""%1"";", _model],
+            format ["        model = ""%1"";", _model]
+        ];
+        if (typeOf _cabinet == MAST_CABINET) then { _text pushBack "        cabinet = QGVAR(mast_cabinet);" };
+        _text append [
             format ["        cabinetPosition[] = {%1};", (_position apply { _x toFixed 2 }) joinString ", "],
             format ["        cabinetDir = %1;", _dir],
             format ["        antennaHeight = %1;", _antennaHeight],
             "    };"
         ];
-        ["place", typeOf _tower, _model, (_position apply { _x toFixed 3 }) joinString ",", str _dir, _height toFixed 2] call _log;
+        ["place", typeOf _tower, _model, (_position apply { _x toFixed 3 }) joinString ",", str _dir, _height toFixed 2, typeOf _cabinet] call _log;
     } forEach _cabinets;
 
     { [_x] call _log } forEach _text;
@@ -102,7 +107,7 @@ if !( uiNamespace getVariable ["towerplace_started", false] ) then {
     uiNamespace setVariable ["towerplace_started", true];
     add3DENEventHandler ["OnMissionSave", {
         // another mission may be opened in the same session
-        if (all3DENEntities select 0 findIf { typeOf _x == CABINET } == -1) exitWith {};
+        if (all3DENEntities select 0 findIf { typeOf _x in CABINETS } == -1) exitWith {};
         call (uiNamespace getVariable "towerplace_fnc_export");
     }];
 };
@@ -113,7 +118,7 @@ if !( uiNamespace getVariable ["towerplace_started", false] ) then {
     if !( is3DEN ) exitWith {};
     private _log = uiNamespace getVariable "towerplace_fnc_log";
     private _objects = all3DENEntities select 0;
-    if (_objects findIf { typeOf _x == CABINET } > -1) exitWith { ["ready", "saved towers kept"] call _log };
+    if (_objects findIf { typeOf _x in CABINETS } > -1) exitWith { ["ready", "saved towers kept"] call _log };
 
     private _player = _objects select 0;
     private _origin = (getPosATL _player) vectorAdd [0, SPACING, 0];
