@@ -30,6 +30,7 @@ params [ ["_units", [], [[]]] ];
 if ((missionNamespace getVariable [ACRE_LANGUAGES, []]) isEqualTo []) exitWith { [] };
 
 private _cameraPos = AGLToASL (positionCameraToWorld [0, 0, 0]);
+([] call FUNC(getIconScale)) params ["_scaleW", "_scaleH", "_scaleOffset"];
 
 // vehicle -> [position of the first tag, languages shown so far]
 private _vehicles = createHashMap;
@@ -61,8 +62,7 @@ private _icons = [];
     private _size = ZEUS_SIZE * (sqrt (ZEUS_SIZE_DISTANCE / (_distance max ZEUS_SIZE_DISTANCE)) max ZEUS_SIZE_MIN);
     private _alpha = ZEUS_OPACITY * linearConversion [ZEUS_RANGE / 2, ZEUS_RANGE, _distance, 1, 0, true];
 
-    // beside the head: the position is shifted on the screen, not the text and texture of the icon. The size of a
-    // texture on the screen also depends on the player's field of view, the text offset doesn't - they would drift apart
+    // beside the head: the position is shifted on the screen, so plate and text move together
     _screenPos params ["_screenX", "_screenY"];
     private _direction = screenToWorldDirection [_screenX + ZEUS_OFFSET_X * _size, _screenY + _stack * ZEUS_STACK_OFFSET * _size];
     _pos = ASLToAGL (_cameraPos vectorAdd (vectorNormalized _direction vectorMultiply _distance));
@@ -77,8 +77,8 @@ private _icons = [];
         ICON_ZEUS_TAG,
         [_color, _textColor],
         _pos,
-        _size,
-        _size,
+        _size * _scaleW,
+        _size * _scaleH,
         0,
         [_languageId] call FUNC(getAbbreviation),
         0,
@@ -87,7 +87,7 @@ private _icons = [];
         "center",
         false,
         0,
-        GVAR(textOffsetY) * _size
+        GVAR(textOffsetY) * _size * _scaleOffset
     ]];
 } forEach _units;
 
