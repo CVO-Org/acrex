@@ -11,6 +11,7 @@
 * Arguments:
 * 0: Object <OBJECT>
 * 1: Settings <HASHMAP or ARRAY of [key, value]> (default: all defaults)
+*    "name"        - name shown to players, e.g. by "Check relay" <STRING> (default: "", the object's name and map grid)
 *    "antenna"     - ACRE2 antenna component class <STRING> (default: "ACRE_643CM_VHF_TNC")
 *    "height"      - antenna height above the object's position, in metres <NUMBER> (default: 6)
 *    "power"       - transmit power in mW, used when no radio is set <NUMBER> (default: 5000)
@@ -68,6 +69,7 @@ GVAR(nextRelayId) = _id + 1;
 private _relay = createHashMapFromArray [
     ["id",             _id],
     ["object",         _object],
+    ["name",           ""],
     ["antenna",        DEFAULT_ANTENNA],
     ["height",         DEFAULT_ANTENNA_HEIGHT],
     ["power",          DEFAULT_POWER],

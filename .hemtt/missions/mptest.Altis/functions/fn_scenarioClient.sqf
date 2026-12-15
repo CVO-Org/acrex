@@ -10,7 +10,7 @@
 *
 * Arguments:
 * 0: Name of the answer variable <STRING>
-* 1: Action: "ready", "relays", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "bubble" <STRING>
+* 1: Action: "ready", "relays", "chainMap", "chainLinks", "teleport", "farPair", "pathTime", "idle", "movePath", "switchRelay", "rackPower", "destroy", "delete", "place", "listen", "tasks", "answerTask", "showTask", "voice", "radio", "respawn", "respawnListen", "zeusTags", "bubble" <STRING>
 * 2: Arguments of the action <ARRAY>
 *
 * Return Value:
@@ -74,6 +74,11 @@ private _result = switch ( _action ) do {
             ]
         } ]
     };
+
+    // how long this client's map of the relays took after joining: see mptest_fnc_chainWatch
+    case "chainMap": { [missionNamespace getVariable ["mptest_chainMap", []]] };
+    // the ways of the chain test that don't need its middle relay: see there
+    case "chainLinks": { _arguments call mptest_fnc_chainLinks };
 
     // the player tasks as the game shows them here: [[test id, state of the task, answers in its text], ...]
     case "tasks": {

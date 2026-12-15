@@ -7,6 +7,7 @@ call mptest_fnc_watch;
 
 mptest_joinTime = serverTime;
 [] spawn mptest_fnc_taskClient;
+[] spawn mptest_fnc_chainWatch;
 
 // the server may call functions here now (mptest_fnc_scenario)
 _player setVariable ["mptest_clientUp", true, 2];

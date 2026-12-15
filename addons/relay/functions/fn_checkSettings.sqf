@@ -26,6 +26,7 @@ if (_settings isEqualType []) then {
 };
 
 private _types = createHashMapFromArray [
+    ["name",          ""],
     ["antenna",       ""],
     ["height",        0],
     ["power",         0],

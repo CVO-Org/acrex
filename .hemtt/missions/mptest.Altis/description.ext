@@ -89,6 +89,9 @@ class CfgFunctions {
             class runChecks {};
             class scenario {};
             class scenarioClient {};
+            class scenarioChain {};
+            class chainWatch {};
+            class chainLinks {};
             class someoneAt {};
             class speakerStation {};
             class survey {};

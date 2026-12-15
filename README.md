@@ -28,11 +28,16 @@ For mission makers and Zeus:
 
 The relay works from the start of the mission. Its radios are on a terminal at the foot of the tower. A destroyed tower stops relaying.
 
+### Relay chains
+
+Relays also pass on to other relays, so a transmission can cross the map over several of them. The weakest section decides how good the signal is. The CBA setting **Relays per transmission** (ACREX - Relays) limits how many relays a transmission goes over: 3 by default, up to 8, and with 1 relays don't pass on to each other.
+
+**Check relay** lists which other relays a relay is connected to and how strong the signal is. A connection can work in one direction only, for example when one relay has much more power. Give your relays a **Relay name** in their 3DEN attributes, and players see that name in the list.
+
 ## Known limits
 
 - Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
 - A relay passes on every frequency. You can't limit it to one channel or one side.
-- A transmission goes over one relay at most. Relays don't pass on to other relays.
 
 ## Requirements
 

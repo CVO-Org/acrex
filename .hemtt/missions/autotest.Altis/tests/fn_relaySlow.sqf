@@ -25,6 +25,9 @@
         ["ACRE data synced, map loaded", _ready] call autotest_fnc_check;
         _ctx set ["model", acre_sys_signal_signalModel];
         acre_sys_signal_signalModel = MULTIPATH;
+        // one relay per transmission, except in the test of the relay chains
+        _ctx set ["maxRelays", acrex_relay_set_maxRelays];
+        ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
         [format ["signal model LOS Multipath (the profile has %1)", _ctx get "model"]] call autotest_fnc_log;
         player allowDamage false;
         player setPosATL [14640, 16760, 0];
@@ -185,6 +188,38 @@
         ["no slow request left behind in the queue", _open + (missionNamespace getVariable [_new + "_running_count", 0]), 0] call autotest_fnc_checkEqual;
     }, 420],
 
+    ["Late in the mission, relay chains on: the map of the relays doesn't hold up a call", {
+        params ["_ctx"];
+        if !("idle" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_new", "_rx"];
+        ["queue empty", (_ctx get "radios") call (_ctx get "idle")] call autotest_fnc_check;
+        { _x call { { _this deleteAt _x } forEach (keys _this) } } forEach [acrex_relay_legs, acrex_relay_directQuality, acrex_relay_relayInUse, acrex_relay_noContact, acrex_relay_chains];
+        private _before = acrex_relay_linkRequests;
+        ["acrex_relay_set_maxRelays", 3, 0, "server"] call CBA_settings_fnc_set;
+        [{ acrex_relay_set_maxRelays == 3 }, 5] call autotest_fnc_waitFor;
+
+        // the first call starts the map
+        private _start = diag_tickTime;
+        private _first = [_ctx get "f", _new, _rx, 60] call (_ctx get "transmit");
+        [format ["CHAINS, nothing stored and no map: [ms until heard, gaps, relays] %1", _first]] call autotest_fnc_log;
+        ["first call: heard within 1.5 s", (_first select 0) >= 0 && { (_first select 0) < 1500 }, _first select 0] call autotest_fnc_check;
+        ["first call: no gap", _first select 1, 0] call autotest_fnc_checkEqual;
+
+        private _done = [{ acrex_relay_linkQueue isEqualTo [] && { acrex_relay_linkOpen isEqualTo [] } }, 240] call autotest_fnc_waitFor;
+        private _values = values acrex_relay_links;
+        [format ["CHAINS map of 8 relays, %1 frequencies: done %2 after %3 s, %4 requests, %5 links, %6 rejected by LOS Simple and not measured, seconds of the last slow rejected request %7",
+            count acrex_relay_linkFrequencies, _done, round (diag_tickTime - _start), acrex_relay_linkRequests - _before, count _values, { _x param [2, false] } count _values, acrex_relay_rejected select 2]] call autotest_fnc_log;
+        ["map complete", _done] call autotest_fnc_check;
+
+        private _second = [_ctx get "f", _tx, _rx, 60] call (_ctx get "transmit");
+        [format ["CHAINS, with the map: [ms until heard, gaps, relays] %1", _second]] call autotest_fnc_log;
+        ["with the map: heard within 1 s", (_second select 0) >= 0 && { (_second select 0) < 1000 }, _second select 0] call autotest_fnc_check;
+        ["with the map: no gap", _second select 1, 0] call autotest_fnc_checkEqual;
+
+        ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+        ["queue empty again", (_ctx get "radios") call (_ctx get "idle")] call autotest_fnc_check;
+    }, 600],
+
     ["No relay has contact: the rejected ones and the direct path are asked too", {
         params ["_ctx"];
         if !("idle" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
@@ -228,6 +263,7 @@
         params ["_ctx"];
         { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
         { deleteVehicle _x } forEach (_ctx getOrDefault ["objects", []]);
+        if ("maxRelays" in _ctx) then { ["acrex_relay_set_maxRelays", _ctx get "maxRelays", 0, "server"] call CBA_settings_fnc_set };
         if ("model" in _ctx) then { acre_sys_signal_signalModel = _ctx get "model" };
         acrex_relay_trackRelayUse = false;
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
