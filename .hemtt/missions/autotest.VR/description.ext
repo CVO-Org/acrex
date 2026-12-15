@@ -32,6 +32,11 @@ class CfgFunctions {
             file = "tests";
             class example {};
             class babelFeedback {};
+            class acreFoundations {};
+            class relaySignal {};
+            class relayObjects {};
+            class debugCoverage {};
+            class debugHud {};
         };
     };
 };

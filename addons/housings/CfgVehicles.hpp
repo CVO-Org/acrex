@@ -26,7 +26,7 @@ class CfgVehicles {
         mapSize = 0.6;
         vehicleClass = "Objects";
 
-        editorCategory = QGVAR(category);
+        editorCategory = QEGVAR(relay,category);
         editorSubcategory = QGVAR(housings);
 
         // looks for acrex_housings_fnc_setLook
@@ -156,12 +156,6 @@ class CfgVehicles {
             RADIO_ATTRIBUTE(3);
             CHECK_ATTRIBUTE(open_door,door);
         };
-    };
-};
-
-class CfgEditorCategories {
-    class GVAR(category) {
-        displayName = CSTRING(category);
     };
 };
 

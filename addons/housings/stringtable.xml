@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="acrex">
     <Package name="housings">
-        <Key ID="STR_acrex_housings_category">
-            <English>ACRE Extended</English>
-            <German>ACRE Extended</German>
-        </Key>
         <Key ID="STR_acrex_housings_colour">
             <English>Color</English>
             <German>Farbe</German>

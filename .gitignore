@@ -15,3 +15,5 @@ hemtt.exe
 # tools\autotest.ps1 -Suite: the suites of one run, deleted after it
 /.hemtt/missions/*/suites.txt
 __pycache__/
+/.hemtt/missions/*/auto.txt
+/.hemtt/missions/*/menushot.txt
