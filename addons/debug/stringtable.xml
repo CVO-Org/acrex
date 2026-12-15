@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="debug">
+        <Container name="Coverage">
+            <Key ID="STR_acrex_debug_coverageShort">
+                <English>Coverage map</English>
+                <German>Abdeckungskarte</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_abort">
+                <English>Stop measurement</English>
+                <German>Messung abbrechen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clear">
+                <English>Clear the map</English>
+                <German>Karte leeren</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_click">
+                <English>Map click</English>
+                <German>Kartenklick</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickLarge">
+                <English>Place large relay</English>
+                <German>Großes Relais setzen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickMedium">
+                <English>Place medium relay</English>
+                <German>Mittleres Relais setzen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickOff">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickRemove">
+                <English>Remove relay</English>
+                <German>Relais entfernen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickTx">
+                <English>Set transmitter</English>
+                <German>Sender setzen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_controls">
+                <English>Controls</English>
+                <German>Steuerung</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_grid">
+                <English>Grid</English>
+                <German>Raster</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_layer">
+                <English>Layer</English>
+                <German>Ebene</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_layerDirect">
+                <English>Direct</English>
+                <German>Direkt</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_layerGain">
+                <English>Gain by relays</English>
+                <German>Gewinn durch Relais</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_layerNone">
+                <English>Hide</English>
+                <German>Ausblenden</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_layerRelay">
+                <English>With relays</English>
+                <German>Mit Relais</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legend">
+                <English>Legend</English>
+                <German>Legende</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legendGain">
+                <English>Gain in points:</English>
+                <German>Gewinn in Punkten:</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legendGainText">
+                <English>Quality with relays minus quality direct. Empty: no gain.</English>
+                <German>Qualität mit Relais minus Qualität direkt. Leer: kein Gewinn.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legendQuality">
+                <English>Quality in %:</English>
+                <German>Qualität in %:</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legendQualityText">
+                <English>Signal quality as ACRE2 calculates it; 0 = no reception. Receiver: the same radio, 1.5 m above the middle of the square.</English>
+                <German>Signalqualität, wie ACRE2 sie berechnet; 0 = kein Empfang. Empfänger: dasselbe Funkgerät, 1,5 m über der Mitte des Felds.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_legendUnknownText">
+                <English>Grey: unknown, ACRE2 gave no answer.</English>
+                <German>Grau: unbekannt, ACRE2 hat nicht geantwortet.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_measure">
+                <English>Measurement</English>
+                <German>Messung</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_measureMe">
+                <English>Measure from my position</English>
+                <German>Von meiner Position messen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_measureTx">
+                <English>Measure from the transmitter</English>
+                <German>Vom Sender messen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_power">
+                <English>Power</English>
+                <German>Leistung</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_radio">
+                <English>Radio</English>
+                <German>Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_range">
+                <English>Range</English>
+                <German>Reichweite</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_settings">
+                <English>Settings</English>
+                <German>Einstellungen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_transmitter">
+                <English>Transmitter</English>
+                <German>Sender</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_wholeMap">
+                <English>whole map</English>
+                <German>ganze Karte</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_adminOnly">
+                <English>Only admins and Zeus can place or delete relays in multiplayer.</English>
+                <German>Im Mehrspieler können nur Admins und Zeus Relais setzen oder löschen.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_click_large">
+                <English>Click on the map: places a large relay.</English>
+                <German>Klick auf die Karte: setzt ein großes Relais.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_click_medium">
+                <English>Click on the map: places a medium relay.</English>
+                <German>Klick auf die Karte: setzt ein mittleres Relais.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_click_remove">
+                <English>Click on the map: removes the nearest relay (300 m).</English>
+                <German>Klick auf die Karte: entfernt das nächste Relais (300 m).</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_click_tx">
+                <English>Click on the map: sets the transmitter and measures.</English>
+                <German>Klick auf die Karte: setzt den Sender und misst.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_done">
+                <English>Coverage map: %1 squares of %2 m, %3&lt;br/&gt;&lt;br/&gt;Transmitter to the relays (leg 1):&lt;br/&gt;%4&lt;br/&gt;&lt;br/&gt;Controls: map &gt; Coverage map</English>
+                <German>Abdeckungskarte: %1 Felder à %2 m, %3&lt;br/&gt;&lt;br/&gt;Sender zu den Relais (Strecke 1):&lt;br/&gt;%4&lt;br/&gt;&lt;br/&gt;Steuerung: Karte &gt; Abdeckungskarte</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_noRelay">
+                <English>No relay within 300 m.</English>
+                <German>Kein Relais im Umkreis von 300 m.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_progress">
+                <English>Coverage map: %1 / %2 squares</English>
+                <German>Abdeckungskarte: %1 / %2 Felder</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_tooMany">
+                <English>Coverage map: %1 squares are too many (at most %2). Coarser grid or smaller range.</English>
+                <German>Abdeckungskarte: %1 Felder sind zu viele (höchstens %2). Gröberes Raster oder kleinere Reichweite.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_unknown">
+                <English>%1 squares unknown (grey): ACRE2 gave no answer.</English>
+                <German>%1 Felder unbekannt (grau): ACRE2 hat nicht geantwortet.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_marker_transmitter">
+                <English>Transmitter</English>
+                <German>Sender</German>
+            </Key>
+        </Container>
+        <Container name="Module">
+            <Key ID="STR_acrex_debug_attr_autoRelays">
+                <English>Place relays automatically</English>
+                <German>Relais automatisch platzieren</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_autoRelays_desc">
+                <English>Places three relays: a large one on the highest point of the map, a medium one on the highest point at least 3 km from it, a medium one in the deepest valley.</English>
+                <German>Platziert drei Relais: ein großes auf dem höchsten Punkt der Karte, ein mittleres auf dem höchsten Punkt mindestens 3 km davon entfernt, ein mittleres im tiefsten Tal.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_cellSize">
+                <English>Grid (m)</English>
+                <German>Raster (m)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_cellSize_desc">
+                <English>Side of one map square in metres.</English>
+                <German>Seitenlänge eines Kartenfelds in Metern.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_hold">
+                <English>Hold time (s)</English>
+                <German>Haltezeit (s)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_hold_desc">
+                <English>Seconds a row stays on the HUD after the transmission ended.</English>
+                <German>Sekunden, die eine Zeile nach dem Ende der Übertragung stehen bleibt.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_measureAtStart">
+                <English>Measure at start</English>
+                <German>Beim Start messen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_measureAtStart_desc">
+                <English>Measures from the module's position as soon as the mission runs.</English>
+                <German>Misst von der Position des Moduls, sobald die Mission läuft.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_radio">
+                <English>Radio</English>
+                <German>Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_radio_desc">
+                <English>Radio of the transmitter and of the receivers in the squares: antenna, frequency, power and sensitivity as in ACRE2.</English>
+                <German>Funkgerät des Senders und der Empfänger in den Feldern: Antenne, Frequenz, Leistung und Empfindlichkeit wie in ACRE2.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_radius">
+                <English>Range (m)</English>
+                <German>Reichweite (m)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_radius_desc">
+                <English>Only squares within this distance of the transmitter. 0: the whole map.</English>
+                <German>Nur Felder in diesem Abstand zum Sender. 0: die ganze Karte.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_share">
+                <English>Share reception</English>
+                <German>Empfang teilen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_share_desc">
+                <English>Every player sends how they hear others to everyone, so a speaker also sees how the others receive them.</English>
+                <German>Jeder Spieler schickt allen, wie er andere hört - so sieht auch der Sprecher, wie die anderen ihn empfangen.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_category">
+                <English>ACRE Extended</English>
+                <German>ACRE Extended</German>
+            </Key>
+            <Key ID="STR_acrex_debug_coverage">
+                <English>Radio coverage map (debug)</English>
+                <German>Funk-Abdeckungskarte (Debug)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_coverage_desc">
+                <English>Draws the signal quality per map square on the map: direct, over the radio relays, and the gain by the relays. The module's position is the transmitter. Controls in the map: Briefing &gt; Coverage map. Local to each player; meant for mission makers, not for missions in play.</English>
+                <German>Zeichnet die Signalqualität je Kartenfeld auf die Karte: direkt, über die Funk-Relais und den Gewinn durch die Relais. Die Position des Moduls ist der Sender. Steuerung auf der Karte: Briefing &gt; Abdeckungskarte. Lokal für jeden Spieler; gedacht für Missionsbauer, nicht für laufende Missionen.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_clickRx">
+                <English>Set receiver</English>
+                <German>Empfänger setzen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_heightShort">
+                <English>Antenna height</English>
+                <German>Antennenhöhe</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_paths">
+                <English>Connections</English>
+                <German>Verbindungen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsCalc">
+                <English>Calculate connections transmitter &gt; receiver</English>
+                <German>Verbindungen Sender &gt; Empfänger berechnen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsHeader">
+                <English>Transmitter &gt; receiver, %1, %2. Quality of a connection: its weakest leg.</English>
+                <German>Sender &gt; Empfänger, %1, %2. Qualität einer Verbindung: ihre schwächste Strecke.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsHide">
+                <English>Hide connections</English>
+                <German>Verbindungen ausblenden</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsNote">
+                <English>* used: the relay addon takes the best of direct and one relay. Chains of two relays are only shown for comparison - the relay addon does not chain relays.</English>
+                <German>* genutzt: Das Relais-Addon nimmt das Beste aus direkt und einem Relais. Ketten aus zwei Relais sind nur zum Vergleich - das Relais-Addon verkettet keine Relais.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsRecalc">
+                <English>Calculate again</English>
+                <German>Neu berechnen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_pathsShow">
+                <English>Show list</English>
+                <German>Liste zeigen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_receiver">
+                <English>Receiver</English>
+                <German>Empfänger</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_status">
+                <English>%1 squares on the map (%2 m)</English>
+                <German>%1 Felder auf der Karte (%2 m)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_diary_statusBusy">
+                <English>Measuring ...</English>
+                <German>Messung läuft ...</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_click_rx">
+                <English>Click on the map: sets the receiver and shows every connection from the transmitter.</English>
+                <German>Klick auf die Karte: setzt den Empfänger und zeigt jede Verbindung vom Sender.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_paths">
+                <English>Connections: %1&lt;br/&gt;&lt;br/&gt;used: %2%3 %4&lt;br/&gt;&lt;br/&gt;All of them: map &gt; Coverage map &gt; Connections</English>
+                <German>Verbindungen: %1&lt;br/&gt;&lt;br/&gt;genutzt: %2%3 %4&lt;br/&gt;&lt;br/&gt;Alle: Karte &gt; Abdeckungskarte &gt; Verbindungen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hint_pathsNeedPoints">
+                <English>Connections: set transmitter and receiver first (map click).</English>
+                <German>Verbindungen: zuerst Sender und Empfänger setzen (Kartenklick).</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud">
+                <English>Radio HUD</English>
+                <German>Funk-HUD</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_desc">
+                <English>Shows on every player's screen how radio traffic arrives between the players: speaker, listener, radio, signal quality and dBm, and the path (direct or over a relay). For multiplayer tests.</English>
+                <German>Zeigt auf dem Bildschirm jedes Spielers, wie Funkverkehr zwischen den Spielern ankommt: Sprecher, Hörer, Funkgerät, Signalqualität und dBm sowie der Weg (direkt oder über ein Relais). Für Multiplayer-Tests.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_transmitting">
+                <English>You transmit on %1</English>
+                <German>Du sendest auf %1</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_waiting">
+                <English>Waiting for radio traffic ...</English>
+                <German>Warte auf Funkverkehr ...</German>
+            </Key>
+            <Key ID="STR_acrex_debug_marker_receiver">
+                <English>Receiver</English>
+                <German>Empfänger</German>
+            </Key>
+            <Key ID="STR_acrex_debug_path_chain">
+                <English>chain, not used</English>
+                <German>Kette, nicht genutzt</German>
+            </Key>
+            <Key ID="STR_acrex_debug_path_direct">
+                <English>direct</English>
+                <German>direkt</German>
+            </Key>
+            <Key ID="STR_acrex_debug_path_used">
+                <English>used</English>
+                <German>genutzt</German>
+            </Key>
+            <Key ID="STR_acrex_debug_path_via">
+                <English>via</English>
+                <German>über</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

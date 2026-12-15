@@ -1,0 +1,8 @@
+// Relay demo on Stratis: three relays on high and low points, and a map of the signal quality per map square.
+// Start it with:  hemtt launch default relaydemo
+// Map layers and a new measurement from your own position: scroll menu (actions).
+
+onLoadName = "ACRE Extended - Relay Demo";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;

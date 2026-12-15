@@ -3,18 +3,28 @@
      Delete this file to leave the description on the Workshop page untouched. -->
 
 # ACRE Extended
-Extensions for ACRE2.
+Adds two things to ACRE2: on-screen feedback about the languages people speak (Babel), and radio relays that carry transmissions further.
 
-# Features
-- **Babel feedback** - a language icon above people who speak a language other than yours, the language of foreign radio transmissions at the side of the screen, a reminder while you don't speak your default language, and every player's language for Zeus.
-- **Radio relays** (in development) - relay towers that forward radio transmissions.
+# Babel feedback
+For missions that use ACRE2's Babel languages:
+- **Speaker icon** above people near you who speak a language other than yours
+- **Radio**: the language of a foreign transmission, at the side of the screen
+
+# Radio relays
+Two radios that can't reach each other can talk if both reach a relay. Players use their radios as usual.
+- **Relay towers** for mission makers and Zeus: place a medium or large tower from **ACRE Extended > Radio Relays** on high ground. It works from the start of the mission.
+
+# Known limits
+- Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
+- A relay passes on every frequency, for every side.
+- A transmission goes over one relay at most, not over a chain of relays.
 
 # Requirements
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay interactions
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower
 
 # Links
-- [GitHub](https://github.com/OverlordZorn/acrex) and its [releases](https://github.com/OverlordZorn/acrex/releases)
-- [Report a bug](https://github.com/OverlordZorn/acrex/issues)
+- [GitHub](https://github.com/CVO-Org/acrex) and its [releases](https://github.com/CVO-Org/acrex/releases)
+- [Report a bug](https://github.com/CVO-Org/acrex/issues)
 - [Discord](https://discord.gg/V37bRTnbb8)
