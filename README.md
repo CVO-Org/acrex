@@ -11,9 +11,8 @@ With ACRE2's Babel, a mission can give players different languages. ACRE Extende
 
 - **Speaker icon** - an icon above people near you who speak a language other than the one you currently speak. It shows which language it is, or that you don't know it.
 - **Radio** - the language of a foreign radio transmission, at the side of the screen.
-- **Own language reminder** - a hint while you speak a language that isn't your own, so you don't forget to switch back.
 
-There is nothing to place in the mission: it works wherever Babel is set up. Each player can turn the parts on and off in the addon options.
+There is nothing to place in the mission: it works wherever Babel is set up. Each player can turn both parts on and off in the addon options.
 
 ## Radio relays
 
@@ -52,7 +51,6 @@ To take it with you again, take the radio out and choose **Pack up relay case**.
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
 - [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
-<!-- workshop-skip -->
 ## Building from source
 
 Built with [HEMTT](https://github.com/BrettMayson/HEMTT), based on [ZRN-Mod-Template](https://github.com/OverlordZorn/ZRN-Mod-Template).
@@ -60,4 +58,3 @@ Built with [HEMTT](https://github.com/BrettMayson/HEMTT), based on [ZRN-Mod-Temp
 ```
 hemtt build
 ```
-<!-- /workshop-skip -->

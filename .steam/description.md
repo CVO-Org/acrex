@@ -9,7 +9,6 @@ Adds two things to ACRE2: on-screen feedback about the languages people speak (B
 For missions that use ACRE2's Babel languages:
 - **Speaker icon** above people near you who speak a language other than yours
 - **Radio**: the language of a foreign transmission, at the side of the screen
-- **Reminder** while you speak a language that isn't your own
 
 # Radio relays
 Two radios that can't reach each other can talk if both reach a relay. Players use their radios as usual.
@@ -27,6 +26,6 @@ Two radios that can't reach each other can talk if both reach a relay. Players u
 - [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case and to use the radios of a relay tower
 
 # Links
-- [GitHub](https://github.com/OverlordZorn/acrex) and its [releases](https://github.com/OverlordZorn/acrex/releases)
-- [Report a bug](https://github.com/OverlordZorn/acrex/issues)
+- [GitHub](https://github.com/CVO-Org/acrex) and its [releases](https://github.com/CVO-Org/acrex/releases)
+- [Report a bug](https://github.com/CVO-Org/acrex/issues)
 - [Discord](https://discord.gg/V37bRTnbb8)
