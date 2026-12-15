@@ -5,8 +5,8 @@
 * Creates the low object at the foot of a relay that carries its radio racks. ACRE2 measures the rack access
 * (10 m) to the model centre, which on a tall tower is out of reach from the ground (#5).
 * The object is attached to the relay and can't be damaged. acrex_relay_fnc_checkRelays puts it back on the ground when
-* the relay was moved and deletes it when the relay is deleted or destroyed, acrex_relay_fnc_removeRelay when it is
-* no longer a relay - so it has to be stored in the relay as "ownRackObject".
+* the relay was moved and deletes it when the relay is deleted or destroyed, acrex_relay_fnc_removeRelay only
+* when asked to - so it has to be stored in the relay as "ownRackObject".
 * Server only.
 *
 * Config entries of the relay class:

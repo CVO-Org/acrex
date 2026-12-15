@@ -342,11 +342,20 @@
         ["id can't be changed, height can", [([_tower] call _fnc_relay) get "id", ([_tower] call _fnc_relay) get "height"], [_id, 15]] call autotest_fnc_checkEqual;
         ["the caller's hashmap stays as it was", count _given, 2] call autotest_fnc_checkEqual;
 
-        // no longer a relay: the terminal goes, the tower stays
+        // no longer a relay: the terminal stays by default and is used again
         ["removeRelay accepted", [_tower] call acrex_relay_fnc_removeRelay] call autotest_fnc_check;
+        uiSleep 2;
+        ["terminal kept", alive _terminal] call autotest_fnc_check;
+        ["event removed", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        [_tower] call acrex_relay_fnc_addRelay;
+        ["relay again: same terminal, same racks", [([_tower] call _fnc_relay) get "ownRackObject", ([_tower] call _fnc_relay) get "rackObject"], [_terminal, _terminal]] call autotest_fnc_checkEqual;
+        private _id = ([_tower] call _fnc_relay) get "id";
+
+        // with the second argument the terminal goes too, the tower stays
+        [_tower, true] call acrex_relay_fnc_removeRelay;
         ["terminal deleted", [{ isNull _this }, 5, _terminal] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["tower still there", alive _tower] call autotest_fnc_check;
-        ["event removed", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
+        ["event removed again", ["removed", [_tower, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
 
         // destroyed, then deleted
         [_tower] call acrex_relay_fnc_addRelay;

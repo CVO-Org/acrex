@@ -56,6 +56,9 @@ if (_relays findIf { (_x get "object") isEqualTo _object } != -1) exitWith {
     [_object, _settings] call FUNC(updateRelay)
 };
 
+// terminal kept by acrex_relay_fnc_removeRelay
+private _terminal = _object getVariable [QGVAR(rackObject), objNull];
+
 private _id = GVAR(nextRelayId);
 GVAR(nextRelayId) = _id + 1;
 
@@ -66,10 +69,10 @@ private _relay = createHashMapFromArray [
     ["height",         DEFAULT_ANTENNA_HEIGHT],
     ["power",          DEFAULT_POWER],
     ["radio",          ""],
-    ["rackObject",     objNull],
+    ["rackObject",     _terminal],
     ["powerFactor",    1],
     ["active",         true],
-    ["ownRackObject",  objNull]     // created by acrex_relay_fnc_createRackObject: deleted with the relay
+    ["ownRackObject",  _terminal]   // created by acrex_relay_fnc_createRackObject
 ];
 _relay merge [_settings, true];
 
