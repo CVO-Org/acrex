@@ -7,7 +7,7 @@ Extensions for ACRE2.
 
 # Features
 - **Babel feedback** - a language icon above people who speak a language other than yours, the language of foreign radio transmissions at the side of the screen, a reminder while you don't speak your default language, and every player's language for Zeus.
-- **Radio relays** (in development) - relay towers and a deployable relay case that forward radio transmissions.
+- **Radio relays** (in development) - relay towers that forward radio transmissions.
 
 # Requirements
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
