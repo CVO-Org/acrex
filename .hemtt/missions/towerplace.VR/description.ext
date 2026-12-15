@@ -1,0 +1,7 @@
+// Tower placing: put the relay cabinet on each tower by hand, in the editor.
+// Run it chained last:  hemtt launch default towerplace
+// How it works: init3DEN.sqf
+
+onLoadName = "Tower placing";
+author = "Zorn";
+enableDebugConsole = 1;
