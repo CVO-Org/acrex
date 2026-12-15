@@ -5,6 +5,8 @@
 * A remote unit started a radio transmission: adds it to the radio HUD list, together with the own radios
 * that receive it. Same check ACRE does in its remoteStartSpeaking (sys_modes checkAvailability: own radios
 * on the transmitter's channel and switched on). Signal strength is not checked.
+* A radio this client has no data for (e.g. while joining) has no receivers: ACRE sends the speaking event before
+* it checks the radio, and checkAvailability throws a script error for such a radio.
 *
 * Arguments:
 * 0: Speaking unit <OBJECT>
@@ -25,8 +27,14 @@ if (isNull _unit) exitWith {};
 
 // own radios that receive the transmission - internal ACRE functions, so guarded
 private _receivers = [];
-if (_radioId != "" && { !isNil "acre_sys_modes_fnc_checkAvailability" } && { !isNil "acre_sys_data_fnc_getPlayerRadioList" }) then {
-    private _ownRadios = [] call acre_sys_data_fnc_getPlayerRadioList;
+if (
+    _radioId != ""
+    && { !isNil "acre_sys_modes_fnc_checkAvailability" }
+    && { !isNil "acre_sys_data_fnc_getPlayerRadioList" }
+    && { !isNil "acre_sys_data_fnc_isRadioInitialized" }
+    && { [_radioId] call acre_sys_data_fnc_isRadioInitialized }
+) then {
+    private _ownRadios = ([] call acre_sys_data_fnc_getPlayerRadioList) select { [_x] call acre_sys_data_fnc_isRadioInitialized };
     if (_ownRadios isEqualTo []) exitWith {};
     private _found = [[_radioId], _ownRadios, false] call acre_sys_modes_fnc_checkAvailability;
     _receivers = (_found param [0, []]) param [1, []];
