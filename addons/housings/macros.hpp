@@ -7,8 +7,10 @@
 
 // the mounts of a slot: the empty one shows, the others are hidden until a radio is put in
 #define MOUNT_SOURCE(SLOT,KIND,PHASE) class DOUBLES(DOUBLES(mount,SLOT),KIND) { source = "user"; animPeriod = 0; initPhase = PHASE; }
-#define MOUNT_SOURCES(SLOT) \
-    MOUNT_SOURCE(SLOT,empty,0); \
+#define MOUNT_SOURCES(SLOT) MOUNT_SOURCES_AT(SLOT,0)
+#define HIDDEN_MOUNT_SOURCES(SLOT) MOUNT_SOURCES_AT(SLOT,1)
+#define MOUNT_SOURCES_AT(SLOT,EMPTY) \
+    MOUNT_SOURCE(SLOT,empty,EMPTY); \
     MOUNT_SOURCE(SLOT,prc77,1); \
     MOUNT_SOURCE(SLOT,prc117f,1); \
     MOUNT_SOURCE(SLOT,sem70,1); \
@@ -67,7 +69,51 @@
         }; \
     }
 
-// 3DEN: a checkbox that sets an animation source to 1 (lid or door open, post hidden)
+// radio cabinet: all slots take the same radios; each size has its box, its bracket and its post (both hidden at the start)
+#define CABINET_SLOT {"prc77", "prc117f", "sem70", "prc152", "prc148"}
+#define SIZE_SOURCES(RACKS,PHASE) \
+    class DOUBLES(size,RACKS) { source = "user"; animPeriod = 0; initPhase = PHASE; }; \
+    class DOUBLES(bracket,RACKS) { source = "user"; animPeriod = 0; initPhase = 1; }; \
+    class DOUBLES(post,RACKS) { source = "user"; animPeriod = 0; initPhase = 1; }
+
+// 3DEN: the cabinet's size
+#define RACKS_ATTRIBUTE \
+    class GVAR(racks) { \
+        displayName = CSTRING(racks); \
+        tooltip = CSTRING(racks_desc); \
+        property = QGVAR(racks); \
+        control = "Combo"; \
+        typeName = "NUMBER"; \
+        defaultValue = "3"; \
+        expression = QUOTE([ARR_2(_this,_value)] call FUNC(setRacks)); \
+        class Values { \
+            class racks1 { name = "1"; value = 1; }; \
+            class racks2 { name = "2"; value = 2; }; \
+            class racks3 { name = "3"; value = 3; }; \
+            class racks4 { name = "4"; value = 4; }; \
+            class racks5 { name = "5"; value = 5; }; \
+        }; \
+    }
+
+// 3DEN: what a cabinet stands on or hangs from
+#define MOUNTING_ATTRIBUTE \
+    class GVAR(mounting) { \
+        displayName = CSTRING(mounting); \
+        tooltip = CSTRING(mounting_desc); \
+        property = QGVAR(mounting); \
+        control = "Combo"; \
+        typeName = "STRING"; \
+        defaultValue = "'ground'"; \
+        expression = QUOTE([ARR_2(_this,_value)] call FUNC(setMounting)); \
+        class Values { \
+            class ground     { name = CSTRING(mounting_ground); value = "ground"; }; \
+            class post       { name = CSTRING(mounting_post);   value = "post"; }; \
+            class mast       { name = CSTRING(mounting_mast);   value = "mast"; }; \
+            class noMounting { name = CSTRING(mounting_none);   value = "none"; }; \
+        }; \
+    }
+
+// 3DEN: a checkbox that sets an animation source to 1 (lid or door open)
 #define CHECK_ATTRIBUTE(NAME,SOURCE) \
     class GVAR(NAME) { \
         displayName = CSTRING(NAME); \

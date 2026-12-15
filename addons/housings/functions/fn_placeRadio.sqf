@@ -18,6 +18,9 @@
 
 params ["_housing"];
 
+// a cabinet on its own post is higher, the slots' memory points don't move with it
+private _lift = [0, getNumber (configOf _housing >> QGVAR(postLift))] select (_housing getVariable [QGVAR(mounting), ""] == "post");
+
 {
     _y getVariable [QGVAR(place), []] params ["_point", "_front", "_up", "_panel"];
 
@@ -35,7 +38,7 @@ params ["_housing"];
             vectorAdd (_slotUp vectorMultiply (_vector vectorDotProduct _up)))
             vectorAdd (_slotSide vectorMultiply (_vector vectorDotProduct _side))
     };
-    private _position = _slotPos vectorDiff ([_panel] call _fnc_turn);
+    private _position = (_slotPos vectorDiff ([_panel] call _fnc_turn)) vectorAdd [0, 0, _lift];
     private _dirAndUp = [[[0, 1, 0]] call _fnc_turn, [[0, 0, 1]] call _fnc_turn];
 
     if (is3DEN) then {

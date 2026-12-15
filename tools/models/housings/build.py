@@ -32,7 +32,7 @@ FONT = r"C:\Windows\Fonts\bahnschrift.ttf"
 ATLAS = {
     "metal": (2048, "metal_gray_light_co.paa", "metal_light.rvmat"),
     "case": (2048, "case_black_light_co.paa", "case_light.rvmat"),
-    "cabinet": (2048, "cabinet_gray_light_co.paa", "cabinet_light.rvmat"),
+    "cabinet": (4096, "cabinet_gray_light_co.paa", "cabinet_light.rvmat"),
     "radios": (1024, "radios_co.paa", "radios.rvmat"),
 }
 LAMP_TEX, LAMP_MAT = "#(argb,8,8,3)color(0.45,0.7,0.12,1.0,CO)", PREFIX + "lamp_on.rvmat"
@@ -461,11 +461,14 @@ def model_cfg(models):
     for m in models:
         # bones of the box LODs (geometry, shadow) first: such a LOD holds only these, and the game complains about a bone
         # whose number is higher than their count ("Subskeleton index out of range")
-        boxed = {s for _, _, s in m["geo"] + m["shadow"] if s}
-        bones = sorted({s for _, _, sels in m["parts"] for s in sels if s != "lamp"}, key=lambda b: (b not in boxed, b))
+        # whose parent has to come before its children
+        parent, loose = m.get("parent", ("", ()))
+        shadow, geo = ({s for _, _, s in m[k] if s} for k in ("shadow", "geo"))
+        bones = sorted({s for _, _, sels in m["parts"] for s in sels if s != "lamp"},
+                       key=lambda b: (b != parent, b not in shadow, b not in geo, b))
         m["bones"] = bones
         out += [f"    class acrex_housings_{m['name']}_skeleton: Default {{", "        skeletonBones[] = {" +
-                ", ".join(f'"{b}", ""' for b in bones) + "};", "    };"]
+                ", ".join(f'"{b}", "{parent if b != parent and not b.startswith(loose or ("-",)) else ""}"' for b in bones) + "};", "    };"]
     out += ["};", "", "class CfgModels {", "    class Default {", '        sectionsInherit = "";', "        sections[] = {};",
             '        skeletonName = "";', "    };"]
     for m in models:
@@ -473,16 +476,25 @@ def model_cfg(models):
         out += [f"    class {m['name']}: Default {{", f"        skeletonName = \"acrex_housings_{m['name']}_skeleton\";",
                 "        sections[] = {" + ", ".join(f'"{a}"' for a in ats) + "};", "        class Animations {"]
         for b in m["bones"]:
-            t = m.get("turn", {}).get(b)
-            if t:
-                out += [f"            class {b} {{", '                type = "rotation";', f'                source = "{b}";',
+            if b == m.get("parent", ("",))[0]:     # moves from <bone>_axis to <bone>_axis_end
+                out += [f"            class {b} {{", '                type = "translation";', f'                source = "{b}";',
                         f'                selection = "{b}";', f'                begin = "{b}_axis";',
                         f'                end = "{b}_axis_end";', "                memory = 1;",
+                        "                minValue = 0;", "                maxValue = 1;",
+                        "                offset0 = 0;", "                offset1 = 1;", "            };"]
+                continue
+            t = m.get("turn", {}).get(b)        # degrees, or (source, degrees): the axis goes by the source's name
+            hider = m.get("hide", {}).get(b)    # the source that hides a turning part
+            if t:
+                source, t = t if isinstance(t, tuple) else (b, t)
+                out += [f"            class {b} {{", '                type = "rotation";', f'                source = "{source}";',
+                        f'                selection = "{b}";', f'                begin = "{source}_axis";',
+                        f'                end = "{source}_axis_end";', "                memory = 1;",
                         "                minValue = 0;", "                maxValue = 1;", "                angle0 = 0;",
                         # negative: the game turns the other way round than Blender
                         f"                angle1 = {-np.radians(t):.5f};", "            };"]
-            else:   # source 0 = shown, 1 = hidden
-                out += [f"            class {b} {{", '                type = "hide";', f'                source = "{b}";',
+            if not t or hider:   # source 0 = shown, 1 = hidden
+                out += [f"            class {b}{'_hide' if t else ''} {{", '                type = "hide";', f'                source = "{hider or b}";',
                         f'                selection = "{b}";', "                minValue = 0;", "                maxValue = 1;",
                         "                hideValue = 0.5;", "            };"]
         out += ["        };", "    };"]

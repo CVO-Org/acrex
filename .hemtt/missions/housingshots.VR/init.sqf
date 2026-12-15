@@ -86,13 +86,14 @@ housingshots_fnc_aim = {
 
     // the other housings, closed and open
     housingshots_fnc_other = {
-        params ["_class", "_offset", "_source", "_phase", "_radios", "_colour"];
+        params ["_class", "_offset", "_source", "_phase", "_radios", "_colour", ["_racks", 0]];
         private _housing = createVehicle ["acrex_housings_" + _class, [0, 0, 0], [], 0, "CAN_COLLIDE"];
         _housing setPosATL (_origin vectorAdd _offset);
         _housing setDir 180;
         _spawned pushBack _housing;
         private _look = [_housing, _colour, "light"] call acrex_housings_fnc_setLook;
         _housing animateSource [_source, _phase, true];
+        if (_racks > 0) then { [_housing, _racks] call acrex_housings_fnc_setRacks };
         { [_housing, _forEachIndex + 1, _x] call acrex_housings_fnc_setRadio } forEach _radios;
         ["housing", _class, str _look, str (_housing animationSourcePhase _source)] call housingshots_fnc_log;
         _housing
@@ -100,10 +101,10 @@ housingshots_fnc_aim = {
     ["relay_case", [10, 0, 0], "lid", 0, [""], "black"] call housingshots_fnc_other;
     ["relay_case", [10.8, 0, 0], "lid", 1, ["sem70"], "black"] call housingshots_fnc_other;
     ["relay_case", [11.5, 0, 0], "lid", 1, ["prc77"], "olive"] call housingshots_fnc_other;
-    ["mast_cabinet", [15, 0, 0], "door", 0, [""], "olive"] call housingshots_fnc_other;
-    ["mast_cabinet", [16.2, 0, 0], "door", 1, ["prc77"], "gray"] call housingshots_fnc_other;
-    ["tower_cabinet", [20, 0, 0], "door", 0, ["", "", ""], "sand"] call housingshots_fnc_other;
-    ["tower_cabinet", [21.3, 0, 0], "door", 1, ["sem70", "prc152", "prc77"], "gray"] call housingshots_fnc_other;
+    ["cabinet", [15, 0, 0], "door", 0, [""], "olive", 1] call housingshots_fnc_other;
+    ["cabinet", [16.2, 0, 0], "door", 1, ["prc77"], "gray", 1] call housingshots_fnc_other;
+    ["cabinet", [20, 0, 0], "door", 0, ["", "", ""], "sand", 3] call housingshots_fnc_other;
+    ["cabinet", [21.3, 0, 0], "door", 1, ["sem70", "prc152", "prc77"], "gray", 3] call housingshots_fnc_other;
 
     // for the scale
     private _man = createAgent ["C_man_1", _origin vectorAdd [-0.7, 0.2, 0], [], 0, "CAN_COLLIDE"];
@@ -125,8 +126,8 @@ housingshots_fnc_aim = {
         [[25.1, 0, 0], "prc77", "olive", "light"] call housingshots_fnc_desk,
         [[24.5, 0, 0], "sem70", "gray", "weathered"] call housingshots_fnc_desk,
         ["relay_case", [26.9, 0, 0], "lid", 0, [""], "olive"] call housingshots_fnc_other,
-        ["mast_cabinet", [28.8, 0, 0], "door", 1, ["prc77"], "olive"] call housingshots_fnc_other,
-        ["tower_cabinet", [30, 0, 0], "door", 1, ["sem70", "prc117f", "prc77"], "gray"] call housingshots_fnc_other
+        ["cabinet", [28.8, 0, 0], "door", 1, ["prc77"], "olive", 1] call housingshots_fnc_other,
+        ["cabinet", [30, 0, 0], "door", 1, ["sem70", "prc117f", "prc77"], "gray", 3] call housingshots_fnc_other
     ];
     {
         private _index = getArray (configOf _x >> "hiddenSelections") find "lamp";
