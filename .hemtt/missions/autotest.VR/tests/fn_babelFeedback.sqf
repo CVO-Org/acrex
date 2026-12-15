@@ -280,6 +280,13 @@
         acrex_babel_feedback_radioTransmissions = [];
         call acrex_babel_feedback_fnc_updateRadioHud;
 
+        // radio this client has no data for, as while joining: no line. A script error inside ACRE fails the test as well
+        ["acre_remoteStartedSpeaking", [_speaker, 1, "ACRE_PRC343_ID_9999"]] call CBA_fnc_localEvent;
+        private _unknown = acrex_babel_feedback_radioTransmissions param [acrex_babel_feedback_radioTransmissions findIf { (_x select 0) isEqualTo _speaker }, []];
+        ["unknown radio: no receiving radio", _unknown param [2, "not listed"], []] call autotest_fnc_checkEqual;
+        ["unknown radio: no line", call acrex_babel_feedback_fnc_updateRadioHud, 0] call autotest_fnc_checkEqual;
+        ["acre_remoteStoppedSpeaking", [_speaker]] call CBA_fnc_localEvent;
+
         // restore
         acrex_babel_feedback_set_radioHud = _radioHud;
         acrex_babel_feedback_set_radioHudName = _radioHudName;
