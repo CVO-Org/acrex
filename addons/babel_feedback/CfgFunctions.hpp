@@ -6,10 +6,14 @@ class CfgFunctions {
 
             class draw {};
             class getAbbreviation {};
+            class getIcons {};
+            class getSight {};
+            class onRadioTransmission {};
             class onRemoteStartedSpeaking {};
             class onRemoteStoppedSpeaking {};
             class publishVoiceScale {};
             class setAbbreviation {};
+            class updateRadioHud {};
 
         };
     };
