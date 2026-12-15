@@ -15,6 +15,12 @@ if (isServer) then {
     [ "acre_sys_gsa_connectGsa", { _this call FUNC(adoptConnection) } ] call CBA_fnc_addEventHandler;
 };
 
+// racks of a relay case: their states (which radio is mounted) go to the server at once (acrex_relay_portable_fnc_checkCases)
+[ QGVAR(racksAdded), {
+    params ["_racks"];
+    { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
+} ] call CBA_fnc_addEventHandler;
+
 // messages from the server to the player who used a case action
 [ QGVAR(notify), { [_this select 0] call CBA_fnc_notify } ] call CBA_fnc_addEventHandler;
 

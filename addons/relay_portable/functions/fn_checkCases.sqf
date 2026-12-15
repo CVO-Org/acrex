@@ -26,6 +26,18 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
 
 {
     private _case = _x;
+
+    // ACRE2 clients hold a rack's state back for up to 5 s before they send it. Until then the server does not know a
+    // radio was just mounted: connecting fails, and packing would delete the case with the radio in it. Every client
+    // (also one that joins later) sends the states of the case racks at once (event racksAdded, XEH_preInit)
+    private _racks = [_case] call acre_sys_rack_fnc_getVehicleRacks;
+    if (_racks isNotEqualTo (_case getVariable [QGVAR(announcedRacks), []])) then {
+        _case setVariable [QGVAR(announcedRacks), +_racks];
+        private _jipId = format [QGVAR(racks_%1), netId _case];
+        [ QGVAR(racksAdded), [+_racks], _jipId ] call CBA_fnc_globalEventJIP;
+        [_jipId, _case] call CBA_fnc_removeGlobalEventJIP;
+    };
+
     private _radio = _case getVariable [QGVAR(connectedRadio), ""];
     // a connection ACRE2 made for the case radio (mast change: disconnected and connected again, maybe between two checks)
     if (_radio isEqualTo "") then {

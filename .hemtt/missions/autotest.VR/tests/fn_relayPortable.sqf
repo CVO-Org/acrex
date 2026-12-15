@@ -382,5 +382,36 @@ autotest_relayPortable_fnc_rack = {
         ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
         deleteVehicle _case;
         player setPosASL AGLToASL ORIGIN;
-    }, 160]
+    }, 160],
+
+    ["A mounted radio is sent to the server at once", {
+        params ["_ctx"];
+        private _pos = AGLToASL (ORIGIN vectorAdd [0, 100, 0]);
+        player setPosASL _pos;
+        private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
+        private _fnc_racks = { [_this] call acre_sys_rack_fnc_getVehicleRacks };
+        private _ready = [{ count ((_this select 0) call (_this select 1)) >= 3 }, 60, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["three racks within 60 s", _ready] call autotest_fnc_check;
+
+        private _known = [{ ((_this select 0) call (_this select 1)) - acre_sys_data_forceHighPriorityIds isEqualTo [] }, 5, [_case, _fnc_racks]] call autotest_fnc_waitFor;
+        ["ACRE2 sends the states of all three racks at once", _known, [_case call _fnc_racks, acre_sys_data_forceHighPriorityIds]] call autotest_fnc_check;
+
+        // ACRE2 queues the state with the time to send it: 0 = next frame, without the fix 5 s from now
+        private _rack = [_case, "ACRE_VRC110"] call autotest_relayPortable_fnc_rack;
+        private _radio = _ctx getOrDefault ["radio", ""];
+        private _times = [];
+        isNil {
+            [_rack, _radio, player] call acre_sys_rack_fnc_mountRadio;
+            {
+                _x params ["", "_id", "_event", "_data", "_time"];
+                if (_id == _rack && { _event == "setState" } && { (_data select 0) == "mountedRadio" }) then { _times pushBack _time };
+            } forEach acre_sys_data_eventQueue;
+        };
+        ["the mounted radio waits for nothing", _times, [0]] call autotest_fnc_checkEqual;
+
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["radio back with the player", [{ _this in ([] call acre_api_fnc_getCurrentRadioList) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        deleteVehicle _case;
+        player setPosASL AGLToASL ORIGIN;
+    }, 100]
 ]
