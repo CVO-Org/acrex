@@ -20,6 +20,7 @@
 * 6: Receiver antenna class <STRING>
 * 7: Frequency in MHz <NUMBER>
 * 8: Transmit power in mW <NUMBER>
+* 9: Signal model of ACRE2 <NUMBER> (default: the player's setting)
 *
 * Return Value:
 * Signal in dBm, -992 while unknown <NUMBER>
@@ -30,14 +31,14 @@
 * Public: No
 */
 
-params ["_id", "_txPos", "_txDir", "_txAntenna", "_rxPos", "_rxDir", "_rxAntenna", "_frequency", "_power"];
+params ["_id", "_txPos", "_txDir", "_txAntenna", "_rxPos", "_rxDir", "_rxAntenna", "_frequency", "_power", ["_model", acre_sys_signal_signalModel]];
 
-(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], []]]) params ["_dBm", "_requested", "_waiting", "_received", "_signature", "_ends"];
+(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], [], 0]]) params ["_dBm", "_requested", "_waiting", "_received", "_signature", "_ends", "_duration"];
 
 private _now = diag_tickTime;
 private _currentSignature = [
     _frequency, _power, _txAntenna, _rxAntenna,
-    acre_sys_signal_signalModel, acre_sys_signal_terrainScaling, acre_sys_signal_omnidirectionalRadios
+    _model, acre_sys_signal_terrainScaling, acre_sys_signal_omnidirectionalRadios
 ];
 private _currentEnds = [_txPos, _rxPos, _txDir, _rxDir];
 
@@ -50,19 +51,27 @@ if (_fits) then {
     _turned = (_oldTxDir vectorCos _txDir) min (_oldRxDir vectorCos _rxDir) < LEG_TURNED;
 };
 
+// a dead leg that took long is asked less often
+private _interval = LEG_INTERVAL;
+private _refresh = LEG_REFRESH;
+if (_dBm < LEG_DEAD && { _duration > SLOW_REQUEST }) then {
+    _interval = (_duration * LEG_DEAD_MOVED) min LEG_DEAD_MOVED_MAX;
+    _refresh = ((_duration * LEG_DEAD_REFRESH) max LEG_REFRESH) min LEG_DEAD_REFRESH_MAX;
+};
+
 // one request at a time per leg; LEG_TIMEOUT only for an answer that never comes
 private _due = if (_waiting) then {
     _now - _requested > LEG_TIMEOUT
 } else {
-    _now - _requested >= LEG_INTERVAL && { !_fits || { _moved > LEG_MOVED || { _turned || { _now - _received > LEG_REFRESH } } } }
+    _now - _requested >= _interval && { !_fits || { _moved > LEG_MOVED || { _turned || { _now - _received > _refresh } } } }
 };
 
 if (_due) then {
-    GVAR(legs) set [_id, [_dBm, _now, true, _received, _signature, _ends]];
+    GVAR(legs) set [_id, [_dBm, _now, true, _received, _signature, _ends, _duration]];
     [
         "process_signal",
         [
-            acre_sys_signal_signalModel,
+            _model,
             _id,
             _txPos, _txDir, _txAntenna,
             _rxPos, _rxDir, _rxAntenna,

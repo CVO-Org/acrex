@@ -21,7 +21,7 @@
 params ["_args", "_result"];
 _args params ["_id", "_signature", "_ends"];
 
-(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], []]]) params ["", "_requested"];
+(GVAR(legs) getOrDefault [_id, [SIGNAL_PENDING, -1, false, -1, [], [], 0]]) params ["", "_requested"];
 
 private _dBm = if (_result isEqualTo []) then {
     WARNING_1("leg %1: no answer from the extension (unknown antenna class?)",_id);
@@ -30,4 +30,8 @@ private _dBm = if (_result isEqualTo []) then {
     _result select 1
 };
 
-GVAR(legs) set [_id, [_dBm, _requested, false, diag_tickTime, _signature, _ends]];
+private _now = diag_tickTime;
+private _duration = _now - (_requested max GVAR(lastAnswer));
+GVAR(lastAnswer) = _now;
+
+GVAR(legs) set [_id, [_dBm, _requested, false, _now, _signature, _ends, _duration]];

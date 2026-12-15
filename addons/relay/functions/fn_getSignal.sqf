@@ -17,6 +17,9 @@
 *   - the direct signal is asked for first when the radios are close or heard each other directly before, otherwise the
 *     relays first: a direct path behind hills can take long and would hold them up
 *   - while a relay carries the contact, a direct signal that is too weak is only asked for now and then (DIRECT_RETRY_*)
+*   - with the multipath model, which can take seconds, the fast model LOS Simple is asked first. Relays it finds no
+*     contact for come last, and they and a direct path without contact not at all while a better relay has contact. Its
+*     values only decide what to ask for, they are never the result
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
@@ -60,7 +63,24 @@ private _signal = _this call {
     private _rxPos0 = (_rxAntennas select 0) select 2;
     private _inUse = (GVAR(relayInUse) getOrDefault [_useKey, [0, ""]]) select 1;
 
-    // the order to ask in: [0: in use, 1: by distance, 2: had no contact, the longest ago first; value; index; antenna]
+    private _useEstimate = acre_sys_signal_signalModel == MULTIPATH_MODEL;
+
+    // [antenna 1, antenna 2, power, id] -> quality the fast model expects, -1 while unknown
+    private _fnc_estimate = {
+        params ["_from", "_to", "_mW", "_id"];
+        _from params ["_fromPos", "_fromDir", "_fromAntenna"];
+        _to params ["_toPos", "_toDir", "_toAntenna"];
+        private _dBm = [_id, _fromPos, _fromDir, _fromAntenna, _toPos, _toDir, _toAntenna, _frequency, _mW, ESTIMATE_MODEL] call FUNC(calcLeg);
+        if (_dBm == SIGNAL_PENDING) exitWith { -1 };
+        [_dBm, _rxId] call FUNC(dbmToPx)
+    };
+    (_txAntennas select 0) params ["_txAntenna0", "", "", "_txDir0"];
+    (_rxAntennas select 0) params ["_rxAntenna0", "", "", "_rxDir0"];
+    private _txEnd = [_txPos0, _txDir0, _txAntenna0];
+    private _rxEnd = [_rxPos0, _rxDir0, _rxAntenna0];
+
+    // the order to ask in: [0: in use, 1: by distance, 2: the fast model finds no contact, by distance,
+    //                       3: had no contact, the longest ago first; value; index; antenna; expected quality]
     private _candidates = [];
     {
         private _antenna = [_x] call FUNC(getRelayAntenna);
@@ -72,10 +92,17 @@ private _signal = _this call {
 
         private _id = _x get "id";
         private _noContact = (GVAR(noContact) getOrDefault [format ["%1|%2", _useKey, _id], [-1e6]]) select 0;
+        private _expected = 1;
+        if (_useEstimate) then {
+            private _expected1 = [_txEnd, _antenna, _power, format ["acrex_relay_estimate_%1_%2", _txId, _id]] call _fnc_estimate;
+            private _expected2 = [_antenna, _rxEnd, [_x] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
+            _expected = _expected1 min _expected2;
+        };
         _candidates pushBack (switch (true) do {
-            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna] };
-            case (_now - _noContact < NO_CONTACT_TIME): { [2, _noContact, _forEachIndex, _antenna] };
-            default { [1, _distance1 + _distance2, _forEachIndex, _antenna] };
+            case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected] };
+            case (_now - _noContact < NO_CONTACT_TIME): { [3, _noContact, _forEachIndex, _antenna, _expected] };
+            case (_expected == 0): { [2, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
+            default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
         });
     } forEach _relays;
     if (_candidates isEqualTo []) exitWith { _this call GVAR(directSignalFunc) };
@@ -117,19 +144,32 @@ private _signal = _this call {
 
     // how far the radios have moved since the last request
     private _moved = if (_lastEnds isEqualTo []) then { 1e6 } else { ((_lastEnds select 0) distance _txPos0) max ((_lastEnds select 1) distance _rxPos0) };
-    private _directFirst = _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE || { _lastPx > 0 && { _moved < LEG_MAX_MOVE } };
+    private _directKnown = _lastPx > 0 && { _moved < LEG_MAX_MOVE };
+    private _directExpected = 1;
+    if (_useEstimate && { _ownDirect && { !_directKnown } }) then {
+        _directExpected = [_txEnd, _rxEnd, _power, format ["acrex_relay_estimate_%1_%2", _txId, _rxId]] call _fnc_estimate;
+    };
+    private _directFirst = _directKnown || { _directExpected > 0 && { _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE } };
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
     // ask for both legs of the first MAX_RELAYS usable relays: [relay ID, dBm of leg 1, dBm of leg 2, relay]
     private _asked = [];
     private _nextWaiting = false;
+    private _pending = false;
+    private _hopeful = false;   // a relay in use, or one the fast model finds contact for, is asked and hasn't failed yet
     {
-        _x params ["_class", "", "_index", "_relayAntennaData"];
+        _x params ["_class", "", "_index", "_relayAntennaData", "_expected"];
         private _relay = _relays select _index;
 
+        // the fast model hasn't answered yet: that takes a moment only, don't risk a slow request
+        if (_expected < 0 && { _class > 0 }) then { _pending = true; continue };
+
+        // a relay without much hope can hold up everything: only when the better ones have failed
+        if (_expected == 0 && { _class > 0 && { _hopeful } }) then { _nextWaiting = _nextWaiting || { _class < 3 }; continue };
+
         // enough; relays that haven't had their turn yet can still follow
-        if (count _asked >= MAX_RELAYS) exitWith { _nextWaiting = NO_CONTACT_TIME > 0 && { _class < 2 } };
+        if (count _asked >= MAX_RELAYS) exitWith { _nextWaiting = _nextWaiting || { _class < 3 } };
 
         // late: this one asks ACRE2 for the radios and their state
         if !([_relay, _rxId, _txId] call FUNC(isRelayUsable)) then { continue };
@@ -163,9 +203,15 @@ private _signal = _this call {
         } forEach _rxAntennas;
 
         _asked pushBack [_relayKey, _leg1, _leg2, _relay];
+        if (_class < 2) then { _hopeful = true };
     } forEach _candidates;
 
-    if (!_directFirst) then {
+    // a direct path that is probably dead and slow: not while a relay has contact or may get it
+    private _skipDirect = _directExpected <= 0 && { _hopeful || { _directExpected < 0 } };
+    if (_skipDirect) then { _bestDbm = _lastDbm };
+    if (_directExpected < 0) then { _pending = true };
+
+    if (!_directFirst && { !_skipDirect }) then {
         // too weak before and a relay has contact: not every time
         private _retry = if (_moved < DIRECT_MOVED && { _lastSignature isEqualTo _signature }) then {
             ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_RETRY_MAX
@@ -175,7 +221,11 @@ private _signal = _this call {
         if (
             _lastDbm != SIGNAL_PENDING
             && { _now - _lastTime < _retry }
-            && { _asked findIf { (_x select 0) isEqualTo _inUse } > -1 }
+            && { _asked findIf {
+                // the relay in use, with both legs known
+                (_x select 0) isEqualTo _inUse
+                && { (_x select 1) findIf { _x != SIGNAL_PENDING } > -1 && { (_x select 2) findIf { _x != SIGNAL_PENDING } > -1 } }
+            } > -1 }
         ) then {
             _bestDbm = _lastDbm;
         } else {
@@ -183,7 +233,6 @@ private _signal = _this call {
         };
     };
 
-    private _pending = false;
     private _contact = false;
     private _best = "";
     {
@@ -222,7 +271,7 @@ private _signal = _this call {
     };
 
     // nothing to hear yet, but a relay may still carry it: one being calculated, or one of the next
-    if (_bestPx <= 0 && { _pending || { !_contact && _nextWaiting } }) exitWith { [0, SIGNAL_PENDING] };
+    if (_bestPx <= 0 && { _pending || { !_contact && { _nextWaiting && { NO_CONTACT_TIME > 0 } } } }) exitWith { [0, SIGNAL_PENDING] };
 
     [_bestPx, _bestDbm]
 };

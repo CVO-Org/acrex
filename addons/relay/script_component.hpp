@@ -29,11 +29,28 @@
 
 // a leg value is used until the next answer is there - but not when it is older than this (seconds), or when one end is
 // further than LEG_MAX_MOVE (metres) from where it was calculated (teleport, a fast vehicle between two transmissions)
-#define LEG_MAX_AGE             60
+#define LEG_MAX_AGE             180
 #define LEG_MAX_MOVE            500
 
 // a relay further than this (metres) from the transmitter or the receiver is not calculated
 #define MAX_LEG_DISTANCE        30000
+
+// ACRE2's multipath model gets slower with every change of the transmitter's position, on paths without reflections: about
+// 30 ms per change, 11 s after 400 (measured, Altis). So with that model the fast one, LOS Simple (about 1 ms), is asked
+// first which relays and which direct paths are worth asking for
+#define MULTIPATH_MODEL         2
+#define ESTIMATE_MODEL          1
+
+// a request that took longer than this (seconds) was a slow one
+#define SLOW_REQUEST            0.25
+
+// a leg weaker than this (dBm, below every radio's sensitivity) is dead: after a slow answer it is asked again only after
+// this many times as long as it took, not moved and moved, at most these seconds
+#define LEG_DEAD                -120
+#define LEG_DEAD_REFRESH        10
+#define LEG_DEAD_MOVED          3
+#define LEG_DEAD_REFRESH_MAX    120
+#define LEG_DEAD_MOVED_MAX      30
 
 // at most this many relays are calculated per radio pair: the one in use, then the shortest way over the relay
 #define MAX_RELAYS              3
@@ -63,7 +80,7 @@
 
 // cleanup of the leg and radio caches: every this many seconds, entries unused for CACHE_MAX_AGE
 #define CACHE_CLEANUP_INTERVAL  10
-#define CACHE_MAX_AGE           60
+#define CACHE_MAX_AGE           200
 
 // the server looks for deleted, destroyed and moved relays this often, in seconds (acrex_relay_fnc_checkRelays)
 #define RELAY_CHECK_INTERVAL    1

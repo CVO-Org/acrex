@@ -4,8 +4,12 @@
 #include "initSettings.inc.sqf"
 
 // leg id -> [signal in dBm, time of the last request, waiting for the extension, time of the answer,
-//            signature (frequency, power, antennas, model ...) and ends (positions, directions) the signal belongs to]
+//            signature (frequency, power, antennas, model ...) and ends (positions, directions) the signal belongs to,
+//            seconds it took]
 GVAR(legs) = createHashMap;
+
+// time of the last answer to one of our requests: the next one in ACRE2's queue can't have started earlier
+GVAR(lastAnswer) = -1;
 
 // radio base class -> [sensitivityMin, sensitivityMax]
 GVAR(sensitivity) = createHashMap;

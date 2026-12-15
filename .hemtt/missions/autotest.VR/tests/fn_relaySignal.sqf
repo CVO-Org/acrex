@@ -19,6 +19,8 @@
 */
 
 #define LOW_POWER 0.001
+// for a first leg of 6.5 km: with LOW_POWER it is just below the sensitivity in the multipath model (-119 dBm)
+#define LEG_POWER 0.01
 
 [
     ["Relay addon loaded, signal function registered", {
@@ -38,6 +40,9 @@
         ["postInit registered the relay signal function (direct path set)", !isNil "acrex_relay_directSignalFunc"] call autotest_fnc_check;
 
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
+        autotest_modelBefore = acre_sys_signal_signalModel;
+        acre_sys_signal_signalModel = 2;
+        [format ["signal model for this suite: LOS Multipath (the profile has %1)", autotest_modelBefore]] call autotest_fnc_log;
         call acrex_relay_fnc_registerSignalFunc;
         ["ACRE's custom signal function is the relay wrapper",
             (missionNamespace getVariable ["acre_sys_signal_customSignalFunc", {}]) isEqualTo acrex_relay_signalFuncWrapper] call autotest_fnc_check;
@@ -299,7 +304,7 @@
         private _id = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _mast } select 0) get "id";
 
         private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
-        private _result = [_tx, _rx, _f, LOW_POWER] call (_ctx get "measure");
+        private _result = [_tx, _rx, _f, LEG_POWER] call (_ctx get "measure");
         private _leg1 = (acrex_relay_legs getOrDefault [format ["acrex_relay_%1_0_%2", _tx, _id], [-992]]) select 0;
         private _leg2 = (acrex_relay_legs getOrDefault [format ["acrex_relay_%1_%2_0", _id, _rx], [-992]]) select 0;
         private _px1 = [_leg1, _rx] call acrex_relay_fnc_dbmToPx;
@@ -315,7 +320,7 @@
         uiSleep 1;
         acrex_relay_directSignalFunc = { [0, -150] };
         acrex_relay_legs = createHashMap;
-        private _first = [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
+        private _first = [_f, LEG_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
         ["direct not audible, legs unknown: pending", _first, [0, -992]] call autotest_fnc_checkEqual;
         private _answers = [_first];
         private _heard = [{
@@ -323,17 +328,17 @@
             private _answer = _args call acrex_relay_fnc_getSignal;
             _answers pushBack _answer;
             (_answer select 0) > 0
-        }, 5, [[_f, LOW_POWER, _rx, _tx], _answers]] call autotest_fnc_waitFor;
+        }, 5, [[_f, LEG_POWER, _rx, _tx], _answers]] call autotest_fnc_waitFor;
         ["then heard over the relay", _heard, _answers param [count _answers - 1]] call autotest_fnc_check;
         ["only pending before that, never 'no signal'", _answers findIf { (_x select 0) <= 0 && { (_x select 1) != -992 } }, -1] call autotest_fnc_checkEqual;
 
         acrex_relay_directSignalFunc = { [0.33, -70] };
         uiSleep 1;
         acrex_relay_legs = createHashMap;
-        ["direct audible, legs unknown: direct value", [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0.33, -70]] call autotest_fnc_checkEqual;
+        ["direct audible, legs unknown: direct value", [_f, LEG_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0.33, -70]] call autotest_fnc_checkEqual;
         [_mast, false] call acrex_relay_fnc_setRelayActive;
         acrex_relay_directSignalFunc = { [0, -150] };
-        ["relay off: no signal, not pending", [_f, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0, -150]] call autotest_fnc_checkEqual;
+        ["relay off: no signal, not pending", [_f, LEG_POWER, _rx, _tx] call acrex_relay_fnc_getSignal, [0, -150]] call autotest_fnc_checkEqual;
         acrex_relay_directSignalFunc = _directFunc;
 
         // registering twice keeps a foreign direct function (review 7)
@@ -389,7 +394,6 @@
         private _f = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
         private _args = [_f, 5000, _rx, _tx];
         private _directFunc = acrex_relay_directSignalFunc;
-        private _modelBefore = acre_sys_signal_signalModel;
         private _fnc_reset = {
             // answers still on their way would fill the empty leg list again
             [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
@@ -408,18 +412,28 @@
             autotest_directCalls = 0;
             acrex_relay_directSignalFunc = { autotest_directCalls = autotest_directCalls + 1; [0, -150] };
             call _fnc_reset;
+            private _fnc_count = { { !("_estimate_" in _x) } count (keys acrex_relay_legs) };
             private _first = _args call _fnc_ask;
             [_name + ": first answer pending", _first, [0, -992]] call autotest_fnc_checkEqual;
-            [_name + ": both legs of three relays asked, no more", count acrex_relay_legs, 6] call autotest_fnc_checkEqual;
 
+            // new legs per call. Multipath: first only the fast model, the legs as soon as it has answered
+            private _newLegs = [call _fnc_count];
+            [_name + ": legs asked in the first call", _newLegs select 0, [6, 0] select (_model == 2)] call autotest_fnc_checkEqual;
             private _start = diag_tickTime;
-            private _heard = [_fnc_heard, 5, _args] call autotest_fnc_waitFor;
+            private _heard = [{
+                params ["_args", "_fnc_count", "_newLegs"];
+                private _before = call _fnc_count;
+                private _answer = _args call acrex_relay_fnc_getSignal;
+                _newLegs pushBack ((call _fnc_count) - _before);
+                _answer select 0 > 0
+            }, 5, [_args, _fnc_count, _newLegs]] call autotest_fnc_waitFor;
+            [_name + ": both legs of three relays per call, no more", selectMax _newLegs <= 6, _newLegs select { _x > 0 }] call autotest_fnc_check;
             [_name + ": the eighth relay is found", [_heard, acrex_relay_lastRelayUse get (_tx + ">" + _rx)], [true, _good]] call autotest_fnc_checkEqual;
             [format ["%1: heard after %2 ms", _name, round (1000 * (diag_tickTime - _start))]] call autotest_fnc_log;
 
             // it stays in use and nothing is calculated again while nobody moves
             for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
-            private _legs = { ((keys acrex_relay_legs) apply { [_x, (acrex_relay_legs get _x) select 1] }) select { format ["_%1", _good] in (_x select 0) } };
+            private _legs = { ((keys acrex_relay_legs) apply { [_x, (acrex_relay_legs get _x) select 1] }) select { format ["_%1", _good] in (_x select 0) && { !("_estimate_" in (_x select 0)) } } };
             private _requests = call _legs;
             private _direct = autotest_directCalls;
             for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
@@ -514,10 +528,10 @@
             call _fnc_reset;
             acrex_relay_directSignalFunc = { [1, -20] };
             _args call _fnc_ask;        // relays and direct signal at the same time, the radios are far apart
-            call _fnc_reset;
-            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1, -20, [], [], 0, false]];
+            [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+            acrex_relay_legs = createHashMap;
             [_name + ": good direct signal", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
-            [_name + ": good direct signal, no relay asked", count acrex_relay_legs, 0] call autotest_fnc_checkEqual;
+            [_name + ": good direct signal, no relay asked", call _fnc_count, 0] call autotest_fnc_checkEqual;
 
             // 200 m apart with ACRE2's own direct signal: heard with its first answer
             acrex_relay_directSignalFunc = _directFunc;
@@ -537,7 +551,7 @@
             uiSleep 0.5;
         } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
 
-        acre_sys_signal_signalModel = _modelBefore;
+        acre_sys_signal_signalModel = autotest_modelBefore;
         acrex_relay_directSignalFunc = _directFunc;
         { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
         { deleteVehicle _x } forEach _objects;

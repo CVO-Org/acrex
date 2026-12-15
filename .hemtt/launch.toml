@@ -42,3 +42,8 @@ mission = "babeldemo.VR"
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
 [autotest]
 mission = "autotest.VR"
+
+# The slow case of ACRE2's signal calculation needs real terrain: relays behind hills, late in a mission.
+#   tools\autotest.ps1 default -Mission autotest_altis
+[autotest_altis]
+mission = "autotest.Altis"
