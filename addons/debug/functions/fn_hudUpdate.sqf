@@ -49,7 +49,14 @@ private _relays = call EFUNC(relay,getRelays);
 
     private _unit = (GVAR(hudSpeakers) getOrDefault [_txId, [objNull]]) select 0;
     private _path = localize LSTRING(path_direct);
-    if (_relayId isNotEqualTo "") then {
+    if (_relayId isEqualType []) then {
+        // a chain: the relays from the speaker to the listener
+        _path = format ["%1 %2", localize LSTRING(path_via), (_relayId apply {
+            private _id = _x;
+            format ["R%1", _relays findIf { (_x get "id") isEqualTo _id }]
+        }) joinString " > "];
+    };
+    if (_relayId isEqualType 0) then {
         private _index = _relays findIf { (_x get "id") isEqualTo _relayId };
         private _object = (_relays param [_index, createHashMap]) getOrDefault ["object", objNull];
         _path = format ["%1 R%2 %3", localize LSTRING(path_via), _index, getText (configOf _object >> "displayName")];

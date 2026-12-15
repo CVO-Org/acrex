@@ -17,7 +17,7 @@ Two radios that can't reach each other can talk if both reach a relay. Players u
 # Known limits
 - Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
 - A relay passes on every frequency, for every side.
-- A transmission goes over one relay at most, not over a chain of relays.
+- A transmission can go over several relays in a row, up to 3 by default. The mission settings can allow up to 8, or only 1.
 
 # Requirements
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)

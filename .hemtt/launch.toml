@@ -47,6 +47,12 @@ mission = "relaydemo.Stratis"
 [relaydemo_enoch]
 mission = "relaydemo.Enoch"
 
+# Multiplayer test mission (checklist + automatic checks, docs\mptest.md). In the editor / singleplayer preview:
+#   hemtt launch default mptest
+# For a dedicated server: .\tools\mptest-pack.ps1 builds .hemttout\mptest.Altis.pbo
+[mptest]
+mission = "mptest.Altis"
+
 # Unattended test run: switches the mission to autotest.VR. Chain it last, after a modset:
 #   hemtt launch default autotest
 # tools\autotest.ps1 runs it and reports the result. The game starts the preview and quits by itself.
@@ -63,3 +69,9 @@ mission = "housingshots.VR"
 #   tools\autotest.ps1 default -Mission autotest_altis
 [autotest_altis]
 mission = "autotest.Altis"
+
+# Cable shots: pictures of the cable between a ground spike (with and without mast) and a relay case, then quits by itself.
+# The pictures go to <profile>\Screenshots\acrex_cable.
+#   hemtt launch default cableshots
+[cableshots]
+mission = "cableshots.VR"
