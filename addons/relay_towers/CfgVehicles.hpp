@@ -13,23 +13,6 @@
         }; \
     }
 
-// the point of the ACE menu, near the cabinet's door: FRONT metres ahead of the cabinet's base, HEIGHT metres above it
-#define CABINET_ACTIONS(FRONT,HEIGHT) \
-    class ACE_Actions { \
-        class ACE_MainActions { \
-            displayName = ECSTRING(relay,relay); \
-            selection = ""; \
-            distance = 4; \
-            condition = "true"; \
-            position = QUOTE([ARR_3(0,FRONT,HEIGHT)]); \
-            class GVAR(check) { \
-                displayName = ECSTRING(relay,check); \
-                condition = "alive _target"; \
-                statement = QUOTE([_target] call EFUNC(relay,checkRelay)); \
-            }; \
-        }; \
-    }
-
 class CfgVehicles {
     class Logic;
     class Module_F: Logic {
@@ -88,6 +71,8 @@ class CfgVehicles {
             RADIO_COMBO(1,"'prc117f'");
             RADIO_COMBO(2,"'prc117f'");
             RADIO_COMBO(3,"''");
+            RADIO_COMBO(4,"''");
+            RADIO_COMBO(5,"''");
             class Colour: Combo {
                 displayName = ECSTRING(housings,colour);
                 tooltip = ECSTRING(housings,colour_desc);
@@ -113,6 +98,35 @@ class CfgVehicles {
                     class weathered { name = ECSTRING(housings,wear_weathered); value = "weathered"; };
                 };
             };
+            class Racks: Combo {
+                displayName = ECSTRING(housings,racks);
+                tooltip = CSTRING(attr_racks_desc);
+                property = QGVAR(racks);
+                typeName = "NUMBER";
+                defaultValue = "0";
+                class values {
+                    class listed { name = CSTRING(attr_listed); value = 0; };
+                    class racks1 { name = "1"; value = 1; };
+                    class racks2 { name = "2"; value = 2; };
+                    class racks3 { name = "3"; value = 3; };
+                    class racks4 { name = "4"; value = 4; };
+                    class racks5 { name = "5"; value = 5; };
+                };
+            };
+            class Mounting: Combo {
+                displayName = ECSTRING(housings,mounting);
+                tooltip = ECSTRING(housings,mounting_desc);
+                property = QGVAR(mounting);
+                typeName = "STRING";
+                defaultValue = "''";
+                class values {
+                    class listed     { name = CSTRING(attr_listed); value = ""; };
+                    class ground     { name = ECSTRING(housings,mounting_ground); value = "ground"; };
+                    class post       { name = ECSTRING(housings,mounting_post);   value = "post"; };
+                    class mast       { name = ECSTRING(housings,mounting_mast);   value = "mast"; };
+                    class noMounting { name = ECSTRING(housings,mounting_none);   value = "none"; };
+                };
+            };
             class ModuleDescription: ModuleDescription {};
         };
 
@@ -121,30 +135,28 @@ class CfgVehicles {
         };
     };
 
-    // the cabinets the module places: they are the relay and carry the racks, so they need the ACE actions
-    class EGVAR(housings,base);
-    class EGVAR(housings,tower_cabinet);
-    class EGVAR(housings,mast_cabinet): EGVAR(housings,base) {
-        class AnimationSources;
-    };
-    class GVAR(cabinet): EGVAR(housings,tower_cabinet) {
+    // the cabinet the module places: it is the relay and carries the racks, so it needs the ACE actions
+    class EGVAR(housings,cabinet);
+    class GVAR(cabinet): EGVAR(housings,cabinet) {
         scope = 1;
         scopeCurator = 0;
 
         XEH_ENABLED;
-        CABINET_ACTIONS(0.2,0.8);
-    };
 
-    // hangs on a mast that is already there: without its post
-    class GVAR(mast_cabinet): EGVAR(housings,mast_cabinet) {
-        scope = 1;
-        scopeCurator = 0;
-
-        XEH_ENABLED;
-        CABINET_ACTIONS(0.5,1.25);
-
-        class AnimationSources: AnimationSources {
-            class post { source = "user"; animPeriod = 0; initPhase = 1; };
+        // at the door, at a height every size has; on its own post the cabinet hangs higher
+        class ACE_Actions {
+            class ACE_MainActions {
+                displayName = ECSTRING(relay,relay);
+                selection = "";
+                distance = 4;
+                condition = "true";
+                position = QUOTE([ARR_3(0,0.2,0.5 + 0.85 * parseNumber (_target getVariable [ARR_2(QQEGVAR(housings,mounting),'')] == 'post'))]);
+                class GVAR(check) {
+                    displayName = ECSTRING(relay,check);
+                    condition = "alive _target";
+                    statement = QUOTE([_target] call EFUNC(relay,checkRelay));
+                };
+            };
         };
     };
 };

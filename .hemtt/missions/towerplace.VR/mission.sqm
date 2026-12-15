@@ -159,7 +159,7 @@ class Mission
 					{
 					};
 					id=77;
-					type="acrex_housings_tower_cabinet";
+					type="acrex_housings_cabinet";
 					atlOffset=0.11338615;
 				};
 			};
@@ -201,7 +201,7 @@ class Mission
 					{
 					};
 					id=6;
-					type="acrex_housings_tower_cabinet";
+					type="acrex_housings_cabinet";
 					atlOffset=24.014999;
 				};
 			};
@@ -235,7 +235,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1823.9224,5,5241.6187};
+						position[]={1823.9224,5.85,5241.9187};
 					};
 					side="Empty";
 					flags=4;
@@ -243,23 +243,37 @@ class Mission
 					{
 					};
 					id=73;
-					type="acrex_housings_mast_cabinet";
+					type="acrex_housings_cabinet";
+					atlOffset=0.85;
 					class CustomAttributes
 					{
 						class Attribute0
 						{
-							property="acrex_housings_no_post";
-							expression="_this animateSource ['post', parseNumber _value, true]";
+							property="acrex_housings_mounting";
+							expression="[_this,_value] call acrex_housings_fnc_setMounting";
 							class Value
 							{
 								class data
 								{
-									singleType="BOOL";
+									singleType="STRING";
+									value="mast";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="acrex_housings_racks";
+							expression="[_this,_value] call acrex_housings_fnc_setRacks";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
 									value=1;
 								};
 							};
 						};
-						nAttributes=1;
+						nAttributes=2;
 					};
 				};
 			};
@@ -292,7 +306,7 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1884.2826,5,5241.0742};
+						position[]={1884.2826,5.85,5241.3742};
 					};
 					side="Empty";
 					flags=4;
@@ -300,23 +314,37 @@ class Mission
 					{
 					};
 					id=74;
-					type="acrex_housings_mast_cabinet";
+					type="acrex_housings_cabinet";
+					atlOffset=0.85;
 					class CustomAttributes
 					{
 						class Attribute0
 						{
-							property="acrex_housings_no_post";
-							expression="_this animateSource ['post', parseNumber _value, true]";
+							property="acrex_housings_mounting";
+							expression="[_this,_value] call acrex_housings_fnc_setMounting";
 							class Value
 							{
 								class data
 								{
-									singleType="BOOL";
+									singleType="STRING";
+									value="mast";
+								};
+							};
+						};
+						class Attribute1
+						{
+							property="acrex_housings_racks";
+							expression="[_this,_value] call acrex_housings_fnc_setRacks";
+							class Value
+							{
+								class data
+								{
+									singleType="SCALAR";
 									value=1;
 								};
 							};
 						};
-						nAttributes=1;
+						nAttributes=2;
 					};
 				};
 			};
@@ -357,7 +385,7 @@ class Mission
 					{
 					};
 					id=76;
-					type="acrex_housings_tower_cabinet";
+					type="acrex_housings_cabinet";
 					atlOffset=0.27299976;
 					class CustomAttributes
 					{

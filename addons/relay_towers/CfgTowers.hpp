@@ -2,8 +2,8 @@
 //   model              file name of the tower's model: towers of the terrain don't always have a config class
 //   cabinetPosition[]  place of the cabinet's base on the platform, in the tower's model space (worldToModel), in metres.
 //                      Empty: not measured yet, the module leaves this tower out
-//   cabinet            the cabinet to put there: acrex_relay_towers_cabinet for a platform, acrex_relay_towers_mast_cabinet
-//                      to hang on a mast, it has no post and holds one radio
+//   racks              size of the cabinet: 1 to 5 racks
+//   mounting           "ground" (own feet), "post" (own post, 0.85 m higher), "mast" (bracket for the tower's mast) or "none"
 //   cabinetDir         direction the cabinet's door faces, in degrees clockwise from the tower's front
 //   antennaHeight      above the tower's position, in metres
 //   power, powerFactor, antenna  as on the relay objects (acrex_relay_fnc_addRelay)
@@ -12,7 +12,8 @@ class GVAR(towers) {
     // defaults, no tower itself: it has no model
     class base {
         model = "";
-        cabinet = QGVAR(cabinet);
+        racks = 3;
+        mounting = "ground";
         cabinetPosition[] = {};
         cabinetDir = 0;
         antennaHeight = 20;
@@ -37,8 +38,9 @@ class GVAR(towers) {
     };
     class TTowerSmall_1: base {
         model = "ttowersmall_1_f.p3d";
-        cabinet = QGVAR(mast_cabinet);
-        cabinetPosition[] = {0.02, 0.02, -4.98};
+        racks = 1;
+        mounting = "mast";
+        cabinetPosition[] = {0.02, 0.32, -4.13};
         cabinetDir = 0;
         antennaHeight = 12;
         power = 5000;
@@ -46,7 +48,7 @@ class GVAR(towers) {
     };
     class TTowerSmall_2: TTowerSmall_1 {
         model = "ttowersmall_2_f.p3d";
-        cabinetPosition[] = {0.38, -0.53, -8.48};
+        cabinetPosition[] = {0.38, -0.23, -7.63};
         antennaHeight = 16;
     };
     class Communication: base {

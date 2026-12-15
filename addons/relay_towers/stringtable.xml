@@ -1,21 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project name="acrex">
     <Package name="relay_towers">
+        <Key ID="STR_acrex_relay_towers_attr_listed">
+            <English>Suits the tower</English>
+            <German>Passend zum Turm</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_racks_desc">
+            <English>How many radios the cabinet on the tower has room for. If more radios are set here than it has racks, it takes the first ones.</English>
+            <German>Für wie viele Funkgeräte der Schrank am Turm Platz hat. Sind hier mehr Funkgeräte eingestellt, als er Racks hat, nimmt er die ersten.</German>
+        </Key>
         <Key ID="STR_acrex_relay_towers_attr_radio_1">
             <English>Radio 1 (bottom)</English>
             <German>Funkgerät 1 (unten)</German>
         </Key>
         <Key ID="STR_acrex_relay_towers_attr_radio_2">
-            <English>Radio 2 (middle)</English>
-            <German>Funkgerät 2 (Mitte)</German>
+            <English>Radio 2</English>
+            <German>Funkgerät 2</German>
         </Key>
         <Key ID="STR_acrex_relay_towers_attr_radio_3">
-            <English>Radio 3 (top)</English>
-            <German>Funkgerät 3 (oben)</German>
+            <English>Radio 3</English>
+            <German>Funkgerät 3</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radio_4">
+            <English>Radio 4</English>
+            <German>Funkgerät 4</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_attr_radio_5">
+            <English>Radio 5</English>
+            <German>Funkgerät 5</German>
         </Key>
         <Key ID="STR_acrex_relay_towers_attr_radio_desc">
-            <English>The radio on this shelf of the cabinet. The relay works as long as one of its radios is switched on. The cabinet on a small radio tower only holds one radio: the first one set here.</English>
-            <German>Das Funkgerät auf diesem Boden des Schranks. Das Relais arbeitet, solange eines seiner Funkgeräte eingeschaltet ist. In den Schrank an einem kleinen Funkturm passt nur ein Funkgerät: das erste, das hier eingestellt ist.</German>
+            <English>The radio on this shelf of the cabinet. The relay works as long as one of its radios is switched on.</English>
+            <German>Das Funkgerät auf diesem Boden des Schranks. Das Relais arbeitet, solange eines seiner Funkgeräte eingeschaltet ist.</German>
         </Key>
         <Key ID="STR_acrex_relay_towers_attr_radius">
             <English>Search radius (m)</English>

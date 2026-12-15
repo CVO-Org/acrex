@@ -31,12 +31,16 @@ private _settings = [
     [
         _logic getVariable ["Radio_1", "prc117f"],
         _logic getVariable ["Radio_2", "prc117f"],
-        _logic getVariable ["Radio_3", ""]
+        _logic getVariable ["Radio_3", ""],
+        _logic getVariable ["Radio_4", ""],
+        _logic getVariable ["Radio_5", ""]
     ],
     _logic getVariable ["Active", true],
     _logic getVariable ["Preset", ""],
     _logic getVariable ["Colour", "gray"],
-    _logic getVariable ["Wear", "light"]
+    _logic getVariable ["Wear", "light"],
+    _logic getVariable ["Racks", 0],
+    _logic getVariable ["Mounting", ""]
 ];
 
 // the relay addon's list of relays is there after its postInit

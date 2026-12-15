@@ -1,6 +1,6 @@
 // Pictures of the relay cabinet on every known tower, put there the way the module does it. To look for cabinets that float
 // or stand in the tower's parts. The RPT gets "[acrex][towershots] ..." lines:
-//   tower|<class>|<cabinet's class>|<height above the tower's position>|<floor below the base, in metres, x for none>
+//   tower|<class>|<racks>|<height above the tower's position>|<floor below the base, in metres, x for none>
 //   shot|<name>|true              pictures in Screenshots\acrex_towershots: <class>_front, _left, _back, _right, _foot, _far
 //   done|true
 
@@ -61,11 +61,10 @@ towershots_fnc_shot = {
         private _base = getPosASL _cabinet;
         private _hits = lineIntersectsSurfaces [_base vectorAdd [0, 0, 0.3], _base vectorAdd [0, 0, -2], _cabinet, objNull, true, 1, "ROADWAY", "GEOM"];
         private _floor = if (_hits isEqualTo []) then { "x" } else { ((_base select 2) - (_hits select 0 select 0 select 2)) toFixed 2 };
-        ["tower", _class, typeOf _cabinet, ((_base select 2) - (getPosASL _tower select 2)) toFixed 2, _floor] call towershots_fnc_log;
+        private _racks = _cabinet getVariable ["acrex_housings_racks", 0];
+        ["tower", _class, _racks, ((_base select 2) - (getPosASL _tower select 2)) toFixed 2, _floor] call towershots_fnc_log;
 
-        // the box's middle: on its feet, or hanging in front of the mast
-        private _isMast = typeOf _cabinet == "acrex_relay_towers_mast_cabinet";
-        private _middle = _cabinet modelToWorld ([[0, 0, 0.6], [0, 0.29, 1.25]] select _isMast);
+        private _middle = _cabinet modelToWorld [0, 0, 0.25 + 0.15 * _racks];
         private _fwd = vectorDir _cabinet;
         private _side = _fwd vectorCrossProduct [0, 0, 1];
         uiSleep 1;

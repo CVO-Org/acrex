@@ -24,7 +24,7 @@
             private _name = configName _x;
             [_name + ": antenna class known to ACRE2", isClass (configFile >> "CfgAcreComponents" >> getText (_x >> "antenna"))] call autotest_fnc_check;
             [_name + ": model given", getText (_x >> "model") isNotEqualTo ""] call autotest_fnc_check;
-            [_name + ": cabinet class known", isClass (configFile >> "CfgVehicles" >> getText (_x >> "cabinet"))] call autotest_fnc_check;
+            [_name + ": racks and mounting known", getNumber (_x >> "racks") in [1, 2, 3, 4, 5] && { getText (_x >> "mounting") in ["ground", "post", "mast", "none"] }] call autotest_fnc_check;
             [_name + ": place is empty or [x, y, z]", count getArray (_x >> "cabinetPosition") in [0, 3]] call autotest_fnc_check;
         } forEach ("configName _x != 'base'" configClasses (configFile >> "acrex_relay_towers_towers"));
     }],
@@ -70,33 +70,75 @@
             private _tower = createVehicle [_class, [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
             private _config = [_tower] call acrex_relay_towers_fnc_getTowerConfig;
             private _cabinet = [_tower, ["prc117f"]] call acrex_relay_towers_fnc_addCabinet;
-            [_class + ": cabinet", typeOf _cabinet, _expected] call autotest_fnc_checkEqual;
+            [_class + ": racks", _cabinet getVariable ["acrex_housings_racks", 0], _expected] call autotest_fnc_checkEqual;
             private _offset = (_tower worldToModel ASLToAGL getPosASL _cabinet) distance getArray (_config >> "cabinetPosition");
             [_class + ": at its place", _offset < 0.05] call autotest_fnc_check;
             deleteVehicle _cabinet;
             deleteVehicle _tower;
             uiSleep 0.2;
         } forEach [
-            ["Land_TTowerBig_1_F", "acrex_relay_towers_cabinet"],
-            ["Land_TTowerBig_2_F", "acrex_relay_towers_cabinet"],
-            ["Land_TTowerSmall_1_F", "acrex_relay_towers_mast_cabinet"],
-            ["Land_TTowerSmall_2_F", "acrex_relay_towers_mast_cabinet"],
-            ["Land_Communication_F", "acrex_relay_towers_cabinet"]
+            ["Land_TTowerBig_1_F", 3],
+            ["Land_TTowerBig_2_F", 3],
+            ["Land_TTowerSmall_1_F", 1],
+            ["Land_TTowerSmall_2_F", 1],
+            ["Land_Communication_F", 3]
         ];
     }, 60],
 
-    ["Small radio tower: mast cabinet without post, one radio", {
+    ["Small radio tower: cabinet with one rack, hanging on the mast", {
         private _tower = createVehicle ["Land_TTowerSmall_1_F", [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
         private _cabinet = [_tower, ["", "prc152", "prc117f"]] call acrex_relay_towers_fnc_addCabinet;
-        ["mast cabinet placed", typeOf _cabinet, "acrex_relay_towers_mast_cabinet"] call autotest_fnc_checkEqual;
-        private _hidden = [{ (_this select 0) animationSourcePhase "post" == 1 }, 5, [_cabinet]] call autotest_fnc_waitFor;
-        ["its post is hidden", _hidden] call autotest_fnc_check;
+        ["cabinet placed", typeOf _cabinet, "acrex_relay_towers_cabinet"] call autotest_fnc_checkEqual;
+        private _hidden = [{ (_this select 0) animationSourcePhase "ground" == 1 && { (_this select 0) animationSourcePhase "bracket_1" == 0 } }, 5, [_cabinet]] call autotest_fnc_waitFor;
+        ["feet hidden, bracket shown", _hidden] call autotest_fnc_check;
         ["it stands at the tower", _cabinet distance2D _tower < 1] call autotest_fnc_check;
 
         private _works = [{ ([_this select 0] call acrex_relay_fnc_getRelayStatus) getOrDefault ["works", false] }, 30, [_cabinet]] call autotest_fnc_waitFor;
         ["relay works within 30 s", _works] call autotest_fnc_check;
         ["one rack, for the first radio", count ([_cabinet] call acre_api_fnc_getVehicleRacks), 1] call autotest_fnc_checkEqual;
 
+        deleteVehicle _cabinet;
+        deleteVehicle _tower;
+    }, 60],
+
+    ["Racks and mounting set in the module", {
+        private _tower = createVehicle ["Land_TTowerSmall_1_F", [4250, 3400, 0], [], 0, "CAN_COLLIDE"];
+        // only the size that is set is there, also for a bullet or a hand: a ray from the front, at the height of the top rack
+        private _fnc_hit = {
+            params ["_cabinet", "_height"];
+            private _from = _cabinet modelToWorldWorld [0, 1, _height];
+            private _to = _cabinet modelToWorldWorld [0, -0.1, _height];
+            (lineIntersectsSurfaces [_from, _to, objNull, objNull, true, -1, "FIRE", "GEOM"]) findIf { _x select 2 == _cabinet } > -1
+        };
+        {
+            private _racks = _x;
+            private _radios = ["prc117f", "prc152", "prc148", "prc117f", "prc152"];
+            private _cabinet = [_tower, _radios, true, "", "gray", "light", _racks, "none"] call acrex_relay_towers_fnc_addCabinet;
+            private _shown = [{
+                params ["_cabinet", "_racks"];
+                [1, 2, 3, 4, 5] findIf { (_cabinet animationSourcePhase format ["size_%1", _x] == 0) != (_x == _racks) } == -1
+            }, 5, [_cabinet, _racks]] call autotest_fnc_waitFor;
+            [format ["%1 racks: only this size shows", _racks], _shown] call autotest_fnc_check;
+            private _hidden = ["ground", "bracket_1", "bracket_2", "bracket_3", "bracket_4", "bracket_5"] findIf { _cabinet animationSourcePhase _x != 1 } == -1;
+            [format ["%1 racks, mounting none: feet and brackets hidden", _racks], _hidden] call autotest_fnc_check;
+            [format ["%1 racks: radios", _racks], count (_cabinet getVariable ["acrex_housings_radioModels", createHashMap]), _racks] call autotest_fnc_checkEqual;
+            uiSleep 0.5;
+            private _top = 0.1 + 0.5 + 0.3 * (_racks - 1);
+            [format ["%1 racks: solid at the top", _racks], [_cabinet, _top - 0.06] call _fnc_hit] call autotest_fnc_check;
+            [format ["%1 racks: nothing solid above", _racks], !([_cabinet, _top + 0.25] call _fnc_hit)] call autotest_fnc_check;
+            deleteVehicle _cabinet;
+            uiSleep 0.2;
+        } forEach [1, 2, 3, 4, 5];
+
+        // on its own post: the box and the radio go up, their old place is free
+        private _cabinet = [_tower, ["prc117f"], true, "", "gray", "light", 1, "post"] call acrex_relay_towers_fnc_addCabinet;
+        uiSleep 1;
+        ["post: shown, lifted", [_cabinet animationSourcePhase "post_1", _cabinet animationSourcePhase "lift"], [0, 1]] call autotest_fnc_checkEqual;
+        ["post: solid where the box is now", [_cabinet, 0.95 + 0.5] call _fnc_hit] call autotest_fnc_check;
+        ["post: nothing solid where it was", !([_cabinet, 0.4] call _fnc_hit)] call autotest_fnc_check;
+        private _radio = (_cabinet getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [1, objNull];
+        private _height = (getPosWorld _radio select 2) - (getPosASL _cabinet select 2);
+        ["post: the radio is in the lifted box", _height > 0.95 && { _height < 1.55 }] call autotest_fnc_check;
         deleteVehicle _cabinet;
         deleteVehicle _tower;
     }, 60]
