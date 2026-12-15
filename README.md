@@ -28,6 +28,28 @@ For mission makers and Zeus:
 
 The relay works from the start of the mission. Its radios are on a terminal at the foot of the tower. A destroyed tower stops relaying.
 
+### Relay case
+
+A relay that players carry and set up themselves. You need a **Relay Case**, a **PRC-117F, PRC-152 or PRC-148**, and an ACRE2 **ground spike antenna**, with or without its mast. The case needs a larger backpack.
+
+1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**.
+2. Set up the ground spike within 10 m of the case.
+3. Mount the radio in the case and switch it on.
+4. Interact with the case: **Connect to ground spike**.
+
+To take it with you again, take the radio out and choose **Pack up relay case**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
+
+### Simple and Tuned
+
+Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower or a relay case passes on:
+
+- **Simple** (default): everything in the frequency range of its radios, for every side. That covers the PRC-117F, PRC-152 and PRC-148, but not the short-range PRC-343.
+- **Tuned**: only the frequency each of its radios is set to. Sides with different frequencies stay separate. To change the frequency, players change the channel on the relay's radio.
+
+The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case works over the radio connected to the ground spike.
+
+In a chain, every relay has to pass on the frequency. Relays that don't are left out.
+
 ### Relay chains
 
 Relays also pass on to other relays, so a transmission can cross the map over several of them. The weakest section decides how good the signal is. The CBA setting **Relays per transmission** (ACREX - Relays) limits how many relays a transmission goes over: 3 by default, up to 8, and with 1 relays don't pass on to each other.
@@ -37,13 +59,13 @@ Relays also pass on to other relays, so a transmission can cross the map over se
 ## Known limits
 
 - Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
-- A relay passes on every frequency. You can't limit it to one channel or one side.
+- Simple or Tuned can only be chosen in 3DEN or by script, not in Zeus.
 
 ## Requirements
 
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) (optional) to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
 ## Building from source
 
