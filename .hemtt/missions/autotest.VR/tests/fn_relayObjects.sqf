@@ -209,6 +209,17 @@
             [_type + ": rack object is low (model centre < 3 m)", _height < 3, _height] call autotest_fnc_check;
             _ctx set [_type + "_rackObject", _rackVehicle];
 
+            // free on all sides: no part of the tower within 1.5 m, at knee and chest height
+            private _blocked = [];
+            {
+                private _from = (getPosASL _rackVehicle) vectorAdd [0, 0, _x];
+                for "_angle" from 0 to 345 step 15 do {
+                    private _hits = lineIntersectsSurfaces [_from, _from vectorAdd [1.5 * sin _angle, 1.5 * cos _angle, 0], _rackVehicle, player, true, 1, "VIEW", "GEOM"];
+                    if (_hits isNotEqualTo []) then { _blocked pushBack [_x, _angle] };
+                };
+            } forEach [0.4, 1.3];
+            [_type + ": rack object free on all sides (1.5 m)", _blocked, []] call autotest_fnc_checkEqual;
+
             {
                 private _dist = _x;
                 player setPosASL ((getPosASL _rackVehicle) vectorAdd [_dist, 0, 0]);
