@@ -26,7 +26,8 @@ class GVAR(towers) {
     // (Medium): they use these models
     class TTowerBig_1: base {
         model = "ttowerbig_1_f.p3d";
-        cabinetPosition[] = {0.34, 0.66, 2.92};
+        mounting = "mast";
+        cabinetPosition[] = {0.28, 0.61, 3.43};
         cabinetDir = 0;
         antennaHeight = 40;
     };

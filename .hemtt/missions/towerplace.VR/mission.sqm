@@ -12,14 +12,14 @@ class EditorData
 	};
 	class LayerIndexProvider
 	{
-		nextID=23;
+		nextID=46;
 	};
 	class Camera
 	{
-		pos[]={1821.9346,30.527882,5066.1343};
-		dir[]={-0.004640196,-0.12444638,0.97698009};
-		up[]={-0.00059225562,0.97695428,0.12444776};
-		aside[]={0.99994832,1.4348188e-06,0.0047619329};
+		pos[]={1764.3074,30.408136,5243.1807};
+		dir[]={-0.0090917656,-0.46257326,-0.88662517};
+		up[]={-0.0047430415,0.88658118,-0.46255177};
+		aside[]={-1.0000303,1.5914902e-06,0.010256995};
 	};
 };
 binarizationWanted=0;
@@ -151,20 +151,36 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1704.245,27.201553,5242.2642};
+						position[]={1704.1793,27.718397,5242.2119};
 					};
 					side="Empty";
-					flags=4;
 					class Attributes
 					{
 					};
 					id=77;
 					type="acrex_housings_cabinet";
-					atlOffset=0.11338615;
+					atlOffset=0.63022995;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="acrex_housings_mounting";
+							expression="[_this, _value] call acrex_housings_fnc_setMounting";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="mast";
+								};
+							};
+						};
+						nAttributes=1;
+					};
 				};
 			};
 			id=4;
-			atlOffset=19.413151;
+			atlOffset=11.3592;
 		};
 		class Item2
 		{
@@ -203,6 +219,23 @@ class Mission
 					id=6;
 					type="acrex_housings_cabinet";
 					atlOffset=24.014999;
+					class CustomAttributes
+					{
+						class Attribute0
+						{
+							property="acrex_housings_mounting";
+							expression="[_this, _value] call acrex_housings_fnc_setMounting";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="ground";
+								};
+							};
+						};
+						nAttributes=1;
+					};
 				};
 			};
 			id=7;
@@ -229,41 +262,28 @@ class Mission
 					};
 					id=8;
 					type="Land_TTowerSmall_1_F";
+					atlOffset=4.7683716e-07;
 				};
 				class Item1
 				{
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1823.9224,5.85,5241.9187};
+						position[]={1823.9224,5.8499999,5241.9185};
 					};
 					side="Empty";
-					flags=4;
 					class Attributes
 					{
 					};
 					id=73;
 					type="acrex_housings_cabinet";
-					atlOffset=0.85;
+					atlOffset=0.8499999;
 					class CustomAttributes
 					{
 						class Attribute0
 						{
-							property="acrex_housings_mounting";
-							expression="[_this,_value] call acrex_housings_fnc_setMounting";
-							class Value
-							{
-								class data
-								{
-									singleType="STRING";
-									value="mast";
-								};
-							};
-						};
-						class Attribute1
-						{
 							property="acrex_housings_racks";
-							expression="[_this,_value] call acrex_housings_fnc_setRacks";
+							expression="[_this, _value] call acrex_housings_fnc_setRacks";
 							class Value
 							{
 								class data
@@ -273,11 +293,25 @@ class Mission
 								};
 							};
 						};
+						class Attribute1
+						{
+							property="acrex_housings_mounting";
+							expression="[_this, _value] call acrex_housings_fnc_setMounting";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="mast";
+								};
+							};
+						};
 						nAttributes=2;
 					};
 				};
 			};
 			id=10;
+			atlOffset=0.42500019;
 		};
 		class Item4
 		{
@@ -306,35 +340,21 @@ class Mission
 					dataType="Object";
 					class PositionInfo
 					{
-						position[]={1884.2826,5.85,5241.3742};
+						position[]={1884.2826,5.8499999,5241.374};
 					};
 					side="Empty";
-					flags=4;
 					class Attributes
 					{
 					};
 					id=74;
 					type="acrex_housings_cabinet";
-					atlOffset=0.85;
+					atlOffset=0.8499999;
 					class CustomAttributes
 					{
 						class Attribute0
 						{
-							property="acrex_housings_mounting";
-							expression="[_this,_value] call acrex_housings_fnc_setMounting";
-							class Value
-							{
-								class data
-								{
-									singleType="STRING";
-									value="mast";
-								};
-							};
-						};
-						class Attribute1
-						{
 							property="acrex_housings_racks";
-							expression="[_this,_value] call acrex_housings_fnc_setRacks";
+							expression="[_this, _value] call acrex_housings_fnc_setRacks";
 							class Value
 							{
 								class data
@@ -344,11 +364,25 @@ class Mission
 								};
 							};
 						};
+						class Attribute1
+						{
+							property="acrex_housings_mounting";
+							expression="[_this, _value] call acrex_housings_fnc_setMounting";
+							class Value
+							{
+								class data
+								{
+									singleType="STRING";
+									value="mast";
+								};
+							};
+						};
 						nAttributes=2;
 					};
 				};
 			};
 			id=13;
+			atlOffset=0.42500019;
 		};
 		class Item5
 		{
@@ -407,133 +441,133 @@ class Mission
 				};
 			};
 			id=16;
-			atlOffset=0.23887491;
+			atlOffset=0.13649988;
 		};
 		class Item6
 		{
 			dataType="Layer";
 			name="Airport_Tower_F";
 			id=19;
-			atlOffset=6.0973005;
+			atlOffset=-5;
 		};
 		class Item7
 		{
 			dataType="Layer";
 			name="Airport_01_controlTower_F";
 			id=22;
-			atlOffset=9.1769257;
+			atlOffset=-5;
 		};
 		class Item8
 		{
 			dataType="Layer";
 			name="ControlTower_02_F";
 			id=25;
-			atlOffset=6.460743;
+			atlOffset=-5;
 		};
 		class Item9
 		{
 			dataType="Layer";
 			name="LightHouse_F";
 			id=28;
-			atlOffset=9.8235188;
+			atlOffset=-5;
 		};
 		class Item10
 		{
 			dataType="Layer";
 			name="Lighthouse_03_red_F";
 			id=31;
-			atlOffset=5.1362629;
+			atlOffset=-5;
 		};
 		class Item11
 		{
 			dataType="Layer";
 			name="Lighthouse_03_green_F";
 			id=34;
-			atlOffset=5.1362629;
+			atlOffset=-5;
 		};
 		class Item12
 		{
 			dataType="Layer";
 			name="ReservoirTower_F";
 			id=37;
-			atlOffset=4.2034397;
+			atlOffset=-5;
 		};
 		class Item13
 		{
 			dataType="Layer";
 			name="SM_01_reservoirTower_F";
 			id=40;
-			atlOffset=4.2019758;
+			atlOffset=-5;
 		};
 		class Item14
 		{
 			dataType="Layer";
 			name="WaterTower_01_F";
 			id=43;
-			atlOffset=4.1157589;
+			atlOffset=-5;
 		};
 		class Item15
 		{
 			dataType="Layer";
 			name="spp_Tower_F";
 			id=46;
-			atlOffset=24.09763;
+			atlOffset=-5;
 		};
 		class Item16
 		{
 			dataType="Layer";
 			name="Sawmill_01_illuminati_tower_F";
 			id=49;
-			atlOffset=10.140375;
+			atlOffset=-5;
 		};
 		class Item17
 		{
 			dataType="Layer";
 			name="Crane_F";
 			id=52;
-			atlOffset=12.013325;
+			atlOffset=-5;
 		};
 		class Item18
 		{
 			dataType="Layer";
 			name="SCF_01_chimney_F";
 			id=55;
-			atlOffset=27.26635;
+			atlOffset=-5;
 		};
 		class Item19
 		{
 			dataType="Layer";
 			name="Smokestack_01_F";
 			id=58;
-			atlOffset=20.041851;
+			atlOffset=-5;
 		};
 		class Item20
 		{
 			dataType="Layer";
 			name="Smokestack_01_factory_F";
 			id=61;
-			atlOffset=20.041851;
+			atlOffset=-5;
 		};
 		class Item21
 		{
 			dataType="Layer";
 			name="Smokestack_02_F";
 			id=64;
-			atlOffset=21.655155;
+			atlOffset=-5;
 		};
 		class Item22
 		{
 			dataType="Layer";
 			name="Smokestack_03_F";
 			id=67;
-			atlOffset=4.7913246;
+			atlOffset=-5;
 		};
 		class Item23
 		{
 			dataType="Layer";
 			name="Radar_F";
 			id=70;
-			atlOffset=4.1168365;
+			atlOffset=-5;
 		};
 	};
 };
