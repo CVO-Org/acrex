@@ -16,6 +16,7 @@
 *   - no relay when the direct signal is good (DIRECT_GOOD) or a relay is further than MAX_LEG_DISTANCE from either radio
 *   - the direct signal is asked for first when the radios are close or heard each other directly before, otherwise the
 *     relays first: a direct path behind hills can take long and would hold them up
+*   - while a relay carries the contact, a direct signal that is too weak is only asked for every DIRECT_RETRY seconds
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
 * v1 ("Relay - Open"): a relay forwards every frequency.
 *
@@ -91,10 +92,11 @@ private _signal = _this call {
         if (GVAR(directSignalFunc) isEqualTo GVAR(acreSignalFunc)) then { _px = [_dBm, _rxId] call FUNC(dbmToPx) };
         _bestPx = _px;
         _bestDbm = _dBm;
-        GVAR(directQuality) set [_useKey, [_now, _px]];
+        GVAR(directQuality) set [_useKey, [_now, _px, _dBm]];
     };
 
-    private _directFirst = _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE || { (GVAR(directQuality) getOrDefault [_useKey, [0, 0]]) select 1 > 0 };
+    (GVAR(directQuality) getOrDefault [_useKey, [-1e6, 0, SIGNAL_PENDING]]) params ["_lastTime", "_lastPx", "_lastDbm"];
+    private _directFirst = _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE || { _lastPx > 0 };
     if (_directFirst) then { _this call _fnc_direct };
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
@@ -142,7 +144,14 @@ private _signal = _this call {
         _asked pushBack [_relayKey, _leg1, _leg2, _relay];
     } forEach _candidates;
 
-    if (!_directFirst) then { _this call _fnc_direct };
+    if (!_directFirst) then {
+        // too weak before and a relay has contact: not every time
+        if (_lastDbm != SIGNAL_PENDING && { _now - _lastTime < DIRECT_RETRY && { _asked findIf { (_x select 0) isEqualTo _inUse } > -1 } }) then {
+            _bestDbm = _lastDbm;
+        } else {
+            _this call _fnc_direct;
+        };
+    };
 
     private _pending = false;
     private _contact = false;

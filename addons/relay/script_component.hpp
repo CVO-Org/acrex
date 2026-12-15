@@ -47,6 +47,10 @@
 // radios closer than this (metres) probably hear each other directly: the direct signal is asked for before the relays
 #define DIRECT_FIRST_DISTANCE   2000
 
+// while a relay carries the contact and the direct signal was too weak, the direct signal is asked for this often (seconds):
+// behind hills ACRE2 can need seconds for it, and every other signal waits
+#define DIRECT_RETRY            10
+
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 

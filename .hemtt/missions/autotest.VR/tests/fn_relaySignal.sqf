@@ -405,7 +405,8 @@
             [format ["signal model %1 (%2)", _model, _name]] call autotest_fnc_log;
 
             // nothing to hear directly
-            acrex_relay_directSignalFunc = { [0, -150] };
+            autotest_directCalls = 0;
+            acrex_relay_directSignalFunc = { autotest_directCalls = autotest_directCalls + 1; [0, -150] };
             call _fnc_reset;
             private _first = _args call _fnc_ask;
             [_name + ": first answer pending", _first, [0, -992]] call autotest_fnc_checkEqual;
@@ -420,9 +421,12 @@
             for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
             private _legs = { ((keys acrex_relay_legs) apply { [_x, (acrex_relay_legs get _x) select 1] }) select { format ["_%1", _good] in (_x select 0) } };
             private _requests = call _legs;
+            private _direct = autotest_directCalls;
             for "_i" from 1 to 10 do { _args call _fnc_ask; uiSleep 0.2 };
             [_name + ": nobody moves, no new request for this relay", call _legs, _requests] call autotest_fnc_checkEqual;
             [_name + ": still over the same relay", acrex_relay_lastRelayUse get (_tx + ">" + _rx), _good] call autotest_fnc_checkEqual;
+
+            [_name + ": direct signal asked at most once in these 2 s", autotest_directCalls - _direct <= 1, autotest_directCalls - _direct] call autotest_fnc_check;
 
             // receiver 20 m further: the old value counts until the new one is there
             (_holders select 1) setPosATL [8020, 6000, 0];
@@ -444,7 +448,7 @@
             acrex_relay_directSignalFunc = { [1, -20] };
             _args call _fnc_ask;        // relays and direct signal at the same time, the radios are far apart
             call _fnc_reset;
-            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1]];
+            acrex_relay_directQuality set [_tx + ">" + _rx, [diag_tickTime, 1, -20]];
             [_name + ": good direct signal", _args call _fnc_ask, [1, -20]] call autotest_fnc_checkEqual;
             [_name + ": good direct signal, no relay asked", count acrex_relay_legs, 0] call autotest_fnc_checkEqual;
 
