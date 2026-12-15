@@ -36,6 +36,7 @@ class CfgFunctions {
             class relaySignal {};
             class relayObjects {};
             class debugCoverage {};
+            class debugHud {};
         };
     };
 };

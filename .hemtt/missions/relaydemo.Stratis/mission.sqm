@@ -8,7 +8,7 @@ class EditorData
 	toggles=1;
 	class ItemIDProvider
 	{
-		nextID=3;
+		nextID=4;
 	};
 	class Camera
 	{
@@ -73,7 +73,7 @@ class Mission
 	};
 	class Entities
 	{
-		items=2;
+		items=3;
 		class Item0
 		{
 			dataType="Group";
@@ -183,6 +183,46 @@ class Mission
 					};
 				};
 				nAttributes=5;
+			};
+		};
+		class Item2
+		{
+			dataType="Logic";
+			class PositionInfo
+			{
+				position[]={1932,0,5730};
+			};
+			id=3;
+			type="acrex_debug_moduleHud";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="acrex_debug_hud_share";
+					expression="_this setVariable ['Share',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="BOOL";
+							value=1;
+						};
+					};
+				};
+				class Attribute1
+				{
+					property="acrex_debug_hud_hold";
+					expression="_this setVariable ['Hold',_value,true];";
+					class Value
+					{
+						class data
+						{
+							singleType="SCALAR";
+							value=5;
+						};
+					};
+				};
+				nAttributes=2;
 			};
 		};
 	};

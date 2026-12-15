@@ -44,3 +44,8 @@
 #define DIARY_DIM               "#9a9a9a"
 #define DIARY_VALUE             "#ffffff"
 #define DIARY_ON                "#ffb84d"
+
+// radio HUD
+#define HUD_INTERVAL            0.25
+#define HUD_SHARE_INTERVAL      0.5
+#define HUD_MAX_ROWS            12

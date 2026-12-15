@@ -70,4 +70,39 @@ class CfgVehicles {
             description = CSTRING(coverage_desc);
         };
     };
+
+    // Radio HUD: reception between the players while someone transmits - for multiplayer tests
+    class GVAR(moduleHud): Module_F {
+        scope = 2;
+        displayName = CSTRING(hud);
+        icon = "\a3\Modules_F_Curator\Data\iconRadio_ca.paa";
+        category = QGVAR(modules);
+        function = QFUNC(moduleHud);
+        functionPriority = 10;
+        isGlobal = 1;
+        isTriggerActivated = 0;
+        isDisposable = 1;
+        is3DEN = 0;
+
+        class Attributes: AttributesBase {
+            class Share: Checkbox {
+                displayName = CSTRING(attr_share);
+                tooltip = CSTRING(attr_share_desc);
+                property = QGVAR(hud_share);
+                defaultValue = "true";
+            };
+            class Hold: Edit {
+                displayName = CSTRING(attr_hold);
+                tooltip = CSTRING(attr_hold_desc);
+                property = QGVAR(hud_hold);
+                typeName = "NUMBER";
+                defaultValue = "5";
+            };
+            class ModuleDescription: ModuleDescription {};
+        };
+
+        class ModuleDescription: ModuleDescription {
+            description = CSTRING(hud_desc);
+        };
+    };
 };

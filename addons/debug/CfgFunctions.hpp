@@ -25,7 +25,10 @@ class CfgFunctions {
             class coverageRequest {};
             class coverageSend {};
             class coverageWaitPending {};
+            class hudInit {};
+            class hudUpdate {};
             class moduleCoverage {};
+            class moduleHud {};
 
         };
     };

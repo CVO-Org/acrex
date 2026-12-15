@@ -176,6 +176,14 @@
                 <English>Side of one map square in metres.</English>
                 <German>Seitenlänge eines Kartenfelds in Metern.</German>
             </Key>
+            <Key ID="STR_acrex_debug_attr_hold">
+                <English>Hold time (s)</English>
+                <German>Haltezeit (s)</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_hold_desc">
+                <English>Seconds a row stays on the HUD after the transmission ended.</English>
+                <German>Sekunden, die eine Zeile nach dem Ende der Übertragung stehen bleibt.</German>
+            </Key>
             <Key ID="STR_acrex_debug_attr_measureAtStart">
                 <English>Measure at start</English>
                 <German>Beim Start messen</German>
@@ -199,6 +207,14 @@
             <Key ID="STR_acrex_debug_attr_radius_desc">
                 <English>Only squares within this distance of the transmitter. 0: the whole map.</English>
                 <German>Nur Felder in diesem Abstand zum Sender. 0: die ganze Karte.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_share">
+                <English>Share reception</English>
+                <German>Empfang teilen</German>
+            </Key>
+            <Key ID="STR_acrex_debug_attr_share_desc">
+                <English>Every player sends how they hear others to everyone, so a speaker also sees how the others receive them.</English>
+                <German>Jeder Spieler schickt allen, wie er andere hört - so sieht auch der Sprecher, wie die anderen ihn empfangen.</German>
             </Key>
             <Key ID="STR_acrex_debug_category">
                 <English>ACRE Extended</English>
@@ -271,6 +287,22 @@
             <Key ID="STR_acrex_debug_hint_pathsNeedPoints">
                 <English>Connections: set transmitter and receiver first (map click).</English>
                 <German>Verbindungen: zuerst Sender und Empfänger setzen (Kartenklick).</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud">
+                <English>Radio HUD</English>
+                <German>Funk-HUD</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_desc">
+                <English>Shows on every player's screen how radio traffic arrives between the players: speaker, listener, radio, signal quality and dBm, and the path (direct or over a relay). For multiplayer tests.</English>
+                <German>Zeigt auf dem Bildschirm jedes Spielers, wie Funkverkehr zwischen den Spielern ankommt: Sprecher, Hörer, Funkgerät, Signalqualität und dBm sowie der Weg (direkt oder über ein Relais). Für Multiplayer-Tests.</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_transmitting">
+                <English>You transmit on %1</English>
+                <German>Du sendest auf %1</German>
+            </Key>
+            <Key ID="STR_acrex_debug_hud_waiting">
+                <English>Waiting for radio traffic ...</English>
+                <German>Warte auf Funkverkehr ...</German>
             </Key>
             <Key ID="STR_acrex_debug_marker_receiver">
                 <English>Receiver</English>
