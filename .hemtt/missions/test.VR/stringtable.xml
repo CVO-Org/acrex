@@ -1,0 +1,601 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="ACRE Extended test">
+    <Package name="mptest">
+        <Key ID="STR_mptest_group_start">
+            <English>Getting started</English>
+            <German>Einstieg</German>
+        </Key>
+        <Key ID="STR_mptest_group_bubble">
+            <English>Speech bubbles (Babel)</English>
+            <German>Sprechblasen (Babel)</German>
+        </Key>
+        <Key ID="STR_mptest_group_line">
+            <English>Radio line (Babel)</English>
+            <German>Funkzeile (Babel)</German>
+        </Key>
+        <Key ID="STR_mptest_group_settings">
+            <English>Settings (Babel)</English>
+            <German>Einstellungen (Babel)</German>
+        </Key>
+        <Key ID="STR_mptest_group_relays">
+            <English>Relays</English>
+            <German>Relais</German>
+        </Key>
+        <Key ID="STR_mptest_ui_why">
+            <English>Why</English>
+            <German>Warum</German>
+        </Key>
+        <Key ID="STR_mptest_ui_who">
+            <English>Who is needed</English>
+            <German>Wer wird gebraucht</German>
+        </Key>
+        <Key ID="STR_mptest_ui_steps">
+            <English>What to do</English>
+            <German>Was zu tun ist</German>
+        </Key>
+        <Key ID="STR_mptest_ui_detected">
+            <English>Steps with a box are ticked off by the game.</English>
+            <German>Schritte mit Kästchen hakt das Spiel selbst ab.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_expected">
+            <English>What should happen</English>
+            <German>Was passieren soll</German>
+        </Key>
+        <Key ID="STR_mptest_ui_ask">
+            <English>Did it work?</English>
+            <German>Hat es funktioniert?</German>
+        </Key>
+        <Key ID="STR_mptest_ui_askAuto">
+            <English>The game decides this one. Is something wrong anyway?</English>
+            <German>Das entscheidet das Spiel. Stimmt trotzdem etwas nicht?</German>
+        </Key>
+        <Key ID="STR_mptest_ui_works">
+            <English>Works</English>
+            <German>Funktioniert</German>
+        </Key>
+        <Key ID="STR_mptest_ui_broken">
+            <English>Doesn't work</English>
+            <German>Funktioniert nicht</German>
+        </Key>
+        <Key ID="STR_mptest_ui_skip">
+            <English>Skip</English>
+            <German>Überspringen</German>
+        </Key>
+        <Key ID="STR_mptest_ui_note">
+            <English>Add a note</English>
+            <German>Notiz schreiben</German>
+        </Key>
+        <Key ID="STR_mptest_ui_answers">
+            <English>Answers so far</English>
+            <German>Bisherige Antworten</German>
+        </Key>
+        <Key ID="STR_mptest_ui_nobody">
+            <English>Nobody has answered yet.</English>
+            <German>Noch niemand hat geantwortet.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_groupText">
+            <English>Open one of the tasks below. Any order is fine.</English>
+            <German>Öffne eine der Aufgaben darunter. Die Reihenfolge ist egal.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_noteLabel">
+            <English>Note:</English>
+            <German>Notiz:</German>
+        </Key>
+        <Key ID="STR_mptest_ui_close">
+            <English>Close</English>
+            <German>Schließen</German>
+        </Key>
+        <Key ID="STR_mptest_ui_yourMark">
+            <English>Your answer:</English>
+            <German>Deine Antwort:</German>
+        </Key>
+        <Key ID="STR_mptest_ui_subject">
+            <English>Test tasks</English>
+            <German>Test-Aufgaben</German>
+        </Key>
+        <Key ID="STR_mptest_ui_go">
+            <English>Scene</English>
+            <German>Szene</German>
+        </Key>
+        <Key ID="STR_mptest_ui_checklist">
+            <English>ACRE Extended - test checklist</English>
+            <German>ACRE Extended - Test-Checkliste</German>
+        </Key>
+        <Key ID="STR_mptest_ui_ready">
+            <English>Ready: %1. The steps and your answer are in the map, under Tasks.</English>
+            <German>Bereit: %1. Die Schritte und deine Antwort stehen auf der Karte unter Aufgaben.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_step1">
+            <English>Read the steps, then click 'Set up and take me there' below. The same link starts the task over.</English>
+            <German>Lies die Schritte und klicke dann unten auf 'Aufbauen und dorthin teleportieren'. Derselbe Link beginnt die Aufgabe von vorn.</German>
+        </Key>
+        <Key ID="STR_mptest_ui_wallColour">
+            <English>Test: next wall colour</English>
+            <German>Test: nächste Wandfarbe</German>
+        </Key>
+        <Key ID="STR_mptest_go_setup">
+            <English>Set up and take me there</English>
+            <German>Aufbauen und dorthin teleportieren</German>
+        </Key>
+        <Key ID="STR_mptest_go_back">
+            <English>Back to the start</English>
+            <German>Zurück zum Start</German>
+        </Key>
+        <Key ID="STR_mptest_T01_title">
+            <English>Answer a task</English>
+            <German>Eine Aufgabe beantworten</German>
+        </Key>
+        <Key ID="STR_mptest_T01_why">
+            <English>Nobody has clicked these links with a real mouse yet.</English>
+            <German>Diese Links hat noch niemand mit einer echten Maus angeklickt.</German>
+        </Key>
+        <Key ID="STR_mptest_T01_1">
+            <English>Click 'Add a note' below. Type a note in the window, press 'Works' and close the window.</English>
+            <German>Klicke unten auf 'Notiz schreiben'. Tippe im Fenster eine Notiz, drücke 'Funktioniert' und schließe das Fenster.</German>
+        </Key>
+        <Key ID="STR_mptest_T01_2">
+            <English>Open this task again and click your answer in the text.</English>
+            <German>Öffne diese Aufgabe wieder und klicke im Text auf deine Antwort.</German>
+        </Key>
+        <Key ID="STR_mptest_T01_expected">
+            <English>Both boxes are ticked, your answer stands at the end of this text, and the task is done.</English>
+            <German>Beide Kästchen sind abgehakt, deine Antwort steht am Ende dieses Textes, und die Aufgabe ist erledigt.</German>
+        </Key>
+        <Key ID="STR_mptest_T01_question">
+            <English>Did the window open and take your note?</English>
+            <German>Ging das Fenster auf und hat es deine Notiz angenommen?</German>
+        </Key>
+        <Key ID="STR_mptest_T01_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_T01_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_V01_title">
+            <English>Bubbles near and far</English>
+            <German>Sprechblasen nah und fern</German>
+        </Key>
+        <Key ID="STR_mptest_V01_why">
+            <English>You should be able to read a bubble without searching for it.</English>
+            <German>Eine Sprechblase soll man lesen können, ohne sie erst zu suchen.</German>
+        </Key>
+        <Key ID="STR_mptest_V01_2">
+            <English>Look at the three speakers near you (6, 8 and 15 m).</English>
+            <German>Sieh dir die drei Sprecher in deiner Nähe an (6, 8 und 15 m).</German>
+        </Key>
+        <Key ID="STR_mptest_V01_3">
+            <English>Look at the two who shout 45 m away. Do not zoom in.</English>
+            <German>Sieh dir die beiden an, die in 45 m Entfernung rufen. Zoome nicht heran.</German>
+        </Key>
+        <Key ID="STR_mptest_V01_expected">
+            <English>Every speaker has a bubble with RU or a question mark. The far ones are smaller and paler.</English>
+            <German>Jeder Sprecher hat eine Sprechblase mit RU oder einem Fragezeichen. Die fernen sind kleiner und blasser.</German>
+        </Key>
+        <Key ID="STR_mptest_V01_question">
+            <English>Can you read every bubble?</English>
+            <German>Kannst du jede Sprechblase lesen?</German>
+        </Key>
+        <Key ID="STR_mptest_V01_all">
+            <English>Yes, all</English>
+            <German>Ja, alle</German>
+        </Key>
+        <Key ID="STR_mptest_V01_far">
+            <English>Not the far ones</English>
+            <German>Die fernen nicht</German>
+        </Key>
+        <Key ID="STR_mptest_V01_near">
+            <English>Not even the near ones</English>
+            <German>Nicht einmal die nahen</German>
+        </Key>
+        <Key ID="STR_mptest_V02_title">
+            <English>Known and unknown language</English>
+            <German>Bekannte und unbekannte Sprache</German>
+        </Key>
+        <Key ID="STR_mptest_V02_why">
+            <English>The bubble should show at once whether you understand someone. You speak English and Russian here.</English>
+            <German>Die Sprechblase soll sofort zeigen, ob du jemanden verstehst. Du sprichst hier Englisch und Russisch.</German>
+        </Key>
+        <Key ID="STR_mptest_V02_2">
+            <English>Look at the four speakers. Two speak Russian, two speak Pashtu.</English>
+            <German>Sieh dir die vier Sprecher an. Zwei sprechen Russisch, zwei Paschtu.</German>
+        </Key>
+        <Key ID="STR_mptest_V02_expected">
+            <English>Russian has a light bubble with RU. Pashtu has a dark bubble with a question mark.</English>
+            <German>Russisch hat eine helle Sprechblase mit RU. Paschtu hat eine dunkle mit einem Fragezeichen.</German>
+        </Key>
+        <Key ID="STR_mptest_V02_question">
+            <English>Can you tell the two apart at a glance?</English>
+            <German>Kannst du beide auf einen Blick unterscheiden?</German>
+        </Key>
+        <Key ID="STR_mptest_V02_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_V02_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_V03_title">
+            <English>Bubble fades with distance</English>
+            <German>Sprechblase verblasst mit der Entfernung</German>
+        </Key>
+        <Key ID="STR_mptest_V03_why">
+            <English>The bubble should go away slowly, not all at once.</English>
+            <German>Die Sprechblase soll langsam verschwinden, nicht auf einen Schlag.</German>
+        </Key>
+        <Key ID="STR_mptest_V03_2">
+            <English>Walk backwards, away from the speaker, until the bubble is gone.</English>
+            <German>Geh rückwärts vom Sprecher weg, bis die Sprechblase verschwunden ist.</German>
+        </Key>
+        <Key ID="STR_mptest_V03_3">
+            <English>Walk back to the speaker.</English>
+            <German>Geh wieder zum Sprecher.</German>
+        </Key>
+        <Key ID="STR_mptest_V03_expected">
+            <English>The bubble gets smaller and paler until it is gone, and comes back the same way.</English>
+            <German>Die Sprechblase wird kleiner und blasser, bis sie weg ist, und kommt genauso wieder.</German>
+        </Key>
+        <Key ID="STR_mptest_V03_question">
+            <English>How did the bubble go away?</English>
+            <German>Wie ist die Sprechblase verschwunden?</German>
+        </Key>
+        <Key ID="STR_mptest_V03_smooth">
+            <English>Smoothly</English>
+            <German>Gleichmäßig</German>
+        </Key>
+        <Key ID="STR_mptest_V03_jumps">
+            <English>In jumps</English>
+            <German>In Sprüngen</German>
+        </Key>
+        <Key ID="STR_mptest_V03_early">
+            <English>Too early</English>
+            <German>Zu früh</German>
+        </Key>
+        <Key ID="STR_mptest_V04_title">
+            <English>Bubble shows how loud someone speaks</English>
+            <German>Sprechblase zeigt die Lautstärke</German>
+        </Key>
+        <Key ID="STR_mptest_V04_why">
+            <English>A whisper carries less far than a shout. The size of the bubble should show that.</English>
+            <German>Flüstern trägt weniger weit als Rufen. Die Größe der Sprechblase soll das zeigen.</German>
+        </Key>
+        <Key ID="STR_mptest_V04_2">
+            <English>Look at the three speakers: whisper on the left, normal voice in the middle, shout on the right.</English>
+            <German>Sieh dir die drei Sprecher an: links Flüstern, in der Mitte normale Stimme, rechts Rufen.</German>
+        </Key>
+        <Key ID="STR_mptest_V04_expected">
+            <English>The left bubble is the smallest and palest, the right one is the biggest.</English>
+            <German>Die linke Sprechblase ist die kleinste und blasseste, die rechte die größte.</German>
+        </Key>
+        <Key ID="STR_mptest_V04_question">
+            <English>Do the sizes fit the voices?</English>
+            <German>Passen die Größen zu den Stimmen?</German>
+        </Key>
+        <Key ID="STR_mptest_V04_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_V04_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_V05_title">
+            <English>Bubble behind a wall</English>
+            <German>Sprechblase hinter einer Mauer</German>
+        </Key>
+        <Key ID="STR_mptest_V05_why">
+            <English>The bubble must not give away someone you cannot see.</English>
+            <German>Die Sprechblase darf niemanden verraten, den du nicht sehen kannst.</German>
+        </Key>
+        <Key ID="STR_mptest_V05_2">
+            <English>The speaker stands behind the wall. Walk sideways until you can see them.</English>
+            <German>Der Sprecher steht hinter der Mauer. Geh seitwärts, bis du ihn siehst.</German>
+        </Key>
+        <Key ID="STR_mptest_V05_3">
+            <English>Step back behind the wall. Do this a few times, also slowly.</English>
+            <German>Geh wieder hinter die Mauer. Mach das ein paar Mal, auch langsam.</German>
+        </Key>
+        <Key ID="STR_mptest_V05_expected">
+            <English>No bubble while the wall is in between. It fades in when you see the speaker and fades out again.</English>
+            <German>Keine Sprechblase, solange die Mauer dazwischen ist. Sie blendet ein, wenn du den Sprecher siehst, und wieder aus.</German>
+        </Key>
+        <Key ID="STR_mptest_V05_question">
+            <English>What does the bubble do at the edge of the wall?</English>
+            <German>Was macht die Sprechblase an der Mauerkante?</German>
+        </Key>
+        <Key ID="STR_mptest_V05_clean">
+            <English>It fades cleanly</English>
+            <German>Sie blendet sauber</German>
+        </Key>
+        <Key ID="STR_mptest_V05_flickers">
+            <English>It flickers</English>
+            <German>Sie flackert</German>
+        </Key>
+        <Key ID="STR_mptest_V05_wrong">
+            <English>I see it through the wall</English>
+            <German>Ich sehe sie durch die Mauer</German>
+        </Key>
+        <Key ID="STR_mptest_V06_title">
+            <English>Radio line on bright and dark walls</English>
+            <German>Funkzeile vor hellen und dunklen Wänden</German>
+        </Key>
+        <Key ID="STR_mptest_V06_why">
+            <English>The line lies over the landscape. You have to be able to read it in snow, in the desert and at night.</English>
+            <German>Die Zeile liegt über der Landschaft. Man muss sie im Schnee, in der Wüste und nachts lesen können.</German>
+        </Key>
+        <Key ID="STR_mptest_V06_2">
+            <English>Two lines are on the left of the screen. Read them in front of the white walls.</English>
+            <German>Links im Bild stehen zwei Zeilen. Lies sie vor den weißen Wänden.</German>
+        </Key>
+        <Key ID="STR_mptest_V06_3">
+            <English>Choose 'Test: next wall colour' in the action menu (mouse wheel). Read them again in front of sand.</English>
+            <German>Wähle im Aktionsmenü (Mausrad) 'Test: nächste Wandfarbe'. Lies sie noch einmal vor Sand.</German>
+        </Key>
+        <Key ID="STR_mptest_V06_4">
+            <English>Change the colour once more and read them in front of dark walls.</English>
+            <German>Wechsle die Farbe noch einmal und lies sie vor dunklen Wänden.</German>
+        </Key>
+        <Key ID="STR_mptest_V06_expected">
+            <English>Pictures, bubbles and text stand out from all three colours.</English>
+            <German>Bilder, Sprechblasen und Text heben sich von allen drei Farben ab.</German>
+        </Key>
+        <Key ID="STR_mptest_V06_question">
+            <English>Where are the lines hardest to read?</English>
+            <German>Wo sind die Zeilen am schlechtesten zu lesen?</German>
+        </Key>
+        <Key ID="STR_mptest_V06_all">
+            <English>Good on all three</English>
+            <German>Vor allen dreien gut</German>
+        </Key>
+        <Key ID="STR_mptest_V06_white">
+            <English>On white</English>
+            <German>Vor Weiß</German>
+        </Key>
+        <Key ID="STR_mptest_V06_sand">
+            <English>On sand</English>
+            <German>Vor Sand</German>
+        </Key>
+        <Key ID="STR_mptest_V06_dark">
+            <English>On dark</English>
+            <German>Vor Dunkel</German>
+        </Key>
+        <Key ID="STR_mptest_V07_title">
+            <English>Understand the radio line</English>
+            <German>Die Funkzeile verstehen</German>
+        </Key>
+        <Key ID="STR_mptest_V07_why">
+            <English>The line uses small pictures instead of words. They should need no explanation.</English>
+            <German>Die Zeile zeigt kleine Bilder statt Wörter. Sie sollen ohne Erklärung klar sein.</German>
+        </Key>
+        <Key ID="STR_mptest_V07_2">
+            <English>Four radios receive something. Say for each line: which radio, which ear, which channel, and do you understand the language? Then open this task again and compare.</English>
+            <German>Vier Funkgeräte empfangen etwas. Sag für jede Zeile: welches Funkgerät, welches Ohr, welcher Kanal, und verstehst du die Sprache? Öffne dann diese Aufgabe wieder und vergleiche.</German>
+        </Key>
+        <Key ID="STR_mptest_V07_expected">
+            <English>From top to bottom: PRC-343 on the left ear, PRC-152 on the right ear, PRC-148 and PRC-117F on both. You understand lines 1 and 3.</English>
+            <German>Von oben nach unten: PRC-343 auf dem linken Ohr, PRC-152 auf dem rechten, PRC-148 und PRC-117F auf beiden. Zeile 1 und 3 verstehst du.</German>
+        </Key>
+        <Key ID="STR_mptest_V07_question">
+            <English>Did you get all of it right?</English>
+            <German>Hast du alles richtig erkannt?</German>
+        </Key>
+        <Key ID="STR_mptest_V07_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_V07_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_V08_title">
+            <English>Turn each part off and on</English>
+            <German>Jeden Teil aus- und einschalten</German>
+        </Key>
+        <Key ID="STR_mptest_V08_why">
+            <English>Everyone should be able to turn off what they do not want to see.</English>
+            <German>Jeder soll abschalten können, was er nicht sehen will.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_2">
+            <English>Open Esc, Options, Addon Options, 'ACREX - Babel - Visual Feedback'. Turn off 'Enable' under '1. Speaker Icons' and close the menu.</English>
+            <German>Öffne Esc, Optionen, Addon-Optionen, 'ACREX - Babel - Visual Feedback'. Schalte unter '1. Sprecher-Icons' 'Aktivieren' aus und schließe das Menü.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_3">
+            <English>The bubbles are gone, the lines on the left are still there. Turn the icons on again.</English>
+            <German>Die Sprechblasen sind weg, die Zeilen links sind noch da. Schalte die Icons wieder ein.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_4">
+            <English>Turn off 'Enable' under '2. Radio Line' and close the menu.</English>
+            <German>Schalte unter '2. Funkzeile' 'Aktivieren' aus und schließe das Menü.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_5">
+            <English>The lines are gone, the bubbles are still there. Turn the radio line on again.</English>
+            <German>Die Zeilen sind weg, die Sprechblasen sind noch da. Schalte die Funkzeile wieder ein.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_6">
+            <English>Change 'Base color' under '3. Shared' and look at it. Then set it back.</English>
+            <German>Ändere unter '3. Gemeinsam' die 'Grundfarbe' und sieh sie dir an. Stell sie dann zurück.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_expected">
+            <English>Each change shows as soon as the menu is closed. The colour changes on the bubbles and on the lines.</English>
+            <German>Jede Änderung ist zu sehen, sobald das Menü zu ist. Die Farbe ändert sich bei den Sprechblasen und in den Zeilen.</German>
+        </Key>
+        <Key ID="STR_mptest_V08_question">
+            <English>Did every change show at once?</English>
+            <German>War jede Änderung sofort zu sehen?</German>
+        </Key>
+        <Key ID="STR_mptest_V08_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_V08_late">
+            <English>Only later</English>
+            <German>Erst später</German>
+        </Key>
+        <Key ID="STR_mptest_V08_no">
+            <English>Not every one</English>
+            <German>Nicht jede</German>
+        </Key>
+        <Key ID="STR_mptest_ui_destroy">
+            <English>Test: destroy the tower</English>
+            <German>Test: Turm zerstören</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_title">
+            <English>Place a relay in Zeus</English>
+            <German>Ein Relais in Zeus setzen</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_why">
+            <English>A game master should find the relay without help.</English>
+            <German>Ein Game Master soll das Relais ohne Hilfe finden.</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_2">
+            <English>Open Zeus (Y key by default).</English>
+            <German>Öffne Zeus (Standard: Taste Y).</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_3">
+            <English>Find 'Radio Relay (Medium)' in the list without using the search, and place it in front of you.</English>
+            <German>Suche 'Funk-Relais (mittel)' in der Liste, ohne die Suche zu benutzen, und setze es vor dich.</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_4">
+            <English>Leave Zeus and look at the foot of the tower.</English>
+            <German>Verlasse Zeus und sieh dir den Fuß des Turms an.</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_expected">
+            <English>The relay is in a category of its own, ACRE Extended. A terminal with a radio appears next to the tower.</English>
+            <German>Das Relais steht in einer eigenen Kategorie, ACRE Extended. Neben dem Turm erscheint ein Terminal mit einem Funkgerät.</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_question">
+            <English>How easy was it to find?</English>
+            <German>Wie leicht war es zu finden?</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_easy">
+            <English>Easy</English>
+            <German>Leicht</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_hard">
+            <English>I had to search</English>
+            <German>Ich musste suchen</German>
+        </Key>
+        <Key ID="STR_mptest_Z01_missing">
+            <English>Not found</English>
+            <German>Nicht gefunden</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_title">
+            <English>Find the terminal</English>
+            <German>Das Terminal finden</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_why">
+            <English>The tower is big, but you operate it at a small terminal at its foot.</English>
+            <German>Der Turm ist groß, bedient wird er aber an einem kleinen Terminal am Fuß.</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_2">
+            <English>Walk to the medium tower, on the left, and find its terminal.</English>
+            <German>Geh zum mittleren Turm, links, und finde sein Terminal.</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_3">
+            <English>Walk to the large tower, on the right, and find its terminal.</English>
+            <German>Geh zum großen Turm, rechts, und finde sein Terminal.</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_expected">
+            <English>You see each terminal from a distance and can walk up to it. Nothing stands in the way.</English>
+            <German>Du siehst jedes Terminal schon von weitem und kommst gut heran. Nichts steht im Weg.</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_question">
+            <English>Did you find both at once?</English>
+            <German>Hast du beide sofort gefunden?</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_medium">
+            <English>Medium was hard</English>
+            <German>Das mittlere war schwer</German>
+        </Key>
+        <Key ID="STR_mptest_Z02_large">
+            <English>Large was hard</English>
+            <German>Das große war schwer</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_title">
+            <English>Switch the relay at its radio</English>
+            <German>Das Relais an seinem Funkgerät schalten</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_why">
+            <English>The radio in the terminal is the relay's only switch.</English>
+            <German>Das Funkgerät im Terminal ist der einzige Schalter des Relais.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_2">
+            <English>At the terminal, use ACE interaction to open the radio. Turn it off.</English>
+            <German>Öffne am Terminal mit der ACE-Interaktion das Funkgerät. Schalte es aus.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_3">
+            <English>Use 'Check relay' at the terminal and read the result.</English>
+            <German>Benutze am Terminal 'Relais prüfen' und lies das Ergebnis.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_4">
+            <English>Turn the radio on again.</English>
+            <German>Schalte das Funkgerät wieder ein.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_5">
+            <English>Use 'Check relay' once more.</English>
+            <German>Benutze noch einmal 'Relais prüfen'.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_expected">
+            <English>First it says 'Relay: not working', then 'Relay: working'.</English>
+            <German>Zuerst steht dort 'Relais: arbeitet nicht', dann 'Relais: arbeitet'.</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_question">
+            <English>Could you do it without help?</English>
+            <German>Ging das ohne Hilfe?</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_unclear">
+            <English>I had to try around</English>
+            <German>Ich musste probieren</German>
+        </Key>
+        <Key ID="STR_mptest_Z03_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_title">
+            <English>Destroy a tower</English>
+            <German>Einen Turm zerstören</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_why">
+            <English>A destroyed relay should look destroyed.</English>
+            <German>Ein zerstörtes Relais soll auch zerstört aussehen.</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_2">
+            <English>Look at the tower and choose 'Test: destroy the tower' in the action menu (mouse wheel).</English>
+            <German>Sieh zum Turm und wähle im Aktionsmenü (Mausrad) 'Test: Turm zerstören'.</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_3">
+            <English>Walk around the place where it stood.</English>
+            <German>Geh um die Stelle herum, an der er stand.</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_expected">
+            <English>The tower collapses and the terminal disappears. Nothing floats in the air.</English>
+            <German>Der Turm stürzt ein und das Terminal verschwindet. Nichts schwebt in der Luft.</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_question">
+            <English>Does it look right?</English>
+            <German>Sieht das richtig aus?</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_yes">
+            <English>Yes</English>
+            <German>Ja</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_left">
+            <English>Something is left over</English>
+            <German>Es bleibt etwas übrig</German>
+        </Key>
+        <Key ID="STR_mptest_Z04_no">
+            <English>No</English>
+            <German>Nein</German>
+        </Key>
+    </Package>
+</Project>

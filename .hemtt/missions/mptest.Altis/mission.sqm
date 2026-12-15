@@ -1,0 +1,415 @@
+version=54;
+class EditorData
+{
+	moveGridStep=1;
+	angleGridStep=0.2617994;
+	scaleGridStep=1;
+	autoGroupingDist=10;
+	toggles=517;
+	class ItemIDProvider
+	{
+		nextID=18;
+	};
+	class Camera
+	{
+		pos[]={14640,120,16660};
+		dir[]={0,-0.6,0.8};
+		up[]={0,0.8,0.6};
+		aside[]={1,0,0};
+	};
+};
+binarizationWanted=0;
+sourceName="mptest";
+addons[]=
+{
+	"A3_Characters_F",
+	"acrex_relay"
+};
+class AddonsMetaData
+{
+	class List
+	{
+		items=2;
+		class Item0
+		{
+			className="A3_Characters_F";
+			name="Arma 3 Alpha - Characters and Clothing";
+			author="Bohemia Interactive";
+			url="https://www.arma3.com";
+		};
+		class Item1
+		{
+			className="acrex_relay";
+			name="ACRE Extended - Relay";
+			author="Zorn";
+		};
+	};
+};
+randomSeed=8135467;
+class ScenarioData
+{
+	author="Zorn";
+	disabledAI=1;
+};
+class Mission
+{
+	class Intel
+	{
+		timeOfChanges=1800.0002;
+		startWeather=0;
+		startWind=0.1;
+		startWaves=0.1;
+		forecastWeather=0;
+		forecastWind=0.1;
+		forecastWaves=0.1;
+		forecastLightnings=0.1;
+		year=2035;
+		month=6;
+		day=24;
+		hour=10;
+		minute=0;
+		startFogDecay=0.014;
+		forecastFogDecay=0.014;
+	};
+	class Entities
+	{
+		items=6;
+		class Item0
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=4;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14632,10,16750};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						name="b_1";
+						description="BLUFOR 1 - Truppführer (en)";
+						isPlayer=1;
+						isPlayable=1;
+					};
+					id=1;
+					type="B_Soldier_SL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14634,10,16750};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_2";
+						description="BLUFOR 2 (en)";
+						isPlayable=1;
+					};
+					id=2;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14636,10,16750};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_3";
+						description="BLUFOR 3 (en)";
+						isPlayable=1;
+					};
+					id=3;
+					type="B_Soldier_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14638,10,16750};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_4";
+						description="BLUFOR 4 (en)";
+						isPlayable=1;
+					};
+					id=4;
+					type="B_soldier_AR_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=0;
+		};
+		class Item1
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=4;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14642,10,16746};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						name="b_5";
+						description="BLUFOR 5 (en)";
+						isPlayable=1;
+					};
+					id=6;
+					type="B_Soldier_TL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14644,10,16746};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_6";
+						description="BLUFOR 6 (en)";
+						isPlayable=1;
+					};
+					id=7;
+					type="B_Soldier_F";
+				};
+				class Item2
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14646,10,16746};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_7";
+						description="BLUFOR 7 (en)";
+						isPlayable=1;
+					};
+					id=8;
+					type="B_medic_F";
+				};
+				class Item3
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14648,10,16746};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="b_8";
+						description="BLUFOR 8 - Dolmetscher (en + ru)";
+						isPlayable=1;
+					};
+					id=9;
+					type="B_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=5;
+		};
+		class Item2
+		{
+			dataType="Group";
+			side="West";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14652,10,16742};
+					};
+					side="West";
+					flags=7;
+					class Attributes
+					{
+						name="zeus_1";
+						description="Spielleiter 1 - Zeus (en + ru)";
+						isPlayable=1;
+					};
+					id=11;
+					type="B_officer_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14654,10,16742};
+					};
+					side="West";
+					flags=5;
+					class Attributes
+					{
+						name="zeus_2";
+						description="Spielleiter 2 - Zeus (en + ru)";
+						isPlayable=1;
+					};
+					id=12;
+					type="B_officer_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=10;
+		};
+		class Item3
+		{
+			dataType="Group";
+			side="East";
+			class Entities
+			{
+				items=2;
+				class Item0
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14658,10,16738};
+					};
+					side="East";
+					flags=7;
+					class Attributes
+					{
+						name="o_1";
+						description="OPFOR 1 (ru)";
+						isPlayable=1;
+					};
+					id=14;
+					type="O_Soldier_TL_F";
+				};
+				class Item1
+				{
+					dataType="Object";
+					class PositionInfo
+					{
+						position[]={14660,10,16738};
+					};
+					side="East";
+					flags=5;
+					class Attributes
+					{
+						name="o_2";
+						description="OPFOR 2 (ru)";
+						isPlayable=1;
+					};
+					id=15;
+					type="O_Soldier_F";
+				};
+			};
+			class Attributes
+			{
+			};
+			id=13;
+		};
+		class Item4
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={19300,100,13300};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="if (isServer) then { [this, 1500] call mptest_fnc_placeOnHill };";
+				name="relay_medium";
+			};
+			id=16;
+			type="acrex_relay_medium";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="acrex_relay_preset";
+					expression="_this setVariable [""acrex_relay_preset"",_value,true]";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+		class Item5
+		{
+			dataType="Object";
+			class PositionInfo
+			{
+				position[]={11000,100,18900};
+			};
+			side="Empty";
+			flags=4;
+			class Attributes
+			{
+				init="if (isServer) then { [this, 1500] call mptest_fnc_placeOnHill };";
+				name="relay_large";
+			};
+			id=17;
+			type="acrex_relay_large";
+			class CustomAttributes
+			{
+				class Attribute0
+				{
+					property="acrex_relay_preset";
+					expression="_this setVariable [""acrex_relay_preset"",_value,true]";
+					class Value
+					{
+						class data
+						{
+							singleType="STRING";
+							value="mptest";
+						};
+					};
+				};
+				nAttributes=1;
+			};
+		};
+	};
+};

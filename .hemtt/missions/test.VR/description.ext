@@ -1,0 +1,50 @@
+// ACRE Extended - singleplayer test environment:  hemtt launch test
+// Player tasks for what one person has to judge by looking, clicking or listening (map > Tasks). What a script can check
+// is in autotest.VR. Evaluate the answers:  .\tools\mptest-report.ps1 -Mission test.VR
+// framework\ is a copy of mptest.Altis\framework: change it there, then copy it here.
+// Nothing of this mission ships in the mod.
+
+// tag of the log lines, read by tools\mptest-report.ps1
+mptest_logTag = "ACREX_TEST";
+
+author = "Zorn";
+enableDebugConsole = 1;
+
+// no debriefing: it waits for someone to press continue
+debriefing = 0;
+
+class CfgFunctions {
+    class mptest {
+        class framework {
+            file = "framework";
+            class log {};
+            class machineId {};
+            class mark {};
+            class openChecklist {};
+            class serverMark {};
+            class taskAnswer {};
+            class taskClient {};
+            class taskReport {};
+            class taskServer {};
+            class taskSteps {};
+            class taskText {};
+            class test {};
+        };
+        // the tests and their scenes
+        class core {
+            file = "functions";
+            class back {};
+            class clean {};
+            class newTest {};
+            class preInit { preInit = 1; };
+            class sceneBabel {};
+            class sceneRelays {};
+            class setup {};
+            class tests {};
+            class testsBabel {};
+            class testsRelays {};
+            class towerRadio {};
+            class wallColour {};
+        };
+    };
+};
