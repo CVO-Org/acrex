@@ -11,6 +11,7 @@ class CfgFunctions {
             class dbmToPx {};
             class getAntennas {};
             class getRelayAntenna {};
+            class getRelayGroundSpike {};
             class getRelayPower {};
             class getRelayRadios {};
             class getRelays {};

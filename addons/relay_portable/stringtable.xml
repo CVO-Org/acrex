@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="relay_portable">
+        <Container name="Actions">
+            <Key ID="STR_acrex_relay_portable_case">
+                <English>Relay Case</English>
+                <German>Relais-Koffer</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_connect">
+                <English>Connect to ground spike</English>
+                <German>Mit Ground Spike verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deploy">
+                <English>Deploy relay case</English>
+                <German>Relais-Koffer aufstellen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployProgress">
+                <English>Setting up the relay case...</English>
+                <German>Relais-Koffer wird aufgestellt...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_disconnect">
+                <English>Disconnect ground spike</English>
+                <German>Ground Spike trennen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_pack">
+                <English>Pack up relay case</English>
+                <German>Relais-Koffer einpacken</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_packProgress">
+                <English>Packing up the relay case...</English>
+                <German>Relais-Koffer wird eingepackt...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status">
+                <English>Relay status</English>
+                <German>Relais-Status</German>
+            </Key>
+        </Container>
+        <Container name="Attributes">
+            <Key ID="STR_acrex_relay_portable_attr_connectAtStart">
+                <English>Connect ground spike at start</English>
+                <German>Ground Spike beim Start verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_connectAtStart_desc">
+                <English>Connects the radio at start to the nearest free ground spike within 10 m. Needs a radio at start.</English>
+                <German>Verbindet das Funkgerät beim Start mit dem nächsten freien Ground Spike im Umkreis von 10 m. Braucht ein Funkgerät beim Start.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_radio">
+                <English>Radio at start</English>
+                <German>Funkgerät beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_radio_desc">
+                <English>Radio mounted in its rack at mission start. It can be taken out like any other.</English>
+                <German>Funkgerät, das beim Missionsstart in seinem Rack steckt. Es kann wie jedes andere herausgenommen werden.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_radio_none">
+                <English>None</English>
+                <German>Keines</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_groundSpike">
+                <English>Ground spike</English>
+                <German>Ground Spike</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_groundSpikeMast">
+                <English>Ground spike with mast</English>
+                <German>Ground Spike mit Mast</German>
+            </Key>
+        </Container>
+        <Container name="Items">
+            <Key ID="STR_acrex_relay_portable_case_black">
+                <English>Relay Case (Black)</English>
+                <German>Relais-Koffer (Schwarz)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_desc">
+                <English>Rack, batteries and cables for a radio relay. Set it up, mount a PRC-117F, PRC-152 or PRC-148 and connect it to a ground spike antenna.</English>
+                <German>Rack, Batterien und Kabel für ein Funk-Relais. Aufstellen, ein PRC-117F, PRC-152 oder PRC-148 einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_olive">
+                <English>Relay Case (Olive)</English>
+                <German>Relais-Koffer (Oliv)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_sand">
+                <English>Relay Case (Sand)</English>
+                <German>Relais-Koffer (Sand)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_black">
+                <English>Relay Case (Black)</English>
+                <German>Relais-Koffer (Schwarz)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_olive">
+                <English>Relay Case (Olive)</English>
+                <German>Relais-Koffer (Oliv)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_sand">
+                <English>Relay Case (Sand)</English>
+                <German>Relais-Koffer (Sand)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_rackName">
+                <English>Relay rack %1</English>
+                <German>Relais-Rack %1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_rackShortName">
+                <English>Relay</English>
+                <German>Relais</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_subcategory">
+                <English>Portable Relays</English>
+                <German>Tragbare Relais</German>
+            </Key>
+        </Container>
+        <Container name="Messages">
+            <Key ID="STR_acrex_relay_portable_connectFailed">
+                <English>Could not connect to the ground spike</English>
+                <German>Verbindung mit dem Ground Spike nicht möglich</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_connected">
+                <English>Relay radio connected to the ground spike</English>
+                <German>Relais-Funkgerät mit dem Ground Spike verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_itemOnGround">
+                <English>No room: the relay case is on the ground</English>
+                <German>Kein Platz: Der Relais-Koffer liegt am Boden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_removeRadioFirst">
+                <English>Take the radio out of the rack first</English>
+                <German>Zuerst das Funkgerät aus dem Rack nehmen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_antenna">
+                <English>Antenna: %1 (%2 m)</English>
+                <German>Antenne: %1 (%2 m)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_noAntenna">
+                <English>Antenna: no ground spike connected</English>
+                <German>Antenne: kein Ground Spike verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_noRadio">
+                <English>Radio: none mounted</English>
+                <German>Funkgerät: keines eingebaut</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_notWorking">
+                <English>Not relaying</English>
+                <German>Relais arbeitet nicht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_off">
+                <English>Relay: off</English>
+                <German>Relais: aus</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_on">
+                <English>Relay: on</English>
+                <German>Relais: an</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_radio">
+                <English>Radio: %1</English>
+                <German>Funkgerät: %1</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_status_working">
+                <English>Relaying</English>
+                <German>Relais arbeitet</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

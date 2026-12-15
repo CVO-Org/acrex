@@ -18,6 +18,9 @@
 *    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
 *    "active"      - relay on at start <BOOL> (default: true)
+*    "groundSpike" - the antenna is the ACRE2 ground spike connected to the relay's radio: its position and antenna
+*                    class count, "antenna" and "height" not; without a connected ground spike the relay does
+*                    not work <BOOL> (default: false)
 *
 * Return Value:
 * Accepted <BOOL>
@@ -63,7 +66,8 @@ private _relay = createHashMapFromArray [
     ["radio",       _settings getOrDefault ["radio",       ""]],
     ["rackObject",  _settings getOrDefault ["rackObject",  objNull]],
     ["powerFactor", _settings getOrDefault ["powerFactor", 1]],
-    ["active",      _settings getOrDefault ["active",      true]]
+    ["active",      _settings getOrDefault ["active",      true]],
+    ["groundSpike", _settings getOrDefault ["groundSpike", false]]
 ];
 GVAR(nextRelayId) = GVAR(nextRelayId) + 1;
 

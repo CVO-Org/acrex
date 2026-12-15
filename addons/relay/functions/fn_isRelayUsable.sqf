@@ -26,6 +26,8 @@ if !(_relay get "active") exitWith { false };
 if !(alive (_relay get "object")) exitWith { false };
 
 private _radios = [_relay] call FUNC(getRelayRadios);
+// a ground spike relay works only with a radio connected to a ground spike
+if ((_relay getOrDefault ["groundSpike", false]) && { isNull ([_relay] call FUNC(getRelayGroundSpike)) }) exitWith { false };
 if (_radios isEqualTo []) exitWith { true };
 
 // someone transmits over one of the relay's radios, or one of them is the receiver: only the direct path counts

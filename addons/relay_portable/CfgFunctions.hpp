@@ -1,0 +1,32 @@
+class CfgFunctions {
+    class ADDON {
+        class COMPONENT {
+
+            file = PATH_TO_FUNC;
+
+            class addRacks {};
+            class adoptConnection {};
+            class canConnect {};
+            class canDeploy {};
+            class checkCases {};
+            class connect {};
+            class connectChildren {};
+            class connectServer {};
+            class createCable {};
+            class deploy {};
+            class deployServer {};
+            class disconnect {};
+            class disconnectServer {};
+            class findGroundSpike {};
+            class getCaseGroundSpike {};
+            class getCaseRadio {};
+            class initCase {};
+            class pack {};
+            class packServer {};
+            class removeAcreCheck {};
+            class removeCable {};
+            class showStatus {};
+
+        };
+    };
+};
