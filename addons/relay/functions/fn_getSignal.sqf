@@ -80,8 +80,8 @@ private _signal = _this call {
     private _txEnd = [_txPos0, _txDir0, _txAntenna0];
     private _rxEnd = [_rxPos0, _rxDir0, _rxAntenna0];
 
-    // the order to ask in: [0: in use, 1: by distance, 2: the fast model finds no contact, by distance,
-    //                       3: had no contact, the longest ago first; value; index; antenna; expected quality]
+    // the order to ask in: [0: in use, 1: by distance, 2: had no contact, the longest ago first; 3 and 4: the same as 1
+    //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality]
     private _candidates = [];
     {
         private _antenna = [_x] call FUNC(getRelayAntenna);
@@ -101,8 +101,8 @@ private _signal = _this call {
         };
         _candidates pushBack (switch (true) do {
             case (_id isEqualTo _inUse): { [0, 0, _forEachIndex, _antenna, _expected] };
-            case (_now - _noContact < NO_CONTACT_TIME): { [3, _noContact, _forEachIndex, _antenna, _expected] };
-            case (_expected == 0): { [2, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
+            case (_now - _noContact < NO_CONTACT_TIME): { [[2, 4] select (_expected == 0), _noContact, _forEachIndex, _antenna, _expected] };
+            case (_expected == 0): { [3, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
             default { [1, _distance1 + _distance2, _forEachIndex, _antenna, _expected] };
         });
     } forEach _relays;
@@ -177,17 +177,21 @@ private _signal = _this call {
         if (_expected < 0 && { _class > 0 }) then { _pending = true; continue };
 
         // a relay without much hope can hold up everything: only when the better ones have failed
-        if (_expected == 0 && { _class > 0 && { _hopeful } }) then { _nextWaiting = _nextWaiting || { _class < 3 && { !_limited } }; continue };
+        if (_expected == 0 && { _class > 0 && { _hopeful } }) then { _nextWaiting = _nextWaiting || { _class == 3 && { !_limited } }; continue };
 
-        // enough; relays that haven't had their turn yet can still follow
-        if (count _asked >= MAX_RELAYS) exitWith { _nextWaiting = _nextWaiting || { _class < 3 && { _expected != 0 || { !_limited } } } };
+        // enough; relays that haven't had their turn yet can still follow. Rejected ones have their own places: they can wait
+        // long for their request and must not keep a better relay out, nor the other way round
+        private _rejected = _expected == 0 && { _class > 0 };
+        if ({ (_x select 4) isEqualTo _rejected } count _asked >= MAX_RELAYS) then {
+            _nextWaiting = _nextWaiting || { _class == 1 || { _class == 3 && { !_limited } } };
+            continue
+        };
 
         // late: this one asks ACRE2 for the radios and their state
         if !([_relay, _rxId, _txId] call FUNC(isRelayUsable)) then { continue };
 
         _relayAntennaData params ["_relayPos", "_relayDir", "_relayAntenna"];
         private _relayKey = _relay get "id";
-        private _rejected = _expected == 0 && { _class > 0 };
         private _ask = [ASK_ALWAYS, _askRejected] select _rejected;
 
         // leg 1: transmitter -> relay, one value per transmitter antenna

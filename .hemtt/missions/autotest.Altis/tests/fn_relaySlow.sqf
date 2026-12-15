@@ -204,11 +204,11 @@
         private _start = diag_tickTime;
         // one request at a time, and after a slow one a pause of ten times as long: [time sent, seconds since the last slow
         // one, seconds that one took]
-        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0]];
+        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
         private _sent = [];
         private _all = [{
             params ["_args", "_keys", "_sent"];
-            _args call acrex_relay_fnc_getSignal;
+            isNil { _args call acrex_relay_fnc_getSignal };       // unscheduled, as ACRE2 calls it
             acrex_relay_rejected params ["", "_since", "_slowTime", "_slowEnd"];
             if (_since > 0 && { _sent isEqualTo [] || { (_sent select -1) select 0 != _since } }) then { _sent pushBack [_since, _since - _slowEnd, _slowTime] };
             _keys findIf { !(_x in acrex_relay_legs) } == -1 && { (_args select 3) + ">" + (_args select 2) in acrex_relay_directQuality }

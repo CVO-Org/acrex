@@ -12,8 +12,9 @@ GVAR(legs) = createHashMap;
 GVAR(lastAnswer) = -1;
 
 // the one request for a relay that LOS Simple rejects (REJECTED_*): [leg ID or "" while none is open, time sent, seconds the
-// last slow one took, time of its answer, player position when it was sent]
-GVAR(rejected) = ["", -1e6, 0, -1e6, [0, 0, 0]];
+// last slow one took, time of its answer, player position when that slow one was sent, player position when the open one
+// was sent]
+GVAR(rejected) = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
 
 // radio base class -> [sensitivityMin, sensitivityMax]
 GVAR(sensitivity) = createHashMap;

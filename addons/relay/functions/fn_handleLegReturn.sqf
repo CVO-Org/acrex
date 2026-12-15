@@ -40,6 +40,7 @@ if (_id isEqualTo (GVAR(rejected) select 0)) then {
     if (_duration > REJECTED_SLOW && { _dBm < LEG_DEAD }) then {
         GVAR(rejected) set [2, _duration];
         GVAR(rejected) set [3, _now];
+        GVAR(rejected) set [4, GVAR(rejected) select 5];
     };
 };
 

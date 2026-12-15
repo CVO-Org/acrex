@@ -73,7 +73,7 @@ if (_due && { _ask != ASK_ALWAYS }) then {
     if (_due) then {
         GVAR(rejected) set [0, _id];
         GVAR(rejected) set [1, _now];
-        GVAR(rejected) set [4, getPosASL acre_player];
+        GVAR(rejected) set [5, getPosASL acre_player];
     };
 };
 

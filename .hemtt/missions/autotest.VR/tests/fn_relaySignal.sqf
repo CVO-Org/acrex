@@ -106,7 +106,7 @@
             missionNamespace setVariable [_tx + "_best_ant", ""];
             private _result = [0, -992];
             for "_i" from 1 to 10 do {
-                _result = [_f, _mW, _rx, _tx] call acrex_relay_fnc_getSignal;
+                isNil { _result = [_f, _mW, _rx, _tx] call acrex_relay_fnc_getSignal };      // unscheduled, as ACRE2 calls it
                 uiSleep 0.25;
             };
             [_result, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]]
@@ -320,12 +320,14 @@
         uiSleep 1;
         acrex_relay_directSignalFunc = { [0, -150] };
         acrex_relay_legs = createHashMap;
-        private _first = [_f, LEG_POWER, _rx, _tx] call acrex_relay_fnc_getSignal;
+        private _first = [];
+        isNil { _first = [_f, LEG_POWER, _rx, _tx] call acrex_relay_fnc_getSignal };
         ["direct not audible, legs unknown: pending", _first, [0, -992]] call autotest_fnc_checkEqual;
         private _answers = [_first];
         private _heard = [{
             params ["_args", "_answers"];
-            private _answer = _args call acrex_relay_fnc_getSignal;
+            private _answer = [];
+            isNil { _answer = _args call acrex_relay_fnc_getSignal };
             _answers pushBack _answer;
             (_answer select 0) > 0
         }, 5, [[_f, LEG_POWER, _rx, _tx], _answers]] call autotest_fnc_waitFor;
@@ -399,8 +401,11 @@
             [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
             { _x call { { _this deleteAt _x } forEach (keys _this) } } forEach [acrex_relay_legs, acrex_relay_directQuality, acrex_relay_relayInUse, acrex_relay_noContact];
         };
-        private _fnc_ask = { _this call acrex_relay_fnc_getSignal };
-        private _fnc_heard = { (_this call acrex_relay_fnc_getSignal) select 0 > 0 };
+        // unscheduled, as ACRE2 calls it (sys_core fnc_speaking, a per-frame handler). A scheduled script can be suspended
+        // inside ACRE2's fnc_callExt, between sending a request and storing its callback: the answer is then lost
+        autotest_ask = { private _args = _this; private _answer = []; isNil { _answer = _args call acrex_relay_fnc_getSignal }; _answer };
+        private _fnc_ask = autotest_ask;
+        private _fnc_heard = { (_this call autotest_ask) select 0 > 0 };
         acrex_relay_trackRelayUse = true;
 
         {
@@ -423,7 +428,7 @@
             private _heard = [{
                 params ["_args", "_fnc_count", "_newLegs"];
                 private _before = call _fnc_count;
-                private _answer = _args call acrex_relay_fnc_getSignal;
+                private _answer = _args call autotest_ask;
                 _newLegs pushBack ((call _fnc_count) - _before);
                 _answer select 0 > 0
             }, 5, [_args, _fnc_count, _newLegs]] call autotest_fnc_waitFor;
@@ -468,7 +473,7 @@
             _start = diag_tickTime;
             private _back = [{
                 params ["_args", "_values"];
-                _values pushBack (_args call acrex_relay_fnc_getSignal);
+                _values pushBack (_args call autotest_ask);
                 (_values select -1) isEqualTo [1, -20]
             }, 15, [_args, _last]] call autotest_fnc_waitFor;
             private _ms2 = round (1000 * (diag_tickTime - _start));
@@ -485,7 +490,7 @@
             acrex_relay_directSignalFunc = { [1, -20] };
             (_holders select 1) setPosATL [8000, 6100, 0];
             uiSleep 0.5;
-            [_name + ": moved 100 m, direct signal asked within 3 s", [{ (_this call acrex_relay_fnc_getSignal) isEqualTo [1, -20] }, 3, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
+            [_name + ": moved 100 m, direct signal asked within 3 s", [{ (_this call autotest_ask) isEqualTo [1, -20] }, 3, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
             (_holders select 1) setPosATL [8000, 6000, 0];
             uiSleep 0.5;
 
@@ -551,6 +556,39 @@
             uiSleep 0.5;
         } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
 
+        // the relay in use gives one value without contact, while the seven rejected ones wait for their pause to end
+        call _fnc_reset;
+        autotest_directCalls = 0;
+        acrex_relay_directSignalFunc = { autotest_directCalls = autotest_directCalls + 1; [0, -150] };
+        acrex_relay_rejected = ["", diag_tickTime - 19, 14, diag_tickTime - 5, getPosASL acre_player, getPosASL acre_player];
+        ["one weak value: heard before", [_fnc_heard, 5, _args] call autotest_fnc_waitFor] call autotest_fnc_check;
+        for "_i" from 1 to 5 do { _args call _fnc_ask; uiSleep 0.2 };
+        [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+        private _directBefore = autotest_directCalls;
+        private _weak = [];
+        isNil {
+            (acrex_relay_legs get format ["acrex_relay_%1_%2_0", _good, _rx]) set [0, -130];
+            _weak = _args call acrex_relay_fnc_getSignal;
+        };
+        ["one weak value: no contact", (_weak select 0) <= 0, _weak] call autotest_fnc_check;
+        (_holders select 1) setPosATL [8010, 6000, 0];      // on the move: the leg is calculated again
+        private _lost = diag_tickTime;
+        private _again = [_fnc_heard, 15, _args] call autotest_fnc_waitFor;
+        private _gap = round (1000 * (diag_tickTime - _lost));
+        [format ["one weak value: contact back after %1 ms, %2 direct requests meanwhile", _gap, autotest_directCalls - _directBefore]] call autotest_fnc_log;
+        ["one weak value: contact back within 1 s", _again && { _gap < 1000 }, _gap] call autotest_fnc_check;
+        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
+        (_holders select 1) setPosATL [8000, 6000, 0];
+        uiSleep 0.5;
+
+        private _ms8 = 0;
+        isNil {
+            private _begin = diag_tickTime;
+            for "_i" from 1 to 300 do { _args call acrex_relay_fnc_getSignal };
+            _ms8 = 1000 * (diag_tickTime - _begin) / 300;
+        };
+        [format ["eight relays, one in use: %1 ms per call", _ms8 toFixed 2]] call autotest_fnc_log;
+
         // only the seven relays that LOS Simple rejects are left: one request at a time
         [_masts select 7, false] call acrex_relay_fnc_setRelayActive;
         acrex_relay_directSignalFunc = { [0, -150] };
@@ -560,7 +598,7 @@
         private _openMax = [0];
         private _allAsked = [{
             params ["_args", "_fnc_sent", "_fnc_open", "_openMax"];
-            _args call acrex_relay_fnc_getSignal;
+            _args call autotest_ask;
             _openMax set [0, (_openMax select 0) max (call _fnc_open)];
             count (call _fnc_sent) >= 14
         }, 15, [_args, _fnc_sent, _fnc_open, _openMax]] call autotest_fnc_waitFor;
@@ -572,7 +610,7 @@
         private _faked = [{
             private _done = false;
             isNil {
-                _this call acrex_relay_fnc_getSignal;
+                _this call autotest_ask;
                 private _id = acrex_relay_rejected select 0;
                 // relay -> receiver: the other leg has contact, that doesn't count as slow for nothing
                 if (format ["_%1_0", _this select 2] in _id) then {
@@ -591,8 +629,8 @@
             params ["_args", "_seconds", "_fnc_sent"];
             private _since = diag_tickTime;
             private _answer = [];
-            while { diag_tickTime - _since < _seconds } do { _answer = _args call acrex_relay_fnc_getSignal; uiSleep 0.1 };
-            [{ _x > _since } count (call _fnc_sent), _answer]
+            while { diag_tickTime - _since < _seconds } do { _answer = _args call autotest_ask; uiSleep 0.1 };
+            [{ _x >= _since } count (call _fnc_sent), _answer]
         };
         private _quiet = [_args, 5, _fnc_sent] call _fnc_count;
         [format ["slow rejected request: %1 more requests in the next 5 s, answer %2", _quiet select 0, _quiet select 1]] call autotest_fnc_log;
@@ -620,14 +658,69 @@
         acrex_relay_directQuality = createHashMap;
         acrex_relay_legs = createHashMap;
         acrex_relay_rejected set [3, diag_tickTime - 50];
+        // the fast model first: without its values nothing is asked anyway
+        private _estimated = [{
+            _this call autotest_ask;
+            private _estimates = (keys acrex_relay_legs) select { "_estimate_" in _x };
+            count _estimates >= 14 && { _estimates findIf { (acrex_relay_legs get _x) select 3 < 0 } == -1 }
+        }, 5, _args] call autotest_fnc_waitFor;
+        ["after 50 s: the fast model has answered for all seven", _estimated] call autotest_fnc_check;
         ["after 50 s, not moved: no request", ([_args, 1, _fnc_sent] call _fnc_count) select 0, 0] call autotest_fnc_checkEqual;
         private _playerPos = getPosATL player;
         player setPosATL (_playerPos vectorAdd [100, 0, 0]);
         uiSleep 0.5;
-        ["after 50 s, moved 100 m: asked again", (([_args, 1, _fnc_sent] call _fnc_count) select 0) > 0] call autotest_fnc_check;
+        private _movedSent = ([_args, 1, _fnc_sent] call _fnc_count) select 0;
+        ["after 50 s, moved 100 m: asked again", _movedSent > 0] call autotest_fnc_check;
+        // the shorter pause holds from then on, not for one request only
+        ["after 50 s, moved 100 m: more than one request", _movedSent > 1, _movedSent] call autotest_fnc_check;
         player setPosATL _playerPos;
+
+        // receiver at 60 m/s for 10 s, the shorter pause is over, each direct signal takes 0.3 s: the rejected relays must not
+        // keep the direct signal from being asked. Compared with the same drive without relays
+        private _acreFunc2 = acrex_relay_acreSignalFunc;
+        autotest_directTx = _tx;
+        private _fnc_drive = {
+            params ["_relaysOn"];
+            { [_x, _relaysOn && { _forEachIndex < 7 }] call acrex_relay_fnc_setRelayActive } forEach _masts;
+            call _fnc_reset;
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            autotest_directCalls = 0;
+            private _far = (getPosASL acre_player) vectorAdd [1000, 0, 0];
+            acrex_relay_rejected = ["", -1e6, 14, diag_tickTime - 50, _far, _far];
+            private _sent = createHashMap;
+            private _begin = diag_tickTime;
+            while { diag_tickTime - _begin < 10 } do {
+                (_holders select 1) setPosATL [8000, 6000 + 60 * (diag_tickTime - _begin), 0];
+                _args call _fnc_ask;
+                _sent set [acrex_relay_rejected select 1, true];
+                uiSleep 0.05;
+            };
+            private _result = [autotest_directCalls, (count _sent) - 1];
+            uiSleep 0.5;        // the last fake answer
+            _result
+        };
+        acrex_relay_directSignalFunc = {
+            if ((missionNamespace getVariable [autotest_directTx + "_running_count", 0]) <= 0) then {
+                autotest_directCalls = autotest_directCalls + 1;
+                missionNamespace setVariable [autotest_directTx + "_running_count", 1];
+                [{
+                    missionNamespace setVariable [autotest_directTx + "_best_signal", -150];
+                    missionNamespace setVariable [autotest_directTx + "_running_count", 0];
+                }, [], 0.3] call CBA_fnc_waitAndExecute;
+            };
+            [0, missionNamespace getVariable [autotest_directTx + "_best_signal", -992]]
+        };
+        acrex_relay_acreSignalFunc = acrex_relay_directSignalFunc;      // so it counts as ACRE2's own
+        ([false] call _fnc_drive) params ["_directAlone"];
+        ([true] call _fnc_drive) params ["_directWith", "_rejectedSent"];
+        [format ["drive, only rejected relays: per minute %1 direct requests (without relays %2), %3 for rejected relays", 6 * _directWith, 6 * _directAlone, 6 * _rejectedSent]] call autotest_fnc_log;
+        ["drive, only rejected relays: direct signal asked as often as without relays (at least 80 %)", _directWith >= 0.8 * _directAlone, [_directWith, _directAlone]] call autotest_fnc_check;
+        acrex_relay_acreSignalFunc = _acreFunc2;
+        (_holders select 1) setPosATL [8000, 6000, 0];
+        uiSleep 0.5;
         [{ (acrex_relay_rejected select 0) isEqualTo "" }, 5] call autotest_fnc_waitFor;
-        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0]];
+        acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
 
         acre_sys_signal_signalModel = autotest_modelBefore;
         acrex_relay_directSignalFunc = _directFunc;
@@ -636,5 +729,5 @@
         { player removeItem _x } forEach _radios;
         if (_addedBackpack) then { removeBackpack player };
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    }, 240]
+    }, 300]
 ]
