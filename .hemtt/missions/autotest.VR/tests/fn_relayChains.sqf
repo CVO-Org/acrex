@@ -718,6 +718,68 @@
         [_tower, true] call acrex_relay_fnc_removeRelay;
     }, 300],
 
+    ["Eight relays with three rack radios each: time per call", {
+        params ["_ctx"];
+        if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+        private _channel = [_tx] call acre_api_fnc_getRadioChannel;
+
+        // the racks of one tower for all eight: every relay asks ACRE2 about its radios itself, as with eight towers.
+        // Tuned: only the last radio is on the frequency, so all three are looked at
+        private _tower = objNull;
+        isNil {
+            _tower = createVehicle ["acrex_relay_large", [4000, 5500, 0], [], 0, "CAN_COLLIDE"];
+            { _tower setVariable [format ["acrex_relay_channel%1", _forEachIndex + 1], _x] } forEach [_channel + 1, _channel + 2, _channel];
+        };
+        (_ctx get "objects") pushBack _tower;
+        private _ready = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 3 }, 60, _tower] call autotest_fnc_waitFor;
+        ["tower with three radios within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith {};
+        [_tower, false] call acrex_relay_fnc_setRelayActive;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+
+        private _masts = [];
+        for "_i" from 0 to 7 do {
+            private _mast = createVehicle ["Land_TTowerSmall_1_F", [2000 + 1300 * floor (_i / 2), 2500 + 1000 * (_i % 2), 0], [], 0, "CAN_COLLIDE"];
+            (_ctx get "objects") pushBack _mast;
+            _masts pushBack _mast;
+            [_mast, [["height", 6], ["rackObject", _terminal], ["powerFactor", RELAY_POWER / 20000]]] call acrex_relay_fnc_addRelay;
+        };
+        uiSleep 1.2;
+
+        private _args = [autotest_frequency, RELAY_POWER, _rx, _tx];
+        acre_sys_signal_signalModel = 1;
+        {
+            private _mode = _x;
+            { [_x, [["mode", _mode]]] call acrex_relay_fnc_updateRelay } forEach _masts;
+            private _forward = { !isNil { [_x, autotest_frequency, "", ""] call acrex_relay_fnc_getForwardRadio } } count (call acrex_relay_fnc_getRelays);
+            [_mode + ": all eight forward the frequency", _forward, 8] call autotest_fnc_checkEqual;
+            {
+                private _limit = _x;
+                [_limit] call autotest_fnc_setMax;
+                [_tx, _rx] call autotest_fnc_measure;
+                private _times = [false, true] apply {
+                    private _again = _x;
+                    private _ms = 0;
+                    isNil {
+                        private _start = diag_tickTime;
+                        for "_i" from 1 to 200 do {
+                            if (_again) then { acrex_relay_chains deleteAt (_tx + ">" + _rx) };
+                            _args call acrex_relay_fnc_getSignal;
+                        };
+                        _ms = (diag_tickTime - _start) * 1000 / 200;
+                    };
+                    _ms
+                };
+                _times params ["_kept", "_search"];
+                [format ["%1, limit %2: %3 ms per call, %4 ms with a search for the best way (once a second at most)", _mode, _limit, _kept toFixed 2, _search toFixed 2]] call autotest_fnc_log;
+                [format ["%1, limit %2: a call with a search takes less than 10 ms", _mode, _limit], _search < 10, _search] call autotest_fnc_check;
+            } forEach [1, 3, 8];
+        } forEach ["simple", "tuned"];
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+    }, 300],
+
     ["Cleanup", {
         params ["_ctx"];
         { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
