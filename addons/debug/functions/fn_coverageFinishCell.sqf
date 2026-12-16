@@ -32,9 +32,9 @@ private _open = parseNumber (_direct == QUALITY_UNKNOWN);
     if (_x select 3) then {
         private _legs = [GVAR(px1) select _forEachIndex, [["r", _forEachIndex, _i]] call _fnc_px];
         if (QUALITY_UNKNOWN in _legs) then {
-            _open = _open max selectMin (_legs apply { [_x, 1] select (_x == QUALITY_UNKNOWN) });
+            _open = _open max ([selectMin (_legs apply { [_x, 1] select (_x == QUALITY_UNKNOWN) }), 1] call EFUNC(relay,applyLoss));
         } else {
-            private _px = selectMin _legs;
+            private _px = [selectMin _legs, 1] call EFUNC(relay,applyLoss);
             if (_px > _best) then { _best = _px; _via = _forEachIndex };
         };
     };

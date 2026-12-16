@@ -102,13 +102,21 @@
                 <English>Radio transmissions can reach a receiver over a relay when that gives a better signal than the direct path.</English>
                 <German>Funksprüche können einen Empfänger über ein Relais erreichen, wenn das ein besseres Signal ergibt als der direkte Weg.</German>
             </Key>
+            <Key ID="STR_acrex_relay_set_loss">
+                <English>Signal loss per relay (%)</English>
+                <German>Signalverlust pro Relais (%)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_loss_desc">
+                <English>Each relay on the way costs this share of the quality that is left. A transmission sounds worse over more relays, but its reach stays the same. 0 turns it off.</English>
+                <German>Jedes Relais auf dem Weg kostet diesen Anteil der Qualität, die noch übrig ist. Über mehr Relais klingt ein Funkspruch schlechter, die Reichweite bleibt gleich. 0 schaltet es ab.</German>
+            </Key>
             <Key ID="STR_acrex_relay_set_maxRelays">
                 <English>Relays per transmission</English>
                 <German>Relais pro Funkspruch</German>
             </Key>
             <Key ID="STR_acrex_relay_set_maxRelays_desc">
-                <English>How many relays a transmission can go over at most, one after the other. With 1, relays don't pass on to other relays. More relays reach further; the weakest section decides how good the signal is.</English>
-                <German>Über wie viele Relais hintereinander ein Funkspruch höchstens geht. Bei 1 geben Relais nicht an andere Relais weiter. Mehr Relais reichen weiter; wie gut das Signal ist, bestimmt der schwächste Abschnitt.</German>
+                <English>How many relays a transmission can go over at most, one after the other. With 1, relays don't pass on to other relays. More relays reach further.</English>
+                <German>Über wie viele Relais hintereinander ein Funkspruch höchstens geht. Bei 1 geben Relais nicht an andere Relais weiter. Mehr Relais reichen weiter.</German>
             </Key>
         </Container>
         <Container name="CBA_Settings_Categories">

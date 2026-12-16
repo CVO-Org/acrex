@@ -7,6 +7,7 @@ class CfgFunctions {
             class addRacks {};
             class addRelay {};
             class addRelayRacks {};
+            class applyLoss {};
             class calcLeg {};
             class calcRelayLeg {};
             class canReceive {};
@@ -18,6 +19,7 @@ class CfgFunctions {
             class createRackObject {};
             class dbmToPx {};
             class fillRacks {};
+            class findBestWay {};
             class followRack {};
             class getAntennas {};
             class getChain {};

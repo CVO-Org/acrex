@@ -55,7 +55,7 @@ In a chain, every relay has to pass on the frequency. Relays that don't are left
 
 ### Relay chains
 
-Relays also pass on to other relays, so a transmission can cross the map over several of them. The weakest section decides how good the signal is. The CBA setting **Relays per transmission** (ACREX - Relays) limits how many relays a transmission goes over: 3 by default, up to 8, and with 1 relays don't pass on to each other.
+Relays also pass on to other relays, so a transmission can cross the map over several of them. The weakest section decides how far it gets. Each relay on the way costs 15 % of the quality that is left, so it sounds like a relayed transmission; mission makers change that with the CBA setting **Signal loss per relay**. The CBA setting **Relays per transmission** (ACREX - Relays) limits how many relays a transmission goes over: 3 by default, up to 8, and with 1 relays don't pass on to each other.
 
 **Check relay** lists which other relays a relay is connected to and how strong the signal is. A connection can work in one direction only, for example when one relay has much more power. Give your relays a **Relay name** in their 3DEN attributes, and players see that name in the list.
 
