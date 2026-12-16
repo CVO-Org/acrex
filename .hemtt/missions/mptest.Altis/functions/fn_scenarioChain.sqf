@@ -10,6 +10,8 @@
 * Stages:
 *   "before"  before client 2 joins: places the three relays
 *   "join"    client 2 has joined: its map of the relays and how long it took, the chain in both directions; removes them
+*   "masts"   only places the relays as "main" does, for mptest_fnc_scenarioTuned: mptest_chainMasts, mptest_chainIds,
+*             mptest_chainNeeded (no other way without the middle one), mptest_chainOthers (relays it switched off)
 *   "main"    one relay per transmission against a chain, the middle relay switched off, one destroyed while in use
 *
 * Arguments:
@@ -132,6 +134,11 @@ private _needed = false;
     ["R03", "INFO", format ["2P chain: antennas at %1 m, the middle relay is needed: %2 | per client [no contact, limit dBm, [relay next to it > other outer relay, back, own radio > other outer relay, back] in dBm] %3", _height, _needed, _links]] call mptest_fnc_log;
     if ( _needed ) then { break };
 } forEach CHAIN_HEIGHTS;
+if ( _stage isEqualTo "masts" ) exitWith {
+    mptest_chainIds = _ids;
+    mptest_chainNeeded = _needed;
+    mptest_chainOthers = _others;
+};
 if ( !_needed ) then { ["R03", "INFO", "2P chain: middle relay switched off | condition not met, not tested: the others have contact without it"] call mptest_fnc_log };
 mptest_chainMasts params ["_mast1", "_mastMiddle"];
 _ids params ["_id1", "_idMiddle", "_id2"];

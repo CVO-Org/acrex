@@ -82,7 +82,7 @@ private _tests = [
     ["R02", RELAYS, "radio", [
         ["STR_mptest_R02_1", "client", { ["relay_medium", 12] call mptest_fnc_atTerminal }],
         ["STR_mptest_R02_2", "client", { (toLower ([] call acre_api_fnc_getCurrentRadio)) in (["relay_medium"] call mptest_fnc_rackRadiosOf) }],
-        ["STR_mptest_R02_3", "client", { ["relay_large", 12] call mptest_fnc_atTerminal && { count (["relay_large"] call mptest_fnc_rackRadiosOf) == 2 } }],
+        ["STR_mptest_R02_3", "client", { ["relay_large", 12] call mptest_fnc_atTerminal && { count (["relay_large"] call mptest_fnc_rackRadiosOf) == count getArray (configFile >> "CfgVehicles" >> "acrex_relay_large" >> "acrex_relay_racks") } }],
         ["STR_mptest_R02_4"]
     ], [
         ["answers", YES_NO],

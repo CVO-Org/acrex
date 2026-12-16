@@ -14,28 +14,29 @@
 * The best way can also be a single relay; acrex_relay_fnc_getSignal then treats it as one.
 *
 * A chain in use is looked for again every CHAIN_PLAN_INTERVAL seconds, and at once when it breaks (a relay switched off,
-* destroyed, ...). In between only its two ends are kept up to date.
+* destroyed, set to another frequency, ...). In between only its two ends are kept up to date.
 *
 * Arguments:
-* 0: Relays that are switched on and not destroyed <ARRAY of HASHMAPs>
+* 0: Relays that forward the frequency (acrex_relay_fnc_getForwardRadio) <ARRAY of HASHMAPs>
 * 1: Frequency in MHz <NUMBER>
 * 2: Transmit power in mW <NUMBER>
 * 3: Receiving radio ID <STRING>
 * 4: Transmitting radio ID <STRING>
 * 5: Antennas of the receiving radio (acrex_relay_fnc_getAntennas) <ARRAY>
 * 6: Antennas of the transmitting radio <ARRAY>
+* 7: The radio each relay forwards the frequency over <ARRAY of STRINGs>
 *
 * Return Value:
 * [quality 0..1, relay IDs from the transmitter to the receiver, a better way may be found once values being calculated
 * are there <BOOL>] <ARRAY>
 *
 * Example:
-* [call acrex_relay_fnc_getRelays, 60, 5000, "acre_prc152_id_2", "acre_prc152_id_1", _rxAntennas, _txAntennas] call acrex_relay_fnc_getChain
+* [_relays, 60, 5000, "acre_prc152_id_2", "acre_prc152_id_1", _rxAntennas, _txAntennas, _relayRadios] call acrex_relay_fnc_getChain
 *
 * Public: No
 */
 
-params ["_relays", "_frequency", "_power", "_rxId", "_txId", "_rxAntennas", "_txAntennas"];
+params ["_relays", "_frequency", "_power", "_rxId", "_txId", "_rxAntennas", "_txAntennas", "_relayRadios"];
 
 [_frequency] call FUNC(requestLinks);
 
@@ -50,21 +51,17 @@ private _fnc_quality = {
     if (_leg isEqualTo []) exitWith { -1 };
     [selectMax _leg, [_radio, _rxId] select (_radio isEqualTo "")] call FUNC(dbmToPx)
 };
-// a relay that can be part of the chain: [ID, radio, relay], or []
-private _fnc_node = {
-    params ["_relay"];
-    private _radio = [_relay, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
-    if (isNil "_radio") exitWith { [] };
-    [_relay get "id", _radio, _relay]
-};
+// every relay that can be part of the chain: [ID, radio, relay]
+private _nodes = [];
+{ _nodes pushBack [_x get "id", _relayRadios select _forEachIndex, _x] } forEach _relays;
 // asks for the legs of both ends: [quality transmitter -> first relay, quality last relay -> receiver]
 private _fnc_askEnds = {
     params ["_first", "_last"];
     _first params ["_firstId", "_firstRadio", "_firstRelay"];
-    _last params ["_lastId", "", "_lastRelay"];
+    _last params ["_lastId", "_lastRadio", "_lastRelay"];
     [
         [[_txId, _txAntennas, _firstId, [_firstRelay] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg), _firstRadio] call _fnc_quality,
-        [[_rxId, _rxAntennas, _lastId, [_lastRelay] call FUNC(getRelayAntenna), false, _frequency, [_lastRelay] call FUNC(getRelayPower)] call FUNC(calcRelayLeg), _rxId] call _fnc_quality
+        [[_rxId, _rxAntennas, _lastId, [_lastRelay] call FUNC(getRelayAntenna), false, _frequency, [_lastRelay, _lastRadio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg), _rxId] call _fnc_quality
     ]
 };
 
@@ -73,10 +70,10 @@ private _recent = _now - _planned < CHAIN_PLAN_INTERVAL;
 if (_recent && { _path isEqualTo [] }) exitWith { [0, [], false] };
 private _px = 0;
 if (_recent) then {
-    private _ids = _relays apply { _x get "id" };
+    private _ids = _nodes apply { _x select 0 };
     private _members = _path apply {
         private _index = _ids find _x;
-        if (_index == -1) then { [] } else { [_relays select _index] call _fnc_node }
+        if (_index == -1) then { [] } else { _nodes select _index }
     };
     if !([] in _members) then {
         private _values = [_members select 0, _members select -1] call _fnc_askEnds;
@@ -92,12 +89,6 @@ if (_px > 0) exitWith {
 };
 
 // ---------------------------------------------------------------- the search
-private _nodes = (_relays apply { [_x] call _fnc_node }) select { _x isNotEqualTo [] };
-if (_nodes isEqualTo []) exitWith {
-    GVAR(chains) set [_useKey, [_now, [], _now]];
-    [0, [], false]
-};
-
 private _useEstimate = acre_sys_signal_signalModel == MULTIPATH_MODEL;
 
 // a leg value that can still be trusted although nobody keeps it up to date
@@ -136,7 +127,7 @@ private _fnc_ends = {
         _x params ["", "_index", "_data"];
         (_nodes select _index) params ["_id", "_radio", "_relay"];
         private _judge = [_rxId, _radio] select _isTx;
-        private _mW = if (_isTx) then { _power } else { [_relay] call FUNC(getRelayPower) };
+        private _mW = if (_isTx) then { _power } else { [_relay, _radio] call FUNC(getRelayPower) };
 
         // the other models are as fast as LOS Simple
         if (!_useEstimate) then {
@@ -252,8 +243,8 @@ if (_pending) then {
         [_txId, _txAntennas, _id, [_relay] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg);
     };
     if ((_exits select _last) select 2) then {
-        (_nodes select _last) params ["_id", "", "_relay"];
-        [_rxId, _rxAntennas, _id, [_relay] call FUNC(getRelayAntenna), false, _frequency, [_relay] call FUNC(getRelayPower)] call FUNC(calcRelayLeg);
+        (_nodes select _last) params ["_id", "_radio", "_relay"];
+        [_rxId, _rxAntennas, _id, [_relay] call FUNC(getRelayAntenna), false, _frequency, [_relay, _radio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg);
     };
     _best = [true] call _fnc_search;
 };

@@ -4,7 +4,9 @@
 * Author: Zorn
 * Returns which other relays a relay is connected to, with the signal strength in both directions. For relay chains: empty
 * while the setting "Relays per transmission" is 1.
-* The values are for the frequency the relay's radio is set to; without a radio, for the one a radio of this player is set to.
+* Each pair of relays is looked at on one frequency both forward: in mode "tuned" the first one the relay is set to that
+* the other one forwards as well; otherwise the one its radio is set to (without a radio: a radio of this player), or
+* the one the other relay is tuned to. Relays without a common frequency aren't connected.
 * Runs on a player's machine only. The first call for a frequency starts the calculation: call it again until the second value is false.
 *
 * Arguments:
@@ -33,21 +35,29 @@ if (isNull _object || { _index == -1 }) exitWith { [[], false] };
 private _relay = _relays select _index;
 private _id = _relay get "id";
 
-// the frequency
-private _frequency = 0;
-private _ownRadio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
+// the frequency: its own radio's, or one of this player's
+private _base = 0;
+private _ownRadio = ([_relay] call FUNC(getForwardRadios)) param [0, ""];
 {
     if (_x isEqualTo "") then { continue };
     private _channel = [_x, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent;
     if (isNil "_channel") then { continue };
     private _own = _channel getVariable ["frequencyTX", 0];
     // the map is for the long range: not the AN/PRC-343 a player has as well
-    if (_own > 0 && { _own <= LINK_PREPARE_MAX || { _x isEqualTo _ownRadio } }) then { _frequency = _own; break };
+    if (_own > 0 && { _own <= LINK_PREPARE_MAX || { _x isEqualTo _ownRadio } }) then { _base = _own; break };
 } forEach ([_ownRadio] + ([] call acre_api_fnc_getCurrentRadioList));
-if (_frequency <= 0) then { _frequency = LINK_DEFAULT_FREQUENCY };
-[_frequency] call FUNC(requestLinks);
+if (_base <= 0) then { _base = LINK_DEFAULT_FREQUENCY };
 
-if (isNil { [_relay, _frequency, "", ""] call FUNC(getForwardRadio) }) exitWith { [[], false] };
+// the frequencies a relay is set to, [] in mode "simple"
+private _fnc_tuned = {
+    params ["_relay"];
+    if ((_relay getOrDefault ["mode", MODE_SIMPLE]) isNotEqualTo MODE_TUNED) exitWith { [] };
+    ([_relay] call FUNC(getForwarded)) apply { _x select 0 }
+};
+private _isTuned = (_relay getOrDefault ["mode", MODE_SIMPLE]) isEqualTo MODE_TUNED;
+private _ownFrequencies = if (_isTuned) then { [_relay] call _fnc_tuned } else { [_base] };
+_ownFrequencies = _ownFrequencies select { !isNil { [_relay, _x, "", ""] call FUNC(getForwardRadio) } };
+{ [_x] call FUNC(requestLinks) } forEach _ownFrequencies;
 
 // a direction without contact counts as no signal. A relay without a radio: what the weakest radio could still receive
 private _fnc_heard = {
@@ -59,8 +69,17 @@ private _fnc_heard = {
 private _pending = false;
 private _found = [];
 {
-    private _radio = [_x, _frequency, "", ""] call FUNC(getForwardRadio);
-    if (_x get "id" == _id || { isNil "_radio" }) then { continue };
+    private _other = _x;
+    if (_other get "id" == _id) then { continue };
+    private _frequencies = if (_isTuned) then { _ownFrequencies } else { _ownFrequencies + ([_other] call _fnc_tuned) };
+    private _common = _frequencies findIf {
+        !isNil { [_other, _x, "", ""] call FUNC(getForwardRadio) } && { !isNil { [_relay, _x, "", ""] call FUNC(getForwardRadio) } }
+    };
+    if (_common == -1) then { continue };
+    private _frequency = _frequencies select _common;
+    if !(_frequency in _ownFrequencies) then { [_frequency] call FUNC(requestLinks) };
+    private _radio = [_other, _frequency, "", ""] call FUNC(getForwardRadio);
+    private _thisRadio = [_relay, _frequency, "", ""] call FUNC(getForwardRadio);
 
     private _to = [_id, _x get "id", _frequency] call FUNC(getLink);
     private _from = [_x get "id", _id, _frequency] call FUNC(getLink);
@@ -69,7 +88,7 @@ private _found = [];
     if ([[_id, _x get "id", _frequency], [_x get "id", _id, _frequency]] findIf { (GVAR(links) getOrDefault [_x, []]) param [2, false] } > -1) then { _pending = true };
 
     _to = [_to, _radio] call _fnc_heard;
-    _from = [_from, _ownRadio] call _fnc_heard;
+    _from = [_from, _thisRadio] call _fnc_heard;
     if (_to max _from == SIGNAL_NONE) then { continue };
     _found pushBack [_to max _from, _forEachIndex, [_x get "object", [_x] call FUNC(getRelayName), _to, _from]];
 } forEach _relays;

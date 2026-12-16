@@ -60,6 +60,16 @@ class CfgVehicles {
                     class prc148 { name = "AN/PRC-148"; value = "ACRE_PRC148"; }; \
                 }; \
             }; \
+            class GVAR(channel) { \
+                displayName = CSTRING(attr_channel); \
+                tooltip = ECSTRING(relay,attr_channel_desc); \
+                property = QGVAR(channel); \
+                control = "EditShort"; \
+                typeName = "NUMBER"; \
+                validate = "number"; \
+                defaultValue = "1"; \
+                expression = QUOTE(_this setVariable [ARR_2(QQGVAR(channel),_value)]); \
+            }; \
             class GVAR(connectAtStart) { \
                 displayName = CSTRING(attr_connectAtStart); \
                 tooltip = CSTRING(attr_connectAtStart_desc); \
@@ -86,6 +96,19 @@ class CfgVehicles {
                 typeName = "BOOL"; \
                 defaultValue = "true"; \
                 expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,active),_value)]); \
+            }; \
+            class EGVAR(relay,mode) { \
+                displayName = ECSTRING(relay,attr_mode); \
+                tooltip = ECSTRING(relay,attr_mode_desc); \
+                property = QEGVAR(relay,mode); \
+                control = "Combo"; \
+                typeName = "STRING"; \
+                defaultValue = "'simple'"; \
+                class Values { \
+                    class simple { name = ECSTRING(relay,attr_mode_simple); value = "simple"; }; \
+                    class tuned  { name = ECSTRING(relay,attr_mode_tuned);  value = "tuned"; }; \
+                }; \
+                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,mode),_value)]); \
             }; \
             class EGVAR(relay,preset) { \
                 displayName = ECSTRING(relay,attr_preset); \

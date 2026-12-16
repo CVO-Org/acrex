@@ -26,7 +26,8 @@
 *   - relays that LOS Simple rejects: one request at a time on this machine, and a pause after a slow one (REJECTED_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
 *   - a chain with contact counts like a relay with contact: nothing slow is asked for that can't be better
-* Which frequencies a relay forwards: acrex_relay_fnc_getForwardRadio.
+* Which frequencies a relay forwards, and over which of its radios: acrex_relay_fnc_getForwardRadio. Its power and
+* sensitivity are those of that radio. When no relay forwards the frequency, there is only the direct signal.
 *
 * While a leg is still being calculated and nothing can be heard yet, the result is [0, -992]: ACRE2 then asks again
 * right away and holds the transmission back (sys_core fnc_processRadioSpeaker, the radios' handleMultipleTransmissions).
@@ -56,7 +57,15 @@ private _signal = _this call {
 
     if !(SET(enabled)) exitWith { _this call GVAR(directSignalFunc) };
 
-    private _relays = (call FUNC(getRelays)) select { _x get "active" && { alive (_x get "object") } };
+    // the relays that forward this frequency, and the radio each does it over
+    private _relays = [];
+    private _relayRadios = [];
+    {
+        private _relayRadio = [_x, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
+        if (isNil "_relayRadio") then { continue };
+        _relays pushBack _x;
+        _relayRadios pushBack _relayRadio;
+    } forEach (call FUNC(getRelays));
     if (_relays isEqualTo []) exitWith { _this call GVAR(directSignalFunc) };
 
     private _txAntennas = [_txId] call FUNC(getAntennas);
@@ -100,7 +109,7 @@ private _signal = _this call {
         private _expected = 1;
         if (_useEstimate) then {
             private _expected1 = [_txEnd, _antenna, _power, format ["acrex_relay_estimate_%1_%2", _txId, _id]] call _fnc_estimate;
-            private _expected2 = [_antenna, _rxEnd, [_x] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
+            private _expected2 = [_antenna, _rxEnd, [_x, _relayRadios select _forEachIndex] call FUNC(getRelayPower), format ["acrex_relay_estimate_%1_%2", _id, _rxId]] call _fnc_estimate;
             _expected = _expected1 min _expected2;
         };
         _candidates pushBack (switch (true) do {
@@ -161,10 +170,10 @@ private _signal = _this call {
     if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
 
     private _chain = [0, [], false];
-    if (_chains) then { _chain = [_relays, _frequency, _power, _rxId, _txId, _rxAntennas, _txAntennas] call FUNC(getChain) };
+    if (_chains) then { _chain = [_relays, _frequency, _power, _rxId, _txId, _rxAntennas, _txAntennas, _relayRadios] call FUNC(getChain) };
     _chain params ["_chainPx", "_chainPath", "_chainPending"];
 
-    // ask for both legs of the first MAX_RELAYS usable relays: [relay ID, dBm of leg 1, dBm of leg 2, its radio, rejected]
+    // ask for both legs of the first MAX_RELAYS relays: [relay ID, dBm of leg 1, dBm of leg 2, its radio, rejected]
     private _asked = [];
     private _nextWaiting = false;
     private _pending = false;
@@ -198,16 +207,13 @@ private _signal = _this call {
             continue
         };
 
-        // late: this one asks ACRE2 for the radios and their state
-        private _relayRadio = [_relay, _frequency, _rxId, _txId] call FUNC(getForwardRadio);
-        if (isNil "_relayRadio") then { continue };
-
+        private _relayRadio = _relayRadios select _index;
         private _relayKey = _relay get "id";
         private _ask = [ASK_ALWAYS, _askRejected] select _rejected;
 
         // transmitter -> relay, and relay -> receiver
         private _leg1 = [_txId, _txAntennas, _relayKey, _relayAntennaData, true, _frequency, _power, _ask] call FUNC(calcRelayLeg);
-        private _leg2 = [_rxId, _rxAntennas, _relayKey, _relayAntennaData, false, _frequency, [_relay] call FUNC(getRelayPower), _ask] call FUNC(calcRelayLeg);
+        private _leg2 = [_rxId, _rxAntennas, _relayKey, _relayAntennaData, false, _frequency, [_relay, _relayRadio] call FUNC(getRelayPower), _ask] call FUNC(calcRelayLeg);
 
         _asked pushBack [_relayKey, _leg1, _leg2, _relayRadio, _rejected];
         if (_class < 2) then { _hopeful = true };

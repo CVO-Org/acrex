@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Turns an object into a radio relay. Runs on the server; called elsewhere, it is sent to the server.
-* A relay forwards every frequency (v1: "Relay - Open").
+* It forwards what its radios can receive or are set to ("mode"). Without a radio: every frequency, or nothing when "tuned".
 * Adding an object that already is a relay changes only the settings given; its id and on/off state stay
 * (an init field runs again for every player joining - it must not switch on a relay that was switched off).
 * Use acrex_relay_fnc_setRelayActive to switch it.
@@ -15,6 +15,8 @@
 *    "antenna"     - ACRE2 antenna component class <STRING> (default: "ACRE_643CM_VHF_TNC")
 *    "height"      - antenna height above the object's position, in metres <NUMBER> (default: 6)
 *    "power"       - transmit power in mW, used when no radio is set <NUMBER> (default: 5000)
+*    "mode"        - "simple": forwards everything in the frequency range of its radios (config acrex_relay_radios);
+*                    "tuned": only the frequency each of its radios is set to <STRING> (default: "simple")
 *    "radio"       - ACRE2 radio ID of the relay's radio: its power, on/off state and sensitivity count <STRING> (default: "")
 *    "rackObject"  - object whose rack radios are the relay's radios, used without "radio" <OBJECT> (default: objNull)
 *    "powerFactor" - multiplies the radio's power <NUMBER> (default: 1)
@@ -73,6 +75,7 @@ private _relay = createHashMapFromArray [
     ["antenna",        DEFAULT_ANTENNA],
     ["height",         DEFAULT_ANTENNA_HEIGHT],
     ["power",          DEFAULT_POWER],
+    ["mode",           MODE_SIMPLE],
     ["radio",          ""],
     ["rackObject",     _terminal],
     ["powerFactor",    1],

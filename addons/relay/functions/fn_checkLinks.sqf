@@ -5,8 +5,9 @@
 * Keeps this client's map of which relay reaches which up to date (every LINK_CHECK_INTERVAL s): compares the relays with
 * the last time and queues the links that are missing or belong to an old state; acrex_relay_fnc_sendLinks asks for them.
 *   - relay added, moved or turned, other antenna: the links from and to this relay
-*   - other power: the links from this relay
-*   - relay switched off, destroyed or without its radio or ground spike: nothing, its links stay for when it's back
+*   - other power, also because another of its radios forwards now: the links from this relay
+*   - radio set to another frequency (mode "tuned"), or other mode: the links on frequencies it didn't forward before
+*   - relay switched off, destroyed or without its radio or ground spike, or not on this frequency any more: nothing, its links stay for when it's back
 *   - other signal model: all links
 *   - no contact: again every LINK_RETRY seconds, in case an answer was wrong or got lost
 * A relay that moves, or whose antenna changes, is looked at again once it's at rest (LINK_REST): not every second while a
@@ -98,7 +99,7 @@ private _moving = [];
 
     private _radios = _frequencies apply {
         private _radio = [_relay, _x, "", ""] call FUNC(getForwardRadio);
-        if (isNil "_radio") then { [] } else { [_radio, [_relay] call FUNC(getRelayPower)] }
+        if (isNil "_radio") then { [] } else { [_radio, [_relay, _radio] call FUNC(getRelayPower)] }
     };
     // off: not looked at, so nothing has changed when it's back as it was
     if (_radios findIf { _x isNotEqualTo [] } == -1) then { continue };

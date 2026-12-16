@@ -26,6 +26,8 @@
 
 // coverage map and connections: quality of a path whose answer never came
 #define QUALITY_UNKNOWN         -1
+// connections: quality of a leg that ACRE2's multipath model isn't asked for, because LOS Simple finds no contact there
+#define QUALITY_SKIPPED         -2
 
 // coverage map: marker operations (delete, recolour) per frame, so a large map doesn't freeze the game
 #define QUEUE_PER_FRAME         300
@@ -33,8 +35,22 @@
 // coverage map: alpha of a coloured square
 #define CELL_ALPHA              0.5
 
-// connections: no answer within this many seconds - the missing legs are sent again (at most twice)
-#define PATH_RETRY_AFTER        3
+// connections: requests without an answer at the same time. The extension works on one request after the other, also on the
+// ones of the people talking, so there must never be many in front of those
+#define PATHS_OPEN              4
+// connections: no answer for this many seconds - no further requests, what is missing is unknown
+#define PATH_TIMEOUT            30
+// connections: values of acre_sys_signal_signalModel, and the signal below which a link between two relays counts as none
+// (MULTIPATH_MODEL, ESTIMATE_MODEL and LEG_DEAD of the relay addon)
+#define PATH_MULTIPATH_MODEL    2
+#define PATH_ESTIMATE_MODEL     1
+#define PATH_DEAD               -120
+
+// connections: the limits of the relay addon, the same values as MAX_LEG_DISTANCE, CHAIN_ENDS and DIRECT_GOOD in its
+// script_component.hpp, so that "used" is what it really takes
+#define PATH_MAX_LEG            30000
+#define PATH_CHAIN_ENDS         8
+#define PATH_DIRECT_GOOD        0.99
 
 // connections: at most this many are drawn on the map (all of them are listed in the diary)
 #define PATHS_DRAWN             6

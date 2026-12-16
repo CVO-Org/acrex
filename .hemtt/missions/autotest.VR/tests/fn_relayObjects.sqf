@@ -34,7 +34,7 @@
             [_x + " ACE action check", ["acrex_relay_check"] select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
             [_x + " antenna class known to ACRE2", isClass (configFile >> "CfgAcreComponents" >> getText (_cfg >> "acrex_relay_antenna"))] call autotest_fnc_check;
         } forEach _classes;
-        ["large has two racks, medium one", _classes apply { count getArray (configFile >> "CfgVehicles" >> _x >> "acrex_relay_racks") }, [1, 2]] call autotest_fnc_checkEqual;
+        ["large has three racks, medium one", _classes apply { count getArray (configFile >> "CfgVehicles" >> _x >> "acrex_relay_racks") }, [1, 3]] call autotest_fnc_checkEqual;
     }],
 
     ["Placed objects become relays with their rack radios", {
@@ -76,7 +76,7 @@
                 private _radioMW = ([_relayRadios select 0, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
                 [typeOf _object + ": relay power = radio power * factor", [_relay] call acrex_relay_fnc_getRelayPower, _radioMW * (_relay get "powerFactor")] call autotest_fnc_checkEqual;
             };
-        } forEach [[_medium, 1], [_large, 2]];
+        } forEach [[_medium, 1], [_large, 3]];
     }, 150],
 
     ["Radio off = relay off, check relay, destroyed object", {
@@ -181,6 +181,36 @@
         [format ["direct %1 | over the medium relay %2", _off, _on]] call autotest_fnc_log;
         ["relay object improves the signal", ((_on select 0) select 0) > ((_off select 0) select 0), [_on, _off]] call autotest_fnc_check;
         ["relay object recorded as used", (_on select 1) isNotEqualTo "", _on select 1] call autotest_fnc_check;
+
+        // Tuned: only the frequency the relay's radio is set to
+        private _relay = { (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _medium } select 0 };
+        private _relayRadio = ([call _relay] call acrex_relay_fnc_getRelayRadios) select 0;
+        private _relayF = { ([_relayRadio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX" };
+        ["relay and speaker start on the same frequency", call _relayF, _f] call autotest_fnc_checkEqual;
+        [_medium, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+        private _same = [true] call _fnc_measure;
+        ["tuned, same frequency: relay used", (_same select 1) isNotEqualTo "", _same] call autotest_fnc_check;
+
+        [_relayRadio, 2] call acre_api_fnc_setRadioChannel;
+        uiSleep 1;
+        ["the relay's radio is on another frequency", abs ((call _relayF) - _f) > 0.01, call _relayF] call autotest_fnc_check;
+        private _other = [true] call _fnc_measure;
+        ["tuned, other frequency: no relay used", _other select 1, ""] call autotest_fnc_checkEqual;
+        ["tuned, other frequency: as good as direct", (_other select 0) select 0, (_off select 0) select 0] call autotest_fnc_checkEqual;
+
+        [_medium, [["mode", "simple"]]] call acrex_relay_fnc_updateRelay;
+        private _simple = [true] call _fnc_measure;
+        ["simple: the relay forwards it on any channel", (_simple select 1) isNotEqualTo "", _simple] call autotest_fnc_check;
+        [_relayRadio, 1] call acre_api_fnc_setRadioChannel;
+
+        // out of the radio's range: nothing is calculated for the relay, neither the estimate nor a leg
+        private _relayId = (call _relay) get "id";
+        private _before = keys acrex_relay_legs;
+        private _f343 = 2400;
+        isNil { [_f343, LOW_POWER, _rx, _tx] call acrex_relay_fnc_getSignal };
+        ["2400 MHz is not forwarded and no leg is asked", (keys acrex_relay_legs) - _before, []] call autotest_fnc_checkEqual;
+        ["2400 MHz: no radio of the relay", isNil { [call _relay, _f343, _rx, _tx] call acrex_relay_fnc_getForwardRadio }] call autotest_fnc_check;
+        [format ["relay %1 forwards %2", _relayId, ([_medium] call acrex_relay_fnc_getRelayStatus) get "forwards"]] call autotest_fnc_log;
     }, 120],
 
     ["Cleanup", {
@@ -267,9 +297,9 @@
         private _ready = [{
             _this params ["_t", "_fnc"];
             private _r = [_t] call _fnc;
-            count _r > 0 && { count ([_r] call acrex_relay_fnc_getRelayRadios) == 2 }
+            count _r > 0 && { count ([_r] call acrex_relay_fnc_getRelayRadios) == 3 }
         }, 60, [_tower, _fnc_relay]] call autotest_fnc_waitFor;
-        ["two rack radios found", _ready] call autotest_fnc_check;
+        ["three rack radios found", _ready] call autotest_fnc_check;
         if (!_ready) exitWith { deleteVehicle _tower };
         private _relay = [_tower] call _fnc_relay;
         private _radios = [_relay] call acrex_relay_fnc_getRelayRadios;
@@ -435,5 +465,139 @@
 
         [_tower, true] call acrex_relay_fnc_removeRelay;
         deleteVehicle _tower;
-    }, 90]
+    }, 90],
+
+    ["3DEN choices: mode, radio per rack, starting channel", {
+        ["attributes of the medium relay", ["acrex_relay_mode", "acrex_relay_radio1", "acrex_relay_channel1", "acrex_relay_radio2"]
+            apply { isClass (configFile >> "CfgVehicles" >> "acrex_relay_medium" >> "Attributes" >> _x) }, [true, true, true, false]] call autotest_fnc_checkEqual;
+        ["attributes of the large relay", ["acrex_relay_mode", "acrex_relay_radio1", "acrex_relay_channel1", "acrex_relay_radio2", "acrex_relay_channel2", "acrex_relay_radio3", "acrex_relay_channel3"]
+            select { !isClass (configFile >> "CfgVehicles" >> "acrex_relay_large" >> "Attributes" >> _x) }, []] call autotest_fnc_checkEqual;
+        // every radio on offer is in the config list, and its rack takes it
+        {
+            private _radio = getText (_x >> "value");
+            if (_radio isEqualTo "") then { continue };
+            private _entry = configFile >> "acrex_relay_radios" >> _radio;
+            [_radio + " is listed, with a rack ACRE2 knows", isClass _entry && { isClass (configFile >> "CfgAcreComponents" >> getText (_entry >> "rack")) }] call autotest_fnc_check;
+        } forEach ("true" configClasses (configFile >> "CfgVehicles" >> "acrex_relay_large" >> "Attributes" >> "acrex_relay_radio2" >> "Values"));
+
+        // as 3DEN sets them: on the server, before the relay starts
+        private _tower = objNull;
+        isNil {
+            _tower = createVehicle ["acrex_relay_large", [4250, 5600, 0], [], 0, "CAN_COLLIDE"];
+            _tower setVariable ["acrex_relay_mode", "tuned"];
+            _tower setVariable ["acrex_relay_preset", "default2"];
+            _tower setVariable ["acrex_relay_radio1", "ACRE_PRC152"];
+            _tower setVariable ["acrex_relay_channel1", 4];
+            _tower setVariable ["acrex_relay_radio2", "ACRE_PRC148"];
+            _tower setVariable ["acrex_relay_channel2", 5];
+            _tower setVariable ["acrex_relay_radio3", ""];
+        };
+        private _fnc_relay = { params ["_t"]; (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _t } param [0, createHashMap] };
+        private _ready = [{
+            params ["_t", "_fnc"];
+            private _r = [_t] call _fnc;
+            count _r > 0 && { count ([_r] call acrex_relay_fnc_getRelayRadios) == 2 } && {
+                private _terminal = _t getVariable ["acrex_relay_rackObject", objNull];
+                count (_terminal getVariable ["acrex_relay_channelsDone", []]) == 2
+            }
+        }, 60, [_tower, _fnc_relay]] call autotest_fnc_waitFor;
+        ["two radios on their channels within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { deleteVehicle _tower };
+
+        private _relay = [_tower] call _fnc_relay;
+        private _radios = [_relay] call acrex_relay_fnc_getRelayRadios;
+        private _classes = _radios apply { [_x] call acre_api_fnc_getBaseRadio };
+        _classes sort true;
+        ["the chosen radios, nothing in the third rack", _classes, ["ACRE_PRC148", "ACRE_PRC152"]] call autotest_fnc_checkEqual;
+        ["mode", _relay get "mode", "tuned"] call autotest_fnc_checkEqual;
+
+        private _p152 = _radios select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" } select 0;
+        private _p148 = _radios select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC148" } select 0;
+        ["starting channels", [_p152, _p148] apply { [_x] call acre_api_fnc_getRadioChannel }, [4, 5]] call autotest_fnc_checkEqual;
+        private _fnc_f = { ([_this, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX" };
+        private _wanted152 = ["ACRE_PRC152", "default2", 4, "frequencyTX"] call acre_api_fnc_getPresetChannelField;
+        ["the preset counts", _p152 call _fnc_f, _wanted152] call autotest_fnc_checkEqual;
+
+        // each frequency goes over its own radio, with its own power
+        uiSleep 1;
+        private _fnc_forward = { [_relay, _this, "acre_prc152_id_999", "acre_prc152_id_998"] call acrex_relay_fnc_getForwardRadio };
+        ["frequency of radio 1", (_p152 call _fnc_f) call _fnc_forward, _p152] call autotest_fnc_checkEqual;
+        ["frequency of radio 2", (_p148 call _fnc_f) call _fnc_forward, _p148] call autotest_fnc_checkEqual;
+        ["another frequency: not forwarded", isNil { 59.375 call _fnc_forward }] call autotest_fnc_check;
+        ["own radio transmits: not forwarded", isNil { [_relay, _p152 call _fnc_f, "acre_prc152_id_999", _p148] call acrex_relay_fnc_getForwardRadio }] call autotest_fnc_check;
+        private _fnc_power = { (([_this, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power") * (_relay get "powerFactor") };
+        ["power of the radio that forwards", [_relay, _p148] call acrex_relay_fnc_getRelayPower, _p148 call _fnc_power] call autotest_fnc_checkEqual;
+
+        private _status = [_tower] call acrex_relay_fnc_getRelayStatus;
+        private _forwards = (_status get "forwards") apply { _x select 0 };
+        ["status: both frequencies", [_p152 call _fnc_f, _p148 call _fnc_f] select { !(_x in _forwards) }, []] call autotest_fnc_checkEqual;
+        private _finding = [_tower, 3] call acrex_relay_fnc_getRelayFindings;
+        ["check relay lists the frequencies", ((_p152 call _fnc_f) toFixed 4) in (_finding select 1), _finding] call autotest_fnc_check;
+
+        // one radio off: its frequency is gone, the other stays
+        [_p152, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
+        ["radio 1 off: its frequency is not forwarded", isNil { (_p152 call _fnc_f) call _fnc_forward }] call autotest_fnc_check;
+        ["radio 1 off: radio 2 still forwards", (_p148 call _fnc_f) call _fnc_forward, _p148] call autotest_fnc_checkEqual;
+        ["radio 1 off: the relay works", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works"] call autotest_fnc_check;
+        ["radio 1 off: finding", ([_tower, 1] call acrex_relay_fnc_getRelayFindings) select 1, format [localize "STR_acrex_relay_finding_radiosOn", 1, 2]] call autotest_fnc_checkEqual;
+        [_p152, "setOnOffState", 1] call acre_sys_data_fnc_dataEvent;
+
+        // a channel changed by a player stays
+        [_p152, 7] call acre_api_fnc_setRadioChannel;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+        ["all channels set", [_terminal] call acrex_relay_fnc_setRackChannels] call autotest_fnc_check;
+        ["a player's channel stays", [_p152] call acre_api_fnc_getRadioChannel, 7] call autotest_fnc_checkEqual;
+
+        // simple: everything in the range, also with the same radios
+        [_tower, [["mode", "simple"]]] call acrex_relay_fnc_updateRelay;
+        _relay = [_tower] call _fnc_relay;
+        ["simple: 59.375 MHz forwarded", !isNil { 59.375 call _fnc_forward }] call autotest_fnc_check;
+        ["simple: 2400 MHz not", isNil { 2400 call _fnc_forward }] call autotest_fnc_check;
+        ["simple: status", ([_tower] call acrex_relay_fnc_getRelayStatus) get "forwards", [[30, 512]]] call autotest_fnc_checkEqual;
+
+        // settings
+        ["unknown mode is left out", [[["mode", "open"], ["height", 9]]] call acrex_relay_fnc_checkSettings, createHashMapFromArray [["height", 9]]] call autotest_fnc_checkEqual;
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+        deleteVehicle _tower;
+
+        // no radio at all: Simple forwards everything, Tuned nothing
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", [4250, 5800, 0], [], 0, "CAN_COLLIDE"];
+        [_mast] call acrex_relay_fnc_addRelay;
+        _relay = [_mast] call _fnc_relay;
+        ["no radio, simple: every frequency", 2400 call _fnc_forward, ""] call autotest_fnc_checkEqual;
+        ["no radio, simple: works", ([_mast] call acrex_relay_fnc_getRelayStatus) get "works"] call autotest_fnc_check;
+        [_mast, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+        _relay = [_mast] call _fnc_relay;
+        ["no radio, tuned: nothing", isNil { 59.375 call _fnc_forward }] call autotest_fnc_check;
+        _status = [_mast] call acrex_relay_fnc_getRelayStatus;
+        ["no radio, tuned: status", [_status get "works", _status get "forwards"], [false, []]] call autotest_fnc_checkEqual;
+        ["no radio, tuned: check relay says why", [_mast, 3] call acrex_relay_fnc_getRelayFindings, [false, localize "STR_acrex_relay_finding_tunedNoRadio"]] call autotest_fnc_checkEqual;
+        deleteVehicle _mast;
+
+        // channels nobody should enter: 0, a fraction, more than the radio has
+        private _odd = objNull;
+        isNil {
+            _odd = createVehicle ["acrex_relay_large", [4250, 6000, 0], [], 0, "CAN_COLLIDE"];
+            _odd setVariable ["acrex_relay_channel1", 0];
+            _odd setVariable ["acrex_relay_radio2", "ACRE_PRC152"];
+            _odd setVariable ["acrex_relay_channel2", 2.5];
+            _odd setVariable ["acrex_relay_radio3", "ACRE_PRC148"];
+            _odd setVariable ["acrex_relay_channel3", 20000];
+        };
+        private _set = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 3 }, 60, _odd] call autotest_fnc_waitFor;
+        ["odd channels: all three set within 60 s", _set] call autotest_fnc_check;
+        if (_set) then {
+            private _last = -1;
+            private _channels = ["ACRE_PRC117F", "ACRE_PRC152", "ACRE_PRC148"] apply {
+                private _class = _x;
+                private _radio = ([[_odd] call _fnc_relay] call acrex_relay_fnc_getRelayRadios) select { ([_x] call acre_api_fnc_getBaseRadio) == _class } select 0;
+                _last = count ([_radio, "getState", "channels"] call acre_sys_data_fnc_dataEvent);
+                [_radio] call acre_api_fnc_getRadioChannel
+            };
+            ["0 is channel 1, 2.5 is 2, too high is the last one", _channels, [1, 2, _last]] call autotest_fnc_checkEqual;
+        };
+        [_odd, true] call acrex_relay_fnc_removeRelay;
+        deleteVehicle _odd;
+        ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
+    }, 200]
 ]

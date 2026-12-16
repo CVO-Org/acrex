@@ -10,13 +10,13 @@
 *
 * Arguments:
 * 0: Object <OBJECT>
-* 1: Racks: [[rack class, radio class], ...] <ARRAY>
+* 1: Racks: [[rack class, radio class, starting channel (default: 1)], ...] <ARRAY>
 *
 * Return Value:
 * None
 *
 * Example:
-* [_object, [["ACRE_VRC103", "ACRE_PRC117F"]]] call acrex_relay_fnc_addRelayRacks
+* [_object, [["ACRE_VRC103", "ACRE_PRC117F", 1]]] call acrex_relay_fnc_addRelayRacks
 *
 * Public: No
 */
@@ -31,6 +31,9 @@ private _rackObject = [_object] call FUNC(createRackObject);
     ["rackObject", _rackObject],
     ["ownRackObject", [_rackObject, objNull] select (_rackObject isEqualTo _object)]
 ]] call FUNC(updateRelay);
+
+// set by a player's machine once the radios are there (acrex_relay_fnc_setRackChannels)
+_rackObject setVariable [QGVAR(channels), _racks apply { [_x select 0, _x select 1, _x param [2, 1]] }, true];
 
 private _rackList = _racks apply {
     _x params ["_rackClass", "_radioClass"];

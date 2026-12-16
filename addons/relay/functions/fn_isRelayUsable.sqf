@@ -2,9 +2,9 @@
 
 /*
 * Author: Zorn
-* Checks whether a relay can forward a transmission between two radios:
-* it is switched on, its object is alive, its radio is on and known to ACRE2 (a relay without radio and racks, set up by
-* a script, needs none; one with racks doesn't work until its radio is there),
+* Checks whether a relay can forward a transmission between two radios, on any frequency (for one frequency:
+* acrex_relay_fnc_getForwardRadio): it is switched on, its object is alive, one of its radios is on and known to ACRE2
+* (a relay without radio and racks needs none, except in mode "tuned"; one with racks doesn't work until its radio is there),
 * and neither radio is one of the relay's own radios (any of its racks).
 *
 * Arguments:
@@ -29,11 +29,11 @@ if !(alive (_relay get "object")) exitWith { false };
 private _radios = [_relay] call FUNC(getRelayRadios);
 // a ground spike relay works only with a radio connected to a ground spike
 if ((_relay getOrDefault ["groundSpike", false]) && { isNull ([_relay] call FUNC(getRelayGroundSpike)) }) exitWith { false };
-if (_radios isEqualTo []) exitWith { isNull (_relay getOrDefault ["rackObject", objNull]) };
+if (_radios isEqualTo []) exitWith {
+    isNull (_relay getOrDefault ["rackObject", objNull]) && { (_relay getOrDefault ["mode", MODE_SIMPLE]) isNotEqualTo MODE_TUNED }
+};
 
 // someone transmits over one of the relay's radios, or one of them is the receiver: only the direct path counts
 if (toLower _rxId in _radios || { toLower _txId in _radios }) exitWith { false };
 
-// nil for a radio ACRE2 no longer knows (e.g. racks removed by ACRE2 after the object was destroyed)
-private _state = [_radios select 0, "getOnOffState"] call acre_sys_data_fnc_dataEvent;
-!isNil "_state" && { _state isEqualTo 1 }
+([_relay] call FUNC(getForwardRadios)) findIf { [_x] call FUNC(isRadioOn) } != -1

@@ -16,6 +16,7 @@ hemtt.exe
 /.hemtt/missions/*/suites.txt
 /.hemtt/missions/*/auto.txt
 /.hemtt/missions/*/menushot.txt
+/.hemtt/missions/*/shots.txt
 
 # MP test smoke run (init3DEN.sqf starts the preview and quits when it exists)
 /.hemtt/missions/*/smoke.txt

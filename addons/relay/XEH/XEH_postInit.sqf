@@ -21,8 +21,14 @@ if !(hasInterface) exitWith {};
 // the server asks one player's machine: a dedicated server doesn't know the radios (acrex_relay_fnc_fillRacks)
 [QGVAR(checkRackRadios), {
     params ["_object", "_wanted"];
+    [_object] call FUNC(setRackChannels);
     private _found = { "_id_" in ([_x] call acre_sys_rack_fnc_getMountedRadio) } count ([_object] call acre_sys_rack_fnc_getVehicleRacks);
     if (_found < _wanted) then { [QGVAR(rackRadiosMissing), [_object, _found, _wanted]] call CBA_fnc_serverEvent };
+}] call CBA_fnc_addEventHandler;
+
+// the server has added racks: their radios get the starting channels as soon as they are there
+[QGVAR(setRackChannels), {
+    [{ isNull (_this select 0) || { _this call FUNC(setRackChannels) } }, {}, _this, RACK_CHECK_TIME] call CBA_fnc_waitUntilAndExecute;
 }] call CBA_fnc_addEventHandler;
 
 call FUNC(registerSignalFunc);
@@ -46,7 +52,7 @@ call FUNC(registerSignalFunc);
         private _cache = _x;
         private _old = (keys _cache) select { _now - ((_cache get _x) select 0) > CACHE_MAX_AGE };
         { _cache deleteAt _x } forEach _old;
-    } forEach [GVAR(antennaCache), GVAR(radioCache), GVAR(directQuality), GVAR(relayInUse), GVAR(noContact), GVAR(chains)];
+    } forEach [GVAR(antennaCache), GVAR(radioCache), GVAR(frequencyCache), GVAR(directQuality), GVAR(relayInUse), GVAR(noContact), GVAR(chains)];
     if (count GVAR(linkQuality) > 50) then { GVAR(linkQuality) = createHashMap; };
     if (count GVAR(lastRelayUse) > 500) then { GVAR(lastRelayUse) = createHashMap; };
     if (count GVAR(lastSignal) > 500) then { GVAR(lastSignal) = createHashMap; };

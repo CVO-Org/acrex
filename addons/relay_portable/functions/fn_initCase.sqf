@@ -32,6 +32,7 @@ if (!isServer || { is3DEN }) exitWith {};
         ["power",       CASE_POWER],
         ["rackObject",  _case],
         ["groundSpike", true],
+        ["mode",        _case getVariable [QEGVAR(relay,mode), "simple"]],
         ["name",        _case getVariable [QEGVAR(relay,name), ""]],
         ["active",      _case getVariable [QEGVAR(relay,active), true]]
     ]] call EFUNC(relay,addRelay);
