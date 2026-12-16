@@ -60,7 +60,7 @@ param(
     [string[]] $Only = @(),
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
-    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, 15 with -Racks, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
+    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, 15 with -Racks, 25 with -RelayCase, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
     [int] $TimeoutMinutes = 0,
     [int] $Port = 2402,
     # Workshop IDs to load besides this mod: CBA_A3, ACRE2, ACE3, ZEN.
@@ -79,6 +79,7 @@ if ($Only -contains 'rackrelay' -and $Only.Count -gt 1) { throw '-Only rackrelay
 if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay" }
 if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
 if ($TimeoutMinutes -le 0 -and $Racks) { $TimeoutMinutes = 15 }
+if ($TimeoutMinutes -le 0 -and $RelayCase -and -not ($RelayChain -or $TunedRelay)) { $TimeoutMinutes = 25 }
 if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?

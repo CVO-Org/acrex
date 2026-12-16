@@ -244,6 +244,8 @@ switch ( _step ) do {
     // radio -> [this player has it, its antenna, antenna of the other PRC-152, packed cases with the player, on the ground around]
     case "have": {
         private _radios = call _fnc_radios;
+        // any kind, the other one is a PRC-152
+        private _has = toLower _a in (([] call acre_api_fnc_getCurrentRadioList) apply { toLower _x });
         // unscheduled like ACRE2 does it: scheduled, its findAntenna logs an error for a radio that was in a rack before
         private _fnc_antenna = {
             private _radio = _this;
@@ -258,8 +260,8 @@ switch ( _step ) do {
             if ( _index != -1 ) then { _ground = _ground + (_counts select _index) };
         } forEach (nearestObjects [player, ["GroundWeaponHolder", "WeaponHolderSimulated"], 10]);
         [
-            _a in _radios,
-            ([_a, ""] select !(_a in _radios)) call _fnc_antenna,
+            _has,
+            (["", _a] select _has) call _fnc_antenna,
             ((_radios - [_a]) param [0, ""]) call _fnc_antenna,
             { _x isEqualTo CASE_ITEM } count items player,
             _ground
