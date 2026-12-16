@@ -11,14 +11,16 @@ if (isServer) then {
     [ QGVAR(setLid),     { _this call FUNC(setLidServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(connect),    { _this call FUNC(connectServer) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(disconnect), { _this call FUNC(disconnectServer) } ] call CBA_fnc_addEventHandler;
-    // a player has joined (XEH_postInit): the cables once, also when several join shortly after each other
-    GVAR(lastJoin) = -1;
+    // a player has joined (XEH_postInit): the cables once for all who join shortly after each other, e.g. at mission start
+    GVAR(joins) = []; // [time of the first one, time of the last one], [] while nobody waits
     [ QGVAR(joined), {
-        private _waiting = GVAR(lastJoin) >= 0;
-        GVAR(lastJoin) = CBA_missionTime;
-        if (_waiting) exitWith {};
-        [{ CBA_missionTime - GVAR(lastJoin) >= JOIN_DELAY }, {
-            GVAR(lastJoin) = -1;
+        if (GVAR(joins) isNotEqualTo []) exitWith { GVAR(joins) set [1, CBA_missionTime] };
+        GVAR(joins) = [CBA_missionTime, CBA_missionTime];
+        [{
+            GVAR(joins) params ["_first", "_last"];
+            CBA_missionTime - _last >= JOIN_DELAY || { CBA_missionTime - _first >= JOIN_DELAY_MAX }
+        }, {
+            GVAR(joins) = [];
             [] call FUNC(renewCables);
         }] call CBA_fnc_waitUntilAndExecute;
     } ] call CBA_fnc_addEventHandler;
