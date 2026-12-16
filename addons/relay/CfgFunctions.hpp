@@ -18,6 +18,7 @@ class CfgFunctions {
             class createRackObject {};
             class dbmToPx {};
             class fillRacks {};
+            class followRack {};
             class getAntennas {};
             class getChain {};
             class getConnections {};

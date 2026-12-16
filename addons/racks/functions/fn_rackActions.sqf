@@ -24,8 +24,16 @@ params ["_object", "_unit"];
 
 if !([_object, _unit] call FUNC(canReach)) exitWith { [] };
 
+private _rename = [
+    QGVAR(rename),
+    format ["%1: %2", localize LSTRING(name), [_object] call FUNC(getName)],
+    "",
+    { [_this select 0] call FUNC(rename) },
+    { true }
+] call ace_interact_menu_fnc_createAction;
+
 private _slots = _object getVariable [QGVAR(slots), []];
-if (count _slots == 1) exitWith { [_object, _unit, 0] call FUNC(slotActions) };
+if (count _slots == 1) exitWith { ([_object, _unit, 0] call FUNC(slotActions)) + [[_rename, [], _object]] };
 
 private _actions = [];
 {
@@ -41,4 +49,5 @@ private _actions = [];
     _actions pushBack [_action, [], _object];
 } forEach _slots;
 
+_actions pushBack [_rename, [], _object];
 _actions

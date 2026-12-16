@@ -77,4 +77,6 @@ if (isServer) then {
     [ QGVAR(removeRelay),    { _this call FUNC(removeRelay) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(setRelayActive), { _this call FUNC(setRelayActive) } ] call CBA_fnc_addEventHandler;
     [ QGVAR(updateRelay),    { _this call FUNC(updateRelay) } ]    call CBA_fnc_addEventHandler;
+    // mode, radio or name of a Radio Station Rack
+    { [ _x, { [_this select 0] call FUNC(followRack) } ] call CBA_fnc_addEventHandler } forEach [QEGVAR(racks,modeChanged), QEGVAR(racks,slotChanged), QEGVAR(racks,nameChanged)];
 };

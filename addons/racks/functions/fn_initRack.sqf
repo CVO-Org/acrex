@@ -16,6 +16,9 @@
 *    "antenna"       - antenna without an external one: "radio", the radio's own, or "rack", the vehicle antenna of its
 *                      ACRE2 rack <STRING>
 *    "open"          - players can reach the radios at the start <BOOL> (default: true)
+*    "modes"         - mode per slot at the start, "operator" or "relay"; what is not given starts with the first one of the
+*                      housing (config acrex_racks_modes) <ARRAY> (default: [])
+*    "name"          - station name <STRING> (default: "", the server numbers it: R1, R2, ...)
 *    "preset"        - ACRE2 preset of the radios at mission start <STRING> (default: "", as ACRE2 sets it)
 *
 * Return Value:
@@ -51,7 +54,17 @@ _object setVariable [QGVAR(antenna), _antenna, true];
 _object setVariable [QGVAR(open), _settings getOrDefault ["open", true], true];
 _object setVariable [QGVAR(slots), _slots, true];
 
+private _possible = [_object] call FUNC(getModes);
+private _wanted = _settings getOrDefault ["modes", []];
+private _modes = [];
+for "_i" from 0 to (_count - 1) do {
+    private _mode = _wanted param [_i, ""];
+    _modes pushBack ([_possible select 0, _mode] select (_mode in _possible));
+};
+_object setVariable [QGVAR(modes), _modes, true];
+
 GVAR(racks) pushBack _object;
+[_object, _settings getOrDefault ["name", ""]] call FUNC(setName);
 
 // a destroyed one: acrex_racks_fnc_checkRacks
 _object addEventHandler ["Deleted", { [_this select 0] call FUNC(clearRack) }];

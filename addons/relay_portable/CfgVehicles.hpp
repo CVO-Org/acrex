@@ -82,23 +82,27 @@ class CfgVehicles {
                 defaultValue = "false";
                 expression = QUOTE(_this setVariable [ARR_2(QQGVAR(connectAtStart),_value)]);
             };
-            class EGVAR(relay,name) {
-                displayName = ECSTRING(relay,attr_name);
-                tooltip = ECSTRING(relay,attr_name_desc);
-                property = QEGVAR(relay,name);
+            class GVAR(name) {
+                displayName = ECSTRING(racks,name);
+                tooltip = CSTRING(attr_name_desc);
+                property = QGVAR(name);
                 control = "Edit";
                 typeName = "STRING";
                 defaultValue = "''";
-                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,name),_value)]);
+                expression = QUOTE(_this setVariable [ARR_2(QQGVAR(name),_value)]);
             };
-            class EGVAR(relay,active) {
-                displayName = ECSTRING(relay,attr_active);
-                tooltip = ECSTRING(relay,attr_active_desc);
-                property = QEGVAR(relay,active);
-                control = "Checkbox";
-                typeName = "BOOL";
-                defaultValue = "true";
-                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,active),_value)]);
+            class GVAR(mode) {
+                displayName = CSTRING(attr_mode);
+                tooltip = CSTRING(attr_mode_desc);
+                property = QGVAR(mode);
+                control = "Combo";
+                typeName = "STRING";
+                defaultValue = "'operator'";
+                class Values {
+                    class operator { name = CSTRING(attr_mode_operator); value = "operator"; };
+                    class relay    { name = CSTRING(attr_mode_relay);    value = "relay"; };
+                };
+                expression = QUOTE(_this setVariable [ARR_2(QQGVAR(mode),_value)]);
             };
             class EGVAR(relay,mode) {
                 displayName = ECSTRING(relay,attr_mode);

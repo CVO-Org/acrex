@@ -8,11 +8,16 @@ if (isServer) then {
     GVAR(jobs) = [];        // radios being mounted or taken out (acrex_racks_fnc_runJobs)
     GVAR(handovers) = [];   // radios on their way to a player (acrex_racks_fnc_runHandovers)
     GVAR(nextJob) = 0;
+    GVAR(nextNumber) = 1;   // of the next rack without a name (acrex_racks_fnc_setName)
 
     [QGVAR(mountRadio),    { _this call FUNC(mountRadioServer) }] call CBA_fnc_addEventHandler;
     [QGVAR(takeRadio),     { _this call FUNC(takeRadioServer) }]  call CBA_fnc_addEventHandler;
     [QGVAR(radioReleased), { _this call FUNC(radioReleased) }]    call CBA_fnc_addEventHandler;
     [QGVAR(radioGiven),    { _this call FUNC(radioGiven) }]       call CBA_fnc_addEventHandler;
+    [QGVAR(switchMode),    { _this call FUNC(switchModeServer) }] call CBA_fnc_addEventHandler;
+    [QGVAR(setMode),       { _this call FUNC(setMode) }]          call CBA_fnc_addEventHandler;
+    [QGVAR(rename),        { _this call FUNC(renameServer) }]     call CBA_fnc_addEventHandler;
+    [QGVAR(setName),       { _this call FUNC(setName) }]          call CBA_fnc_addEventHandler;
     [QGVAR(connect),       { _this call FUNC(connectServer) }]    call CBA_fnc_addEventHandler;
     [QGVAR(disconnect),    { _this call FUNC(disconnectServer) }] call CBA_fnc_addEventHandler;
 

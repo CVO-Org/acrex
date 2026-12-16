@@ -53,6 +53,14 @@
 
 #define MAX_SLOTS               5
 
+// mode of a slot (public variable acrex_racks_modes of the object, one per slot, changed by the server only). It belongs to the
+// slot: it stays when the radio is changed. A housing's config can name fewer (acrex_racks_modes), the first one is the start
+#define MODE_OPERATOR           "operator"
+#define MODE_RELAY              "relay"
+
+// station name: at most this many characters
+#define MAX_NAME                20
+
 // which antenna a radio has without an external one (housing config acrex_racks_antenna): its own, as when it is carried,
 // or the vehicle antenna of its ACRE2 rack. ACRE2 counts both and takes the better one
 #define ANTENNA_RADIO           "radio"
@@ -102,3 +110,6 @@
 // works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
 #define RACK_INIT_RETRY         5
 #define RACKS_READY             { _x getVariable [QGVAR(ready), false] }
+
+// the edit field of the dialog acrex_racks_rename
+#define IDC_NAME                7301

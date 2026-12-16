@@ -22,9 +22,25 @@
                 <English>Mount %1</English>
                 <German>%1 einbauen</German>
             </Key>
+            <Key ID="STR_acrex_racks_name">
+                <English>Station name</English>
+                <German>Stationsname</German>
+            </Key>
+            <Key ID="STR_acrex_racks_name_desc">
+                <English>At most 20 characters. Empty: its number, for example R1.</English>
+                <German>Höchstens 20 Zeichen. Leer: seine Nummer, zum Beispiel R1.</German>
+            </Key>
             <Key ID="STR_acrex_racks_slot">
                 <English>Slot %1</English>
                 <German>Platz %1</German>
+            </Key>
+            <Key ID="STR_acrex_racks_toOperator">
+                <English>Switch to Radio Operator Mode</English>
+                <German>Auf Funker-Modus umschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_toRelay">
+                <English>Switch to Relay Mode</English>
+                <German>Auf Relais-Modus umschalten</German>
             </Key>
         </Container>
         <Container name="CBA_Settings">
@@ -40,6 +56,10 @@
             </Key>
         </Container>
         <Container name="Messages">
+            <Key ID="STR_acrex_racks_cantRelay">
+                <English>This radio can't work as a relay</English>
+                <German>Dieses Funkgerät kann nicht als Relais arbeiten</German>
+            </Key>
             <Key ID="STR_acrex_racks_connectFailed">
                 <English>Could not connect to the ground spike</English>
                 <German>Verbindung mit dem Ground Spike nicht möglich</German>
@@ -51,6 +71,14 @@
             <Key ID="STR_acrex_racks_mountFailed">
                 <English>The radio could not be mounted</English>
                 <German>Das Funkgerät konnte nicht eingebaut werden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_nowOperator">
+                <English>The radio is in Radio Operator Mode now</English>
+                <German>Das Funkgerät ist jetzt im Funker-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_nowRelay">
+                <English>The radio is in Relay Mode now</English>
+                <German>Das Funkgerät ist jetzt im Relais-Modus</German>
             </Key>
             <Key ID="STR_acrex_racks_outOfReach">
                 <English>The radio rack is closed or too far away</English>

@@ -36,7 +36,10 @@ A relay that players carry and set up themselves. You need a **Relay Case**, a *
 2. Set up the ground spike within 10 m of the case.
 3. Mount the radio in the case and switch it on.
 4. Interact with the case: **Connect to ground spike**.
-5. Close the lid if you like. The relay keeps working, but nobody can get at the radio until the lid is open again.
+5. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode and passes nothing on.
+6. Close the lid if you like. The relay keeps working, but nobody can get at the radio until the lid is open again.
+
+Every case has a station name: R1, R2 and so on, or one you give it under **Racks > Station name**.
 
 To take it with you again, open the lid, take the radio out and choose **Pack up relay case**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
 

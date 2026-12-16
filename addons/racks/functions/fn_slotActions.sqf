@@ -69,4 +69,22 @@ private _actions = [_object, _unit, [_rack]] call acre_sys_rack_fnc_rackChildren
     }];
 } forEach _actions;
 
+// the other mode, if this housing has two and the radio can relay
+if (count ([_object] call FUNC(getModes)) > 1 && { [_mounted] call FUNC(canRelay) }) then {
+    private _relay = ([_object, _slot] call FUNC(getMode)) isEqualTo MODE_RELAY;
+    private _switch = [
+        QGVAR(switchMode),
+        localize ([LSTRING(toRelay), LSTRING(toOperator)] select _relay),
+        "",
+        {
+            params ["_object", "_unit", "_args"];
+            [QGVAR(switchMode), [_unit, _object] + _args] call CBA_fnc_serverEvent;
+        },
+        { true },
+        {},
+        [_slot, [MODE_RELAY, MODE_OPERATOR] select _relay]
+    ] call ace_interact_menu_fnc_createAction;
+    _actions pushBack [_switch, [], _object];
+};
+
 _actions

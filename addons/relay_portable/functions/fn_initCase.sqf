@@ -4,7 +4,8 @@
 * Author: Zorn
 * Init of a deployed relay case (CBA InitPost, every machine; works on the server only).
 * The case becomes a Radio Station Rack with one slot (acrex_racks_fnc_initRack), open as long as its lid is, and a relay whose
-* antenna is the ground spike its radio is connected to (relay setting "groundSpike").
+* antenna is the ground spike its radio is connected to (relay setting "groundSpike"). It relays in Relay Mode, with the station
+* name of the rack: acrex_relay_fnc_followRack.
 *
 * Arguments:
 * 0: Relay case <OBJECT>
@@ -28,6 +29,8 @@ if (!isServer || { is3DEN }) exitWith {};
 
     [_case, [
         ["open",   _case getVariable [QGVAR(lidOpen), false]],
+        ["modes",  [_case getVariable [QGVAR(mode), ""]]],
+        ["name",   _case getVariable [QGVAR(name), ""]],
         ["preset", _case getVariable [QEGVAR(relay,preset), ""]]
     ]] call EFUNC(racks,initRack);
 
@@ -38,8 +41,8 @@ if (!isServer || { is3DEN }) exitWith {};
         ["rackObject",  _case],
         ["groundSpike", true],
         ["mode",        _case getVariable [QEGVAR(relay,mode), "simple"]],
-        ["name",        _case getVariable [QEGVAR(relay,name), ""]],
-        ["active",      _case getVariable [QEGVAR(relay,active), true]]
+        ["name",        [_case] call EFUNC(racks,getName)],
+        ["active",      ([_case, 0] call EFUNC(racks,getMode)) isEqualTo "relay"]
     ]] call EFUNC(relay,addRelay);
 
     // the ground spike: acrex_racks_fnc_clearRack

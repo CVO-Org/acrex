@@ -52,6 +52,26 @@
                 <English>The radio can only be reached with the lid open. The relay also works with the lid closed.</English>
                 <German>Das Funkgerät ist nur bei offenem Deckel erreichbar. Das Relais arbeitet auch mit geschlossenem Deckel.</German>
             </Key>
+            <Key ID="STR_acrex_relay_portable_attr_mode">
+                <English>Mode at start</English>
+                <German>Modus beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_mode_desc">
+                <English>Radio Operator Mode: players talk over the radio in the case. Relay Mode: it passes transmissions on. Players can switch it at the open case.</English>
+                <German>Funker-Modus: Spieler funken über das Funkgerät im Koffer. Relais-Modus: Es leitet Funksprüche weiter. Spieler können am offenen Koffer umschalten.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_mode_operator">
+                <English>Radio Operator Mode</English>
+                <German>Funker-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_mode_relay">
+                <English>Relay Mode</English>
+                <German>Relais-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_name_desc">
+                <English>The name players see, at most 20 characters. Empty: R1, R2 and so on.</English>
+                <German>Der Name, den Spieler sehen, höchstens 20 Zeichen. Leer: R1, R2 und so weiter.</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_attr_radio">
                 <English>Radio at start</English>
                 <German>Funkgerät beim Start</German>

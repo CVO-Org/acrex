@@ -11,6 +11,7 @@ class CfgFunctions {
             class cancelJob {};
             class canConnect {};
             class canReach {};
+            class canRelay {};
             class checkConnections {};
             class checkRacks {};
             class clearRack {};
@@ -29,6 +30,9 @@ class CfgFunctions {
             class getGroundPos {};
             class getGroundSpike {};
             class getMarkedGroundSpikes {};
+            class getMode {};
+            class getModes {};
+            class getName {};
             class getRadioClass {};
             class getRadios {};
             class giveRadio {};
@@ -52,14 +56,19 @@ class CfgFunctions {
             class removeAcreCheck {};
             class removeCable {};
             class removeRack {};
+            class rename {};
+            class renameServer {};
             class renewCables {};
             class runHandovers {};
             class runJobs {};
             class setChannel {};
             class setInternalAntenna {};
+            class setMode {};
+            class setName {};
             class setOpen {};
             class setSlot {};
             class slotActions {};
+            class switchModeServer {};
             class takeRadio {};
             class takeRadioServer {};
             class updateAccess {};
