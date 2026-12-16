@@ -497,6 +497,20 @@ def case_model():
     return m
 
 
+def case_item_model():
+    """The closed case as an item in the inventory or on the ground: nothing inside, nothing that moves. An item has no
+    animation sources, the game would write a line into its log for every animation of the model."""
+    W, D, H = CASE
+    m = new_model("relay_case_item")
+    base = place((0, 0, CASE_FEET))
+    m["parts"] += [("case_body", base, []), ("case_lid", base @ place((0, 0, H)), [])]
+    height = H + CASE_LID
+    m["geo"] = [((W + .02, D + .02, height + CASE_FEET), (0, 0, (height + CASE_FEET) / 2), "")]
+    m["shadow"] = [((W - .02, D - .02, height - .012), (0, 0, CASE_FEET + height / 2 - .003), "")]
+    m["mass"], m["fire"] = 12, "fire_plastic"
+    return m
+
+
 # ---------- radio cabinet: 1 to 5 racks in one model ----------
 
 RIM, TRAY = .024, .030       # frame around the opening; height of a tray's floor above its shelf
@@ -913,4 +927,4 @@ def build_all():
         post_item(f"cabinet_{n}", size)
     feet_item()
     radio_items()
-    return [desk_model(), case_model(), cabinet_model()] + radio_models()
+    return [desk_model(), case_model(), case_item_model(), cabinet_model()] + radio_models()

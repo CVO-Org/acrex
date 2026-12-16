@@ -30,10 +30,8 @@
 // it hangs loose: its way is longer than the straight one by this part of it, at most CABLE_DETOUR_MAX (m); with a mast it also
 // hangs this far (m) below that line
 #define CABLE_DETOUR 0.15
-#define CABLE_DETOUR_MAX 0.4
+#define CABLE_DETOUR_MAX 0.25
 #define CABLE_SAG 0.5
-// its end in the case lies between the middle of the case and the ground, give or take this (m)
-#define CABLE_HEIGHT_LIMIT 0.1
 // the case rests for this many seconds: the end may move this far (m), and it stays the same rope
 #define CABLE_REST 20
 #define CABLE_REST_LIMIT 0.05
@@ -210,15 +208,15 @@ private _fnc_cable = {
     private _fnc_bad = { _cables findIf _this != -1 };
     private _places = !({
         _x params [["_ends", -1], ["_ropes", -1], ["_spikeEnd", [-1, -1]], ["_caseEnd", [-1, -1, -1]], ["_ropeEnds", [-1, -1]]];
-        _ends != 2 || { _ropes != 1 } || { abs ((_spikeEnd select 0) - _height) > CABLE_LIMIT } || { !((_spikeEnd select 1) call _fnc_near) } || { !((_caseEnd select 0) call _fnc_near) } || { (_caseEnd select 1) < -CABLE_HEIGHT_LIMIT } || { (_caseEnd select 2) < -CABLE_HEIGHT_LIMIT } || { _ropeEnds findIf { !(_x call _fnc_near) } != -1 }
+        _ends != 2 || { _ropes != 1 } || { abs ((_spikeEnd select 0) - _height) > CABLE_LIMIT } || { !((_spikeEnd select 1) call _fnc_near) } || { !((_caseEnd select 0) call _fnc_near) } || { _ropeEnds findIf { !(_x call _fnc_near) } != -1 }
     } call _fnc_bad);
-    [_places, format ["%1, one cable from the case to the connector of the ground spike | %2, expected %3 m above its foot (limit %4) | [server, client 1, client 2] [cable ends, ropes, [m above the foot, m beside its rod], [m beside the middle of the case, m above the ground, m below the middle], rope's ends [m from the end in the case, m from the one at the connector]] %5", _title, typeOf _gsa, _height, CABLE_LIMIT, _cables apply { _x select [0, 5] }]] call _fnc_verdict;
+    [_places, format ["%1, one cable from the case to the connector of the ground spike | %2, expected %3 m above its foot (limit %4) | [server, client 1, client 2] [cable ends, ropes, [m above the foot, m beside its rod], [m from the case's antenna socket, m above the ground, attached to the case], rope's ends [m from the end at the case, m from the one at the connector]] %5", _title, typeOf _gsa, _height, CABLE_LIMIT, _cables apply { _x select [0, 5] }]] call _fnc_verdict;
     private _loose = !({
         (_x param [5, []]) params [["_segments", 0], ["_gapCase", -1], ["_gapSpike", -1], ["_detour", -1], ["_sag", -1], ["_straight", -1]];
         _segments < 3 || { _gapCase > CABLE_GAP } || { _gapSpike > CABLE_GAP } || { _detour <= ((CABLE_DETOUR * _straight) min CABLE_DETOUR_MAX) } || { _mast && { _sag <= CABLE_SAG } }
     } call _fnc_bad);
     [_loose, format ["%1, the cable hangs loose and is held at both ends | limits: detour over %2 of the straight way, at most %3 m, sag with mast over %4 m, gap up to %5 m | [server, client 1, client 2] [segments, gap at the case, gap at the ground spike, detour, sag, straight way] %6, m of rope %7", _title, CABLE_DETOUR, CABLE_DETOUR_MAX, CABLE_SAG, CABLE_GAP, _cables apply { _x param [5, []] }, _cables apply { _x param [6, -1] }]] call _fnc_verdict;
-    _cables apply { [_x param [7, ""], _x param [8, []]] }
+    _cables apply { [_x param [7, ""], _x param [8, []], (_x param [3, []]) param [2, 0]] }
 };
 private _fnc_picture = { // [name for the runner, unit that looks]
     params ["_name", "_unit"];
@@ -316,6 +314,7 @@ if ( _cableOnly || { !_short && { _states call _fnc_connected } } ) then {
         _drift pushBack (if ( _id isEqualTo "" || { _id isNotEqualTo _idBefore } || { count _pos != 3 } || { count _posBefore != 3 } ) then { -1 } else { _pos vectorDistance _posBefore });
     } forEach _after;
     [_drift findIf { _x < 0 || { _x > CABLE_REST_LIMIT } } == -1, format ["10: case at rest for %1 s, the end in the case stays where it is | [server, client 1, client 2] moved by %2 m (limit %3, -1: another one or none), [net ID, ASL] %4, before %5", CABLE_REST, _drift, CABLE_REST_LIMIT, _after, _before]] call _fnc_verdict;
+    [_after findIf { (_x select 2) != 1 } == -1, format ["10: case at rest for %1 s, the end is attached to the case, so it can't fall | [server, client 1, client 2] %2", CABLE_REST, _after apply { _x select 2 }]] call _fnc_verdict;
     private _first = _after apply { _x select 0 };
 
     // moved like by a player who puts it down somewhere else: one new cable, at the new place

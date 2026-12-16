@@ -190,7 +190,8 @@ class CfgVehicles {
     RELAY_CASE(black);
     RELAY_CASE(gray);
 
-    // a case for one kind of radio: RADIO as in acrex_housings_radios, its name, its ACRE2 class
+    // a case for one kind of radio. 3DEN only shows the attributes that stand in the class itself, so the others are named
+    // again. RADIO as in acrex_housings_radios, its name, its ACRE2 class
     #define FIXED_RELAY_CASE(COLOUR,RADIO,NAME,CLASS) \
     class GVAR(TRIPLES(deployed,RADIO,COLOUR)): GVAR(DOUBLES(deployed,COLOUR)) { \
         displayName = CSTRING(TRIPLES(deployed,RADIO,COLOUR)); \
@@ -203,6 +204,13 @@ class CfgVehicles {
                     class RADIO { name = NAME; value = CLASS; }; \
                 }; \
             }; \
+            class GVAR(channel): GVAR(channel) {}; \
+            class GVAR(lidOpen): GVAR(lidOpen) {}; \
+            class GVAR(connectAtStart): GVAR(connectAtStart) {}; \
+            class EGVAR(relay,name): EGVAR(relay,name) {}; \
+            class EGVAR(relay,active): EGVAR(relay,active) {}; \
+            class EGVAR(relay,mode): EGVAR(relay,mode) {}; \
+            class EGVAR(relay,preset): EGVAR(relay,preset) {}; \
         }; \
     }
     #define FIXED_RELAY_CASES(COLOUR) \

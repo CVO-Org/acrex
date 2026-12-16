@@ -216,7 +216,7 @@
         } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
 
         // destroyed while in use
-        _m3 setDamage 1;
+        _m3 setDamage [1, false];
         private _now = _args call autotest_fnc_ask;
         ["destroyed in the chain, no gap", (_now select 0) > 0, _now] call autotest_fnc_check;
         ["destroyed in the chain, the way without it", ([_tx, _rx] call autotest_fnc_measure) select 1, [_r0, _r2]] call autotest_fnc_checkEqual;

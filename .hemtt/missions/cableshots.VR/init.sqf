@@ -60,7 +60,7 @@ cableshots_fnc_aim = {
         private _pos = _origin vectorAdd [0, 30 * _forEachIndex, 0];
         private _gsa = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
         _gsa setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
-        private _case = createVehicle ["Land_PlasticCase_01_medium_olive_F", _pos vectorAdd [_distance, 0, 0], [], 0, "CAN_COLLIDE"];
+        private _case = createVehicle ["acrex_relay_portable_deployed_olive", _pos vectorAdd [-_distance, 0, 0], [], 0, "CAN_COLLIDE"];
         [_case, _gsa] call acrex_relay_portable_fnc_createCable;
         _spawned append [_gsa, _case];
         _sets pushBack [_name, _gsa, _case, _pos, _distance];
@@ -75,7 +75,7 @@ cableshots_fnc_aim = {
 
     {
         _x params ["_name", "_gsa", "_case", "_pos", "_distance"];
-        private _middle = _pos vectorAdd [_distance / 2, 0, [2.4, 1] select ("nomast" in _name)];
+        private _middle = _pos vectorAdd [-_distance / 2, 0, [2.4, 1] select ("nomast" in _name)];
         private _plug = ASLToAGL (_gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos));
         {
             _x params ["_view", "_from", "_to", "_fov"];
@@ -84,11 +84,27 @@ cableshots_fnc_aim = {
             [_name + "_" + _view] call cableshots_fnc_shot;
         } forEach [
             ["side", _middle vectorAdd [0, -5.5 min (_distance * -0.75), 0.3], _middle, 0.75],
-            ["plug", _plug vectorAdd [-0.5, -0.9, 0.3], _plug, 0.45],
-            ["case", (getPosATL _case) vectorAdd [1, -2, 1.2], (getPosATL _case) vectorAdd [-0.4, 0, 0.2], 0.6]
+            ["plug", _plug vectorAdd [0.5, -0.9, 0.3], _plug, 0.45],
+            ["case", (getPosATL _case) vectorAdd [1.4, -1.5, 0.8], (getPosATL _case) vectorAdd [0.3, 0, 0.25], 0.5]
         ];
     } forEach _sets;
 
+    // a case ready for use: lid open, radio in, next to its ground spike with mast
+    private _case = (_sets select 4) select 2;
+    [_case, "prc117f", true] call acrex_relay_portable_fnc_showCase;
+    uiSleep 3;
+    private _at = getPosATL _case;
+    {
+        _x params ["_view", "_from", "_to", "_fov"];
+        [_cam, _at vectorAdd _from, _at vectorAdd _to, _fov] call cableshots_fnc_aim;
+        uiSleep 1.5;
+        ["open_" + _view] call cableshots_fnc_shot;
+    } forEach [
+        ["all", [1.5, -6.5, 1.7], [2.3, 0, 1.6], 0.9],
+        ["front", [0.7, -1.3, 1.3], [0, 0, 0.3], 0.6],
+        ["back", [0.7, 1.3, 1.3], [0, 0, 0.3], 0.6],
+        ["top", [0, -0.35, 1.4], [0, 0, 0.3], 0.6]
+    ];
     { [_x select 2] call acrex_relay_portable_fnc_removeCable } forEach _sets;
     _cam cameraEffect ["terminate", "back"];
     camDestroy _cam;

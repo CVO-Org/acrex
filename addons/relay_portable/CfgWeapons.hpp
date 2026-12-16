@@ -9,8 +9,8 @@ class CfgWeapons {
         scopeArsenal = 1;
         author = ECSTRING(main,author);
         descriptionShort = CSTRING(case_desc);
-        model = QPATHTOEF(housings,data\relay_case.p3d);
-        hiddenSelections[] = {"metal", "case"};
+        model = QPATHTOEF(housings,data\relay_case_item.p3d);
+        hiddenSelections[] = {"case"};
         class ItemInfo: CBA_MiscItem_ItemInfo {
             mass = 180;
         };
@@ -22,7 +22,7 @@ class CfgWeapons {
         scopeArsenal = 2; \
         displayName = CSTRING(DOUBLES(case,COLOUR)); \
         picture = QPATHTOF(data\DOUBLES(case,COLOUR)_ca.paa); \
-        hiddenSelectionsTextures[] = {QPATHTOEF(housings,data\DOUBLES(metal,COLOUR)_light_co.paa), QPATHTOEF(housings,data\DOUBLES(case,COLOUR)_light_co.paa)}; \
+        hiddenSelectionsTextures[] = {QPATHTOEF(housings,data\DOUBLES(case,COLOUR)_light_co.paa)}; \
         GVAR(deployed) = QGVAR(DOUBLES(deployed,COLOUR)); \
     }
 

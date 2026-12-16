@@ -88,7 +88,7 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
         continue
     };
 
-    // the case has been moved: its end of the cable is only placed, not attached (acrex_relay_portable_fnc_createCable).
+    // the case has been moved: a cable doesn't move any more once its end is attached (acrex_relay_portable_fnc_createCable).
     // Not while it is carried or dragged (ACE attaches it to the player), only once it has been put down
     if (isNull attachedTo _case && { getPosASL _case vectorDistance (_case getVariable [QGVAR(cableCasePos), [0, 0, 0]]) > CABLE_MOVED }) then {
         [_case, _gsa] call FUNC(createCable);

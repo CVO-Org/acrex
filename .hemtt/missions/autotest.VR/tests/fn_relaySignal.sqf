@@ -208,7 +208,7 @@
         _ctx set ["relayId", _relay get "id"];
 
         // destroyed
-        _mast setDamage 1;
+        _mast setDamage [1, false];
         private _dead = [_tx, _rx, _f, LOW_POWER] call _measure;
         [format ["destroyed: %1", _dead]] call autotest_fnc_log;
         ["destroyed: no relay used", _dead select 1, ""] call autotest_fnc_checkEqual;

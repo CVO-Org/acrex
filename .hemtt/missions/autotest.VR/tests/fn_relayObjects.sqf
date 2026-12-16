@@ -126,7 +126,7 @@
         ["acrex_relay_checked", _handler] call CBA_fnc_removeEventHandler;
         hint "";
 
-        _large setDamage 1;
+        _large setDamage [1, false];
         ["destroyed large relay is not active", [_large] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
     }, 60],
 
@@ -328,7 +328,7 @@
 
         // destroyed tower: its rack object (and radios) go with it
         private _rackObject = _tower getVariable ["acrex_relay_rackObject", objNull];
-        _tower setDamage 1;
+        _tower setDamage [1, false];
         private _gone = [{ isNull _this }, 5, _rackObject] call autotest_fnc_waitFor;
         ["rack object deleted when the tower is destroyed", _gone] call autotest_fnc_check;
         ["destroyed relay not active", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
@@ -414,7 +414,7 @@
         // destroyed, then deleted
         [_tower] call acrex_relay_fnc_addRelay;
         private _id2 = ([_tower] call _fnc_relay) get "id";
-        _tower setDamage 1;
+        _tower setDamage [1, false];
         ["event destroyed", ["destroyed", [_tower, _id2]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
         uiSleep 2;
         ["destroyed only once", { (_x select 0) isEqualTo "destroyed" } count autotest_relayEvents, 1] call autotest_fnc_checkEqual;

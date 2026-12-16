@@ -41,6 +41,10 @@
 #define CABLE_SLACK_MAX         1.5
 // where the cable's end sits on the case: the antenna socket ANT 1, a memory point of the model
 #define CABLE_CASE_POINT        "antenna"
+// the helper's middle is this high above the position it is given (metres)
+#define CABLE_HELPER_HEIGHT     0.025
+// the cable has come to rest after this time (s), then its end is attached to the case
+#define CABLE_SETTLE_TIME       3
 // the cable is laid again when the case has been moved this far (metres)
 #define CABLE_MOVED             0.3
 
