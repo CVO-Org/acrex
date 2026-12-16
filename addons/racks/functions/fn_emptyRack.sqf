@@ -20,6 +20,9 @@
 
 params ["_rack", "_radio"];
 
+// first of all: nobody may still use it when the rack is empty
+if ("_id_" in toLower _radio) then { [QGVAR(endUse), [[_rack] call acre_sys_rack_fnc_getVehicleFromRack, _radio]] call CBA_fnc_globalEvent };
+
 [_rack, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent;
 
 // only a class: ACRE2 hasn't given the new radio an ID yet and knows nothing about it

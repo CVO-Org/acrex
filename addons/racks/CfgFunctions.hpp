@@ -25,6 +25,7 @@ class CfgFunctions {
             class disconnect {};
             class disconnectServer {};
             class emptyRack {};
+            class endUse {};
             class findAntennas {};
             class finishMount {};
             class followMast {};

@@ -54,6 +54,8 @@ if (isServer) then {
     params ["_racks"];
     { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
 }] call CBA_fnc_addEventHandler;
+// a radio leaves its rack (acrex_racks_fnc_emptyRack)
+[QGVAR(endUse), { _this call FUNC(endUse) }] call CBA_fnc_addEventHandler;
 [QGVAR(rackRemoved), {
     params ["_rack"];
     [_rack] call acre_sys_data_fnc_removeHighPriorityId;

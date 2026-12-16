@@ -730,6 +730,30 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 120],
 
+    ["A radio leaves the rack while a player uses it: the use ends in the same moment, its name can be shown", {
+        private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        private _fnc_used = { (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _radio } != -1 };
+        isNil { [_box, player, _radio] call acre_sys_rack_fnc_startUsingMountedRadio };
+        ["the player uses it", call _fnc_used] call autotest_fnc_check;
+        private _after = true;
+        private _name = "";
+        isNil {
+            [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer;
+            _after = call _fnc_used;
+            // a script error here before: ACRE2 looked for the rack of a radio that was in none
+            _name = [_radio] call acre_sys_core_fnc_getDescriptiveName;
+        };
+        ["taken out: not used any more in the same moment", _after, false] call autotest_fnc_checkEqual;
+        ["its name is that of the radio", "152" in _name, _name] call autotest_fnc_check;
+        ["the player still has an active radio, or none, but not an undefined one", !isNil "ACRE_ACTIVE_RADIO"] call autotest_fnc_check;
+        [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+        ["the radio is with the player", [{ _this in ((items player) apply { toLower _x }) }, 5, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_box] call autotest_racks_fnc_clean;
+    }, 60],
+
     ["What a rack tells the relay: radios in Relay Mode with their antenna, internal where ACRE2 has it", {
         private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
         private _fnc_relays = { [_box] call acrex_racks_fnc_getRelayRadios };
