@@ -1,10 +1,10 @@
 /*
 * Author: Zorn
-* A short two-player round with only the named cases: tools\mptest-local.ps1 -Only mount,use. Part of mptest_fnc_scenario and only
+* A short two-player round with only the named cases: tools\mptest-local.ps1 -Only slotlook,use. Part of mptest_fnc_scenario and only
 * called from there: uses its local functions and variables (_fnc_ask, _fnc_check, _player1, ...). No start checks, no towers, no
 * speech; client 2 starts as soon as everything it has to find is there. All results are logged under R06.
-*   mount - the mount in the slot of a relay case for a player who joined late, and for players who were far away when it changed
-*   use   - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
+*   slotlook - the mount in the slot of a relay case for a player who joined late, and for players who were far away when it changed
+*   use      - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
 * None
@@ -19,7 +19,7 @@
 */
 
 private _options = loadFile "scenario.txt";
-private _withMount = "only mount" in _options;
+private _withSlotlook = "only slotlook" in _options;
 private _withUse = "only use" in _options;
 
 private _fnc_note = { ["R06", "INFO", "2P " + _this] call mptest_fnc_log };
@@ -62,7 +62,7 @@ if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 
 
 // ---------------------------------------------------------------- what client 2 has to find
 private _mountCase = objNull;
-if ( _withMount ) then {
+if ( _withSlotlook ) then {
     _mountCase = [-6, 0] call _fnc_missionCase;
 };
 // its radio goes with it later, and ACRE2 gives the ID to the next one
@@ -85,10 +85,10 @@ if ( _withUse ) then {
     call _fnc_deploy;
     _radio = ([_player1, "giveRadio"] call _fnc_act) param [0, ""];
 };
-if ( _withMount ) then {
+if ( _withSlotlook ) then {
     private _there = [{ (_mountCase call _fnc_radioOf) isNotEqualTo "" }, 60] call _fnc_waitFor;
     private _late = count ([] call CBA_fnc_players) < 2;
-    format ["only mount, the case has its radio %1, before client 2 joined %2 | client 1 ready %3", _there, _late, _ready1] call _fnc_note;
+    format ["only slotlook, the case has its radio %1, before client 2 joined %2 | client 1 ready %3", _there, _late, _ready1] call _fnc_note;
 };
 
 _player2 = 2 call _fnc_join;
@@ -101,16 +101,16 @@ private _fnc_case = {
     params ["_title", "_mount"];
     private _looks = call _fnc_looks;
     private _shown = _looks apply { ((_x param [4, []]) select { (_x select 1) == 0 && { (_x select 2) == 0 } }) apply { _x select 0 } };
-    [_shown isEqualTo [[_mount], [_mount], [_mount]], format ["only mount, %1, every machine shows the mount '%2' | shown on [server, client 1, client 2] %3, %4", _title, _mount, _shown, _looks]] call _fnc_verdict;
+    [_shown isEqualTo [[_mount], [_mount], [_mount]], format ["only slotlook, %1, every machine shows the mount '%2' | shown on [server, client 1, client 2] %3, %4", _title, _mount, _shown, _looks]] call _fnc_verdict;
 };
 
 // ---------------------------------------------------------------- mount
-if ( _withMount ) then { ["the relay case with a PRC-152, right after the join", "prc152"] call _fnc_case };
+if ( _withSlotlook ) then { ["the relay case with a PRC-152, right after the join", "prc152"] call _fnc_case };
 
 private _ready2 = [_player2, "ready", [_player2 call _fnc_speakerId], 120] call _fnc_ask;
 format ["only, client 2 ready %1", _ready2] call _fnc_note;
 
-if ( _withMount ) then {
+if ( _withSlotlook ) then {
     [_player2, "teleport", [[-6, -2] call _fnc_place]] call _fnc_ask;
     private _mounted = _mountCase call _fnc_radioOf;
     ["the relay case with a PRC-152, client 2 ready", "prc152"] call _fnc_case;
@@ -132,12 +132,12 @@ if ( _withMount ) then {
     ["acrex_relay_portable_setLid", [_mountCase, false]] call CBA_fnc_serverEvent;
     [{ (_mountCase call _fnc_radioOf) isNotEqualTo "" }, 30] call _fnc_waitFor;
     uiSleep 3;
-    format ["only mount, a PRC-152 put in and the lid closed while both players are %1 m away | %2", [_player1, _player2] apply { round (_x distance _mountCase) }, call _fnc_looks] call _fnc_note;
+    format ["only slotlook, a PRC-152 put in and the lid closed while both players are %1 m away | %2", [_player1, _player2] apply { round (_x distance _mountCase) }, call _fnc_looks] call _fnc_note;
     { [_x, "teleport", [[-6, -2 - _forEachIndex] call _fnc_place]] call _fnc_ask } forEach [_player1, _player2];
     uiSleep 1;
     ["both players are back", "prc152"] call _fnc_case;
     private _lids = (call _fnc_looks) apply { _x param [5, []] };
-    [_lids isEqualTo [[0, 0], [0, 0], [0, 0]], format ["only mount, both players are back, the lid is closed on every machine | [source phase, phase], 0 is closed, on [server, client 1, client 2] %1", _lids]] call _fnc_verdict;
+    [_lids isEqualTo [[0, 0], [0, 0], [0, 0]], format ["only slotlook, both players are back, the lid is closed on every machine | [source phase, phase], 0 is closed, on [server, client 1, client 2] %1", _lids]] call _fnc_verdict;
     deleteVehicle _mountCase;
 };
 if ( !_withUse ) exitWith {};

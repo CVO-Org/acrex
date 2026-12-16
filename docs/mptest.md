@@ -69,7 +69,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -RelayCase -Cable # davon nur das Kabel zwischen Koffer und Erdspieß
 .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay # die drei in einer Runde, spart zwei Serverstarts
 .\tools\mptest-local.ps1 -Racks      # nur das: Radio Station Racks (Addon racks) an einfachen Kisten
-.\tools\mptest-local.ps1 -Only mount,use # wenige Minuten, nur diese Fälle: Halterung beim späten Beitritt und nach der Rückkehr, beide benutzen das Funkgerät
+.\tools\mptest-local.ps1 -Only slotlook,use # wenige Minuten, nur diese Fälle: Halterung beim späten Beitritt und nach der Rückkehr, beide benutzen das Funkgerät
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -114,7 +114,7 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 | 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
 | 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines geht hinein, das andere bleibt bei seinem Spieler), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide bauen das Funkgerät im selben Moment aus (genau einer bekommt es), beide packen im selben Moment ein (genau ein Koffer) | nein |
 
-`-Only` lässt alles andere weg, auch die Prüfungen beim Start, und nimmt einen oder mehrere Fälle: `mount` (welche Halterung sieht ein Spieler im Koffer, der später beitritt, und einer, der beim Wechsel weit weg war und zurückkommt) und `use` (beide benutzen das Funkgerät im offenen Koffer, in vier Lagen, mit dem, was ACRE2 auf beiden Clients dazu sagt). Nach einer Änderung reicht meistens das; die langen Runden kommen einmal vor dem PR.
+`-Only` lässt alles andere weg, auch die Prüfungen beim Start, und nimmt einen oder mehrere Fälle: `slotlook` (welche Halterung sieht ein Spieler im Koffer, der später beitritt, und einer, der beim Wechsel weit weg war und zurückkommt) und `use` (beide benutzen das Funkgerät im offenen Koffer, in vier Lagen, mit dem, was ACRE2 auf beiden Clients dazu sagt). Nach einer Änderung reicht meistens das; die langen Runden kommen einmal vor dem PR.
 
 Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log steht dann "cases 1 to 9, 12 and 15 not run".
 
