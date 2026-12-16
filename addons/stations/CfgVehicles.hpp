@@ -10,7 +10,10 @@ class CBA_Extended_EventHandlers;
 class CfgVehicles {
     class EGVAR(housings,base);
     class EGVAR(housings,desk_station): EGVAR(housings,base) {
-        class Attributes;
+        class Attributes {
+            class EGVAR(housings,colour);
+            class EGVAR(housings,wear);
+        };
     };
     // one radio on a low metal housing, no lid: everything is always in reach. The vehicle antenna of ACRE2's rack as the internal one,
     // and 20 m of cable to an external one (acrex_racks_reach of the model's class)
@@ -32,6 +35,9 @@ class CfgVehicles {
         };
 
         class Attributes: Attributes {
+            // attributes of the base class have to be named here, as in the game's own modules
+            class EGVAR(housings,colour): EGVAR(housings,colour) {};
+            class EGVAR(housings,wear): EGVAR(housings,wear) {};
             delete EGVAR(housings,radio_1);     // looks only: the rack shows the radio it has
             RACK_SLOT_ATTRIBUTES(1);
             RACK_SPEAKER_ATTRIBUTES(1);

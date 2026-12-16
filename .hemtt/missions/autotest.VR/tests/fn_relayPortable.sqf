@@ -1054,7 +1054,7 @@ autotest_relayPortable_fnc_mast = {
         ["relay works", [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _frequency = ([_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
 
-        ["in Relay Mode nobody can use the radio", [_radio, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
+        ["in Relay Mode nobody can use the radio", [_radio] call autotest_racks_fnc_accessible, false] call autotest_fnc_checkEqual;
         [_case, 0, "operator"] call acrex_racks_fnc_setMode;
         [_case, player, _radio] call acre_sys_rack_fnc_startUsingMountedRadio;
         ["player uses the radio", toLower _radio in (ACRE_ACCESSIBLE_RACK_RADIOS apply { toLower _x })] call autotest_fnc_check;
