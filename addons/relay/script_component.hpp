@@ -88,6 +88,14 @@
 #define DIRECT_MOVED            50
 #define DIRECT_CHANGED_FACTOR   3
 #define DIRECT_CHANGED_MIN      2
+// LOS Simple expects no direct signal, but there can be one, better than a relay with its loss. It is asked for only while a relay carries
+// the contact, and again only after such a move or change, after a pause of DIRECT_RETRY_FACTOR times as long as the last one took, at
+// least DIRECT_RETRY_MIN and at most DIRECT_HIDDEN_MAX seconds. Every other signal waits meanwhile, so the kept legs have to last
+// (LEG_MAX_MOVE): not while a radio moves further than DIRECT_HIDDEN_MOVE metres in that time, taken as at least DIRECT_HIDDEN_TIME
+// seconds (14 s were measured)
+#define DIRECT_HIDDEN_MAX       120
+#define DIRECT_HIDDEN_TIME      15
+#define DIRECT_HIDDEN_MOVE      400
 
 // what a relay forwards (setting "mode", 3DEN attribute acrex_relay_mode): everything in the frequency range of its radios,
 // or only the frequency each radio is set to

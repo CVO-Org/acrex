@@ -24,7 +24,8 @@
 *     relays first: a direct path behind hills can take long and would hold them up
 *   - while a relay carries the contact, a direct signal that is too weak is only asked for now and then (DIRECT_RETRY_*)
 *   - with the multipath model, which can take seconds, the fast model LOS Simple is asked first. Relays it finds no
-*     contact for come last, and they and a direct path without contact not at all while a better relay has contact. Its
+*     contact for come last, and not at all while a better relay has contact; a direct path without contact then only once, and
+*     again after a radio has moved (DIRECT_HIDDEN_*). Its
 *     values only decide what to ask for, they are never the result
 *   - relays that LOS Simple rejects: one request at a time on this machine, and a pause after a slow one (REJECTED_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
@@ -222,9 +223,27 @@ private _signal = _this call {
         if (_class < 2) then { _hopeful = true };
     } forEach _candidates;
 
-    // a direct path that is probably dead and slow: not while a relay has contact or may get it
+    // a direct path that is probably dead and slow: not while a relay may get contact, and seldom while one has it
     private _skipDirect = _directExpected <= 0 && { _hopeful || { _directExpected < 0 } };
-    if (_skipDirect) then { _bestDbm = _lastDbm };
+    if (_skipDirect) then {
+        _bestDbm = _lastDbm;
+
+        // a relay carries the contact: now there is time to find out whether the direct signal is better after all
+        private _changed = _lastDbm == SIGNAL_PENDING || { _moved >= DIRECT_MOVED || { _lastSignature isNotEqualTo _signature } };
+        private _pause = ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_HIDDEN_MAX;
+        if (_directExpected == 0 && { _changed && { !_waiting && { _now - _lastTime >= _pause } } }) then {
+            private _carried = _chainPx;
+            {
+                _x params ["", "_leg1", "_leg2", "_relayRadio"];
+                // pending ones are lower than any signal
+                private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
+                private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
+                _carried = _carried max ([_px1 min _px2, 1] call FUNC(applyLoss));
+            } forEach _asked;
+            private _speed = selectMax ([_txAntennas, _rxAntennas] apply { vectorMagnitude velocity vehicle ((_x select 0) select 1) });
+            if (_carried > 0 && { _carried < DIRECT_GOOD && { _speed * (_duration max DIRECT_HIDDEN_TIME) < DIRECT_HIDDEN_MOVE } }) then { _this call _fnc_direct };
+        };
+    };
     if (_directExpected < 0) then { _pending = true };
 
     if (!_directFirst && { !_skipDirect }) then {
