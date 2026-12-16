@@ -5,6 +5,7 @@
         class Interfaces { \
             class CfgAcreDataInterface { \
                 mountRadio = QFUNC(handleMount); \
+                unmountRadio = QFUNC(handleUnmount); \
             }; \
         }; \
     }

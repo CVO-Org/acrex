@@ -45,6 +45,7 @@ class CfgFunctions {
             class giveRadio {};
             class handleAcreConnect {};
             class handleMount {};
+            class handleUnmount {};
             class hasRacks {};
             class hasRadio {};
             class initRack {};
