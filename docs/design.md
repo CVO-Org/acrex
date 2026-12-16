@@ -101,6 +101,7 @@ An SRR that is carried, dragged or pushed away keeps working where it ends up, a
 - **The lid has to be open** to mount or take out the radio, to use it, to switch the mode and to set the speaker.
 - **With the lid closed, what is running goes on:** the relay passes transmissions on, the speaker plays, the antenna stays connected.
 - The antenna can be connected and disconnected with the lid closed, because the socket is on the outside.
+- Proposed: it has a speaker and a handset in the model, like the desk station, so players see that it is also a radio station. Open: where they fit, and whether the lid closes over them.
 - It can only be packed up when the radio has been taken out.
 - There is a universal case that takes every fitting radio, and cases for one kind of radio.
 
