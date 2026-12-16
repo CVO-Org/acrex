@@ -44,7 +44,8 @@ What a working SRR does depends on its **mode**: in **Radio Operator Mode** play
 
 | Term | Meaning |
 |---|---|
-| SRR | Stationary Radio Rack, the working name in code and documents. Players don't see it |
+| SRR | Stationary Radio Rack, the name in code and documents |
+| Radio Station Rack | What players see, with the kind in brackets: (Portable), (Desk) or (Tower) |
 | Housing | The object around the rack: portable case, desk station, cabinet |
 | Slot | Place for one radio. A housing has 1 to 5 |
 | Internal antenna | Short antenna that belongs to the rack |
@@ -86,11 +87,11 @@ An SRR that is carried, dragged or pushed away keeps working where it ends up, a
 
 ## 4. Housings
 
-| Housing | Slots | Relay Mode | Radio Operator Mode | Who sets it up | Model |
-|---|---|---|---|---|---|
-| Portable case | 1 | yes | yes | Players, mission makers, Zeus | built, with a lid |
-| Desk station | 1 | yes | yes | Mission makers, Zeus | built |
-| Cabinet | 1-5 | yes | no | Mission makers, Zeus | built |
+| Housing | Name for players | Slots | Relay Mode | Radio Operator Mode | Who sets it up | Model |
+|---|---|---|---|---|---|---|
+| Portable case | Radio Station Rack (Portable) | 1 | yes | yes | Players, mission makers, Zeus | built, with a lid |
+| Desk station | Radio Station Rack (Desk) | 1 | yes | yes | Mission makers, Zeus | built |
+| Cabinet | Radio Station Rack (Tower) | 1-5 | yes | no | Mission makers, Zeus | built |
 
 ### Portable case
 
@@ -368,7 +369,6 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 
 | Question | Proposal |
 |---|---|
-| Name for players | "Radio Station Rack", with the kind in brackets: (Portable), (Desk), (Tower) |
 | One mode for the whole SRR? | Yes |
 | Connect an antenna without a radio? | Yes |
 | When do connector boxes appear? | At mission start, on all known towers |
