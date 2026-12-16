@@ -55,6 +55,7 @@
 params ["_frequency", "_power", "_rxId", "_txId"];
 
 private _useKey = _txId + ">" + _rxId;
+GVAR(lastSignalRequest) = diag_tickTime;
 
 private _signal = _this call {
     if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, ""]; };

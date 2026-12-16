@@ -55,6 +55,9 @@ GVAR(linkRetried) = 0;                  // time of the last look for links witho
 GVAR(linkForwards) = [];                // [frequencies, [[relay ID, [[radio ID, power, key of its place] per frequency, [] when it doesn't forward]], ...]]
 GVAR(linkQueue) = [];                   // [[key in links, STAGE_*, signature], ...]
 GVAR(linkRejected) = [];                // the same for links that LOS Simple rejects
+// when this machine was last asked for the signal of a transmission, and the number of checks so far (acrex_relay_fnc_runNetworkCheck)
+GVAR(lastSignalRequest) = -1e6;
+GVAR(networkChecks) = 0;
 GVAR(linkOpen) = [];                    // [[leg ID, key, STAGE_*, signature, time sent], ...]
 GVAR(linkDuration) = 0;                 // seconds the last link request took
 

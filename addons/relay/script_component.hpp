@@ -178,6 +178,15 @@
 
 // "Check relay": seconds per step (acrex_relay_fnc_checkRelay)
 #define CHECK_STEP_TIME         1.5
+// the checks at a Radio Station Rack (acrex_relay_fnc_checkStation): who may use them (settings), the shortest time of one, when a
+// network check gives up, its requests to ACRE2 at a time, quality from which a signal is called good
+#define CHECK_EVERYONE          0
+#define CHECK_HACKERS           1
+#define CHECK_NOBODY            2
+#define CHECK_STATION_TIME      3
+#define NETWORK_CHECK_TIME      20
+#define NETWORK_CHECK_OPEN      4
+#define QUALITY_GOOD            0.5
 
 // relay defaults when nothing else is given (acrex_relay_fnc_addRelay)
 // ACRE_643CM_VHF_TNC: the antenna of ACRE2's ground spike antenna with mast (sys_gsa)

@@ -1,3 +1,5 @@
+#include "\zrn\acrex\addons\relay\checkActions.hpp"
+
 class CBA_Extended_EventHandlers;
 
 class CfgVehicles {
@@ -165,11 +167,7 @@ class CfgVehicles {
                     insertChildren = QUOTE([ARR_2(_target,_player)] call EFUNC(racks,rackActions));
                     icon = "\idi\acre\addons\ace_interact\data\icons\rack3.paa";
                 };
-                class EGVAR(relay,check) {
-                    displayName = ECSTRING(relay,check);
-                    condition = "alive _target";
-                    statement = QUOTE([_target] call EFUNC(relay,checkRelay));
-                };
+                CHECK_ACTIONS;
                 class GVAR(connect) {
                     displayName = ECSTRING(racks,connect);
                     condition = QUOTE([_target] call EFUNC(racks,canConnect));

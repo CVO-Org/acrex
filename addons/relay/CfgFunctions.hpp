@@ -10,12 +10,14 @@ class CfgFunctions {
             class applyLoss {};
             class calcLeg {};
             class calcRelayLeg {};
+            class canCheck {};
             class canReceive {};
             class canSend {};
             class checkLinks {};
             class checkRelay {};
             class checkRelays {};
             class checkSettings {};
+            class checkStation {};
             class createRackObject {};
             class dbmToPx {};
             class fillRacks {};
@@ -23,11 +25,14 @@ class CfgFunctions {
             class followRack {};
             class getAntennas {};
             class getChain {};
+            class getCheckName {};
             class getConnections {};
             class getForwarded {};
             class getForwardRadio {};
             class getForwardRadios {};
+            class getHardwareFindings {};
             class getLink {};
+            class getNetworkFindings {};
             class getRadioFrequency {};
             class getRadioGroundSpike {};
             class getRadioRange {};
@@ -52,9 +57,11 @@ class CfgFunctions {
             class registerSignalFunc {};
             class removeRelay {};
             class requestLinks {};
+            class runNetworkCheck {};
             class sendLinks {};
             class setRackChannels {};
             class setRelayActive {};
+            class startNetworkCheck {};
             class updateRelay {};
 
         };

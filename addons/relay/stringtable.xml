@@ -126,6 +126,18 @@
             </Key>
         </Container>
         <Container name="Check">
+            <Key ID="STR_acrex_relay_checkChained">
+                <English>Check relay signal strength (chained)</English>
+                <German>Relais-Signalstärke prüfen (verkettet)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_checkDirect">
+                <English>Check relay signal strength (direct)</English>
+                <German>Relais-Signalstärke prüfen (direkt)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_checkHardware">
+                <English>Check hardware</English>
+                <German>Hardware prüfen</German>
+            </Key>
             <Key ID="STR_acrex_relay_check_antenna">
                 <English>Checking the antenna...</English>
                 <German>Antenne wird geprüft...</German>
@@ -145,6 +157,10 @@
             <Key ID="STR_acrex_relay_check_relay">
                 <English>Testing the relay...</English>
                 <German>Relais wird getestet...</German>
+            </Key>
+            <Key ID="STR_acrex_relay_checks">
+                <English>Checks</English>
+                <German>Prüfen</German>
             </Key>
             <Key ID="STR_acrex_relay_connection">
                 <English>%1 (%2 dBm)</English>
@@ -194,6 +210,18 @@
                 <English>Antenna: %1 (%2 m), the internal one. A ground spike reaches further</English>
                 <German>Antenne: %1 (%2 m), die eingebaute. Ein Ground Spike reicht weiter</German>
             </Key>
+            <Key ID="STR_acrex_relay_finding_modeOperator">
+                <English>Mode: Radio Operator Mode</English>
+                <German>Modus: Sprechfunk-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_modeOperatorOnly">
+                <English>Mode: Radio Operator Mode, this radio can't relay</English>
+                <German>Modus: Sprechfunk-Modus, dieses Funkgerät kann kein Relais sein</German>
+            </Key>
+            <Key ID="STR_acrex_relay_finding_modeRelay">
+                <English>Mode: Relay Mode</English>
+                <German>Modus: Relais-Modus</German>
+            </Key>
             <Key ID="STR_acrex_relay_finding_noAntenna">
                 <English>Antenna: none connected</English>
                 <German>Antenne: keine verbunden</German>
@@ -237,6 +265,82 @@
             <Key ID="STR_acrex_relay_finding_working">
                 <English>Relay: working</English>
                 <German>Relais: arbeitet</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_chained">
+                <English>%1, over %2: %3 %4</English>
+                <German>%1, über %2: %3 %4</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_direct">
+                <English>%1: %2, %3 (%4 / %5 dBm)</English>
+                <German>%1: %2, %3 (%4 / %5 dBm)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_itGood">
+                <English>it receives you well</English>
+                <German>es empfängt dich gut</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_itNone">
+                <English>it doesn't receive you</English>
+                <German>es empfängt dich nicht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_itWeak">
+                <English>it receives you badly</English>
+                <German>es empfängt dich schlecht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_noChained">
+                <English>No relay that is only reached, or reached better, over others</English>
+                <German>Kein Relais, das nur oder besser über andere erreicht wird</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_noChains">
+                <English>Relays don't pass on to other relays in this mission</English>
+                <German>Relais geben in dieser Mission nicht an andere Relais weiter</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_noDirect">
+                <English>No relay within reach</English>
+                <German>Kein Relais in Reichweite</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_noRadio">
+                <English>No radio that is switched on</English>
+                <German>Kein eingeschaltetes Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_youGood">
+                <English>you receive it well</English>
+                <German>du empfängst es gut</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_youNone">
+                <English>you don't receive it</English>
+                <German>du empfängst es nicht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_network_youWeak">
+                <English>you receive it badly</English>
+                <German>du empfängst es schlecht</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_checkHardware">
+                <English>Who can check the hardware</English>
+                <German>Wer die Hardware prüfen kann</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_checkHardware_desc">
+                <English>Who sees "Check hardware" at a Radio Station Rack: whether its radio is on, its mode and its antenna.</English>
+                <German>Wer an einem Radio Station Rack "Hardware prüfen" sieht: ob das Funkgerät an ist, seinen Modus und seine Antenne.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_checkNetwork">
+                <English>Who can check the relay network</English>
+                <German>Wer das Relaisnetz prüfen kann</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_checkNetwork_desc">
+                <English>Who sees the two checks of which relays a Radio Station Rack reaches, directly and over other relays. They also list the relays of the other side, by name.</English>
+                <German>Wer die beiden Prüfungen sieht, welche Relais ein Radio Station Rack erreicht, direkt und über andere Relais. Sie zeigen auch die Relais der anderen Seite, mit Namen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_who_everyone">
+                <English>Everyone</English>
+                <German>Alle</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_who_hackers">
+                <English>Only UAV hackers</English>
+                <German>Nur UAV-Hacker</German>
+            </Key>
+            <Key ID="STR_acrex_relay_set_who_nobody">
+                <English>Nobody</English>
+                <German>Niemand</German>
             </Key>
         </Container>
         <Container name="Objects">
