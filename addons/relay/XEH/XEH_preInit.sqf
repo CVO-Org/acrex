@@ -70,6 +70,15 @@ GVAR(trackRelayUse) = false;
 GVAR(lastRelayUse) = createHashMap;
 GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID or list, time], for the debug addon's radio HUD
 
+// a slot or a mode of a Radio Station Rack has changed: asked again (acrex_relay_fnc_getRackRadios)
+{
+    [_x, {
+        params ["_object"];
+        private _cache = _object getVariable QGVAR(rackCache);
+        if (!isNil "_cache") then { _cache set [1, nil] };
+    }] call CBA_fnc_addEventHandler;
+} forEach [QEGVAR(racks,modeChanged), QEGVAR(racks,slotChanged)];
+
 // relays are kept by the server; clients send their changes as server events
 if (isServer) then {
     GVAR(nextRelayId) = 0;

@@ -17,7 +17,8 @@
 *   "radio"    - ACRE2 radio ID of the relay's first radio, "" without one <STRING>
 *   "radios"   - ACRE2 radio IDs of all its radios <ARRAY>
 *   "radioOn"  - at least one of its radios is switched on <BOOL>
-*   "antenna"  - ACRE2 antenna class, "" for a ground spike relay without a connected ground spike <STRING>
+*   "antenna"  - ACRE2 antenna class, "" for a Radio Station Rack without a radio in Relay Mode, or a ground spike relay without a connected
+*                ground spike. In a rack the one of its first radio in Relay Mode <STRING>
 *   "height"   - antenna height above the relay's position or the ground spike, in metres <NUMBER>
 *   "groundSpike" - connected ground spike, objNull without one <OBJECT>
 *
@@ -40,6 +41,13 @@ private _forwardRadios = [_relay] call FUNC(getForwardRadios);
 private _antenna = _relay get "antenna";
 private _height = _relay get "height";
 private _gsa = objNull;
+private _rackObject = _relay getOrDefault ["rackObject", objNull];
+if ([_rackObject] call EFUNC(racks,isRack)) then {
+    (([_rackObject] call FUNC(getRackRadios)) param [0, []]) params ["", ["_rackAntenna", ""], "", "", ["_external", objNull]];
+    _antenna = _rackAntenna;
+    _height = getNumber (configFile >> "CfgAcreComponents" >> _antenna >> "height");
+    _gsa = _external;
+};
 if (_relay get "groundSpike") then {
     _gsa = [_relay] call FUNC(getRelayGroundSpike);
     _antenna = getText (configOf _gsa >> "AcreComponents" >> "componentName");

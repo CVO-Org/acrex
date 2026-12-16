@@ -104,6 +104,12 @@
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 
+// seconds the answer of a Radio Station Rack is kept, the shortest time between two questions whatever changes, and how far (m) the rack
+// or its external antenna can be moved until it is asked again before that (acrex_relay_fnc_getRackRadios)
+#define RACK_CACHE_TIME         1
+#define RACK_CACHE_MIN          0.2
+#define RACK_CACHE_MOVED        1
+
 // cleanup of the leg and radio caches: every this many seconds, entries unused for CACHE_MAX_AGE
 #define CACHE_CLEANUP_INTERVAL  10
 #define CACHE_MAX_AGE           200

@@ -97,7 +97,7 @@ private _signal = _this call {
     //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality]
     private _candidates = [];
     {
-        private _antenna = [_x] call FUNC(getRelayAntenna);
+        private _antenna = [_x, _relayRadios select _forEachIndex] call FUNC(getRelayAntenna);
         private _distance1 = _txPos0 distance (_antenna select 0);
         private _distance2 = (_antenna select 0) distance _rxPos0;
 

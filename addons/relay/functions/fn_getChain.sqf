@@ -60,8 +60,8 @@ private _fnc_askEnds = {
     _first params ["_firstId", "_firstRadio", "_firstRelay"];
     _last params ["_lastId", "_lastRadio", "_lastRelay"];
     [
-        [[_txId, _txAntennas, _firstId, [_firstRelay] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg), _firstRadio] call _fnc_quality,
-        [[_rxId, _rxAntennas, _lastId, [_lastRelay] call FUNC(getRelayAntenna), false, _frequency, [_lastRelay, _lastRadio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg), _rxId] call _fnc_quality
+        [[_txId, _txAntennas, _firstId, [_firstRelay, _firstRadio] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg), _firstRadio] call _fnc_quality,
+        [[_rxId, _rxAntennas, _lastId, [_lastRelay, _lastRadio] call FUNC(getRelayAntenna), false, _frequency, [_lastRelay, _lastRadio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg), _rxId] call _fnc_quality
     ]
 };
 
@@ -117,7 +117,7 @@ private _fnc_ends = {
 
     private _near = [];
     {
-        private _data = [_x select 2] call FUNC(getRelayAntenna);
+        private _data = [_x select 2, _x select 1] call FUNC(getRelayAntenna);
         private _distance = _pos0 distance (_data select 0);
         if (_distance <= MAX_LEG_DISTANCE) then { _near pushBack [_distance, _forEachIndex, _data] };
     } forEach _nodes;
@@ -239,12 +239,12 @@ if (_pending) then {
     private _first = _indices select 0;
     private _last = _indices select -1;
     if ((_entries select _first) select 2) then {
-        (_nodes select _first) params ["_id", "", "_relay"];
-        [_txId, _txAntennas, _id, [_relay] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg);
+        (_nodes select _first) params ["_id", "_radio", "_relay"];
+        [_txId, _txAntennas, _id, [_relay, _radio] call FUNC(getRelayAntenna), true, _frequency, _power] call FUNC(calcRelayLeg);
     };
     if ((_exits select _last) select 2) then {
         (_nodes select _last) params ["_id", "_radio", "_relay"];
-        [_rxId, _rxAntennas, _id, [_relay] call FUNC(getRelayAntenna), false, _frequency, [_relay, _radio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg);
+        [_rxId, _rxAntennas, _id, [_relay, _radio] call FUNC(getRelayAntenna), false, _frequency, [_relay, _radio] call FUNC(getRelayPower)] call FUNC(calcRelayLeg);
     };
     _best = [true] call _fnc_search;
 };

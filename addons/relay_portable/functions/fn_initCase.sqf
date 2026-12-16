@@ -39,7 +39,6 @@ if (!isServer || { is3DEN }) exitWith {};
         ["height",      0],
         ["power",       CASE_POWER],
         ["rackObject",  _case],
-        ["groundSpike", true],
         ["mode",        _case getVariable [QEGVAR(relay,mode), "simple"]],
         ["name",        [_case] call EFUNC(racks,getName)],
         ["active",      ([_case, 0] call EFUNC(racks,getMode)) isEqualTo "relay"]

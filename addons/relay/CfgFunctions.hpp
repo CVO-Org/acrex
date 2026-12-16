@@ -33,6 +33,7 @@ class CfgFunctions {
             class getRelayFindings {};
             class getRelayGroundSpike {};
             class getRelayName {};
+            class getRackRadios {};
             class getRelayPower {};
             class getRelayRacks {};
             class getRelayRadios {};
