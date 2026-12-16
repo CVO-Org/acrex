@@ -35,10 +35,12 @@ class CfgFunctions {
             class getMode {};
             class getModes {};
             class getName {};
+            class getOwnAntenna {};
             class getRadioAntenna {};
             class getRadioClass {};
             class getRadios {};
             class getReach {};
+            class getRelayRadios {};
             class giveRadio {};
             class handleAcreConnect {};
             class handleMount {};

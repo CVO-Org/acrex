@@ -730,6 +730,77 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 120],
 
+    ["What a rack tells the relay: radios in Relay Mode with their antenna, internal where ACRE2 has it", {
+        private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
+        private _fnc_relays = { [_box] call acrex_racks_fnc_getRelayRadios };
+        ["empty: nothing", call _fnc_relays, []] call autotest_fnc_checkEqual;
+        {
+            _x params ["_class", "", "_own"];
+            private _radio = [_class] call autotest_racks_fnc_newRadio;
+            ["its own antenna from the config: " + _class, [_radio] call acrex_racks_fnc_getOwnAntenna, _own] call autotest_fnc_checkEqual;
+            [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+            isNil { [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer };
+            [_class + ": nothing while it is being mounted", [(((_box getVariable "acrex_racks_slots") select 0) select 2) != MOUNTED, call _fnc_relays], [true, []]] call autotest_fnc_checkEqual;
+            [_class + ": mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+            private _entry = (call _fnc_relays) param [0, []];
+            [_class + ": radio, its own antenna, not an external one", [count (call _fnc_relays), _entry param [0, ""], _entry param [1, ""], _entry param [4, player]], [1, _radio, _own, objNull]] call autotest_fnc_checkEqual;
+            // ACRE2 looks up once a second where a radio is
+            [{ ([_this select 0] call acre_sys_radio_fnc_getRadioObject) isEqualTo (_this select 1) }, 5, [_radio, _box]] call autotest_fnc_waitFor;
+            private _acre = [];
+            isNil { _acre = ([_radio] call acre_sys_components_fnc_findAntenna) param [0, []] };
+            [_class + ": tip and direction as ACRE2 has them", (_acre param [2, [0, 0, 0]]) vectorDistance (_entry param [2, [9, 9, 9]]) < 0.01 && { (_acre param [3, [0, 0, 0]]) vectorDistance (_entry param [3, [9, 9, 9]]) < 0.01 }, [_acre, _entry]] call autotest_fnc_check;
+            [_box, 0, "operator"] call acrex_racks_fnc_setMode;
+            [_class + ": nothing in Radio Operator Mode", call _fnc_relays, []] call autotest_fnc_checkEqual;
+            private _taking = [];
+            [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+            isNil { [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer; _taking = call _fnc_relays };
+            [_class + ": nothing while it is being taken out", _taking, []] call autotest_fnc_checkEqual;
+            [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+            player removeItem _radio;
+        } forEach RADIOS;
+
+        // two radios, one of them in Relay Mode, then with a ground spike
+        private _first = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _second = ["ACRE_PRC117F"] call autotest_racks_fnc_newRadio;
+        { [player, _box, _forEachIndex, _x] call acrex_racks_fnc_mountRadioServer; [_box, _forEachIndex, MOUNTED, 15] call autotest_racks_fnc_waitState } forEach [_first, _second];
+        [_box, 0, "operator"] call acrex_racks_fnc_setMode;
+        [_box, 1, "relay"] call acrex_racks_fnc_setMode;
+        private _fnc_short = { (call _fnc_relays) apply { [_x select 0, _x select 1, _x select 4] } };
+        ["two radios: only the one in Relay Mode", call _fnc_short, [[_second, "ACRE_123CM_VHF_TNC", objNull]]] call autotest_fnc_checkEqual;
+        [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+        ["both, each with its own antenna", call _fnc_short, [[_first, "ACRE_100CM_VHF_TNC", objNull], [_second, "ACRE_123CM_VHF_TNC", objNull]]] call autotest_fnc_checkEqual;
+        private _spike = [6, 0, "vhf30108Item"] call autotest_racks_fnc_spike;
+        [_box, _spike] call acrex_racks_fnc_connectServer;
+        { [_x, "ACRE_643CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna } forEach [_first, _second];
+        ["ground spike with mast: both over that", call _fnc_short, [[_first, "ACRE_643CM_VHF_TNC", _spike], [_second, "ACRE_643CM_VHF_TNC", _spike]]] call autotest_fnc_checkEqual;
+        private _tip = ((call _fnc_relays) param [0, []]) param [2, [0, 0, 0]];
+        ["its tip 6.43 m above the ground spike", _tip vectorDistance (getPosASL _spike vectorAdd [0, 0, 6.43]) < 0.01, [_tip, getPosASL _spike]] call autotest_fnc_check;
+        [_box] call acrex_racks_fnc_disconnectServer;
+        ["disconnected: the own ones again", call _fnc_short, [[_first, "ACRE_100CM_VHF_TNC", objNull], [_second, "ACRE_123CM_VHF_TNC", objNull]]] call autotest_fnc_checkEqual;
+        [_box] call autotest_racks_fnc_clean;
+    }, 180],
+
+    ["Rack with ACRE2's vehicle antenna: a relay takes the higher tip, the external one when they are about the same", {
+        private _box = [[["slots", 1], ["antenna", "rack"], ["modes", ["relay"]]]] call autotest_racks_fnc_box;
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        private _fnc_entry = { ([_box] call acrex_racks_fnc_getRelayRadios) param [0, ["", "", [0, 0, 0], [0, 0, 0], player]] };
+        ["without an external one: the vehicle antenna", [{ ((call _this) select 1) == "ACRE_270CM_VEH_BNC" }, 5, _fnc_entry] call autotest_fnc_waitFor, call _fnc_entry] call autotest_fnc_check;
+        private _height = ((call _fnc_entry) select 2) select 2;
+        private _spike = [6] call autotest_racks_fnc_spike;
+        [_box, _spike] call acrex_racks_fnc_connectServer;
+        [{ !isNull ([_this] call acrex_racks_fnc_getRadioAntenna) }, 5, _radio] call autotest_fnc_waitFor;
+        {
+            _x params ["_title", "_below", "_external"];
+            // its tip this much below that of the vehicle antenna
+            _spike setPosASL [(getPosASL _spike) select 0, (getPosASL _spike) select 1, _height - 2.43 - _below];
+            private _entry = call _fnc_entry;
+            [_title, [_entry select 1, _entry select 4], [["ACRE_270CM_VEH_BNC", objNull], ["ACRE_243CM_VHF_TNC", _spike]] select _external] call autotest_fnc_checkEqual;
+        } forEach [["external 1 m higher: that one", -1, true], ["external 0.4 m lower: that one", 0.4, true], ["external 0.6 m lower: the vehicle antenna", 0.6, false]];
+        [_box] call autotest_racks_fnc_clean;
+    }, 60],
+
     ["Reach: 10 m, or what the housing says; the list shows kind, distance and direction", {
         ["desk station: 20 m in the config", getNumber (configFile >> "CfgVehicles" >> "acrex_housings_desk_station" >> "acrex_racks_reach"), 20] call autotest_fnc_checkEqual;
         private _near = [[["slots", 1]]] call autotest_racks_fnc_box;

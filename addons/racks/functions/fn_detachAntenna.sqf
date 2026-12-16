@@ -22,11 +22,6 @@ params ["_radio"];
 // deleted with its rack: nothing to give back
 if !([_radio] call acre_sys_data_fnc_isRadioInitialized) exitWith {};
 
-// its default antenna on connector 0
-{
-    _x params ["", "_component"];
-    if (getNumber (configFile >> "CfgAcreComponents" >> _component >> "type") == ACRE_COMPONENT_ANTENNA) exitWith {
-        [_radio, 0, _component, call acre_main_fnc_fastHashCreate, true] call acre_sys_components_fnc_attachSimpleComponent;
-    };
-} forEach getArray (configFile >> "CfgAcreComponents" >> ([_radio] call acre_api_fnc_getBaseRadio) >> "defaultComponents");
+private _own = [_radio] call FUNC(getOwnAntenna);
+if (_own isNotEqualTo "") then { [_radio, 0, _own, call acre_main_fnc_fastHashCreate, true] call acre_sys_components_fnc_attachSimpleComponent };
 [_radio, "setState", ["externalAntennaConnected", [false, objNull]]] call acre_sys_data_fnc_dataEvent;
