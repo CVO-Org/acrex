@@ -26,6 +26,7 @@ class CfgFunctions {
             class getAntennas {};
             class getChain {};
             class getCheckName {};
+            class getCheckRadios {};
             class getConnections {};
             class getEditLine {};
             class getForwarded {};

@@ -2,12 +2,12 @@
 
 /*
 * Author: Zorn
-* ACE actions of the submenu "Checks" of a Radio Station Rack: a progress bar, then a hint with the findings. The bar ends as soon as
+* ACE actions of the submenu "Checks" of a Radio Station Rack, and of "Radio check" for the radio a player has in use: a progress bar, then a hint with the findings. The bar ends as soon as
 * everything is there; when the player cancels it nothing more is asked for. Raises the local CBA event "acrex_relay_stationChecked"
 * [object, kind, findings].
 *
 * Arguments:
-* 0: Object <OBJECT>
+* 0: Radio Station Rack, or the player of this machine <OBJECT>
 * 1: "hardware", "direct" or "chained" <STRING>
 *
 * Return Value:
@@ -65,5 +65,7 @@ private _fnc_finished = {
         };
         _check set ["ready", _done && _time];
         !(_done && _time)
-    }
+    },
+    // a player can ask about the own radio in a vehicle too
+    [[], ["isNotInside", "isNotSitting"]] select (_object isKindOf "CAManBase")
 ] call ace_common_fnc_progressBar;

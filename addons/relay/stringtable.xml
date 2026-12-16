@@ -2,6 +2,10 @@
 <Project name="acrex">
     <Package name="relay">
         <Container name="Actions">
+            <Key ID="STR_acrex_relay_radioCheck">
+                <English>Radio check</English>
+                <German>Funkcheck</German>
+            </Key>
             <Key ID="STR_acrex_relay_check">
                 <English>Check relay</English>
                 <German>Relais prüfen</German>
@@ -327,8 +331,8 @@
                 <German>Wer das Relaisnetz prüfen kann</German>
             </Key>
             <Key ID="STR_acrex_relay_set_checkNetwork_desc">
-                <English>Who sees the two checks of which relays a Radio Station Rack reaches, directly and over other relays. They also list the relays of the other side, by name.</English>
-                <German>Wer die beiden Prüfungen sieht, welche Relais ein Radio Station Rack erreicht, direkt und über andere Relais. Sie zeigen auch die Relais der anderen Seite, mit Namen.</German>
+                <English>Who sees the two checks of which relays a Radio Station Rack or the player's own radio reaches, directly and over other relays. They also list the relays of the other side, by name.</English>
+                <German>Wer die beiden Prüfungen sieht, welche Relais ein Radio Station Rack oder das eigene Funkgerät erreicht, direkt und über andere Relais. Sie zeigen auch die Relais der anderen Seite, mit Namen.</German>
             </Key>
             <Key ID="STR_acrex_relay_set_who_everyone">
                 <English>Everyone</English>

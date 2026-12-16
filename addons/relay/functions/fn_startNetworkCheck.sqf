@@ -3,10 +3,10 @@
 /*
 * Author: Zorn
 * Prepares a check of which relays a Radio Station Rack reaches: for each mounted radio that is on, the sections from it to every relay
-* that forwards its frequency, and back. acrex_relay_fnc_runNetworkCheck then asks ACRE2 for them. The mode of the radio doesn't matter.
+* that forwards its frequency, and back. Or the same for the radio a player has in use. acrex_relay_fnc_runNetworkCheck then asks ACRE2 for them. The mode of the radio doesn't matter.
 *
 * Arguments:
-* 0: Object <OBJECT>
+* 0: Radio Station Rack, or the player of this machine <OBJECT>
 *
 * Return Value:
 * Check <HASHMAP>:
@@ -59,7 +59,7 @@ if (acre_sys_signal_signalModel == MULTIPATH_MODEL) then { _stage = STAGE_ESTIMA
     _radios pushBack [_radio, _frequency, _relays, _power];
     // the sections between the relays, for the chains
     if (CHAINS_ON) then { [_frequency] call FUNC(requestLinks) };
-} forEach ([_object, true] call EFUNC(racks,getRelayRadios));
+} forEach ([_object] call FUNC(getCheckRadios));
 
 createHashMapFromArray [
     ["object", _object],

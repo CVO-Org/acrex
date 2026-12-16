@@ -74,6 +74,8 @@ Every Radio Station Rack has three checks in their menu **Checks**:
 - **Check relay signal strength (direct)**: which relays does it reach itself, and how well do both sides receive each other?
 - **Check relay signal strength (chained)**: which ones does it reach over other relays, and how good is the signal at the end?
 
+The last two also work for the radio you have in use: ACE self-interaction > the menu of your radios > **Radio check**. So you can find out why nobody answers: with a handheld you may hear a relay well while it doesn't hear you.
+
 Two CBA settings decide who can use them: everyone, only UAV hackers, or nobody.
 
 ### Simple and Tuned

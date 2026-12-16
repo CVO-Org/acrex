@@ -32,7 +32,8 @@ if (_radios isEqualTo []) then { _findings pushBack [false, localize LSTRING(net
 {
     _x params ["_radio", "_frequency", "_reach"];
     private _index = _forEachIndex;
-    if (count _radios > 1) then {
+    // a player can carry several and has to know which one it is about
+    if (count _radios > 1 || { (_check get "object") isKindOf "CAManBase" }) then {
         _findings pushBack [true, format ["%1, %2 MHz", getText (configFile >> "CfgWeapons" >> ([_radio] call acre_api_fnc_getBaseRadio) >> "displayName"), _frequency toFixed 3], -1, []];
     };
 

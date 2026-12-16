@@ -4,6 +4,7 @@
         displayName = QUOTE($STR_acrex_relay_##TITLE); \
         condition = QUOTE([ARR_2(_player,QQUOTE(KIND))] call acrex_relay_fnc_canCheck); \
         statement = QUOTE([ARR_2(_target,QQUOTE(NAME))] call acrex_relay_fnc_checkStation); \
+        exceptions[] = {"isNotInside", "isNotSitting"}; \
         icon = "\a3\ui_f\data\igui\cfg\simpletasks\types\radio_ca.paa"; \
     }
 #define CHECK_ACTIONS \
