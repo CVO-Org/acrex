@@ -345,39 +345,6 @@ def cabinet_looks():
         cabinet(3, -1.35 + i * .9, 0, -14, colour=c, wear=w, door=0, radios=MIXED)
 
 
-# ---- how sharp the textures are: about as large as on a 3440 pixels wide screen, from 1 m and from 2 m
-
-@shot(size=(2000, 1300), eye=(.10, -1.10, .42), at=(0, -.1, .22), lens=29)
-def near_case_front():
-    case(lid=0)
-
-
-@shot(size=(2000, 1300), eye=(.10, -.72, 1.02), at=(0, 0, .36), lens=29)
-def near_case_inside():
-    case(radio="prc117f", colour="olive")
-
-
-@shot(size=(2000, 1300), eye=(.15, -1.22, .85), at=(0, -.2, .62), lens=29)
-def near_cabinet_door():
-    cabinet(3, radios=MIXED, door=0, wear="weathered")
-
-
-@shot(size=(2000, 1300), eye=(-1.25, -.35, .80), at=(-.25, 0, .58), lens=29)
-def near_cabinet_side():
-    cabinet(3, radios=MIXED, door=0, colour="sand")
-
-
-@shot(size=(2000, 1300), eye=(.30, -2.2, 1.35), at=(0, 0, .80), lens=29)
-def near_cabinet_open():
-    cabinet(2, -.85, radios=MIXED, colour="olive")
-    cabinet(4, .35, radios=MIXED, colour="olive")
-
-
-@shot(size=(2000, 1300), eye=(.35, -1.05, .65), at=(0, -.1, .16), lens=29)
-def near_desk():
-    desk()
-
-
 @shot(size=(2200, 1300), eye=(0, -4.2, 2.1), at=(0, 0, .62), lens=48)
 def all_housings():
     desk(-1.55, -.25, 12)
