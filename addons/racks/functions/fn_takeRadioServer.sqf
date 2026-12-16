@@ -39,11 +39,10 @@ if (_refused isNotEqualTo "") exitWith {
     false
 };
 
-// its own antenna again, before it goes
-if ((_object getVariable [QGVAR(connectedRadio), ""]) isEqualTo _radio) then { [_object] call FUNC(disconnectServer) };
-
 [_rack, _radio] call FUNC(emptyRack);
 [_object, _slot, "", _rack, STATE_TAKING] call FUNC(setSlot);
+// its own antenna again, before the player has it. The rack stays connected
+[_object] call FUNC(updateAntennas);
 
 GVAR(nextJob) = GVAR(nextJob) + 1;
 GVAR(jobs) pushBack createHashMapFromArray [

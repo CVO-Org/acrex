@@ -31,6 +31,7 @@ if !(_job get "new") then {
 
 [_object, _job get "slot", _radio, _rack, STATE_MOUNTED] call FUNC(setSlot);
 _job set ["done", true];
+[_object] call FUNC(updateAntennas);
 
 // a dedicated server can't set a channel
 private _channel = _job get "channel";

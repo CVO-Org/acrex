@@ -3,12 +3,12 @@
     <Package name="racks">
         <Container name="Actions">
             <Key ID="STR_acrex_racks_connect">
-                <English>Connect to ground spike</English>
-                <German>Mit Ground Spike verbinden</German>
+                <English>Connect to antenna</English>
+                <German>Mit Antenne verbinden</German>
             </Key>
             <Key ID="STR_acrex_racks_disconnect">
-                <English>Disconnect ground spike</English>
-                <German>Ground Spike trennen</German>
+                <English>Disconnect antenna</English>
+                <German>Antenne trennen</German>
             </Key>
             <Key ID="STR_acrex_racks_groundSpike">
                 <English>Ground spike</English>
@@ -56,17 +56,21 @@
             </Key>
         </Container>
         <Container name="Messages">
+            <Key ID="STR_acrex_racks_antennaUsed">
+                <English>A Radio Station Rack is connected to this antenna</English>
+                <German>Mit dieser Antenne ist ein Radio Station Rack verbunden</German>
+            </Key>
             <Key ID="STR_acrex_racks_cantRelay">
                 <English>This radio can't work as a relay</English>
                 <German>Dieses Funkgerät kann nicht als Relais arbeiten</German>
             </Key>
             <Key ID="STR_acrex_racks_connectFailed">
-                <English>Could not connect to the ground spike</English>
-                <German>Verbindung mit dem Ground Spike nicht möglich</German>
+                <English>Could not connect to the antenna</English>
+                <German>Verbindung mit der Antenne nicht möglich</German>
             </Key>
             <Key ID="STR_acrex_racks_connected">
-                <English>Radio connected to the ground spike</English>
-                <German>Funkgerät mit dem Ground Spike verbunden</German>
+                <English>Connected to the antenna</English>
+                <German>Mit der Antenne verbunden</German>
             </Key>
             <Key ID="STR_acrex_racks_mountFailed">
                 <English>The radio could not be mounted</English>
@@ -91,10 +95,6 @@
             <Key ID="STR_acrex_racks_radioOnGround">
                 <English>No room: the radio is on the ground</English>
                 <German>Kein Platz: Das Funkgerät liegt am Boden</German>
-            </Key>
-            <Key ID="STR_acrex_racks_radioStarting">
-                <English>The radio is still starting up, connecting in a moment</English>
-                <German>Das Funkgerät startet noch, die Verbindung folgt gleich</German>
             </Key>
             <Key ID="STR_acrex_racks_radioTaken">
                 <English>The radio is no longer in the rack</English>

@@ -66,25 +66,20 @@
 #define ANTENNA_RADIO           "radio"
 #define ANTENNA_RACK            "rack"
 
-// a ground spike this far (metres) from a housing can be connected; ACRE2 drops a ground spike connection beyond
-// 10 m (sys_gsa ANTENNA_MAXDISTANCE)
-#define CONNECT_DISTANCE        10
+// the external antenna can be this far (metres) from a housing without an entry acrex_racks_reach, as in ACRE2 (sys_gsa ANTENNA_MAXDISTANCE)
+#define DEFAULT_REACH           10
 
 // how long connecting waits for a new radio (s): ACRE2 sends its first states after up to 5 s
 #define READY_TIMEOUT           8
 
-// a ground spike connected this long (s) after the old one was disconnected, with or without mast unlike the old one,
-// can come from a mast change (acrex_racks_fnc_handleConnect)
+// mast put on or taken off: the new ground spike comes within this time (s), this close (metres) to the place of the old one
 #define MAST_CHANGE_TIME        3
+#define MAST_CHANGE_DISTANCE    10
 
 // ACRE2's cable between a radio and a ground spike (sys_core fnc_handleConnectorRope)
 #define CABLE_HELPER            "acre_sys_core_connectorHelper"
 #define CABLE_ROPE              "acre_sys_core_connectorWire"
 
-// the cable connector on the side of ACRE2's ground spike, from the origin of its model (metres; vhf30108spike.p3d and
-// vhf30108.p3d have no memory point for it). The model with mast has the same ground spike on top, MAST_HEIGHT higher
-#define CONNECTOR_POS           [-0.097, -0.003, 0.033]
-#define MAST_HEIGHT             4.093
 // the cable is longer than the distance between its ends, so it hangs down and lies on the ground: by this part of the
 // distance, at most CABLE_SLACK_MAX metres (more than that bulges out of the housing when the ground spike is close)
 #define CABLE_SLACK             0.35

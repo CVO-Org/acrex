@@ -41,8 +41,8 @@
                 <German>Ground Spike beim Start verbinden</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_connectAtStart_desc">
-                <English>Connects the radio at start to the nearest free ground spike within 10 m. Needs a radio at start.</English>
-                <German>Verbindet das Funkgerät beim Start mit dem nächsten freien Ground Spike im Umkreis von 10 m. Braucht ein Funkgerät beim Start.</German>
+                <English>Connects the case to the nearest free ground spike within 10 m, also without a radio.</English>
+                <German>Verbindet den Koffer mit dem nächsten freien Ground Spike im Umkreis von 10 m, auch ohne Funkgerät.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_lidOpen">
                 <English>Lid open</English>

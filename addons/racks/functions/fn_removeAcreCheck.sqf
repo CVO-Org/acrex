@@ -4,7 +4,7 @@
 * Author: Zorn
 * Removes ACRE2's own ground spike check for a radio in a housing, on the server, where ACRE2 added one: after a mast change
 * ACRE2 reconnects the radio itself (sys_gsa fnc_handleMast) and checks the distance to the radio's "object", which
-* for a radio a player mounted is still that player (see acrex_racks_fnc_connectServer).
+* for a radio a player mounted is still that player (see acrex_racks_fnc_attachAntenna).
 *
 * Arguments:
 * 0: Radio ID <STRING>

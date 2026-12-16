@@ -179,7 +179,7 @@ class CfgVehicles {
                 };
                 class GVAR(disconnect) {
                     displayName = ECSTRING(racks,disconnect);
-                    condition = QUOTE(!isNull ([_target] call EFUNC(racks,getGroundSpike)));
+                    condition = QUOTE(!isNull ([_target] call EFUNC(racks,getExternalAntenna)));
                     statement = QUOTE([_target] call EFUNC(racks,disconnect));
                     icon = "\idi\acre\addons\ace_interact\data\icons\disconnect.paa";
                 };

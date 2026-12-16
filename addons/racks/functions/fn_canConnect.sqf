@@ -2,8 +2,7 @@
 
 /*
 * Author: Zorn
-* Condition of the action "Connect to ground spike": a radio is mounted, it has no ground spike yet and a free
-* one is in reach.
+* Condition of the action "Connect to antenna": no external antenna yet, and a free one in reach. With or without a radio.
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -19,9 +18,4 @@
 
 params [["_object", objNull, [objNull]]];
 
-if !(alive _object) exitWith { false };
-
-private _radio = [_object] call FUNC(getConnectRadio);
-_radio isNotEqualTo ""
-&& { isNull ([_object, _radio] call FUNC(getGroundSpike)) }
-&& { !isNull ([_object, _radio] call FUNC(findGroundSpike)) }
+alive _object && { isNull ([_object] call FUNC(getExternalAntenna)) } && { ([_object] call FUNC(findAntennas)) isNotEqualTo [] }

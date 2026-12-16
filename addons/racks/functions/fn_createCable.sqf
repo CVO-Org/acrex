@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Lays ACRE2's antenna cable between a Radio Station Rack and its ground spike (server, global objects).
+* Lays ACRE2's antenna cable between a Radio Station Rack and its external antenna (server, global objects).
 * Like ACRE2's cable from a ground spike to a player (sys_core fnc_handleConnectorRope): a rope between two hidden
 * helper objects, one placed at the housing's antenna socket and one attached to the ground spike. ACRE2's cable ends at the ground, also with
 * a mast; this one ends at the connector of the ground spike, on top of the mast (acrex_racks_fnc_getConnectorPos).
@@ -11,7 +11,6 @@
 * falls, through the ground, as soon as something wakes it up. So it is attached once the cable has come to rest
 * (CABLE_SETTLE_TIME). The server lays the cable again when the housing has been moved (acrex_racks_fnc_checkConnections)
 * and when a player has joined (acrex_racks_fnc_renewCables).
-* Also remembers where the ground spike stands, for a mast change (acrex_racks_fnc_handleConnect).
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -61,6 +60,4 @@ private _rope = ropeCreate [_atObject, [0, 0, 0], _atGsa, [0, 0, 0], _length + (
 
 _object setVariable [QGVAR(cable), [_rope, _atGsa, _atObject, _gsa]];
 // to see when the housing has been moved (acrex_racks_fnc_checkConnections)
-_object setVariable [QGVAR(cableObjectPos), getPosASL _object];
-// last entry: when ACRE2 disconnected it (CBA_missionTime), -1 while connected
-_object setVariable [QGVAR(groundSpike), [_gsa, typeOf _gsa, getPosASL _gsa, vectorDir _gsa, -1]];
+_object setVariable [QGVAR(cableEnds), [getPosASL _object, getPosASL _gsa]];

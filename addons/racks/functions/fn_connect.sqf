@@ -2,7 +2,7 @@
 
 /*
 * Author: Zorn
-* Action of a housing "Connect to ground spike": connects the housing's radio to the nearest free ground spike (on the server).
+* Action of a housing "Connect to antenna": connects it to the nearest free external antenna (on the server).
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -18,8 +18,7 @@
 
 params [["_object", objNull, [objNull]]];
 
-private _radio = [_object] call FUNC(getConnectRadio);
-private _gsa = [_object, _radio] call FUNC(findGroundSpike);
-if (isNull _gsa) exitWith {};
+private _antennas = [_object] call FUNC(findAntennas);
+if (_antennas isEqualTo []) exitWith {};
 
-[ QGVAR(connect), [_object, _gsa, acre_player] ] call CBA_fnc_serverEvent;
+[QGVAR(connect), [_object, _antennas select 0, acre_player]] call CBA_fnc_serverEvent;

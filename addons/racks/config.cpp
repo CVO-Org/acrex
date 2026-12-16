@@ -24,7 +24,9 @@ class CfgPatches {
 };
 
 #include "CfgAcreComponents.hpp"
+#include "CfgAntennas.hpp"
 #include "CfgFunctions.hpp"
 #include "CfgRackRadios.hpp"
 #include "CfgRename.hpp"
+#include "CfgVehicles.hpp"
 #include "XEH\CfgXEH.hpp"

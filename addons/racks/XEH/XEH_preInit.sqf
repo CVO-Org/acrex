@@ -8,6 +8,7 @@ if (isServer) then {
     GVAR(jobs) = [];        // radios being mounted or taken out (acrex_racks_fnc_runJobs)
     GVAR(handovers) = [];   // radios on their way to a player (acrex_racks_fnc_runHandovers)
     GVAR(nextJob) = 0;
+    GVAR(antennaWaits) = createHashMap;     // radio ID -> since when it waits for the external antenna (acrex_racks_fnc_updateAntennas)
     GVAR(nextNumber) = 1;   // of the next rack without a name (acrex_racks_fnc_setName)
 
     [QGVAR(mountRadio),    { _this call FUNC(mountRadioServer) }] call CBA_fnc_addEventHandler;
@@ -35,16 +36,16 @@ if (isServer) then {
         }] call CBA_fnc_waitUntilAndExecute;
     }] call CBA_fnc_addEventHandler;
 
-    // ACRE2 connects a radio in a housing itself after a mast change (sys_gsa fnc_handleMast); this handler runs right after
-    // ACRE2's own one, before ACRE2's player-based check can drop the connection
-    ["acre_sys_gsa_connectGsa", { _this call FUNC(handleConnect) }] call CBA_fnc_addEventHandler;
-    // when a housing lost its ground spike: a mast change disconnects the old one right before it connects the new one
+    // ACRE2 has connected a radio to a ground spike; this handler runs right after ACRE2's own one
+    ["acre_sys_gsa_connectGsa", { _this call FUNC(handleAcreConnect) }] call CBA_fnc_addEventHandler;
+    // or disconnected one: a player at the ground spike, before picking it up, or before a mast change. Which one it was shows a moment
+    // later (acrex_racks_fnc_checkConnections)
     ["acre_sys_gsa_disconnectGsa", {
-        params ["_gsa"];
+        params ["_antenna"];
         {
-            private _spike = _x getVariable [QGVAR(groundSpike), []];
-            if (_spike isNotEqualTo [] && { (_spike select 0) isEqualTo _gsa }) then { _spike set [4, CBA_missionTime] };
-        } forEach GVAR(racks);
+            private _place = _x getVariable [QGVAR(antennaPlace), []];
+            if (_place isNotEqualTo []) then { _place set [3, CBA_missionTime] };
+        } forEach ((_antenna getVariable [QGVAR(connectedRacks), []]) select { !isNull _x });
     }] call CBA_fnc_addEventHandler;
 };
 
@@ -71,7 +72,7 @@ GVAR(acreCableGroundSpike) = [];
     GVAR(acreCableGroundSpike) = [[], [_from]] select (_state && { _type == 1 });
 }] call CBA_fnc_addEventHandler;
 
-// ACRE2's player cable to a ground spike that a housing took over (acrex_racks_fnc_adoptConnection); a
+// ACRE2's player cable to a ground spike that a housing took over (acrex_racks_fnc_updateAntennas); a
 // cable from another ground spike stays. The ground spike can already be deleted here (null), then the cable goes too
 [QGVAR(dropAcreCable), {
     params ["_gsa"];
