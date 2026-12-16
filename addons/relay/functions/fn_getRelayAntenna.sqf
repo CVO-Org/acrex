@@ -27,7 +27,7 @@ params ["_relay", ["_radio", ""]];
 private _object = _relay get "object";
 
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
-private _rackRadios = if ([_rackObject] call EFUNC(racks,isRack)) then { [_rackObject] call FUNC(getRackRadios) } else { [] };
+private _rackRadios = if (IS_RACK(_relay,_rackObject)) then { [_rackObject] call FUNC(getRackRadios) } else { [] };
 if (_rackRadios isNotEqualTo []) exitWith {
     private _index = _rackRadios findIf { (_x select 0) isEqualTo _radio };
     (_rackRadios select (_index max 0)) params ["", "_antenna", "_tip", "_dir"];

@@ -25,7 +25,7 @@ if (_radio isNotEqualTo "") exitWith { [toLower _radio] };
 
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
 if (isNull _rackObject) exitWith { [] };
-if ([_rackObject] call EFUNC(racks,isRack)) exitWith { ([_rackObject] call FUNC(getRackRadios)) apply { _x select 0 } };
+if (IS_RACK(_relay,_rackObject)) exitWith { ([_rackObject] call FUNC(getRackRadios)) apply { _x select 0 } };
 
 private _id = _relay get "id";
 (GVAR(radioCache) getOrDefault [_id, [-1, []]]) params ["_time", "_radios"];

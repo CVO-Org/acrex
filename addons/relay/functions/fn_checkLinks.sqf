@@ -98,7 +98,8 @@ private _moving = [];
 {
     private _relay = _x;
     private _id = _relay get "id";
-    private _isRack = [_relay getOrDefault ["rackObject", objNull]] call EFUNC(racks,isRack);
+    private _rackObject = _relay getOrDefault ["rackObject", objNull];
+    private _isRack = IS_RACK(_relay,_rackObject);
 
     private _radios = _frequencies apply {
         private _radio = [_relay, _x, "", ""] call FUNC(getForwardRadio);

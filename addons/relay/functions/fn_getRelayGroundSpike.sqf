@@ -20,7 +20,7 @@
 params ["_relay"];
 
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
-if ([_rackObject] call EFUNC(racks,isRack)) exitWith { (([_rackObject] call FUNC(getRackRadios)) param [0, []]) param [4, objNull] };
+if (IS_RACK(_relay,_rackObject)) exitWith { (([_rackObject] call FUNC(getRackRadios)) param [0, []]) param [4, objNull] };
 
 private _radio = ([_relay] call FUNC(getForwardRadios)) param [0, ""];
 if (_radio isEqualTo "") exitWith { objNull };

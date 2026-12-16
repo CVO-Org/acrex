@@ -36,7 +36,7 @@ if (_radios isEqualTo []) exitWith {
 // someone transmits over one of the relay's radios, or one of them is the receiver: only the direct path counts
 private _own = _radios;
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
-if ([_rackObject] call EFUNC(racks,isRack)) then { _own = [_rackObject] call EFUNC(racks,getRadios) };
+if (IS_RACK(_relay,_rackObject)) then { _own = [_rackObject] call EFUNC(racks,getRadios) };
 if (toLower _rxId in (_own - [""]) || { toLower _txId in (_own - [""]) }) exitWith { false };
 
 ([_relay] call FUNC(getForwardRadios)) findIf { [_x] call FUNC(isRadioOn) } != -1

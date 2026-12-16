@@ -104,6 +104,10 @@
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 
+// whether a relay stands in a Radio Station Rack: that one is its own rack object, a tower has a terminal. Looked at for every relay of
+// every signal request, so the call comes last
+#define IS_RACK(RELAY,RACK)     ((RELAY get "object") isEqualTo RACK && { [RACK] call EFUNC(racks,isRack) })
+
 // seconds the answer of a Radio Station Rack is kept, the shortest time between two questions whatever changes, and how far (m) the rack
 // or its external antenna can be moved until it is asked again before that (acrex_relay_fnc_getRackRadios)
 #define RACK_CACHE_TIME         1

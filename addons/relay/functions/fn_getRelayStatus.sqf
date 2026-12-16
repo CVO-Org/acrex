@@ -42,7 +42,7 @@ private _antenna = _relay get "antenna";
 private _height = _relay get "height";
 private _gsa = objNull;
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
-if ([_rackObject] call EFUNC(racks,isRack)) then {
+if (IS_RACK(_relay,_rackObject)) then {
     // the checks also tell about a radio that isn't in Relay Mode
     private _mounted = [_rackObject, true] call EFUNC(racks,getRelayRadios);
     _radios = _mounted apply { _x select 0 };
