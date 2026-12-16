@@ -94,6 +94,7 @@ private _fnc_deploy = {
     _case = ([_player1, "deploy", _place] call _fnc_act) param [0, objNull];
     _gsa = call _fnc_spike;
     [{ [_case] call acrex_racks_fnc_isRack && { [_case] call acre_api_fnc_areVehicleRacksInitialized } }, 60] call _fnc_waitFor;
+    [_case, 0, "relay"] call acrex_racks_fnc_setMode;
     uiSleep 1;
 };
 // ACRE2 gives a new radio the state "no ground spike" and sends it up to 5 s late: a connection made before that would be
@@ -452,6 +453,7 @@ isNil {
     _case = createVehicle ["acrex_relay_portable_deployed_olive", [_site select 0, _site select 1, 0], [], 0, "CAN_COLLIDE"];
     _case setVariable ["acrex_relay_portable_radio", "ACRE_PRC152", true];
     _case setVariable ["acrex_relay_portable_connectAtStart", true, true];
+    _case setVariable ["acrex_relay_portable_mode", "relay", true];
 };
 private _start = diag_tickTime;
 private _fnc_readRadio = { _radio = [_case] call acrex_racks_fnc_getConnectRadio };

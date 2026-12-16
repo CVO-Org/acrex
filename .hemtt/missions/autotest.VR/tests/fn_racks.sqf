@@ -224,14 +224,14 @@ autotest_racks_fnc_clean = {
         ["a ground spike is for the radios with its plug", _radios select { getNumber (configFile >> "acrex_racks_radios" >> ([_x] call acrex_racks_fnc_getRadioClass) >> "groundSpike") == 1 }, _radios select [0, 3]] call autotest_fnc_checkEqual;
         ["the first of them would be connected", [_box] call acrex_racks_fnc_getConnectRadio, _radios select 0] call autotest_fnc_checkEqual;
         private _menu = [_box, player] call acrex_racks_fnc_rackActions;
-        ["menu: one entry per slot", count _menu, 5] call autotest_fnc_checkEqual;
+        ["menu: one entry per slot and the station name", count _menu, 6] call autotest_fnc_checkEqual;
         [_box] call autotest_racks_fnc_clean;
     }, 150],
 
     ["The menu mounts and takes out, ACRE2's own action is not needed", {
         private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
-        private _fnc_menu = { private _list = []; isNil { _list = [_box, player] call acrex_racks_fnc_rackActions }; _list };
+        private _fnc_menu = { private _list = []; isNil { _list = [_box, player] call acrex_racks_fnc_rackActions }; _list select { ((_x select 0) select 0) != "acrex_racks_rename" } };
         // [list, name]: runs the action and returns whether it was there
         private _fnc_run = {
             params ["_list", "_name"];
@@ -446,6 +446,111 @@ autotest_racks_fnc_clean = {
             };
             [_box] call autotest_racks_fnc_clean;
         } forEach ["deleted", "destroyed"];
+    }, 90],
+
+    ["Mode: starts in Radio Operator Mode, the server switches it, it stays with the slot", {
+        private _box = [[["slots", 2], ["modes", ["", "relay"]]]] call autotest_racks_fnc_box;
+        private _fnc_modes = { [0, 1] apply { [_box, _x] call acrex_racks_fnc_getMode } };
+        ["at the start: operator, and what was asked for", call _fnc_modes, ["operator", "relay"]] call autotest_fnc_checkEqual;
+
+        autotest_racks_events = [];
+        private _handler = ["acrex_racks_modeChanged", { autotest_racks_events pushBack (_this select [1, 2]) }] call CBA_fnc_addEventHandler;
+        ["switch slot 1", [player, _box, 0, "relay"] call acrex_racks_fnc_switchModeServer] call autotest_fnc_check;
+        ["a second request for the same mode changes nothing", [player, _box, 0, "relay"] call acrex_racks_fnc_switchModeServer] call autotest_fnc_check;
+        ["both in Relay Mode, one event", [call _fnc_modes, autotest_racks_events], [["relay", "relay"], [[0, "relay"]]]] call autotest_fnc_checkEqual;
+        ["no such mode, no such slot: refused", [[player, _box, 0, "other"], [player, _box, 2, "relay"]] apply { _x call acrex_racks_fnc_switchModeServer }, [false, false]] call autotest_fnc_checkEqual;
+        [_box, false] call acrex_racks_fnc_setOpen;
+        ["closed: refused", [player, _box, 0, "operator"] call acrex_racks_fnc_switchModeServer, false] call autotest_fnc_checkEqual;
+        [_box, true] call acrex_racks_fnc_setOpen;
+        ["still in Relay Mode", call _fnc_modes, ["relay", "relay"]] call autotest_fnc_checkEqual;
+        ["acrex_racks_modeChanged", _handler] call CBA_fnc_removeEventHandler;
+
+        // the menu has the switch while a radio is in the slot
+        private _fnc_names = { private _list = []; isNil { _list = [_box, player, 0] call acrex_racks_fnc_slotActions }; _list apply { (_x select 0) select 0 } };
+        ["empty slot: no switch", "acrex_racks_switchMode" in (call _fnc_names), false] call autotest_fnc_checkEqual;
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted within 10 s", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["the mode stays when a radio goes in", [_box, 0] call acrex_racks_fnc_getMode, "relay"] call autotest_fnc_checkEqual;
+        ["the menu has the switch", [{ "acrex_racks_switchMode" in (call _this) }, 5, _fnc_names] call autotest_fnc_waitFor, call _fnc_names] call autotest_fnc_check;
+
+        ["all five radios can relay, others can't", (RADIOS apply { [_x select 0] call acrex_racks_fnc_canRelay }) + [["ACRE_PRC343"] call acrex_racks_fnc_canRelay], [true, true, true, true, true, false]] call autotest_fnc_checkEqual;
+        // a radio that can't relay, as another mod could add one: only the slot's entry, for a moment
+        private _mode = "";
+        isNil {
+            private _slots = _box getVariable "acrex_racks_slots";
+            _box setVariable ["acrex_racks_slots", [["acre_prc343_id_1", "", MOUNTED], _slots select 1]];
+            _mode = [_box, 0] call acrex_racks_fnc_getMode;
+            _box setVariable ["acrex_racks_slots", _slots];
+        };
+        ["a radio that can't relay is in Radio Operator Mode", _mode, "operator"] call autotest_fnc_checkEqual;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
+    ["Station name: R1, R2 and so on, no number twice, at most 20 characters", {
+        private _fnc_box = { [[["slots", 1], ["name", _this]]] call autotest_racks_fnc_box };
+        private _first = "" call _fnc_box;
+        private _number = parseNumber (([_first] call acrex_racks_fnc_getName) select [1]);
+        ["a number at the start", [_first] call acrex_racks_fnc_getName, format ["R%1", _number]] call autotest_fnc_checkEqual;
+        private _second = "" call _fnc_box;
+        ["the next one", [_second] call acrex_racks_fnc_getName, format ["R%1", _number + 1]] call autotest_fnc_checkEqual;
+        // somebody gives the next number by hand
+        private _third = (format ["r%1", _number + 2]) call _fnc_box;
+        private _fourth = "" call _fnc_box;
+        ["a number given by hand is left out", [_fourth] call acrex_racks_fnc_getName, format ["R%1", _number + 3]] call autotest_fnc_checkEqual;
+        deleteVehicle _fourth;
+        private _fifth = "" call _fnc_box;
+        ["the number of a deleted one isn't used again", [_fifth] call acrex_racks_fnc_getName, format ["R%1", _number + 4]] call autotest_fnc_checkEqual;
+
+        autotest_racks_events = [];
+        private _handler = ["acrex_racks_nameChanged", { autotest_racks_events pushBack (_this select 1) }] call CBA_fnc_addEventHandler;
+        ["renamed by a player", [[player, _first, "Tower North"] call acrex_racks_fnc_renameServer, [_first] call acrex_racks_fnc_getName, autotest_racks_events], [true, "Tower North", ["Tower North"]]] call autotest_fnc_checkEqual;
+        ["acrex_racks_nameChanged", _handler] call CBA_fnc_removeEventHandler;
+        [_first, "  <t color='#f00'>A&B</t>  "] call acrex_racks_fnc_setName;
+        ["no tags, at most 20 characters", [_first] call acrex_racks_fnc_getName, "t color='#f00'AB/t"] call autotest_fnc_checkEqual;
+        private _long = toString [196, 214, 220] + "1234567890123456789012";
+        [_first, _long] call acrex_racks_fnc_setName;
+        ["cut after 20 characters, umlauts count once", toArray ([_first] call acrex_racks_fnc_getName), (toArray _long) select [0, 20]] call autotest_fnc_checkEqual;
+        [_first, false] call acrex_racks_fnc_setOpen;
+        ["closed: a player can't rename it", [player, _first, "Other"] call acrex_racks_fnc_renameServer, false] call autotest_fnc_checkEqual;
+        [_first, true] call acrex_racks_fnc_setOpen;
+
+        // the dialog, closed with OK
+        [_first] call acrex_racks_fnc_rename;
+        private _display = uiNamespace getVariable ["acrex_racks_renameDisplay", displayNull];
+        ["the dialog opens", !isNull _display] call autotest_fnc_check;
+        if (!isNull _display) then {
+            ["it shows the name", ctrlText (_display displayCtrl 7301), [_first] call acrex_racks_fnc_getName] call autotest_fnc_checkEqual;
+            (_display displayCtrl 7301) ctrlSetText "";
+            _display closeDisplay 1;
+            ["empty: its number again within 3 s", [{ ([_this select 0] call acrex_racks_fnc_getName) isEqualTo (_this select 1) }, 3, [_first, format ["R%1", _number]]] call autotest_fnc_waitFor, [_first] call acrex_racks_fnc_getName] call autotest_fnc_check;
+        };
+        { deleteVehicle _x } forEach [_second, _third, _fifth];
+        [_first] call autotest_racks_fnc_clean;
+    }, 60],
+
+    ["One setting per radio: switched off, players can't mount it, a mounted one stays", {
+        private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
+        private _setting = "acrex_racks_set_allow_ACRE_PRC152";
+        ["a setting for each radio, all on", RADIOS apply { missionNamespace getVariable ["acrex_racks_set_allow_" + (_x select 0), "none"] }, [true, true, true, true, true]] call autotest_fnc_checkEqual;
+        private _mounted = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _other = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _mounted] call acrex_racks_fnc_mountRadioServer;
+        ["mounted within 10 s", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+
+        [_setting, false, 0, "server"] call CBA_settings_fnc_set;
+        ["switched off", missionNamespace getVariable _setting, false] call autotest_fnc_checkEqual;
+        ["another one: refused", [player, _box, 1, _other] call acrex_racks_fnc_mountRadioServer, false] call autotest_fnc_checkEqual;
+        private _menu = [];
+        isNil { _menu = [_box, player, 1] call acrex_racks_fnc_slotActions };
+        ["and not in the menu", _menu findIf { toLower ((_x select 0) select 0) == _other }, -1] call autotest_fnc_checkEqual;
+        ["other radios still are", [_box, "ACRE_PRC148"] call acrex_racks_fnc_isRadioAllowed] call autotest_fnc_check;
+        ["the mission maker's radio at start is", [_box, "ACRE_PRC152", false] call acrex_racks_fnc_isRadioAllowed] call autotest_fnc_check;
+        uiSleep 4;
+        ["the mounted one is still there after 4 s", [_box] call acrex_racks_fnc_getRadios, [_mounted, ""]] call autotest_fnc_checkEqual;
+        ["and can be taken out", [player, _box, 0, _mounted] call acrex_racks_fnc_takeRadioServer] call autotest_fnc_check;
+        [_setting, true, 0, "server"] call CBA_settings_fnc_set;
+        [_box] call autotest_racks_fnc_clean;
     }, 90],
 
     ["ACRE2 racks on other objects keep their extra power", {
