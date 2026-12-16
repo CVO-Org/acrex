@@ -61,12 +61,14 @@ GVAR(linkOpen) = _open;
 
 private _fnc_send = {
     params ["_key", "_stage", "_signature"];
-    _key params ["_from", "_to", "_frequency"];
+    _key params ["", "", "_frequency"];
 
     // a relay that was removed since the last check
-    if !(_from in GVAR(linkPlaces) && { _to in GVAR(linkPlaces) }) exitWith {};
-    (GVAR(linkPlaces) get _from) params ["_fromPos", "_fromDir", "_fromAntenna"];
-    (GVAR(linkPlaces) get _to) params ["_toPos", "_toDir", "_toAntenna"];
+    private _keyFrom = (_signature select 1) select 0;
+    private _keyTo = (_signature select 2) select 0;
+    if !(_keyFrom in GVAR(linkPlaces) && { _keyTo in GVAR(linkPlaces) }) exitWith {};
+    (GVAR(linkPlaces) get _keyFrom) params ["_fromPos", "_fromDir", "_fromAntenna"];
+    (GVAR(linkPlaces) get _keyTo) params ["_toPos", "_toDir", "_toAntenna"];
     if (_fromPos distance _toPos > MAX_LEG_DISTANCE) exitWith { [_key, SIGNAL_NONE, _signature] call _fnc_store };
 
     private _ask = ASK_ALWAYS;

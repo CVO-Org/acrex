@@ -280,6 +280,72 @@
         ["removed relay, its links are gone", (keys acrex_relay_links) select { _id in (_x select [0, 2]) }, []] call autotest_fnc_checkEqual;
     }, 200],
 
+    ["A rack with two kinds of radios: links for each kind, only what has changed is calculated again", {
+        params ["_ctx"];
+        if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        acre_sys_signal_signalModel = 1;
+        [8] call autotest_fnc_setMax;
+        // one frequency for both radios, the AN/PRC-77 in the first slot takes it, and one only the AN/PRC-117F has
+        private _low = 60;
+        private _high = 100;
+        { [_x] call acrex_relay_fnc_requestLinks } forEach [_low, _high];
+        call autotest_fnc_settle;
+
+        private _box = createVehicle ["Box_NATO_Equip_F", [4500, 3500, 0], [], 0, "CAN_COLLIDE"];
+        _box allowDamage false;
+        (_ctx get "objects") pushBack _box;
+        [_box, [["slots", 2], ["modes", ["relay", "relay"]]]] call acrex_racks_fnc_initRack;
+        [_box, 0, "ACRE_PRC77"] call acrex_racks_fnc_createRadio;
+        [_box, 1, "ACRE_PRC117F"] call acrex_racks_fnc_createRadio;
+        private _there = [{ !("" in ([_this] call acrex_racks_fnc_getRadios)) }, 60, _box] call autotest_fnc_waitFor;
+        ["both radios in the rack within 60 s", _there] call autotest_fnc_check;
+        if (!_there) exitWith {};
+        [_box, [["rackObject", _box]]] call acrex_relay_fnc_addRelay;
+        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap];
+        private _id = _relay get "id";
+        ([_box] call acrex_racks_fnc_getRadios) params ["_r77", "_r117"];
+        [{ count ([_this] call acrex_relay_fnc_getRelayRadios) == 2 }, 5, _relay] call autotest_fnc_waitFor;
+        call autotest_fnc_settle;
+        private _fnc_radio = { private _radio = [_relay, _this, "", ""] call acrex_relay_fnc_getForwardRadio; if (isNil "_radio") then { "none" } else { _radio } };
+        ["each frequency over its radio", [_low, _high] apply { _x call _fnc_radio }, [_r77, _r117]] call autotest_fnc_checkEqual;
+        private _fnc_places = { ["ACRE_PRC77", "ACRE_PRC117F"] apply { (acrex_relay_linkPlaces getOrDefault [[_id, _x], ["", "", ""]]) select 2 } };
+        ["a place for each kind, with its own antenna", call _fnc_places, ["ACRE_AT271_38", "ACRE_123CM_VHF_TNC"]] call autotest_fnc_checkEqual;
+
+        // requests on these frequencies, from and to every other relay
+        private _frequencies = keys acrex_relay_linkFrequencies;
+        private _others = { !isNil { [_x, _low, "", ""] call acrex_relay_fnc_getForwardRadio } } count ((call acrex_relay_fnc_getRelays) select { (_x get "id") != _id });
+        private _shared = { _x >= 30 && { _x <= 76 } } count _frequencies;
+        private _all = { _x >= 30 && { _x <= 512 } } count _frequencies;
+        private _fnc_requests = {
+            private _before = acrex_relay_linkRequests;
+            call _this;
+            uiSleep 1.2;
+            call autotest_fnc_settle;
+            acrex_relay_linkRequests - _before
+        };
+        ["nothing changed, no request", { uiSleep 1 } call _fnc_requests, 0] call autotest_fnc_checkEqual;
+        private _highLink = +(acrex_relay_links get [_id, (_ctx get "ids") select 0, _high]);
+        ["AN/PRC-77 in Radio Operator Mode: only the frequencies it had, now over the AN/PRC-117F", { [_box, 0, "operator"] call acrex_racks_fnc_setMode } call _fnc_requests, 2 * _others * _shared] call autotest_fnc_checkEqual;
+        ["the other frequency keeps its link", acrex_relay_links get [_id, (_ctx get "ids") select 0, _high], _highLink] call autotest_fnc_checkEqual;
+        ["no radio left in Relay Mode: no request", { [_box, 1, "operator"] call acrex_racks_fnc_setMode } call _fnc_requests, 0] call autotest_fnc_checkEqual;
+        ["back as it was: the old links count, no request", { [_box, 1, "relay"] call acrex_racks_fnc_setMode } call _fnc_requests, 0] call autotest_fnc_checkEqual;
+        ["moved 100 m: all its links", { _box setPosATL [4600, 3500, 0] } call _fnc_requests, 2 * _others * _all] call autotest_fnc_checkEqual;
+
+        // a ground spike
+        private _spike = createVehicle ["vhf30108Item", [4604, 3500, 0], [], 0, "CAN_COLLIDE"];
+        (_ctx get "objects") pushBack _spike;
+        private _requests = { [_box, _spike] call acrex_racks_fnc_connectServer } call _fnc_requests;
+        ["ground spike connected: all its links", [_requests, (call _fnc_places) select 1], [2 * _others * _all, "ACRE_643CM_VHF_TNC"]] call autotest_fnc_checkEqual;
+        _requests = { [_box] call acrex_racks_fnc_disconnectServer } call _fnc_requests;
+        ["disconnected: all its links, over its own antenna again", [_requests, (call _fnc_places) select 1], [2 * _others * _all, "ACRE_123CM_VHF_TNC"]] call autotest_fnc_checkEqual;
+
+        [_box] call acrex_relay_fnc_removeRelay;
+        uiSleep 2.5;
+        ["removed: no links and no places left", [(keys acrex_relay_links) select { _id in (_x select [0, 2]) }, (keys acrex_relay_linkPlaces) select { (_x select 0) == _id }], [[], []]] call autotest_fnc_checkEqual;
+        { deleteVehicle _x } forEach [_box, _spike];
+        { acrex_relay_linkFrequencies deleteAt _x } forEach ([_low, _high] - [autotest_frequency]);
+    }, 200],
+
     ["A link ruled out gets another try", {
         params ["_ctx"];
         if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
