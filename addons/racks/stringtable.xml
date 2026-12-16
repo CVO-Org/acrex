@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="racks">
+        <Container name="Actions">
+            <Key ID="STR_acrex_racks_mount">
+                <English>Mount %1</English>
+                <German>%1 einbauen</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slot">
+                <English>Slot %1</English>
+                <German>Platz %1</German>
+            </Key>
+        </Container>
+        <Container name="Messages">
+            <Key ID="STR_acrex_racks_mountFailed">
+                <English>The radio could not be mounted</English>
+                <German>Das Funkgerät konnte nicht eingebaut werden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_outOfReach">
+                <English>The radio rack is closed or too far away</English>
+                <German>Das Funk-Rack ist geschlossen oder zu weit weg</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioNotAllowed">
+                <English>This radio does not fit here</English>
+                <German>Dieses Funkgerät passt hier nicht</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioOnGround">
+                <English>No room: the radio is on the ground</English>
+                <German>Kein Platz: Das Funkgerät liegt am Boden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioTaken">
+                <English>The radio is no longer in the rack</English>
+                <German>Das Funkgerät ist nicht mehr im Rack</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slotTaken">
+                <English>There is already a radio in this slot</English>
+                <German>Auf diesem Platz ist schon ein Funkgerät</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

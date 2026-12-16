@@ -6,7 +6,7 @@
 *
 * ACRE2 lets a player's machine do this: acre_api_fnc_initVehicleRacks sends that player a single event. A joining
 * player is listed (CBA_fnc_players) before ACRE2 has registered its handler there, and the event is lost without a
-* trace. So this only asks players whose machine reported ready (acrex_relay_racksReady, set in XEH_postInit), and asks
+* trace. So this only asks players whose machine reported ready (acrex_racks_ready, set in XEH_postInit), and asks
 * again every RACK_INIT_RETRY seconds, e.g. because the player left. On an empty server it waits for the first one.
 *
 * Arguments:
@@ -18,7 +18,7 @@
 * None
 *
 * Example:
-* [_terminal, { systemChat "ready for racks" }] call acrex_relay_fnc_initRacks
+* [_terminal, { systemChat "ready for racks" }] call acrex_racks_fnc_initRacks
 *
 * Public: No
 */

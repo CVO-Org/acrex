@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Adds ACRE2 racks to an object, reached on foot from outside ("external"). Server only.
-* ACRE2 initialises racks through a player: on an empty server this waits for the first one (acrex_relay_fnc_initRacks).
+* ACRE2 initialises racks through a player: on an empty server this waits for the first one (acrex_racks_fnc_initRacks).
 * Racks that are missing a while later are added again (acrex_relay_fnc_fillRacks).
 * The racks get the preset of the 3DEN attribute "Radio preset" (acrex_relay_preset); without one, ACRE2 would use the
 * preset of whichever client initialises them.
@@ -42,4 +42,4 @@ private _configurations = _racks apply {
     params ["_object", "_configurations", "_onAdded"];
     [_object, _configurations] call FUNC(fillRacks);
     _object call _onAdded;
-}, [_object, _configurations, _onAdded]] call FUNC(initRacks);
+}, [_object, _configurations, _onAdded]] call EFUNC(racks,initRacks);

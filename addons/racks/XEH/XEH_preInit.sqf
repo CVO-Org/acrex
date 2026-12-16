@@ -1,0 +1,45 @@
+#include "..\script_component.hpp"
+
+// the server keeps the racks and changes them; clients send their requests as server events
+if (isServer) then {
+    GVAR(racks) = [];       // all Radio Station Racks
+    GVAR(jobs) = [];        // radios being mounted or taken out (acrex_racks_fnc_runJobs)
+    GVAR(handovers) = [];   // radios on their way to a player (acrex_racks_fnc_runHandovers)
+    GVAR(nextJob) = 0;
+
+    [QGVAR(mountRadio),    { _this call FUNC(mountRadioServer) }] call CBA_fnc_addEventHandler;
+    [QGVAR(takeRadio),     { _this call FUNC(takeRadioServer) }]  call CBA_fnc_addEventHandler;
+    [QGVAR(radioReleased), { _this call FUNC(radioReleased) }]    call CBA_fnc_addEventHandler;
+    [QGVAR(radioGiven),    { _this call FUNC(radioGiven) }]       call CBA_fnc_addEventHandler;
+};
+
+// changes of these ACRE2 racks go out at once (acrex_racks_fnc_announceRacks)
+[QGVAR(racksChanged), {
+    params ["_racks"];
+    { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
+}] call CBA_fnc_addEventHandler;
+[QGVAR(rackRemoved), {
+    params ["_rack"];
+    [_rack] call acre_sys_data_fnc_removeHighPriorityId;
+}] call CBA_fnc_addEventHandler;
+// ACRE2 has given a new rack its ID. This runs before ACRE2's own handler (from its postInit) sets the rack up, so that the
+// server knows that at once too
+["acre_sys_rack_returnRackId", {
+    params ["_object", "_rack"];
+    if ([_object] call FUNC(isRack)) then { [_rack] call acre_sys_data_fnc_addHighPriorityId };
+}] call CBA_fnc_addEventHandler;
+
+// from the server to one player's machine
+[QGVAR(releaseRadio), { _this call FUNC(releaseRadio) }] call CBA_fnc_addEventHandler;
+[QGVAR(giveRadio),    { _this call FUNC(giveRadio) }]    call CBA_fnc_addEventHandler;
+[QGVAR(setChannel),   { _this call FUNC(setChannel) }]   call CBA_fnc_addEventHandler;
+// the server sends the key, so that every player reads the message in their own language
+[QGVAR(notify), { [localize (_this select 0)] call CBA_fnc_notify }] call CBA_fnc_addEventHandler;
+
+// housings have their own action (acrex_racks_fnc_rackActions). ACRE2 adds its action "Racks" once per class (sys_rack
+// fnc_initActionVehicle) and leaves out the classes in this list
+if (hasInterface) then {
+    {
+        acre_sys_rack_initializedVehicleClasses pushBackUnique configName _x;
+    } forEach (QUOTE(getNumber (_x >> QQGVAR(slots)) > 0) configClasses (configFile >> "CfgVehicles"));
+};

@@ -168,11 +168,10 @@
 #define DEFAULT_ANTENNA_HEIGHT  6
 #define DEFAULT_POWER           5000
 
-// ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
-// works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
-#define RACK_INIT_RETRY         5
+// whether a player's machine is ready to add ACRE2 racks (acrex_racks_fnc_initRacks); works as a condition for ACRE2's rack
+// functions (_this = [player]) and for findIf (_x = player)
 // the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks).
 // Long on purpose: a rack that comes back late bothers nobody, a second one would stay
 #define RACK_CHECK_TIME         20
 #define RACK_TRIES              5
-#define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }
+#define RACKS_READY             { _x getVariable [QEGVAR(racks,ready), false] }

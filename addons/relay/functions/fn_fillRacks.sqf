@@ -10,7 +10,7 @@
 * (acrex_relay_checkRackRadios - only machines with a player know the radios).
 *
 * Arguments:
-* 0: Object with initialised racks (acrex_relay_fnc_initRacks) <OBJECT>
+* 0: Object with initialised racks (acrex_racks_fnc_initRacks) <OBJECT>
 * 1: Rack configurations, see acre_api_fnc_addRackToVehicle <ARRAY>
 * 2: Try <NUMBER> (default: 1)
 *
@@ -61,5 +61,5 @@ if (_ready isNotEqualTo []) then { [QGVAR(setRackChannels), [_object], _ready se
 [{
     params ["_object", "_configurations", "_try"];
     // waits for a player again, should all have left
-    [_object, { _this call FUNC(fillRacks) }, [_object, _configurations, _try + 1]] call FUNC(initRacks);
+    [_object, { _this call FUNC(fillRacks) }, [_object, _configurations, _try + 1]] call EFUNC(racks,initRacks);
 }, [_object, _configurations, _try], RACK_CHECK_TIME] call CBA_fnc_waitAndExecute;

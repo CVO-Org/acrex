@@ -62,7 +62,7 @@ mptest_rackTraceObjects = createHashMap;
     };
 
     if ( isServer ) then {
-        private _players = ([] call CBA_fnc_players) apply { [name _x, owner _x, local _x, _x getVariable ["acrex_relay_racksReady", false]] };
+        private _players = ([] call CBA_fnc_players) apply { [name _x, owner _x, local _x, _x getVariable ["acrex_racks_ready", false]] };
         if ( _players isNotEqualTo mptest_rackTracePlayers ) then {
             mptest_rackTracePlayers = _players;
             (format ["players [name, owner, local to the server, ready for racks] %1", _players]) call mptest_fnc_rackTraceLog;
