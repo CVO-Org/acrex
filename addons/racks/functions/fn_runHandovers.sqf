@@ -5,6 +5,8 @@
 * Server, every frame: radios on their way to a player (acrex_racks_fnc_addHandover). A player who is gone and doesn't have
 * the radio doesn't get it any more, it is laid down where it came from. A slow machine is waited for: laid down too early,
 * there would be two.
+* Known gap: while a machine is connected but doesn't answer for a long time, ACRE2 can delete the radio, which is nowhere. From
+* ACRE2's code the player then gets a new one of the same kind (sys_radio fnc_monitorRadiosPFH); not tested.
 *
 * Arguments:
 * None

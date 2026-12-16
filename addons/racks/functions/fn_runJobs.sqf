@@ -7,6 +7,8 @@
 * ACRE2 add the rack, have the player's machine take the radio out of the inventory, put it in the rack.
 * The radio belongs to the player until their machine has reported that it is out (acrex_racks_fnc_radioReleased), then to
 * the server. When the player is gone or doesn't answer, the inventory the server sees decides.
+* Known gap: the player's machine crashes right after it has taken the radio out, before the server sees the changed inventory
+* or gets the report. If the unit is deleted too, the radio is lost with it. Better than a second one.
 *
 * Arguments:
 * None
