@@ -134,6 +134,8 @@ Eine eigene Runde nur für das Addon `racks`, an einfachen Kisten. Alle Ergebnis
 - Eine Kiste mit zwei Funkgeräten wird gelöscht.
 - Client 2 verlässt das Spiel mitten im Ein- und Ausbauen.
 
+Beide Spieler bekommen am Anfang einen leeren Rucksack, egal was sie vorher hatten. Die Runde läuft ohne die Prüfungen beim Start und endet sofort, wenn ein Funkgerät, ein Rack, eine Antwort oder ein Spieler fehlt oder auf einer Maschine ein Skriptfehler auftritt. Der Grund steht dann im Log unter "the round went through to its end".
+
 **TeamSpeak ist ersetzt:** Das Szenario löst auf dem empfangenden Client das Ereignis aus, das sonst das ACRE2-Plugin schickt, wenn jemand die Sprechtaste drückt. Ab da läuft ACRE2 normal, und das Szenario liest in jedem Frame, welche Signalqualität ACRE2 an das Plugin geben würde.
 
 Das zeigt der Test deshalb **nicht**:

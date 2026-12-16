@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state" is also called on the server.
 *
 * Arguments:
-* 0: "state", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -18,9 +18,22 @@
 
 params ["_step", ["_a", objNull], ["_b", objNull], ["_c", objNull], ["_d", objNull]];
 
-private _fnc_holds = { ((items player) apply { toLower _x }) select { (_x select [0, 5]) == "acre_" && { "_id_" in _x } } };
+// only radios that fit a rack: the AN/PRC-343 stays with the player all the time
+private _fnc_holds = { ((items player) apply { toLower _x }) select { "_id_" in _x && { ([_x] call acrex_racks_fnc_getRadioClass) isNotEqualTo "" } } };
 
 switch ( _step ) do {
+    // -> [ready, backpack, items]. An empty large backpack whatever the player had, no radio but an AN/PRC-343
+    case "setUp": {
+        { player removeItem _x } forEach (call _fnc_holds);
+        removeBackpackGlobal player;
+        player addBackpackGlobal "B_Carryall_mcamo";
+        clearAllItemsFromBackpack player;
+        if ( items player findIf { (toLower _x) find "acre_prc343" == 0 } == -1 ) then { player addItemToBackpack "ACRE_PRC343" };
+        private _end = diag_tickTime + 20;
+        waitUntil { uiSleep 0.2; items player findIf { (toLower _x) find "acre_prc343_id_" == 0 } != -1 || { diag_tickTime > _end } };
+        [items player findIf { (toLower _x) find "acre_prc343_id_" == 0 } != -1 && { (call _fnc_holds) isEqualTo [] } && { player canAddItemToBackpack "ACRE_PRC117F" }, backpack player, items player]
+    };
+
     // object -> what this machine knows: [slots, ACRE2 racks, radios in them, their power sources, their antennas (clients)]
     case "state": {
         private _state = [];
@@ -44,7 +57,7 @@ switch ( _step ) do {
     case "newRadio": {
         private _old = call _fnc_holds;
         private _new = [];
-        player addItem _a;
+        player addItemToBackpack _a;
         private _start = toLower _a + "_id_";
         private _end = diag_tickTime + 20;
         waitUntil { uiSleep 0.1; _new = ((call _fnc_holds) - _old) select { _x find _start == 0 }; _new isNotEqualTo [] || { diag_tickTime > _end } };

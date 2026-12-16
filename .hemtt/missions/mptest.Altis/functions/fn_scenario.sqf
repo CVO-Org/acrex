@@ -201,15 +201,15 @@ private _fnc_idOf = {
     ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object }) param [0, createHashMap] getOrDefault ["id", -1]
 };
 
-// only the named cases, as short as possible: tools\mptest-local.ps1 -Only
-if ( "only " in (loadFile "scenario.txt") ) exitWith {
+// only the named cases, or only the Radio Station Racks, as short as possible: tools\mptest-local.ps1 -Only, -Racks
+if ( "only " in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") } ) exitWith {
     call mptest_fnc_scenarioOnly;
     "DONE" call _fnc_runner;
 };
 
 // ---------------------------------------------------------------- R09 empty server
 [{ !isNil "mptest_pairs" }, 120] call _fnc_waitFor;
-uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") }));
+uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt")));
 private _players = [] call CBA_fnc_players;
 private _racks = (call acrex_relay_fnc_getRelays) apply { count ([_x getOrDefault ["rackObject", objNull]] call acre_api_fnc_getVehicleRacks) };
 ["R09", _players isEqualTo [] && { count _racks == 2 } && { _racks findIf { _x > 0 } == -1 },
@@ -257,7 +257,7 @@ _radio1 = _radio;
 // only these stages, several in one round are possible: tools\mptest-local.ps1 -RelayCase, -RelayChain, -TunedRelay
 private _relayCase = "relay case" in (loadFile "scenario.txt");
 private _rounds = ["relay chain", "tuned relay"] select { _x in (loadFile "scenario.txt") };
-private _all = !_relayCase && { _rounds isEqualTo [] } && { !("radio racks" in (loadFile "scenario.txt")) };
+private _all = !_relayCase && { _rounds isEqualTo [] };
 private _withChain = _all || { "relay chain" in _rounds };
 private _withTuned = _all || { "tuned relay" in _rounds };
 private _fnc_rounds = {
@@ -265,9 +265,6 @@ private _fnc_rounds = {
     if ( "tuned relay" in _rounds ) then { "main" call mptest_fnc_scenarioTuned };
 };
 if ( _relayCase ) then { "before" call mptest_fnc_scenarioCase };
-// Radio Station Racks, always alone: tools\mptest-local.ps1 -Racks
-private _racksRound = "radio racks" in (loadFile "scenario.txt");
-if ( _racksRound ) then { "before" call mptest_fnc_scenarioRacks };
 
 // ---------------------------------------------------------------- R01 join in progress, with a relay switched off before
 private _idMedium = relay_medium call _fnc_idOf;
@@ -312,11 +309,6 @@ private _ready2 = [_player2, "ready", [_player2 call _fnc_speakerId], 350] call 
 _ready2 params [["_core2", false], ["_checks2", false], ["_radio", ""], ["_jip2", false], ["_fps2", 0]];
 _radio2 = _radio;
 ["E01", _core2 && { _checks2 } && { _radio2 isNotEqualTo "" }, format ["client 2 ready | ACRE2 running %1, start checks done %2, radio '%3', %4 fps", _core2, _checks2, _radio2, _fps2]] call _fnc_check;
-
-if ( _racksRound ) exitWith {
-    "after" call mptest_fnc_scenarioRacks;
-    "DONE" call _fnc_runner;
-};
 
 if ( _zeusView ) then { "join" call mptest_fnc_scenarioZeus };
 if ( _withChain || _withTuned ) then {

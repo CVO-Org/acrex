@@ -2,7 +2,8 @@
 * Author: Zorn
 * Radio Station Racks (addon racks) on a dedicated server with two clients, a round of its own: tools\mptest-local.ps1 -Racks.
 * Part of mptest_fnc_scenario and only called from there: uses its local functions and variables (_fnc_ask, _fnc_check,
-* _player1, ...). Plain boxes are the racks. Client 2 leaves at the end, in the middle of mounting and taking out.
+* _player1, ...). The round ends at once when a radio, a rack, an answer or a player is missing, or on a script error on any machine:
+* throws the reason, mptest_fnc_scenarioOnly catches it. Plain boxes are the racks. Client 2 leaves at the end, in the middle of mounting and taking out.
 *
 * Arguments:
 * 0: "before": before client 2 joins, "after": everything else <STRING>
@@ -31,7 +32,22 @@ params ["_phase"];
 
 private _fnc_act = { // [unit, step, arguments ...] -> answer
     params ["_unit"];
-    [_unit, "racks", _this select [1], 60] call _fnc_ask
+    private _answer = [_unit, "racks", _this select [1], 60] call _fnc_ask;
+    if ( _answer isEqualTo [] ) then { throw format ["no answer from %1 to '%2'", name _unit, _this select 1] };
+    call _fnc_errors;
+    _answer
+};
+// a script error anywhere (mptest_fnc_preInit)
+private _fnc_errors = { if ( mptest_scriptError isNotEqualTo "" ) then { throw ("script error, " + mptest_scriptError) } };
+private _fnc_newRadio = { // [unit, class] -> its ID
+    params ["_unit", "_class"];
+    private _new = ([_unit, "newRadio", _class] call _fnc_act) param [0, ""];
+    if ( _new isEqualTo "" ) then { throw format ["%1 got no %2", name _unit, _class] };
+    _new
+};
+private _fnc_setUp = {
+    private _ready = [_this, "setUp"] call _fnc_act;
+    if !( _ready select 0 ) then { throw format ["%1 isn't set up | [ready, backpack, items] %2", name _this, _ready] };
 };
 private _fnc_note = { ["R06", "INFO", "2P racks, " + _this] call mptest_fnc_log };
 private _fnc_verdict = { params ["_ok", "_text"]; ["R06", _ok, "racks, " + _text] call _fnc_check };
@@ -65,13 +81,14 @@ private _fnc_box = {
     [_box, [["slots", _slots]]] call acrex_racks_fnc_initRack;
     _box
 };
-// mounts and waits: [unit, object, slot, radio] -> ms until the slot is ready, -1 when it isn't after 15 s
+// mounts and waits: [unit, object, slot, radio] -> ms until the slot is ready
 private _fnc_mount = {
     params ["_unit", "_object", "_slot", "_radio"];
     private _start = diag_tickTime;
     [_unit, "mountAt", _object, _slot, _radio, 0] call _fnc_act;
     private _ok = [{ (((_object getVariable ["acrex_racks_slots", []]) param [_slot, []]) param [2, -1]) == MOUNTED }, 15] call _fnc_waitFor;
-    [-1, round (1000 * (diag_tickTime - _start))] select _ok
+    if ( !_ok ) then { throw format ["radio '%1' didn't get into slot %2 within 15 s | slots %3", _radio, _slot + 1, _object getVariable ["acrex_racks_slots", []]] };
+    round (1000 * (diag_tickTime - _start))
 };
 private _fnc_holds = { [_player1, _player2] apply { ([_x, "holds"] call _fnc_act) param [0, []] } };
 
@@ -80,12 +97,13 @@ private _positions = createHashMapFromArray (mptest_points apply { [_x select 0,
 private _site = (_positions get "base") vectorAdd [0, 60, 0];
 _site set [2, 0];
 
+call _fnc_errors;
 if ( _phase isEqualTo "before" ) exitWith {
     [_player1, "teleport", [_site vectorAdd [0, -3, 0]]] call _fnc_ask;
     uiSleep 2;
-    [_player1, "clear"] call _fnc_act;
+    _player1 call _fnc_setUp;
     mptest_racksBefore = [[0, 0, 0], 2] call _fnc_box;
-    private _radio = ([_player1, "newRadio", "ACRE_PRC152"] call _fnc_act) param [0, ""];
+    private _radio = [_player1, "ACRE_PRC152"] call _fnc_newRadio;
     private _time = [_player1, mptest_racksBefore, 1, _radio] call _fnc_mount;
     uiSleep 2;
     private _states = ["mounted before client 2 joins", mptest_racksBefore, [_player1]] call _fnc_states;
@@ -99,7 +117,7 @@ private _radio = mptest_racksRadio;
 private _both = [_player1, _player2];
 { [_x, "teleport", [_site vectorAdd [2 * _forEachIndex - 1, -3, 0]]] call _fnc_ask } forEach _both;
 uiSleep 3;
-{ [_x, "clear"] call _fnc_act } forEach _both;
+{ _x call _fnc_setUp } forEach _both;
 private _states = ["client 2 has joined", _box, _both] call _fnc_states;
 [[_states, ["", _radio]] call _fnc_has, "late joiner: knows the slots, the radio, its battery and its antenna"] call _fnc_verdict;
 
@@ -110,7 +128,7 @@ private _holds = call _fnc_holds;
 [[_states, ["", ""]] call _fnc_has && { _holds isEqualTo [[], [_radio]] }, format ["late joiner takes the radio out: only they have it, no rack left anywhere | carried %1", _holds]] call _fnc_verdict;
 
 // ---------------------------------------------------------------- both mount at the same moment, the same slot
-private _radios = [([_player1, "newRadio", "ACRE_PRC148"] call _fnc_act) param [0, ""], _radio];
+private _radios = [[_player1, "ACRE_PRC148"] call _fnc_newRadio, _radio];
 for "_round" from 1 to ROUNDS do {
     private _when = serverTime + 3;
     private _asks = _both apply { [_x, "racks", ["mountAt", _box, 0, _radios select (_both find _x), _when]] call _fnc_send };
@@ -125,6 +143,8 @@ for "_round" from 1 to ROUNDS do {
     if ( _winner != -1 ) then { _wanted set [_winner, []] };
     [_winner != -1 && { [_states, [_in, ""]] call _fnc_has } && { _holds isEqualTo _wanted },
         format ["%1: one is mounted, the other stays with its player | %2 ms apart, mounted '%3', carried %4", _title, round (1000 * abs ((_times select 0) - (_times select 1))), _in, _holds]] call _fnc_verdict;
+
+    if ( _winner == -1 ) then { throw format ["no radio in the rack, nothing to take out | slots %1", _box getVariable ["acrex_racks_slots", []]] };
 
     // ------------------------------------------------------------ and take it out at the same moment
     _when = serverTime + 3;
@@ -146,16 +166,17 @@ for "_round" from 1 to ROUNDS do {
     private _index = (_holds apply { count _x }) find 2;
     if ( _index != -1 && { _round < ROUNDS } ) then {
         { [_x, "clear"] call _fnc_act } forEach _both;
-        _radios = [([_player1, "newRadio", "ACRE_PRC148"] call _fnc_act) param [0, ""], ([_player2, "newRadio", "ACRE_PRC152"] call _fnc_act) param [0, ""]];
+        _radios = [[_player1, "ACRE_PRC148"] call _fnc_newRadio, [_player2, "ACRE_PRC152"] call _fnc_newRadio];
         uiSleep 3;
     } else {
         _radios = [(_holds select 0) param [0, ""], (_holds select 1) param [0, ""]];
     };
+    if ( _round < ROUNDS && { "" in _radios } ) then { throw format ["a player has no radio for the next round | carried %1", _holds] };
 };
 
 // ---------------------------------------------------------------- two slots at the same moment: ACRE2 adds one rack at a time
 { [_x, "clear"] call _fnc_act } forEach _both;
-_radios = [([_player1, "newRadio", "ACRE_PRC148"] call _fnc_act) param [0, ""], ([_player2, "newRadio", "ACRE_PRC152"] call _fnc_act) param [0, ""]];
+_radios = [[_player1, "ACRE_PRC148"] call _fnc_newRadio, [_player2, "ACRE_PRC152"] call _fnc_newRadio];
 uiSleep 3;
 private _when = serverTime + 3;
 private _asks = _both apply { [_x, "racks", ["mountAt", _box, _both find _x, _radios select (_both find _x), _when]] call _fnc_send };
@@ -175,7 +196,7 @@ private _left = (nearestObjects [[-1000, -1000], ["ACRE_baseRack"], 1, true]) se
 // slot 1: the radio is out of the inventory, the server hasn't heard of it. Slot 2: the radio is still in the inventory.
 // Slot 3: taken out, not yet with the player
 _box = [[0, 3, 0], 3] call _fnc_box;
-private _given = ["ACRE_PRC152", "ACRE_PRC152", "ACRE_PRC152"] apply { private _new = ([_player2, "newRadio", _x] call _fnc_act) param [0, ""]; uiSleep 1; _new };
+private _given = ["ACRE_PRC152", "ACRE_PRC152", "ACRE_PRC152"] apply { private _new = [_player2, _x] call _fnc_newRadio; uiSleep 1; _new };
 _given params ["_out", "_still", "_taken"];
 private _times = [[0, _out], [2, _taken]] apply { [_player2, _box, _x select 0, _x select 1] call _fnc_mount };
 format ["client 2 leaves, start | radios %1, mounted after %2 ms", _given, _times] call _fnc_note;
@@ -224,3 +245,4 @@ private _ground = [];
 [_taken in _ground && { { _x isEqualTo _taken } count _ground == 1 }, format ["client 2 leaves, radio taken out but not received: it lies at the rack | radio '%1', on the ground %2", _taken, _ground]] call _fnc_verdict;
 [!(_still in _ground) && { acrex_racks_jobs isEqualTo [] } && { acrex_racks_handovers isEqualTo [] }, format ["client 2 leaves with the radio in the inventory: it stays there, nothing left to do | radio '%1'", _still]] call _fnc_verdict;
 deleteVehicle _box;
+call _fnc_errors;

@@ -51,7 +51,7 @@ if ( fileExists "scenario.txt" ) then { [] spawn mptest_fnc_scenario };
     ] select { !isNull (_x select 0) }, _base, _station] call mptest_fnc_survey;
 
     // not in a short round: tools\mptest-local.ps1 -Only
-    if ( (["mptest_autoChecks", 1] call BIS_fnc_getParamValue) == 1 && { !(fileExists "scenario.txt" && { "only " in (loadFile "scenario.txt") }) } ) then {
+    if ( (["mptest_autoChecks", 1] call BIS_fnc_getParamValue) == 1 && { !(fileExists "scenario.txt" && { "only " in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") } }) } ) then {
         ["start"] call mptest_fnc_runChecks;
     };
 
