@@ -64,6 +64,12 @@ mission = "autotest.VR"
 [autotest_altis]
 mission = "autotest.Altis"
 
+# Relays at random places on Livonia, Simple and Tuned mixed: whether the signal is the best there is, and whether the
+# coverage map shows the route a transmission takes.
+#   tools\autotest.ps1 default -Mission autotest_enoch
+[autotest_enoch]
+mission = "autotest.Enoch"
+
 # Cable shots: pictures of the cable between a ground spike (with and without mast) and a relay case, then quits by itself.
 # The pictures go to <profile>\Screenshots\acrex_cable.
 #   hemtt launch default cableshots

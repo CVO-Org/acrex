@@ -109,8 +109,13 @@
         ["with relays never below direct", acrex_debug_results select { (_x select 3) < (_x select 2) }, []] call autotest_fnc_checkEqual;
         ["relay marker", acrex_debug_staticMarkers select { markerType _x == "loc_Transmitter" } apply { markerType _x }, ["loc_Transmitter"]] call autotest_fnc_checkEqual;
 
-        ["layer", "gain"] call acrex_debug_fnc_coverageChange;
-        ["layer change goes through the queue", count acrex_debug_queue, count acrex_debug_results] call autotest_fnc_checkEqual;
+        // in one frame: the queue starts working on it in the next one
+        private _queued = -1;
+        isNil {
+            ["layer", "gain"] call acrex_debug_fnc_coverageChange;
+            _queued = count acrex_debug_queue;
+        };
+        ["layer change goes through the queue", _queued, count acrex_debug_results] call autotest_fnc_checkEqual;
         private _drained = [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
         ["queue worked off within 10 s", _drained] call autotest_fnc_check;
         private _shown = acrex_debug_cellMarkers select { markerAlpha _x > 0 };

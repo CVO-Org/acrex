@@ -683,10 +683,16 @@
         if (!_ready) exitWith {};
         private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
         [_tower, false] call acrex_relay_fnc_setRelayActive;
-        [_masts select 1, [["mode", "tuned"], ["radio", ""], ["rackObject", _terminal], ["powerFactor", RELAY_POWER / 5000]]] call acrex_relay_fnc_updateRelay;
+        [_masts select 1, [["mode", "tuned"], ["radio", ""], ["rackObject", _terminal]]] call acrex_relay_fnc_updateRelay;
         private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "id") == _r1 }) select 0;
-        uiSleep 1.2;
+        uiSleep 1.2;    // its radios are stored for a second
         private _own = [_relay] call acrex_relay_fnc_getRelayRadios;
+        // a rack radio has more power than the same one in the hand. The stronger one gets the power of the other relays: with
+        // more, the leg to this relay is the weakest one and the last relay isn't needed
+        private _ownPowers = _own apply { ([_x, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power" };
+        [format ["power of the rack radios: %1 mW", _ownPowers]] call autotest_fnc_log;
+        [_masts select 1, [["powerFactor", RELAY_POWER / selectMax _ownPowers]]] call acrex_relay_fnc_updateRelay;
+        uiSleep 1.2;
         private _fnc_own = { private _class = _this; (_own select { ([_x] call acre_api_fnc_getBaseRadio) == _class }) param [0, ""] };
         private _p117 = "ACRE_PRC117F" call _fnc_own;
         private _p148 = "ACRE_PRC148" call _fnc_own;
@@ -849,7 +855,8 @@
             private _usedIds = (_used select 1) apply { (_relays select parseNumber (_x select [1])) get "id" };
             [format ["%1: the transmission %2 over %3, the coverage map %4 over %5, its legs %6", _text, _signal, _way, _used select 0, _usedIds, _used select 2]] call autotest_fnc_log;
             [_text + ": the same relays", _usedIds, _way] call autotest_fnc_checkEqual;
-            [_text + ": the same quality", abs ((_used select 0) - (_signal select 0)) < 0.01, [_used select 0, _signal select 0]] call autotest_fnc_check;
+            // a connection without contact for LOS Simple isn't calculated (-2): for a transmission that is no contact, 0
+            [_text + ": the same quality", (_used select 0) != -1 && { abs (((_used select 0) max 0) - (_signal select 0)) < 0.01 }, [_used select 0, _signal select 0]] call autotest_fnc_check;
             [_signal select 0, _way, acrex_debug_paths]
         };
 

@@ -141,8 +141,12 @@ private _racksUntil = diag_tickTime + ([5, 120] select _atStart);
 
     if ( hasInterface ) then {
         ["R02", ["FAIL", "PASS"] select (count _radios == _expected), _text] call mptest_fnc_log;
-        ["R02", ["FAIL", "PASS"] select (_frequencies isNotEqualTo [] && { _frequencies findIf { _x != (mptest_presetFrequencies select 0) } == -1 }),
-            format ["rack preset | %1: frequencies %2, preset mptest channel 1 = %3", [_relay] call mptest_fnc_relayText, _frequencies, mptest_presetFrequencies select 0]] call mptest_fnc_log;
+        // the racks of a tower start on channels 1, 2 and 3; the preset has its own frequencies on the first ones only
+        private _channels = _radios apply { [_x] call acre_api_fnc_getRadioChannel };
+        private _known = [];
+        { if ( _x >= 1 && { _x <= count mptest_presetFrequencies } ) then { _known pushBack [_frequencies select _forEachIndex, mptest_presetFrequencies select (_x - 1)] } } forEach _channels;
+        ["R02", ["FAIL", "PASS"] select (_known isNotEqualTo [] && { _known findIf { (_x select 0) != (_x select 1) } == -1 }),
+            format ["rack preset | %1: channels %2, frequencies %3, preset mptest from channel 1 on %4", [_relay] call mptest_fnc_relayText, _channels, _frequencies, mptest_presetFrequencies]] call mptest_fnc_log;
     } else {
         // a dedicated server knows the racks, but radio data only exists on machines with a player
         ["R02", "INFO", "server view " + _text] call mptest_fnc_log;

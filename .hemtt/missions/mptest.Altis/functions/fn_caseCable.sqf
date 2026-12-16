@@ -35,12 +35,18 @@ private _middle = _case modelToWorldWorld [0, 0, 0];
 
 private _spikeEnd = [-1, -1];
 if !( isNull _atSpike ) then {
-    private _foot = getPosASL _gsa;
-    private _pos = getPosWorld _atSpike;
+    private _mast = _gsa isKindOf "vhf30108Item";
+    private _centre = getPosWorld _gsa;
+    private _up = vectorUp _gsa;
+    private _pos = (getPosWorld _atSpike) vectorDiff _centre;
     // the rod, not getPosASL: the model with mast stands 16 cm beside the middle that the game uses. Fixed values, measured with
     // selectionPosition ["Spike", 1, "BoundingBox"]: a dedicated server doesn't know them, a client only once it has seen the model
-    private _rod = _gsa modelToWorldWorld ([[0, 0, 0], [-0.161, 0.026, 0]] select (_gsa isKindOf "vhf30108Item"));
-    _spikeEnd = [(_pos select 2) - (_foot select 2), _pos distance2D _rod];
+    private _rod = (_gsa modelToWorldWorld ([[0, 0, 0], [-0.161, 0.026, 0]] select _mast)) vectorDiff _centre;
+    // along the rod, so a ground spike that leans with the slope counts like an upright one. The middle of the model is this
+    // high above its foot (measured with getPosWorld and getPosASL of an upright one)
+    private _height = _pos vectorDotProduct _up;
+    private _beside = _pos vectorDiff _rod;
+    _spikeEnd = [_height + ([0, 3.375] select _mast), vectorMagnitude (_beside vectorDiff (_up vectorMultiply (_beside vectorDotProduct _up)))];
 };
 private _caseEnd = [-1, -1, -1];
 private _casePos = [];
