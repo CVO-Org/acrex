@@ -146,7 +146,7 @@ In ACRE2 a radio in a rack uses the antenna of the **rack**, not its own. ACRE2'
 | VRC-64 | `ACRE_AS1729_38` | 3.39 m | 30 to 85 MHz |
 | SEM 90 | `ACRE_FA80_BNC` | 1.66 m | 30 to 85 MHz |
 
-On an RSR these would be so good that hardly anyone would need a ground spike. So the internal antenna is a shorter one, **1.70 m at most**:
+On an RSR these would be so good that hardly anyone would need a ground spike. So the internal antenna is usually a shorter one:
 
 | Housing | Internal antenna |
 |---|---|
@@ -158,9 +158,9 @@ On an RSR these would be so good that hardly anyone would need a ground spike. S
 | AN/PRC-117F | `ACRE_123CM_VHF_TNC` | 1.23 m |
 | AN/PRC-152, AN/PRC-148 | `ACRE_100CM_VHF_TNC` | 1.00 m |
 | SEM 70 | `ACRE_SEM70_LONG_BNC` | 1.03 m |
-| AN/PRC-77 | `ACRE_AT271_38` | 2.88 m, too long |
+| AN/PRC-77 | `ACRE_AT271_38` | 2.88 m |
 
-Proposed: the AN/PRC-77 gets the 1.03 m antenna of the SEM 70 instead, which covers its frequencies.
+The AN/PRC-77 keeps its long antenna, because it is the one it comes with.
 
 **To check:** whether ACRE2 lets a rack use these antennas, and how far they reach.
 
@@ -485,7 +485,6 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 | Question | Proposal |
 |---|---|
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
-| Which internal antenna for the AN/PRC-77? | The 1.03 m antenna of the SEM 70, its own is too long |
 | Who can use the checks by default? | Everyone |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
 | Can Zeus also change the channel and the antenna connection? | Yes |
