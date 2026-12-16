@@ -1,10 +1,10 @@
 /*
 * Author: Zorn
 * What a player does at a Radio Station Rack (addon racks): one step on a client (scheduled, called by
-* mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state" and "relay" are also called on the server.
+* mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -82,6 +82,30 @@ switch ( _step ) do {
             };
         };
         _answer + [_distance, _dBm]
+    };
+
+    // housing -> [mounts shown in slot 1, its radio model is there]
+    case "look": {
+        [
+            ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] select { _a animationSourcePhase ("mount_1_" + _x) == 0 },
+            !isNull ((_a getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [1, objNull])
+        ]
+    };
+    // -> [radio models near the player that hang on nothing any more]
+    case "strayModels": { [{ !isNil { _x getVariable "acrex_housings_place" } && { isNull attachedTo _x } } count (nearestObjects [player, [], 30, true])] };
+    // object, radio: uses it as the menu does, then for 2.5 s -> [still in use]
+    case "use": {
+        isNil { if ( [_b, player] call acre_sys_rack_fnc_isRadioAccessible ) then { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
+        uiSleep 2.5;
+        [(ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _b } != -1]
+    };
+    case "uses": { [(ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _a } != -1] };
+    // object -> [findings of Check hardware, of the direct check, of the chained one, seconds]
+    case "checks": {
+        private _start = diag_tickTime;
+        private _check = [_a] call acrex_relay_fnc_startNetworkCheck;
+        waitUntil { private _done = false; isNil { _done = [_check] call acrex_relay_fnc_runNetworkCheck }; uiSleep 0.05; _done };
+        [[_a] call acrex_relay_fnc_getHardwareFindings, [_check, false] call acrex_relay_fnc_getNetworkFindings, [_check, true] call acrex_relay_fnc_getNetworkFindings, round (diag_tickTime - _start)]
     };
 
     // object, slot, mode: as the menu does -> []

@@ -95,6 +95,7 @@ class CfgFunctions {
             class racksAct {};
             class scenarioRacks {};
             class scenarioRackRelay {};
+            class scenarioStation {};
             class scenarioOnly {};
             class runChecks {};
             class scenario {};

@@ -41,6 +41,7 @@ class CfgFunctions {
             class relayPortable {};
             class babelZeus {};
             class racks {};
+            class stations {};
         };
     };
 };

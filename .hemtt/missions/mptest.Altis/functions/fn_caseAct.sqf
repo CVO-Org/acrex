@@ -227,7 +227,7 @@ switch ( _step ) do {
     // case -> what this machine shows in the slot
     case "look2": {
         [
-            _a getVariable ["acrex_relay_portable_shownRadio", "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
+            (_a getVariable ["acrex_racks_shownRadios", []]) param [0, "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
             count (_a getVariable ["acrex_housings_radioModels", createHashMap]), local _a,
             ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] apply { [_x, _a animationSourcePhase ("mount_1_" + _x), _a animationPhase ("mount_1_" + _x)] },
             // how far the lid is open

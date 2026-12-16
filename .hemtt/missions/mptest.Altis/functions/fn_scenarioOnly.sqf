@@ -7,6 +7,7 @@
 *   rackrelay - a rack as a relay without a ground spike, for a client far away and a late joiner (mptest_fnc_scenarioRackRelay), alone
 *   caserest - of the long round with the relay case only the contact over it, two players at one case, and the AN/PRC-77 and SEM 70
 *              (cases 4, 15 and 16 of mptest_fnc_scenarioCase), alone
+*   station  - the desk station: late joiner, both use its radio, Relay Mode, the checks (mptest_fnc_scenarioStation), alone
 *   use      - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
@@ -66,9 +67,11 @@ if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 
 // ---------------------------------------------------------------- rounds of their own: Radio Station Racks (-Racks), a rack as a relay (-Only rackrelay)
 private _withRackRelay = "only rackrelay" in _options;
 private _withCaseRest = "only caserest" in _options;
-if ( "radio racks" in _options || { _withRackRelay || { _withCaseRest } } ) exitWith {
+private _withStation = "only station" in _options;
+if ( "radio racks" in _options || { _withRackRelay || { _withCaseRest || { _withStation } } } ) exitWith {
     private _fnc_part = {
         if ( _withCaseRest ) exitWith { _this call mptest_fnc_scenarioCase };
+        if ( _withStation ) exitWith { _this call mptest_fnc_scenarioStation };
         if ( _withRackRelay ) then { _this call mptest_fnc_scenarioRackRelay } else { _this call mptest_fnc_scenarioRacks }
     };
     private _reason = "";

@@ -93,7 +93,8 @@ cableshots_fnc_aim = {
     // the case's front looks to +y
     // a case ready for use: lid open, radio in, next to its ground spike with mast
     private _case = (_sets select 4) select 2;
-    [_case, "prc117f", true] call acrex_relay_portable_fnc_showCase;
+    [_case, ["ACRE_PRC117F"]] call acrex_racks_fnc_showRadios;
+    [_case, true] call acrex_relay_portable_fnc_showCase;
     uiSleep 3;
     private _at = getPosATL _case;
     {
