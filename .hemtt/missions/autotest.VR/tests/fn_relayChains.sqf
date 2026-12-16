@@ -28,6 +28,7 @@
         private _ready = [{ ACRE_DATA_SYNCED && { !isNil "ACRE_SERVER_INIT" } && { ACRE_MAP_LOADED } }, 60] call autotest_fnc_waitFor;
         ["ACRE data synced, server init, map loaded", _ready] call autotest_fnc_check;
 
+        call autotest_relay_fnc_reset;
         _ctx set ["objects", []];
         _ctx set ["model", acre_sys_signal_signalModel];
         _ctx set ["maxRelays", acrex_relay_set_maxRelays];
@@ -49,7 +50,7 @@
         private _radios = _before call _fnc_new;
         _ctx set ["radios", _radios];
         ["two PRC-152 with IDs", count _radios, 2] call autotest_fnc_checkEqual;
-        if (count _radios < 2) exitWith {};
+        if (count _radios < 2) exitWith { autotest_endSuite = format ["only %1 of 2 radios", count _radios] };
         _radios params ["_tx", "_rx"];
 
         {
@@ -1112,6 +1113,11 @@
             [3] call autotest_fnc_setMax;
             ([_name + ", limit 3, three in a row"] call _fnc_compare) params ["_quality", "_way", "_paths"];
             [_name + ": over all three, in order", [_quality > 0, _way], [true, [_r0, _r1, _r2]]] call autotest_fnc_checkEqual;
+            // the map and a transmission count the loss per relay the same way
+            [15] call autotest_fnc_setLoss;
+            ([_name + ", with 15 % loss per relay"] call _fnc_compare) params ["_lossy", "_lossyWay"];
+            [_name + ": the loss of three relays", [_lossyWay, abs (_lossy - ([_quality, 3, 0.15] call acrex_relay_fnc_applyLoss)) < 0.01], [_way, true], [_quality, _lossy]] call autotest_fnc_checkEqual;
+            [0] call autotest_fnc_setLoss;
             [_name + ": all three are needed, nothing shorter has contact", _paths select { (_x select 4) < 3 && { (_x select 0) > 0 } }, []] call autotest_fnc_checkEqual;
 
             // the route on the map: its four legs in order, the weakest one marked

@@ -36,6 +36,7 @@
     }],
 
     ["Controls: init, diary, settings steps", {
+        call autotest_relay_fnc_reset;
         [objNull] call acrex_debug_fnc_coverageInit;
         ["init done", !isNil "acrex_debug_initDone"] call autotest_fnc_check;
         ["diary subject", player diarySubjectExists "acrex_debug_coverage"] call autotest_fnc_check;
@@ -77,6 +78,7 @@
         [_tx] call acrex_debug_fnc_coverageMeasure;
         private _done = [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
         ["finished within 60 s", _done] call autotest_fnc_check;
+        if (!_done) exitWith { autotest_endSuite = "the first small map wasn't finished within 60 s" };
 
         private _results = acrex_debug_results;
         [format ["%1 squares", count _results]] call autotest_fnc_log;
@@ -101,6 +103,7 @@
         _ctx set ["relay", _relay];
         private _ready = [{ (call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _this && { ([_x] call acrex_relay_fnc_getRelayRadios) isNotEqualTo [] } } > -1 }, 60, _relay] call autotest_fnc_waitFor;
         ["relay with its rack radio within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { autotest_endSuite = "a tower didn't get its radio within 60 s" };
 
         [_tx] call acrex_debug_fnc_coverageMeasure;
         [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;

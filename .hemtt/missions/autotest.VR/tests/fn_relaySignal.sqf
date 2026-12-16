@@ -22,6 +22,23 @@
 // for a first leg of 6.5 km: with LOW_POWER it is just below the sensitivity in the multipath model (-119 dBm)
 #define LEG_POWER 0.01
 
+// globals: the tests run later, from autotest_fnc_runAll. Every suite about relays starts with this, so that one which has ended early
+// leaves nothing behind for the next: no relays, the settings and ACRE2's signal model as at the start, an empty backpack of its own
+autotest_relay_model = acre_sys_signal_signalModel;
+autotest_relay_fnc_reset = {
+    { [_x, true] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+    {
+        _x params ["_setting", "_value"];
+        [_setting, _value, 0, "server"] call CBA_settings_fnc_set;
+    } forEach [["acrex_relay_set_enabled", true], ["acrex_relay_set_maxRelays", 3], ["acrex_relay_set_loss", 15]];
+    [{ acrex_relay_set_enabled && { round acrex_relay_set_maxRelays == 3 } && { round acrex_relay_set_loss == 15 } }, 5] call autotest_fnc_waitFor;
+    acre_sys_signal_signalModel = autotest_relay_model;
+    acrex_relay_directSignalFunc = acrex_relay_acreSignalFunc;
+    removeBackpackGlobal player;
+    player addBackpackGlobal "B_Kitbag_rgr";
+    clearAllItemsFromBackpack player;
+};
+
 [
     ["Relay addon loaded, signal function registered", {
         params ["_ctx"];
@@ -39,6 +56,7 @@
         // postInit registered it: only registerSignalFunc sets the direct path
         ["postInit registered the relay signal function (direct path set)", !isNil "acrex_relay_directSignalFunc"] call autotest_fnc_check;
 
+        call autotest_relay_fnc_reset;
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
         autotest_modelBefore = acre_sys_signal_signalModel;
         // and without the loss per relay, they compare with the weakest section
@@ -74,7 +92,7 @@
         }, 30, _before] call autotest_fnc_waitFor;
         private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
         ["three PRC-152 with IDs within 30 s", _got, _radios] call autotest_fnc_check;
-        if (count _radios < 3) exitWith {};
+        if (count _radios < 3) exitWith { autotest_endSuite = format ["only %1 of 3 radios", count _radios] };
         _ctx set ["radios", _radios];
         _radios params ["_tx", "_rx"];
 

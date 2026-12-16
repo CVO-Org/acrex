@@ -39,6 +39,7 @@
 
     ["Placed objects become relays with their rack radios", {
         params ["_ctx"];
+        call autotest_relay_fnc_reset;
         _ctx set ["objects", []];
         private _origin = AGLToASL [4250, 2600, 0];
         private _medium = createVehicle ["acrex_relay_medium", ASLToATL _origin, [], 0, "CAN_COLLIDE"];
@@ -54,6 +55,7 @@
 
         private _listed = [{ private _o = (call acrex_relay_fnc_getRelays) apply { _x get "object" }; (_this select 0) in _o && { (_this select 1) in _o } }, 5, [_medium, _large]] call autotest_fnc_waitFor;
         ["both objects in the relay list within 5 s", _listed] call autotest_fnc_check;
+        if (!_listed) exitWith { autotest_endSuite = "a placed tower doesn't become a relay" };
 
         {
             _x params ["_object", "_racks"];
@@ -70,6 +72,7 @@
             _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
             private _relayRadios = [_relay] call acrex_relay_fnc_getRelayRadios;
             [typeOf _object + ": relay radios from all racks within 60 s (client side)", _gotRadio, _relayRadios] call autotest_fnc_check;
+            if (!_gotRadio) then { autotest_endSuite = typeOf _object + " didn't get its radios within 60 s" };
             [typeOf _object + ": no radio stored by the server", _relay get "radio", ""] call autotest_fnc_checkEqual;
             [typeOf _object + ": rack count", count ([_object getVariable ["acrex_relay_rackObject", _object]] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
             if (_gotRadio) then {
@@ -145,7 +148,7 @@
         [{ count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 }, 30, _before] call autotest_fnc_waitFor;
         private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
         ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
-        if (count _radios < 2) exitWith {};
+        if (count _radios < 2) exitWith { autotest_endSuite = format ["only %1 of 2 radios", count _radios] };
         _ctx set ["radios", _radios];
         _radios params ["_tx", "_rx"];
 
