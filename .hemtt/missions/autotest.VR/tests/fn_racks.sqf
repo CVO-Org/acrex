@@ -749,6 +749,13 @@ autotest_racks_fnc_clean = {
         private _after = true;
         isNil { [_box, 0, "relay"] call acrex_racks_fnc_setMode; _after = _first call _fnc_used };
         ["switched to Relay Mode while in use: the use ends in the same moment", [_after, call _fnc_can], [false, [false, false]]] call autotest_fnc_checkEqual;
+        // as the menu opens it, with nobody allowed to use it
+        isNil { [_first] call acre_sys_radio_fnc_openRadio };
+        private _opened = [{ dialog }, 3] call autotest_fnc_waitFor;
+        uiSleep 2.5;
+        ["its window opens, and stays open for 2.5 s", [_opened, dialog], [true, true]] call autotest_fnc_checkEqual;
+        closeDialog 0;
+        ["and that doesn't make it usable", [_first call _fnc_used, call _fnc_can], [false, [false, false]]] call autotest_fnc_checkEqual;
         private _channel = ([_first] call acre_api_fnc_getRadioChannel) + 1;
         [_first, _channel] call acre_api_fnc_setRadioChannel;
         ["its channel can still be changed", [{ ([_this select 0] call acre_api_fnc_getRadioChannel) == (_this select 1) }, 3, [_first, _channel]] call autotest_fnc_waitFor] call autotest_fnc_check;
