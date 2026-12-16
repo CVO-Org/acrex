@@ -10,6 +10,7 @@ class CfgFunctions {
             class setMounting {};
             class setRacks {};
             class setRadio {};
+            class showRadioClass {};
 
         };
     };

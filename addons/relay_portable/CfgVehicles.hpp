@@ -35,6 +35,7 @@ class CfgVehicles {
         EGVAR(racks,allowedRadios)[] = {};  // all
         EGVAR(racks,antenna) = "radio";
         EGVAR(racks,cablePoint) = "antenna";
+        EGVAR(racks,showRadio) = QEFUNC(housings,showRadioClass);
         class EventHandlers {
             class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers {};
         };

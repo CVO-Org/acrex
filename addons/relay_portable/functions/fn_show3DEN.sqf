@@ -20,4 +20,5 @@ params ["_case"];
 
 if !(is3DEN) exitWith {};
 
-[_case, [_case getVariable [QGVAR(radio), ""]] call FUNC(getMount), _case getVariable [QGVAR(lidOpen), false]] call FUNC(showCase);
+[_case, [_case getVariable [QGVAR(radio), ""]]] call EFUNC(racks,showRadios);
+[_case, _case getVariable [QGVAR(lidOpen), false]] call FUNC(showCase);

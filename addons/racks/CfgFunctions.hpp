@@ -26,6 +26,7 @@ class CfgFunctions {
             class disconnectServer {};
             class emptyRack {};
             class endUse {};
+            class fillRack {};
             class findAntennas {};
             class finishMount {};
             class followMast {};
@@ -48,6 +49,7 @@ class CfgFunctions {
             class handleUnmount {};
             class hasRacks {};
             class hasRadio {};
+            class initHousing {};
             class initRack {};
             class initRacks {};
             class isAntennaFree {};
@@ -78,12 +80,15 @@ class CfgFunctions {
             class setName {};
             class setOpen {};
             class setSlot {};
+            class show3DEN {};
+            class showRadios {};
             class slotActions {};
             class switchModeServer {};
             class takeRadio {};
             class takeRadioServer {};
             class updateAccess {};
             class updateAntennas {};
+            class updateLook {};
             class updateMark {};
 
         };

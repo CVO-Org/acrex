@@ -48,5 +48,6 @@ if (!isServer || { is3DEN }) exitWith {};
     _case addEventHandler ["Deleted", { [_this select 0] call EFUNC(relay,removeRelay) }];
 
     [_case] call FUNC(updateCase);
-    [_case] call FUNC(fillCase);
+    // the radio and the antenna from the 3DEN attributes
+    [_case, [[_case getVariable [QGVAR(radio), ""], _case getVariable [QGVAR(channel), 1]]], _case getVariable [QGVAR(connectAtStart), false]] call EFUNC(racks,fillRack);
 }, [_case]] call CBA_fnc_execNextFrame;

@@ -67,6 +67,7 @@ for "_i" from 0 to (_count - 1) do {
 _object setVariable [QGVAR(modes), _modes, true];
 
 GVAR(racks) pushBack _object;
+[_object] call FUNC(updateLook);
 [_object, _settings getOrDefault ["name", ""]] call FUNC(setName);
 
 // a destroyed one: acrex_racks_fnc_checkRacks

@@ -47,6 +47,68 @@
                 <German>Auf Relais-Modus umschalten</German>
             </Key>
         </Container>
+        <Container name="Attributes">
+            <Key ID="STR_acrex_racks_attr_channel">
+                <English>Channel at start</English>
+                <German>Kanal beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel_desc">
+                <English>The channel the radio starts on. Players can change it on the radio. The PRC-77 has no channels.</English>
+                <German>Der Kanal, auf dem das Funkgerät startet. Spieler können ihn am Funkgerät ändern. Das PRC-77 hat keine Kanäle.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_connect">
+                <English>Connect antenna at start</English>
+                <German>Antenne beim Start verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_connect_desc">
+                <English>Connects it to the nearest free ground spike within reach, also without a radio.</English>
+                <German>Verbindet es mit dem nächsten freien Ground Spike in Reichweite, auch ohne Funkgerät.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_mode">
+                <English>Mode at start</English>
+                <German>Modus beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_mode_desc">
+                <English>Radio Operator Mode: players talk over the radio. Relay Mode: it passes transmissions on, and nobody can talk over it. Players can switch it.</English>
+                <German>Sprechfunk-Modus: Spieler funken über das Funkgerät. Relais-Modus: Es leitet Funksprüche weiter, und niemand kann darüber sprechen. Spieler können umschalten.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_name_desc">
+                <English>The name players see, at most 20 characters. Empty: R1, R2 and so on.</English>
+                <German>Der Name, den Spieler sehen, höchstens 20 Zeichen. Leer: R1, R2 und so weiter.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset">
+                <English>Radio preset</English>
+                <German>Funk-Preset</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset_desc">
+                <English>The set of channels the radio starts with. ACRE2 missions can have up to four of them, e.g. one per side.</English>
+                <German>Der Satz Kanäle, mit dem das Funkgerät startet. ACRE2-Missionen können bis zu vier davon haben, z. B. einen pro Seite.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset_none">
+                <English>(not set)</English>
+                <German>(nicht gesetzt)</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio">
+                <English>Radio at start</English>
+                <German>Funkgerät beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio_desc">
+                <English>Radio in it at mission start. It can be taken out like any other.</English>
+                <German>Funkgerät, das beim Missionsstart darin steckt. Es kann wie jedes andere herausgenommen werden.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio_none">
+                <English>None</English>
+                <German>Keines</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mode_operator">
+                <English>Radio Operator Mode</English>
+                <German>Sprechfunk-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mode_relay">
+                <English>Relay Mode</English>
+                <German>Relais-Modus</German>
+            </Key>
+        </Container>
         <Container name="CBA_Settings">
             <Key ID="STR_acrex_racks_set_allow_desc">
                 <English>Players can mount this radio in a Radio Station Rack. Radios that are in one already, or from the mission's start, stay there.</English>

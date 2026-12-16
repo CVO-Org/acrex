@@ -7,8 +7,6 @@ class CfgFunctions {
             class canDeploy {};
             class deploy {};
             class deployServer {};
-            class fillCase {};
-            class getMount {};
             class initCase {};
             class pack {};
             class packServer {};

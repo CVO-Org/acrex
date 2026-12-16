@@ -90,6 +90,10 @@ GVAR(acreCableGroundSpike) = [];
     };
 }] call CBA_fnc_addEventHandler;
 
+// the radios a housing shows in its slots (acrex_racks_fnc_updateLook)
+[QGVAR(showRadios), { _this call FUNC(showRadios) }] call CBA_fnc_addEventHandler;
+if (isServer) then { [QGVAR(slotChanged), { [_this select 0] call FUNC(updateLook) }] call CBA_fnc_addEventHandler };
+
 // from the server to one player's machine
 [QGVAR(releaseRadio), { _this call FUNC(releaseRadio) }] call CBA_fnc_addEventHandler;
 [QGVAR(giveRadio),    { _this call FUNC(giveRadio) }]    call CBA_fnc_addEventHandler;

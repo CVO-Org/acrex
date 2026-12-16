@@ -47,8 +47,8 @@ class CfgVehicles {
     };
 
     class GVAR(desk_station): GVAR(base) {
-        scope = 2;
-        scopeCurator = 2;
+        scope = 1;       // the model only. The one players use: acrex_stations_desk_station
+        scopeCurator = 1;
         displayName = CSTRING(desk_station);
         EGVAR(racks,reach) = 20;    // metres to its antenna: it stands in a building, the antenna on the roof (addon racks)
         model = QPATHTOF(data\desk_station.p3d);
