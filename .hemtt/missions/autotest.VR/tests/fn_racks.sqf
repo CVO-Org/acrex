@@ -211,6 +211,35 @@ autotest_racks_fnc_waitAntenna = {
     [{ ([_this select 0] call autotest_racks_fnc_antennas) isEqualTo [_this select 1] }, 5, [_radio, _class]] call autotest_fnc_waitFor
 };
 
+/*
+ * What Zeus does in the window of the module, without a mouse. 0: object, 1: [[key, slot, value], ...] to pick or type, 2: called with the
+ * window open <CODE>, 3: exit code, 1 for OK. Returns [opened, lines shown, controls, changes sent or [] for none]
+ */
+autotest_racks_fnc_zeusWindow = {
+    params ["_object", ["_edits", []], ["_meanwhile", {}], ["_exitCode", 1]];
+    autotest_racks_sent = [];
+    private _handler = ["acrex_racks_edit", { autotest_racks_sent = _this select 2 }] call CBA_fnc_addEventHandler;
+    private _result = [];
+    isNil {
+        private _opened = [_object] call acrex_racks_fnc_openEdit;
+        private _display = uiNamespace getVariable ["acrex_racks_editDisplay", displayNull];
+        private _lines = _display getVariable ["acrex_racks_lines", []];
+        private _controls = _display getVariable ["acrex_racks_controls", []];
+        _result = [_opened, _lines, count (_controls select { !isNull _x })];
+        {
+            _x params ["_key", "_slot", "_value"];
+            private _index = _lines findIf { (_x select 0) isEqualTo _key && { (_x select 1) == _slot } };
+            if (_index == -1) then { continue };
+            private _options = (_lines select _index) select 3;
+            if (_options isEqualTo []) then { (_controls select _index) ctrlSetText _value } else { (_controls select _index) lbSetCurSel (_options findIf { (_x select 0) isEqualTo _value }) };
+        } forEach _edits;
+    };
+    call _meanwhile;
+    isNil { (uiNamespace getVariable ["acrex_racks_editDisplay", displayNull]) closeDisplay _exitCode };
+    uiSleep 0.5;
+    ["acrex_racks_edit", _handler] call CBA_fnc_removeEventHandler;
+    _result + [autotest_racks_sent]
+};
 autotest_racks_fnc_clean = {
     params ["_object"];
     deleteVehicle _object;
@@ -811,6 +840,96 @@ autotest_racks_fnc_clean = {
         acrex_racks_hasSpeakers = true;
         [_box2] call autotest_racks_fnc_clean;
     }, 180],
+
+    ["Zeus: the window shows what the rack has, only changes are sent and applied, a replaced radio is gone", {
+        private _box = [[["slots", 2], ["speaker", "none in the model"], ["name", "Alpha"], ["allowedRadios", ["ACRE_PRC152", "ACRE_PRC148", "ACRE_PRC77"]]]] call autotest_racks_fnc_box;
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+
+        // who isn't Zeus
+        ["refused for a player who is no Zeus", [[player, _box, [["name", -1, "Bravo"], ["radio", 0, ""]]] call acrex_racks_fnc_editServer, [_box] call acrex_racks_fnc_getName, ([_box] call acrex_racks_fnc_getRadios) select 0], [false, "Alpha", _radio]] call autotest_fnc_checkEqual;
+        private _group = createGroup sideLogic;
+        private _curator = _group createUnit ["ModuleCurator_F", [0, 0, 0], [], 0, "NONE"];
+        player assignCurator _curator;
+        ["the player is Zeus now", [{ (getAssignedCuratorUnit _this) isEqualTo player }, 10, _curator] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // unchanged and cancelled
+        ([_box] call autotest_racks_fnc_zeusWindow) params ["_opened", "_lines", "_controls", "_sent"];
+        ["the window opens, one control per value", [_opened, _controls], [true, count _lines]] call autotest_fnc_checkEqual;
+        private _keys = _lines apply { [_x select 0, _x select 1] };
+        ["its values: five per slot, then the rack's", _keys, [["radio", 0], ["channel", 0], ["mode", 0], ["speaker", 0], ["volume", 0], ["radio", 1], ["channel", 1], ["mode", 1], ["speaker", 1], ["volume", 1], ["name", -1], ["antenna", -1], ["relayForwarding", -1]]] call autotest_fnc_checkEqual;
+        ["what they are now", (_lines apply { _x select 4 }) select [0, 1] + ((_lines apply { _x select 4 }) select [2, 4]) + ((_lines apply { _x select 4 }) select [10, 3]), ["ACRE_PRC152", "operator", false, 0.6, "", "Alpha", false, "simple"]] call autotest_fnc_checkEqual;
+        ["only the radios that fit, and none", ((_lines select 0) select 3) apply { _x select 0 }, ["", "ACRE_PRC152", "ACRE_PRC148", "ACRE_PRC77"]] call autotest_fnc_checkEqual;
+        ["OK without a change: nothing is sent", _sent, []] call autotest_fnc_checkEqual;
+        ["Cancel with a change: nothing is sent", ([_box, [["name", -1, "Bravo"]], {}, 2] call autotest_racks_fnc_zeusWindow) select 3, []] call autotest_fnc_checkEqual;
+        private _plain = [[["slots", 1]], 2] call autotest_racks_fnc_box;
+        ["a rack without a speaker has no lines for it", (([_plain] call acrex_racks_fnc_getEditLines) apply { _x select 0 }) arrayIntersect ["speaker", "volume"], []] call autotest_fnc_checkEqual;
+        deleteVehicle _plain;
+
+        // everything at once, with a closed lid and the radio in use
+        private _spike = createVehicle ["vhf30108Item", ORIGIN vectorAdd [5, 5, 0], [], 0, "CAN_COLLIDE"];
+        isNil { [_box, player, _radio] call acre_sys_rack_fnc_startUsingMountedRadio };
+        ["the player uses the radio", (ACRE_ACCESSIBLE_RACK_RADIOS findIf { _x == _radio }) != -1] call autotest_fnc_check;
+        [_box, false] call acrex_racks_fnc_setOpen;
+        _sent = ([_box, [["radio", 0, "ACRE_PRC148"], ["channel", 0, "4"], ["speaker", 0, true], ["volume", 0, 0.8], ["radio", 1, "ACRE_PRC152"], ["channel", 1, "7"], ["mode", 1, "relay"], ["name", -1, "Bravo"], ["antenna", -1, true], ["relayForwarding", -1, "tuned"]]] call autotest_racks_fnc_zeusWindow) select 3;
+        ["ten changes are sent", count _sent, 10, _sent] call autotest_fnc_checkEqual;
+        ["nobody uses the old radio any more", (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _radio }, -1] call autotest_fnc_checkEqual;
+        ["both slots get their radios", [[_box, 0, MOUNTED, 30] call autotest_racks_fnc_waitState, [_box, 1, MOUNTED, 30] call autotest_racks_fnc_waitState], [true, true]] call autotest_fnc_checkEqual;
+        private _radios = [_box] call acrex_racks_fnc_getRadios;
+        ["the right ones", _radios apply { [_x] call acrex_racks_fnc_getRadioClass }, ["ACRE_PRC148", "ACRE_PRC152"]] call autotest_fnc_checkEqual;
+        ["on their channels within 30 s", [{ (_this apply { [_x] call acre_api_fnc_getRadioChannel }) isEqualTo [4, 7] }, 30, _radios] call autotest_fnc_waitFor, _radios apply { [_x] call acre_api_fnc_getRadioChannel }] call autotest_fnc_check;
+        ["modes, speaker, name", [[_box, 0] call acrex_racks_fnc_getMode, [_box, 1] call acrex_racks_fnc_getMode, [_box, 0] call acrex_racks_fnc_getSpeaker, [_box] call acrex_racks_fnc_getName], ["operator", "relay", [true, 0.8], "Bravo"]] call autotest_fnc_checkEqual;
+        ["connected to the ground spike", [_box] call acrex_racks_fnc_getExternalAntenna, _spike] call autotest_fnc_checkEqual;
+        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap];
+        ["as a relay it is Tuned", _relay getOrDefault ["mode", ""], "tuned"] call autotest_fnc_checkEqual;
+        ["the player got neither the old radio nor a new one", items player select { ([_x] call acrex_racks_fnc_getRadioClass) isNotEqualTo "" }, []] call autotest_fnc_checkEqual;
+        ["it doesn't lie on the ground either", nearestObjects [_box, ["GroundWeaponHolder", "WeaponHolderSimulated"], 10], []] call autotest_fnc_checkEqual;
+
+        // somebody changes something while the window is open
+        _sent = ([_box, [["volume", 0, 0.4]], { [_box, "Charlie"] call acrex_racks_fnc_setName; [_box, 0, "relay"] call acrex_racks_fnc_setMode }] call autotest_racks_fnc_zeusWindow) select 3;
+        ["only the own change is sent, the other ones stay", [_sent, [_box] call acrex_racks_fnc_getName, [_box, 0] call acrex_racks_fnc_getMode, [_box, 0] call acrex_racks_fnc_getSpeaker], [[["volume", 0, 0.4]], "Charlie", "relay", [true, 0.4]]] call autotest_fnc_checkEqual;
+
+        // what isn't possible is left out, the rest is done
+        ["a radio that doesn't fit, and a PRC-77 can't relay", [
+            [player, _box, [["radio", 0, "ACRE_SEM70"], ["name", -1, "Delta"]]] call acrex_racks_fnc_editServer,
+            ([_box] call acrex_racks_fnc_getRadios) isEqualTo _radios, [_box] call acrex_racks_fnc_getName
+        ], [false, true, "Delta"]] call autotest_fnc_checkEqual;
+
+        // taken out and disconnected
+        ["radio 2 away, antenna disconnected", [player, _box, [["radio", 1, ""], ["antenna", -1, false]]] call acrex_racks_fnc_editServer] call autotest_fnc_check;
+        ["slot 2 is empty", [_box, 1, EMPTY, 5] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["the other one stays, no antenna, the ground spike is free", [([_box] call acrex_racks_fnc_getRadios), isNull ([_box] call acrex_racks_fnc_getExternalAntenna), [_spike] call acrex_racks_fnc_isAntennaFree], [[_radios select 0, ""], true, true]] call autotest_fnc_checkEqual;
+        deleteVehicle _spike;
+        uiSleep 0.5;
+        ["no antenna in reach: refused", [player, _box, [["antenna", -1, true]]] call acrex_racks_fnc_editServer, false] call autotest_fnc_checkEqual;
+
+        // the module: on the rack, beside it, too far away
+        private _fnc_module = {
+            params ["_distance", "_attached"];
+            private _logic = _group createUnit ["Logic", (getPosATL _box) vectorAdd [_distance, 0, 0], [], 0, "CAN_COLLIDE"];
+            if (_attached) then { _logic attachTo [_box, [0, 0, 0]] } else { _logic setPosATL ((getPosATL _box) vectorAdd [_distance, 0, 0]) };
+            [_logic, [], true] call acrex_racks_fnc_moduleEdit;
+            uiSleep 0.5;
+            private _answer = [];
+            isNil {
+                private _display = uiNamespace getVariable ["acrex_racks_editDisplay", displayNull];
+                _answer = [isNull _logic, if (isNull _display) then { objNull } else { _display getVariable ["acrex_racks_object", objNull] }];
+                _display closeDisplay 2;
+            };
+            uiSleep 0.3;
+            _answer
+        };
+        ["module on the rack", [0, true] call _fnc_module, [true, _box]] call autotest_fnc_checkEqual;
+        ["module 2 m beside it", [2, false] call _fnc_module, [true, _box]] call autotest_fnc_checkEqual;
+        ["module 8 m away: no window", [8, false] call _fnc_module, [true, objNull]] call autotest_fnc_checkEqual;
+        private _cfg = configFile >> "CfgVehicles" >> "acrex_racks_moduleEdit";
+        ["in Zeus, not in 3DEN", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator"), "acrex_racks_moduleEdit" in getArray (configFile >> "CfgPatches" >> "acrex_racks" >> "units")], [1, 2, true]] call autotest_fnc_checkEqual;
+
+        unassignCurator _curator;
+        deleteVehicle _curator;
+        [_box] call autotest_racks_fnc_clean;
+    }, 200],
 
     ["Nobody talks over a radio in Relay Mode, in Radio Operator Mode as before", {
         private _box = [[["slots", 2]]] call autotest_racks_fnc_box;

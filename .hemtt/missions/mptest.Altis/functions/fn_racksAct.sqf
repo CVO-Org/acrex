@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "speaker", "setSpeaker", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -116,6 +116,36 @@ switch ( _step ) do {
     };
     // object, slot, on or volume: as the menu does -> []
     case "setSpeaker": { ["acrex_racks_speakerRequest", [player, _a, _b, _c]] call CBA_fnc_serverEvent; [true] };
+
+    // object, changes: what the window of the Zeus module sends -> []
+    case "zeusSend": { ["acrex_racks_edit", [player, _a, _b]] call CBA_fnc_serverEvent; [true] };
+    // object -> opens the window [opened, values it shows]
+    case "zeusOpen": {
+        private _answer = [];
+        isNil { _answer = [[_a] call acrex_racks_fnc_openEdit, ((uiNamespace getVariable ["acrex_racks_editDisplay", displayNull]) getVariable ["acrex_racks_lines", []]) apply { _x select 4 }] };
+        _answer
+    };
+    // [[key, slot, value], ...]: sets them in the open window and presses OK -> [window was open]
+    case "zeusClose": {
+        private _open = false;
+        isNil {
+            private _display = uiNamespace getVariable ["acrex_racks_editDisplay", displayNull];
+            _open = !isNull _display;
+            private _lines = _display getVariable ["acrex_racks_lines", []];
+            private _controls = _display getVariable ["acrex_racks_controls", []];
+            {
+                _x params ["_key", "_slot", "_value"];
+                private _index = _lines findIf { (_x select 0) isEqualTo _key && { (_x select 1) == _slot } };
+                if ( _index == -1 ) then { continue };
+                private _options = (_lines select _index) select 3;
+                if ( _options isEqualTo [] ) then { (_controls select _index) ctrlSetText _value } else { (_controls select _index) lbSetCurSel (_options findIf { (_x select 0) isEqualTo _value }) };
+            } forEach _a;
+            _display closeDisplay 1;
+        };
+        [_open]
+    };
+    // radio -> [channel on this machine]
+    case "channel": { private _channel = -1; isNil { _channel = [_a] call acre_api_fnc_getRadioChannel }; [_channel] };
 
     // object, slot, mode: as the menu does -> []
     case "switchMode": { ["acrex_racks_switchMode", [player, _a, _b, _c]] call CBA_fnc_serverEvent; [true] };

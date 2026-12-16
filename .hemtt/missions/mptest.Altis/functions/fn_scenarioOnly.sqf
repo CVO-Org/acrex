@@ -7,7 +7,8 @@
 *   rackrelay - a rack as a relay without a ground spike, for a client far away and a late joiner (mptest_fnc_scenarioRackRelay), alone
 *   caserest - of the long round with the relay case only the contact over it, two players at one case, and the AN/PRC-77 and SEM 70
 *              (cases 4, 15 and 16 of mptest_fnc_scenarioCase), alone
-*   station  - the desk station: late joiner, both use its radio, Relay Mode, the checks (mptest_fnc_scenarioStation), alone
+*   station  - the desk station: late joiner, both use its radio, Relay Mode, the checks (mptest_fnc_scenarioStation)
+*   zeusrack - the Zeus module for racks, client 2 is Zeus (mptest_fnc_scenarioZeusRack); station and zeusrack also together, without the others
 *   use      - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
@@ -65,14 +66,29 @@ _player1 = 1 call _fnc_join;
 if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 s"] call _fnc_verdict };
 
 // ---------------------------------------------------------------- rounds of their own: Radio Station Racks (-Racks), a rack as a relay (-Only rackrelay)
-private _withRackRelay = "only rackrelay" in _options;
-private _withCaseRest = "only caserest" in _options;
-private _withStation = "only station" in _options;
-if ( "radio racks" in _options || { _withRackRelay || { _withCaseRest || { _withStation } } } ) exitWith {
+private _parts = [["racks", "radio racks"], ["caserest", "only caserest"], ["rackrelay", "only rackrelay"], ["station", "only station"], ["zeusrack", "only zeusrack"]] select { (_x select 1) in _options } apply { _x select 0 };
+if ( _parts isNotEqualTo [] ) exitWith {
+    private _failed = [];
+    // one after the other; one that ends early doesn't stop the next one
     private _fnc_part = {
-        if ( _withCaseRest ) exitWith { _this call mptest_fnc_scenarioCase };
-        if ( _withStation ) exitWith { _this call mptest_fnc_scenarioStation };
-        if ( _withRackRelay ) then { _this call mptest_fnc_scenarioRackRelay } else { _this call mptest_fnc_scenarioRacks }
+        private _phase = _this;
+        {
+            private _part = _x;
+            if ( _part in _failed ) then { continue };
+            try {
+                _phase call (switch ( _part ) do {
+                    case "caserest": { mptest_fnc_scenarioCase };
+                    case "rackrelay": { mptest_fnc_scenarioRackRelay };
+                    case "station": { mptest_fnc_scenarioStation };
+                    case "zeusrack": { mptest_fnc_scenarioZeusRack };
+                    default { mptest_fnc_scenarioRacks };
+                });
+            } catch {
+                _failed pushBack _part;
+                [false, format ["%1 ended early: '%2'", _part, _exception]] call _fnc_verdict;
+            };
+        } forEach _parts;
+        if ( count _failed == count _parts ) then { throw "no part left" };
     };
     private _reason = "";
     try {

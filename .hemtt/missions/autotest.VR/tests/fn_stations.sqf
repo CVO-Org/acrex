@@ -55,7 +55,7 @@ autotest_stations_fnc_relay = {
         private _main = _cfg >> "ACE_Actions" >> "ACE_MainActions";
         ["actions", ["acre_sys_rack_racks", "acrex_racks_connect", "acrex_racks_disconnect", "acrex_relay_checks"] select { !isClass (_main >> _x) }, []] call autotest_fnc_checkEqual;
         private _properties = ("true" configClasses (_cfg >> "Attributes")) apply { getText (_x >> "property") };
-        ["attributes", ["acrex_housings_colour", "acrex_housings_wear", "acrex_racks_start_radio1", "acrex_racks_start_channel1", "acrex_racks_start_mode1", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_racks_start_preset", "acrex_relay_mode", "acrex_racks_start_speaker1", "acrex_racks_start_volume1"] - _properties, []] call autotest_fnc_checkEqual;
+        ["attributes", ["acrex_housings_colour", "acrex_housings_wear", "acrex_racks_start_radio1", "acrex_racks_start_channel1", "acrex_racks_start_mode1", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_racks_start_preset", "acrex_relay_mode", "acrex_racks_start_speaker1", "acrex_racks_start_volume1", "acrex_racks_start_allow_ACRE_PRC117F", "acrex_racks_start_allow_ACRE_PRC152", "acrex_racks_start_allow_ACRE_PRC148", "acrex_racks_start_allow_ACRE_PRC77", "acrex_racks_start_allow_ACRE_SEM70"] - _properties, []] call autotest_fnc_checkEqual;
         ["without the model's own radio", "acrex_housings_radio_1" in _properties, false] call autotest_fnc_checkEqual;
         // the variables are the ones initHousing reads
         private _expressions = ("true" configClasses (_cfg >> "Attributes")) select { "acrex_racks_start_" in getText (_x >> "property") } apply { [getText (_x >> "property"), getText (_x >> "expression")] };
@@ -130,6 +130,26 @@ autotest_stations_fnc_relay = {
         ], [0, -1, 0, true]] call autotest_fnc_checkEqual;
         deleteVehicle _spike;
     }, 90],
+
+    ["3DEN: allowed radios, all, some, none, together with the CBA setting", {
+        private _classes = RADIOS apply { _x select 0 };
+        private _fnc_takes = { params ["_desk"]; _classes select { [_desk, _x] call acrex_racks_fnc_isRadioAllowed } };
+        private _desk = [] call autotest_stations_fnc_desk;
+        ["nothing switched off: all five", [_desk] call _fnc_takes, _classes] call autotest_fnc_checkEqual;
+        deleteVehicle _desk;
+        uiSleep 0.5;
+        _desk = [[["racks_start_allow_ACRE_PRC117F", false], ["racks_start_allow_ACRE_SEM70", false], ["racks_start_allow_ACRE_PRC152", true]]] call autotest_stations_fnc_desk;
+        ["two switched off", [_desk] call _fnc_takes, ["ACRE_PRC152", "ACRE_PRC148", "ACRE_PRC77"]] call autotest_fnc_checkEqual;
+        private _before = acrex_racks_set_allow_ACRE_PRC152;
+        acrex_racks_set_allow_ACRE_PRC152 = false;
+        ["the CBA setting takes away another one, but not for Zeus", [[_desk] call _fnc_takes, [_desk, "ACRE_PRC152", false] call acrex_racks_fnc_isRadioAllowed], [["ACRE_PRC148", "ACRE_PRC77"], true]] call autotest_fnc_checkEqual;
+        acrex_racks_set_allow_ACRE_PRC152 = _before;
+        deleteVehicle _desk;
+        uiSleep 0.5;
+        _desk = [_classes apply { ["racks_start_allow_" + _x, false] }] call autotest_stations_fnc_desk;
+        ["all switched off: none", [_desk] call _fnc_takes, []] call autotest_fnc_checkEqual;
+        deleteVehicle _desk;
+    }, 60],
 
     ["3DEN: radio on its channel, Relay Mode, Tuned, name, connected to the nearest antenna", {
         private _near = createVehicle ["vhf30108Item", PLACE vectorAdd [15, 0, 0], [], 0, "CAN_COLLIDE"];
