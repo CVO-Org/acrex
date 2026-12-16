@@ -85,7 +85,9 @@ switch ( _step ) do {
     // case, radio: use it like with "Use radio" of the rack, as far as the rack can be reached -> [uses it]
     case "use": {
         private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
-        if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { isNil { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
+        // unscheduled like ACRE2 does it: for a closed case its fnc_hasAccessToVehicleSystem compares a role that is undefined,
+        // which is an error only in scheduled code
+        isNil { if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
         uiSleep 2.5;
         [_b in ACRE_ACCESSIBLE_RACK_RADIOS]
     };
