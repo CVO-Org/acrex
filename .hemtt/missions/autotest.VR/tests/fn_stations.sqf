@@ -184,7 +184,7 @@ autotest_stations_fnc_relay = {
         private _cfg = configFile >> "CfgVehicles" >> CABINET;
         ["placeable, the bare model isn't", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator"), CABINET in getArray (configFile >> "CfgPatches" >> "acrex_stations" >> "units"), getNumber (configFile >> "CfgVehicles" >> "acrex_housings_cabinet" >> "scope")], [2, 2, true, 1]] call autotest_fnc_checkEqual;
         private _properties = ("true" configClasses (_cfg >> "Attributes")) apply { getText (_x >> "property") };
-        ["attributes", (["acrex_housings_racks", "acrex_housings_mounting", "acrex_racks_start_radio5", "acrex_racks_start_channel5", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_relay_mode"] - _properties) + (_properties select { "start_mode" in _x || { "speaker" in _x || { "housings_radio" in _x } } }), []] call autotest_fnc_checkEqual;
+        ["attributes", (["acrex_housings_racks", "acrex_housings_mounting", "acrex_housings_colour", "acrex_housings_wear", "acrex_housings_open_door", "acrex_racks_start_radio5", "acrex_racks_start_channel5", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_relay_mode"] - _properties) + (_properties select { "start_mode" in _x || { "speaker" in _x || { "housings_radio" in _x } } }), []] call autotest_fnc_checkEqual;
 
         private _cabinet = [[], CABINET] call autotest_stations_fnc_desk;
         ["three slots, in Relay Mode, no speaker", [[_cabinet] call acrex_racks_fnc_getRadios, [_cabinet, 0] call acrex_racks_fnc_getMode, [_cabinet] call acrex_racks_fnc_getSpeaker], [["", "", ""], "relay", []]] call autotest_fnc_checkEqual;
@@ -192,7 +192,7 @@ autotest_stations_fnc_relay = {
         [player, _cabinet, 2, _radio] call acrex_racks_fnc_mountRadioServer;
         ["a PRC-77 in slot 3", [_cabinet, 2, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
         ["its mount and model in slot 3", [{ _this animationSourcePhase "mount_3_prc77" == 0 && { !isNull ((_this getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [3, objNull]) } }, 3, _cabinet] call autotest_fnc_waitFor] call autotest_fnc_check;
-        ["nobody can use it", [_radio, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
+        ["nobody can use it", [_radio] call autotest_racks_fnc_accessible, false] call autotest_fnc_checkEqual;
         private _menu = [];
         isNil { _menu = ([_cabinet, player, 2] call acrex_racks_fnc_slotActions) apply { (_x select 0) select 0 } };
         ["menu: the radio, but no mode, speaker or use", [_menu isEqualTo [], _menu arrayIntersect ["acrex_racks_switchMode", "acrex_racks_speaker", "acrex_racks_speakerVolume", "acre_sys_rack_useMountedRadio"]], [false, []], _menu] call autotest_fnc_checkEqual;
