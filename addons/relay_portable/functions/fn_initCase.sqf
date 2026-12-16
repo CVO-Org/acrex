@@ -30,6 +30,7 @@ if (!isServer || { is3DEN }) exitWith {};
     [_case, [
         ["open",   _case getVariable [QGVAR(lidOpen), false]],
         ["modes",  [_case getVariable [QGVAR(mode), ""]]],
+        ["speakers", [[_case getVariable [QEGVAR(racks,start_speaker1), false], _case getVariable [QEGVAR(racks,start_volume1), 0.6]]]],
         ["name",   _case getVariable [QGVAR(name), ""]],
         ["preset", _case getVariable [QEGVAR(relay,preset), ""]]
     ]] call EFUNC(racks,initRack);

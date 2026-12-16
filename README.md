@@ -46,7 +46,11 @@ To take it with you again, open the lid, take the radio out and choose **Pack up
 
 A radio station for tents, bunkers and offices, placed in 3DEN or by Zeus. It takes one PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70, and everything on it is always in reach. Players talk over its radio like over a shared one, or switch it to Relay Mode. It has the antenna of a vehicle radio built in, and its cable reaches a ground spike up to 20 m away, for example on the roof.
 
-In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, and whether it is connected to the nearest ground spike.
+In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, and whether it is connected to the nearest ground spike.
+
+### Speaker
+
+The relay case and the desk station have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
 
 ### Checks
 

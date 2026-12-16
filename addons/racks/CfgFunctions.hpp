@@ -43,6 +43,7 @@ class CfgFunctions {
             class getRadios {};
             class getReach {};
             class getRelayRadios {};
+            class getSpeaker {};
             class giveRadio {};
             class handleAcreConnect {};
             class handleMount {};
@@ -62,6 +63,7 @@ class CfgFunctions {
             class linkAntenna {};
             class mountRadio {};
             class mountRadioServer {};
+            class playSpeakers {};
             class rackActions {};
             class radioGiven {};
             class radioReleased {};
@@ -80,9 +82,14 @@ class CfgFunctions {
             class setName {};
             class setOpen {};
             class setSlot {};
+            class setSpeaker {};
+            class setSpeakerServer {};
             class show3DEN {};
             class showRadios {};
             class slotActions {};
+            class speakerIsOn {};
+            class speakerPosition {};
+            class speakerVolume {};
             class switchModeServer {};
             class takeRadio {};
             class takeRadioServer {};
@@ -90,6 +97,7 @@ class CfgFunctions {
             class updateAntennas {};
             class updateLook {};
             class updateMark {};
+            class updateSpeakers {};
 
         };
     };

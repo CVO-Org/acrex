@@ -2,6 +2,18 @@
 <Project name="acrex">
     <Package name="racks">
         <Container name="Actions">
+            <Key ID="STR_acrex_racks_attr_speaker">
+                <English>Speaker on at start</English>
+                <German>Lautsprecher beim Start an</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_speaker_desc">
+                <English>Everybody nearby hears what the radio receives, in Radio Operator Mode. Players can switch it.</English>
+                <German>Alle in der Nähe hören, was das Funkgerät empfängt, im Sprechfunk-Modus. Spieler können ihn umschalten.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_volume">
+                <English>Speaker volume</English>
+                <German>Lautstärke des Lautsprechers</German>
+            </Key>
             <Key ID="STR_acrex_racks_connect">
                 <English>Connect to antenna</English>
                 <German>Mit Antenne verbinden</German>
@@ -37,6 +49,18 @@
             <Key ID="STR_acrex_racks_slot">
                 <English>Slot %1</English>
                 <German>Platz %1</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerOff">
+                <English>Switch speaker off</English>
+                <German>Lautsprecher ausschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerOn">
+                <English>Switch speaker on</English>
+                <German>Lautsprecher einschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerVolume">
+                <English>Speaker volume</English>
+                <German>Lautstärke</German>
             </Key>
             <Key ID="STR_acrex_racks_toOperator">
                 <English>Switch to Radio Operator Mode</English>

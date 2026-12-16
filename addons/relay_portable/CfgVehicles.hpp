@@ -1,4 +1,5 @@
 #include "\zrn\acrex\addons\relay\checkActions.hpp"
+#include "\zrn\acrex\addons\racks\attributes.hpp"
 
 class CBA_Extended_EventHandlers;
 
@@ -35,6 +36,7 @@ class CfgVehicles {
         EGVAR(racks,allowedRadios)[] = {};  // all
         EGVAR(racks,antenna) = "radio";
         EGVAR(racks,cablePoint) = "antenna";
+        EGVAR(racks,speaker) = "speaker";
         EGVAR(racks,showRadio) = QEFUNC(housings,showRadioClass);
         class EventHandlers {
             class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers {};
@@ -107,6 +109,7 @@ class CfgVehicles {
                 };
                 expression = QUOTE(_this setVariable [ARR_2(QQGVAR(mode),_value)]);
             };
+            RACK_SPEAKER_ATTRIBUTES(1);
             class EGVAR(relay,mode) {
                 displayName = ECSTRING(relay,attr_mode);
                 tooltip = ECSTRING(relay,attr_mode_desc);

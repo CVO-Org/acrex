@@ -90,6 +90,15 @@ GVAR(acreCableGroundSpike) = [];
     };
 }] call CBA_fnc_addEventHandler;
 
+// the built-in speakers: radio ID -> [object, volume] for those that play now (acrex_racks_fnc_playSpeakers)
+GVAR(speakerRadios) = createHashMap;
+[QGVAR(playSpeakers), { _this call FUNC(playSpeakers) }] call CBA_fnc_addEventHandler;
+if (isServer) then {
+    { [_x, { [_this select 0] call FUNC(updateSpeakers) }] call CBA_fnc_addEventHandler } forEach [QGVAR(slotChanged), QGVAR(modeChanged)];
+    [QGVAR(setSpeaker), { _this call FUNC(setSpeaker) }] call CBA_fnc_addEventHandler;
+    [QGVAR(speakerRequest), { _this call FUNC(setSpeakerServer) }] call CBA_fnc_addEventHandler;
+};
+
 // the radios a housing shows in its slots (acrex_racks_fnc_updateLook)
 [QGVAR(showRadios), { _this call FUNC(showRadios) }] call CBA_fnc_addEventHandler;
 if (isServer) then { [QGVAR(slotChanged), { [_this select 0] call FUNC(updateLook) }] call CBA_fnc_addEventHandler };

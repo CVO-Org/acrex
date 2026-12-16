@@ -21,6 +21,7 @@ class CfgVehicles {
         EGVAR(racks,allowedRadios)[] = {};  // all
         EGVAR(racks,antenna) = "rack";
         EGVAR(racks,cablePoint) = "antenna";
+        EGVAR(racks,speaker) = "speaker";
         EGVAR(racks,showRadio) = QEFUNC(housings,showRadioClass);
 
         class EventHandlers {
@@ -30,6 +31,7 @@ class CfgVehicles {
         class Attributes: Attributes {
             delete EGVAR(housings,radio_1);     // looks only: the rack shows the radio it has
             RACK_SLOT_ATTRIBUTES(1);
+            RACK_SPEAKER_ATTRIBUTES(1);
             RACK_ATTRIBUTES;
             class EGVAR(relay,mode) {
                 displayName = ECSTRING(relay,attr_mode);

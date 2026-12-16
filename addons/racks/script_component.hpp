@@ -57,6 +57,9 @@
 // slot: it stays when the radio is changed. A housing's config can name fewer (acrex_racks_modes), the first one is the start
 #define MODE_OPERATOR           "operator"
 #define MODE_RELAY              "relay"
+// built-in speaker: volume at the start, and the steps in the menu
+#define SPEAKER_VOLUME          0.6
+#define SPEAKER_STEPS           [0.2, 0.4, 0.6, 0.8, 1]
 
 // station name: at most this many characters
 #define MAX_NAME                20

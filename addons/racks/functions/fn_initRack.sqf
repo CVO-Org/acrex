@@ -19,6 +19,9 @@
 *    "modes"         - mode per slot at the start, "operator" or "relay"; what is not given starts with the first one of the
 *                      housing (config acrex_racks_modes) <ARRAY> (default: [])
 *    "name"          - station name <STRING> (default: "", the server numbers it: R1, R2, ...)
+*    "speaker"       - memory point of the built-in speaker; any other text: it plays from the object; "" for none <STRING>
+*                      (default: as in the housing's config)
+*    "speakers"      - speakers at the start, per slot [on, volume 0.2 to 1] <ARRAY> (default: off, 0.6)
 *    "reach"         - how far the external antenna can be away, in metres <NUMBER> (default: 0, as in the housing's config)
 *    "preset"        - ACRE2 preset of the radios at mission start <STRING> (default: "", as ACRE2 sets it)
 *
@@ -55,6 +58,9 @@ _object setVariable [QGVAR(antenna), _antenna, true];
 _object setVariable [QGVAR(open), _settings getOrDefault ["open", true], true];
 private _reach = _settings getOrDefault ["reach", 0];
 if (_reach > 0) then { _object setVariable [QGVAR(reach), _reach, true] };
+private _speakers = _settings getOrDefault ["speakers", []];
+_object setVariable [QGVAR(speakerPoint), _settings getOrDefault ["speaker", getText (_config >> QGVAR(speaker))], true];
+_object setVariable [QGVAR(speakers), (_slots apply { 0 }) apply { [false, SPEAKER_VOLUME] }, true];
 _object setVariable [QGVAR(slots), _slots, true];
 
 private _possible = [_object] call FUNC(getModes);
@@ -68,6 +74,11 @@ _object setVariable [QGVAR(modes), _modes, true];
 
 GVAR(racks) pushBack _object;
 [_object] call FUNC(updateLook);
+{
+    _x params [["_on", false], ["_volume", SPEAKER_VOLUME]];
+    [_object, _forEachIndex, _volume] call FUNC(setSpeaker);
+    [_object, _forEachIndex, _on] call FUNC(setSpeaker);
+} forEach _speakers;
 [_object, _settings getOrDefault ["name", ""]] call FUNC(setName);
 
 // a destroyed one: acrex_racks_fnc_checkRacks

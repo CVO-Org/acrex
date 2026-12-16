@@ -43,6 +43,34 @@
         }; \
     }
 
+// the built-in speaker of a slot, for housings that have one (acrex_racks_speaker)
+#define RACK_VOLUME(STEP,VALUE) class step##STEP { name = QUOTE(STEP %); value = VALUE; }
+#define RACK_SPEAKER_ATTRIBUTES(SLOT) \
+    class EGVAR(racks,start_speaker##SLOT) { \
+        displayName = ECSTRING(racks,attr_speaker); \
+        tooltip = ECSTRING(racks,attr_speaker_desc); \
+        property = QEGVAR(racks,start_speaker##SLOT); \
+        control = "Checkbox"; \
+        typeName = "BOOL"; \
+        defaultValue = "false"; \
+        expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_speaker##SLOT),_value)]); \
+    }; \
+    class EGVAR(racks,start_volume##SLOT) { \
+        displayName = ECSTRING(racks,attr_volume); \
+        property = QEGVAR(racks,start_volume##SLOT); \
+        control = "Combo"; \
+        typeName = "NUMBER"; \
+        defaultValue = "0.6"; \
+        expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_volume##SLOT),_value)]); \
+        class Values { \
+            RACK_VOLUME(20,0.2); \
+            RACK_VOLUME(40,0.4); \
+            RACK_VOLUME(60,0.6); \
+            RACK_VOLUME(80,0.8); \
+            RACK_VOLUME(100,1); \
+        }; \
+    }
+
 // the whole rack
 #define RACK_ATTRIBUTES \
     class EGVAR(racks,start_name) { \

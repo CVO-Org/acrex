@@ -91,4 +91,50 @@ if (count ([_object] call FUNC(getModes)) > 1 && { [_mounted] call FUNC(canRelay
     _actions pushBack [_switch, [], _object];
 };
 
+// the built-in speaker, off in Relay Mode
+([_object, _slot] call FUNC(getSpeaker)) params ["_on", "_volume"];
+if (!isNil "_on" && { !_inRelayMode }) then {
+    private _toggle = [
+        QGVAR(speaker),
+        localize ([LSTRING(speakerOn), LSTRING(speakerOff)] select _on),
+        "\a3\ui_f\data\igui\rscingameui\rscdisplaychannel\mutevon_ca.paa",
+        {
+            params ["_object", "_unit", "_args"];
+            [QGVAR(speakerRequest), [_unit, _object] + _args] call CBA_fnc_serverEvent;
+        },
+        { true },
+        {},
+        [_slot, !_on]
+    ] call ace_interact_menu_fnc_createAction;
+    _actions pushBack [_toggle, [], _object];
+
+    private _steps = [
+        QGVAR(speakerVolume),
+        format ["%1: %2 %3", localize LSTRING(speakerVolume), round (100 * _volume), "%"],
+        "",
+        {},
+        { true },
+        {
+            params ["_object", "", "_args"];
+            SPEAKER_STEPS apply {
+                private _step = [
+                    format [QGVAR(speakerVolume_%1), round (100 * _x)],
+                    format ["%1 %2", round (100 * _x), "%"],
+                    "",
+                    {
+                        params ["_object", "_unit", "_args"];
+                        [QGVAR(speakerRequest), [_unit, _object] + _args] call CBA_fnc_serverEvent;
+                    },
+                    { true },
+                    {},
+                    [_args, _x]
+                ] call ace_interact_menu_fnc_createAction;
+                [_step, [], _object]
+            }
+        },
+        _slot
+    ] call ace_interact_menu_fnc_createAction;
+    _actions pushBack [_steps, [], _object];
+};
+
 _actions
