@@ -90,6 +90,7 @@ cableshots_fnc_aim = {
         ];
     } forEach _sets;
 
+    // the case's front looks to +y
     // a case ready for use: lid open, radio in, next to its ground spike with mast
     private _case = (_sets select 4) select 2;
     [_case, "prc117f", true] call acrex_relay_portable_fnc_showCase;
@@ -102,18 +103,19 @@ cableshots_fnc_aim = {
         ["open_" + _view] call cableshots_fnc_shot;
     } forEach [
         ["all", [1.5, -6.5, 1.7], [2.3, 0, 1.6], 0.9],
-        ["front", [0.7, -1.3, 1.3], [0, 0, 0.3], 0.6],
-        ["back", [0.7, 1.3, 1.3], [0, 0, 0.3], 0.6],
-        ["top", [0, -0.35, 1.4], [0, 0, 0.3], 0.6],
-        ["lid", [0.1, -0.7, 1.0], [0, 0.1, 0.5], 0.6]
+        ["front", [-0.7, 1.3, 1.3], [0, 0, 0.3], 0.6],
+        ["back", [-0.7, -1.3, 1.3], [0, 0, 0.3], 0.6],
+        ["top", [0, 0.45, 1.4], [0, 0, 0.3], 0.5],
+        ["lid", [-0.06, 0.72, 0.95], [0, -0.1, 0.47], 0.5]
     ];
-    // the cable between the case and its lid, on the way of the lid: it changes its shape nine times
-    [_cam, _at vectorAdd [0.8, -0.9, 1.0], _at vectorAdd [0, 0.05, 0.45], 0.5] call cableshots_fnc_aim;
+    // the cable between the case and its lid, on the way of the lid: it has nine shapes, and changes from
+    // one to the next between 0.43 and 0.44
+    [_cam, _at vectorAdd [-0.25, 0.85, 0.62], _at vectorAdd [0, -0.05, 0.47], 0.5] call cableshots_fnc_aim;
     {
         _case animateSource ["lid", _x, true];
         uiSleep 1;
         [format ["lid_%1", round (_x * 100)]] call cableshots_fnc_shot;
-    } forEach [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
+    } forEach [0, 0.15, 0.3, 0.43, 0.44, 0.6, 0.75, 1];
     { [_x select 2] call acrex_relay_portable_fnc_removeCable } forEach _sets;
     _cam cameraEffect ["terminate", "back"];
     camDestroy _cam;
