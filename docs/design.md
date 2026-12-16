@@ -141,7 +141,7 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 
 Every RSR has one, so that a radio in a rack works without anything else. Its reach is short, also because it is close to the ground.
 
-In ACRE2 a radio in a rack uses the antenna of the **rack**, not its own. ACRE2's racks are made for vehicles and come with a vehicle antenna:
+In ACRE2 a radio in a rack has two antennas: its own and that of the **rack**. ACRE2 works out both and takes the better one. Its racks are made for vehicles and come with a vehicle antenna:
 
 | Rack | Antenna | Length | Frequencies |
 |---|---|---|---|
@@ -165,7 +165,11 @@ On an RSR these would be so good that hardly anyone would need a ground spike. S
 
 The AN/PRC-77 keeps its long antenna, because it is the one it comes with.
 
-**To check:** whether ACRE2 lets a rack use these antennas, and how far they reach.
+So the rack's antenna has to be taken off, and the radio's own one is left.
+
+**To check:** whether that works, and how far these antennas reach.
+
+A rack also raises the power of the radio in ACRE2, whatever antenna it has: to 50 W for the AN/PRC-117F and AN/PRC-77, to 20 W for the AN/PRC-152 and AN/PRC-148, and to ten times its own for the SEM 70. **Open:** whether an RSR keeps this extra power. It makes the internal antenna reach further, and the ground spike less needed.
 
 ### Antennas and frequencies
 
@@ -176,7 +180,7 @@ ACRE2 has a table for every antenna: how well it sends and receives on each freq
 - Both ends count: the antenna of the sender and that of the receiver.
 - ACRE2 also has a list for each antenna of the radios that can be connected to it.
 
-The ground spike, with and without mast, covers 30 to 514 MHz and accepts all five radios. So every radio that fits an RSR works with it, and with towers that use the same antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
+The ground spike, with and without mast, covers 30 to 514 MHz, the frequencies of all five radios. Its plug (TNC) fits the AN/PRC-117F, AN/PRC-152 and AN/PRC-148, but not the AN/PRC-77 (3/8 inch) and the SEM 70 (BNC). ACRE2 connects those two without a warning, but they seem to keep their own antenna, only at the place of the ground spike. **To check:** a way for the mod to give them the real one. The same goes for towers that use this antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
 
 ### External antennas
 
@@ -481,6 +485,7 @@ These come before the framework, because the answers can change the design:
 | Question | If it doesn't work |
 |---|---|
 | Can a radio in a rack use the short antenna it has when carried, and how far does it reach? | The rack's own vehicle antenna, or an antenna type of our own |
+| Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | An antenna of our own with a plug that fits |
 | Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | Put the antenna on the rack instead of the radio |
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | Speaker only for the radios that have one in ACRE2 |
 | Can several players use one rack radio like a shared radio? | One player at a time |
@@ -492,6 +497,7 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 
 | Question | Proposal |
 |---|---|
+| Does an RSR keep the extra power of ACRE2's racks? | open, after the first experiment |
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
 | Who can use the checks by default? | Everyone |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
