@@ -116,7 +116,7 @@
 // every signal request, so the call comes last
 #define IS_RACK(RELAY,RACK)     ((RELAY get "object") isEqualTo RACK && { [RACK] call EFUNC(racks,isRack) })
 
-// seconds the answer of a Radio Station Rack is kept, the shortest time between two questions whatever changes, and how far (m) the rack
+// seconds the answer of a Radio Station Rack is kept, the shortest time between two looks whatever changes, and how far (m) the rack
 // or its external antenna can be moved until it is asked again before that (acrex_relay_fnc_getRackRadios)
 #define RACK_CACHE_TIME         1
 #define RACK_CACHE_MIN          0.2
