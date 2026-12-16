@@ -63,6 +63,12 @@ if ( _phase isEqualTo "before" ) exitWith {
     if !( [{ "_id_" in (([_desk] call acrex_racks_fnc_getRadios) param [0, ""]) }, 60] call _fnc_waitFor ) then { throw "the desk station didn't get its radio within 60 s" };
     [_player1, "teleport", [[-6, -2] call _fnc_place]] call _fnc_ask;
     mptest_station = _desk;
+    // a cabinet as from 3DEN, with a radio in slot 5
+    isNil {
+        mptest_cabinet = createVehicle ["acrex_stations_cabinet", [-10, 0] call _fnc_place, [], 0, "CAN_COLLIDE"];
+        mptest_cabinet setVariable ["acrex_racks_start_slots", 5, true];
+        mptest_cabinet setVariable ["acrex_racks_start_radio5", "ACRE_PRC117F", true];
+    };
     ["1 before client 2 joins", [_player1], "prc148"] call _fnc_looks;
 };
 
@@ -74,6 +80,14 @@ private _painted = [{ _paints = (["paint", _desk] call _fnc_both) apply { _x par
 [_painted, format ["only station, 2: both players see the colour and wear set on the server | %1", _paints]] call _fnc_verdict;
 { [_x, "teleport", [[-6 + _forEachIndex, -2] call _fnc_place]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
+
+if !( [{ "_id_" in (([mptest_cabinet] call acrex_racks_fnc_getRadios) param [4, ""]) }, 60] call _fnc_waitFor ) then { throw "the cabinet didn't get its radio within 60 s" };
+private _cabinets = [];
+private _high = [{ _cabinets = ["cabinet", mptest_cabinet] call _fnc_both; _cabinets isEqualTo [[[5], 5, 5, true], [[5], 5, 5, true]] }, 6] call _fnc_waitFor;
+[_high, format ["only station, 2: a cabinet with five slots and a radio in the highest one, for both players | [size shown, size known, slots, radio model] %1", _cabinets]] call _fnc_verdict;
+private _uses = (["use", mptest_cabinet, ([mptest_cabinet] call acrex_racks_fnc_getRadios) select 4] call _fnc_both) apply { _x param [0, true] };
+[_uses isEqualTo [false, false], format ["only station, 2: nobody can talk over the cabinet | %1", _uses]] call _fnc_verdict;
+deleteVehicle mptest_cabinet;
 
 // 0.8 ^ 3 = 51 %
 ["on from the start, also for the late joiner", [true, 51]] call _fnc_speaker;
@@ -87,7 +101,7 @@ uiSleep 1;
 [_desk, true] call acrex_racks_fnc_setOpen;
 
 // both use it, then nobody
-private _uses = (["use", _desk, _radio] call _fnc_both) apply { _x param [0, false] };
+_uses = (["use", _desk, _radio] call _fnc_both) apply { _x param [0, false] };
 [_uses isEqualTo [true, true], format ["only station, 3: both players use its radio | %1", _uses]] call _fnc_verdict;
 [_player1, "racks", "switchMode", _desk, 0, "relay"] call _fnc_to;
 private _gone = [{ _uses = (["uses", _radio] call _fnc_both) apply { _x param [0, true] }; _uses isEqualTo [false, false] }, 5] call _fnc_waitFor;

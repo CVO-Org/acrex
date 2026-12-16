@@ -17,6 +17,7 @@
 */
 
 #define DESK "acrex_stations_desk_station"
+#define CABINET "acrex_stations_cabinet"
 #define PLACE [4600, 3000, 0]
 #define EMPTY 0
 #define MOUNTED 2
@@ -25,11 +26,11 @@
 
 // a desk station as a mission has it, with variables of its 3DEN attributes [[name, value], ...], ready within 10 s
 autotest_stations_fnc_desk = {
-    params [["_start", []]];
+    params [["_start", []], ["_class", DESK]];
     player setPosASL AGLToASL (PLACE vectorAdd [0, -2, 0]);
     private _desk = objNull;
     isNil {
-        _desk = createVehicle [DESK, PLACE, [], 0, "CAN_COLLIDE"];
+        _desk = createVehicle [_class, PLACE, [], 0, "CAN_COLLIDE"];
         { _desk setVariable ["acrex_" + (_x select 0), _x select 1, true] } forEach _start;
     };
     private _ready = [{ [_this] call acrex_racks_fnc_isRack }, 10, _desk] call autotest_fnc_waitFor;
@@ -172,5 +173,69 @@ autotest_stations_fnc_relay = {
         ["nobody can talk over it", [([_desk] call acrex_racks_fnc_getRadios) select 0, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
         { deleteVehicle _x } forEach [_desk, _near, _other];
         call autotest_relay_fnc_reset;
-    }, 90]
+    }, 90],
+
+    ["Cabinet: config, 1 to 5 slots, only Relay Mode, no speaker, nobody talks over it", {
+        private _cfg = configFile >> "CfgVehicles" >> CABINET;
+        ["placeable, the bare model isn't", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator"), CABINET in getArray (configFile >> "CfgPatches" >> "acrex_stations" >> "units"), getNumber (configFile >> "CfgVehicles" >> "acrex_housings_cabinet" >> "scope")], [2, 2, true, 1]] call autotest_fnc_checkEqual;
+        private _properties = ("true" configClasses (_cfg >> "Attributes")) apply { getText (_x >> "property") };
+        ["attributes", (["acrex_housings_racks", "acrex_housings_mounting", "acrex_racks_start_radio5", "acrex_racks_start_channel5", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_relay_mode"] - _properties) + (_properties select { "start_mode" in _x || { "speaker" in _x || { "housings_radio" in _x } } }), []] call autotest_fnc_checkEqual;
+
+        private _cabinet = [[], CABINET] call autotest_stations_fnc_desk;
+        ["three slots, in Relay Mode, no speaker", [[_cabinet] call acrex_racks_fnc_getRadios, [_cabinet, 0] call acrex_racks_fnc_getMode, [_cabinet] call acrex_racks_fnc_getSpeaker], [["", "", ""], "relay", []]] call autotest_fnc_checkEqual;
+        private _radio = ["ACRE_PRC77"] call autotest_racks_fnc_newRadio;
+        [player, _cabinet, 2, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["a PRC-77 in slot 3", [_cabinet, 2, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["its mount and model in slot 3", [{ _this animationSourcePhase "mount_3_prc77" == 0 && { !isNull ((_this getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [3, objNull]) } }, 3, _cabinet] call autotest_fnc_waitFor] call autotest_fnc_check;
+        ["nobody can use it", [_radio, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
+        private _menu = [];
+        isNil { _menu = ([_cabinet, player, 2] call acrex_racks_fnc_slotActions) apply { (_x select 0) select 0 } };
+        ["menu: the radio, but no mode, speaker or use", [_menu isEqualTo [], _menu arrayIntersect ["acrex_racks_switchMode", "acrex_racks_speaker", "acrex_racks_speakerVolume", "acre_sys_rack_useMountedRadio"]], [false, []], _menu] call autotest_fnc_checkEqual;
+        ["can't be switched to Radio Operator Mode", [player, _cabinet, 2, "operator"] call acrex_racks_fnc_switchModeServer, false] call autotest_fnc_checkEqual;
+        private _relay = [_cabinet] call autotest_stations_fnc_relay;
+        ["it relays over the radio's own antenna", [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable && { (([_this] call acrex_relay_fnc_getRelayAntenna) select 2) == "ACRE_AT271_38" } }, 10, _relay] call autotest_fnc_waitFor, [_relay] call acrex_relay_fnc_getRelayAntenna] call autotest_fnc_check;
+
+        // the size, as Zeus changes it
+        private _spike = createVehicle ["vhf30108Item", PLACE vectorAdd [8, 0, 0], [], 0, "CAN_COLLIDE"];
+        ["connected", [_cabinet, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+        private _fnc_size = { [count ([_cabinet] call acrex_racks_fnc_getRadios), [1, 2, 3, 4, 5] select { _cabinet animationSourcePhase format ["size_%1", _x] == 0 }] };
+        private _fnc_cable = { private _cable = _cabinet getVariable ["acrex_racks_cable", []]; count _cable == 4 && { (getPosWorld (_cable select 2)) vectorDistance (_cabinet modelToWorldWorld (_cabinet selectionPosition [_this, "Memory"])) < 0.15 } };
+        ["three slots high, cable from the roof", [call _fnc_size, "antenna_3" call _fnc_cable], [[3, [3]], true]] call autotest_fnc_checkEqual;
+        ["slot 3 holds a radio: it can't get smaller", [[_cabinet, 2] call acrex_racks_fnc_resize, count ([_cabinet] call acrex_racks_fnc_getRadios)], [false, 3]] call autotest_fnc_checkEqual;
+        ["not more than 5", [_cabinet, 6] call acrex_racks_fnc_resize, false] call autotest_fnc_checkEqual;
+        ["five slots", [_cabinet, 5] call acrex_racks_fnc_resize] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["five slots high, the radio stays, the cable comes from the higher roof", [call _fnc_size, ([_cabinet] call acrex_racks_fnc_getRadios) select 2, "antenna_5" call _fnc_cable, [_cabinet] call acrex_racks_fnc_getExternalAntenna], [[5, [5]], _radio, true, _spike]] call autotest_fnc_checkEqual;
+        private _other = ["ACRE_PRC117F"] call autotest_racks_fnc_newRadio;
+        [player, _cabinet, 4, _other] call acrex_racks_fnc_mountRadioServer;
+        ["a PRC-117F in the new slot 5", [_cabinet, 4, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["both relay", [{ count ([_this] call acrex_racks_fnc_getRelayRadios) == 2 }, 5, _cabinet] call autotest_fnc_waitFor] call autotest_fnc_check;
+        { [player, _cabinet, _x select 0, _x select 1] call acrex_racks_fnc_takeRadioServer; [_cabinet, _x select 0, EMPTY, 5] call autotest_racks_fnc_waitState } forEach [[2, _radio], [4, _other]];
+        ["empty: one slot", [_cabinet, 1] call acrex_racks_fnc_resize] call autotest_fnc_check;
+        uiSleep 0.5;
+        ["one slot high", [call _fnc_size, "antenna" call _fnc_cable], [[1, [1]], true]] call autotest_fnc_checkEqual;
+        private _keys = ([_cabinet] call acrex_racks_fnc_getEditLines) apply { _x select 0 };
+        ["Zeus: the number of slots, no mode and no speaker", _keys, ["radio", "channel", "slots", "name", "antenna", "relayForwarding"]] call autotest_fnc_checkEqual;
+        { deleteVehicle _x } forEach [_cabinet, _spike];
+        uiSleep 1;
+        { player removeItem _x } forEach [_radio, _other];
+    }, 120],
+
+    ["Cabinet from 3DEN: five slots, two radios on their channels, hanging on its post", {
+        private _cabinet = [[["racks_start_slots", 5], ["racks_start_radio1", "ACRE_PRC152"], ["racks_start_channel1", 4], ["racks_start_radio5", "ACRE_PRC148"], ["racks_start_channel5", 2], ["racks_start_name", "Hill 214"]], CABINET] call autotest_stations_fnc_desk;
+        [_cabinet, "post"] call acrex_housings_fnc_setMounting;
+        private _ready = [{ private _radios = [_this] call acrex_racks_fnc_getRadios; "_id_" in (_radios select 0) && { "_id_" in (_radios select 4) && { ([_radios select 0, _radios select 4] apply { [_x] call acre_api_fnc_getRadioChannel }) isEqualTo [4, 2] } } }, 90, _cabinet] call autotest_fnc_waitFor;
+        ["both radios on their channels within 90 s", _ready, [_cabinet] call acrex_racks_fnc_getRadios] call autotest_fnc_check;
+        private _relay = [_cabinet] call autotest_stations_fnc_relay;
+        ["a relay by itself, with its name", [_relay getOrDefault ["active", false], _relay getOrDefault ["name", ""], count ([_cabinet] call acrex_racks_fnc_getRelayRadios)], [true, "Hill 214", 2]] call autotest_fnc_checkEqual;
+        private _socket = [_cabinet] call acrex_racks_fnc_getSocket;
+        private _roof = (boundingBoxReal _cabinet) select 1;
+        [format ["socket on the post %1, highest point of the model %2", _socket, _roof]] call autotest_fnc_log;
+        private _high = _socket select 2;
+        [_cabinet, "ground"] call acrex_housings_fnc_setMounting;
+        uiSleep 0.3;
+        ["on its post the socket is 85 cm higher", abs (_high - (([_cabinet] call acrex_racks_fnc_getSocket) select 2) - 0.85) < 0.02, [_high, [_cabinet] call acrex_racks_fnc_getSocket]] call autotest_fnc_check;
+        deleteVehicle _cabinet;
+        call autotest_relay_fnc_reset;
+    }, 120]
 ]

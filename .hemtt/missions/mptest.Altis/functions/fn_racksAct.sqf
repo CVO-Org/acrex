@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "paint", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "paint", "cabinet", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -89,6 +89,15 @@ switch ( _step ) do {
         [
             ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] select { _a animationSourcePhase ("mount_1_" + _x) == 0 },
             !isNull ((_a getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [1, objNull])
+        ]
+    };
+    // cabinet -> [size shown, size this machine knows, its slots, radio model in slot 5]
+    case "cabinet": {
+        [
+            [1, 2, 3, 4, 5] select { _a animationSourcePhase format ["size_%1", _x] == 0 },
+            _a getVariable ["acrex_housings_racks", 0],
+            count ([_a] call acrex_racks_fnc_getRadios),
+            !isNull ((_a getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [5, objNull])
         ]
     };
     // housing -> [its first texture on this machine]
