@@ -67,6 +67,8 @@ autotest_stations_fnc_relay = {
     ["All five radios: mount and model, both antennas, used over the station, and out again", {
         private _acre = [{ ACRE_DATA_SYNCED && { !isNil "ACRE_SERVER_INIT" } && { ACRE_MAP_LOADED } }, 60] call autotest_fnc_waitFor;
         ["ACRE2 ready", _acre] call autotest_fnc_check;
+        // also when no other suite ran before
+        ["the player has an empty backpack", call autotest_racks_fnc_player] call autotest_fnc_check;
         call autotest_relay_fnc_reset;
         private _desk = [] call autotest_stations_fnc_desk;
         ["a rack with one empty slot, no relay", [[_desk] call acrex_racks_fnc_getRadios, count ([_desk] call autotest_stations_fnc_relay)], [[""], 0]] call autotest_fnc_checkEqual;
