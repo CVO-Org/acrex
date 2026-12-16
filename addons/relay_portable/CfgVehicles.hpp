@@ -110,6 +110,7 @@ class CfgVehicles {
                 expression = QUOTE(_this setVariable [ARR_2(QQGVAR(mode),_value)]);
             };
             RACK_SPEAKER_ATTRIBUTES(1);
+            RACK_ALLOW_ATTRIBUTES;
             class EGVAR(relay,mode) {
                 displayName = ECSTRING(relay,attr_mode);
                 tooltip = ECSTRING(relay,attr_mode_desc);

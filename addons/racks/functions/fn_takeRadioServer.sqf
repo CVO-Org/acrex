@@ -40,22 +40,7 @@ if (_refused isNotEqualTo "") exitWith {
     false
 };
 
-[_rack, _radio] call FUNC(emptyRack);
-[_object, _slot, "", _rack, STATE_TAKING] call FUNC(setSlot);
-// its own antenna again, before the player has it. The rack stays connected
-[_object] call FUNC(updateAntennas);
-
-GVAR(nextJob) = GVAR(nextJob) + 1;
-GVAR(jobs) pushBack createHashMapFromArray [
-    ["id",     GVAR(nextJob)],
-    ["object", _object],
-    ["slot",   _slot],
-    ["radio",  ""],
-    ["rack",   _rack],
-    ["step",   STEP_REMOVE],
-    ["until",  CBA_missionTime + REMOVE_DELAY]
-];
-
+[_object, _slot] call FUNC(clearSlot);
 [_radio, _unit, _object] call FUNC(addHandover);
 
 true

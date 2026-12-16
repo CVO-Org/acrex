@@ -102,6 +102,11 @@ if (isServer) then {
     [QGVAR(speakerRequest), { _this call FUNC(setSpeakerServer) }] call CBA_fnc_addEventHandler;
 };
 
+// Zeus: lines of other addons in the window (acrex_racks_fnc_addEditLine), key -> [get, set]
+GVAR(editLines) = createHashMap;
+[QGVAR(editMessage), { _this call FUNC(showEditMessage) }] call CBA_fnc_addEventHandler;
+if (isServer) then { [QGVAR(edit), { _this call FUNC(editServer) }] call CBA_fnc_addEventHandler };
+
 // the radios a housing shows in its slots (acrex_racks_fnc_updateLook)
 [QGVAR(showRadios), { _this call FUNC(showRadios) }] call CBA_fnc_addEventHandler;
 if (isServer) then { [QGVAR(slotChanged), { [_this select 0] call FUNC(updateLook) }] call CBA_fnc_addEventHandler };

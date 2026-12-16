@@ -115,6 +115,9 @@ private _now = CBA_missionTime;
             [_object, _job get "rack"] call FUNC(removeRack);
             [_object, _slot, "", "", STATE_EMPTY] call FUNC(setSlot);
             _job set ["done", true];
+            // Zeus has replaced it: nobody gets in between
+            (_job getOrDefault ["next", []]) params [["_next", ""], ["_channel", 0]];
+            if (_next isNotEqualTo "") then { [_object, _slot, _next, _channel] call FUNC(createRadio) };
         };
     };
 } forEach GVAR(jobs);

@@ -32,6 +32,7 @@ class CfgVehicles {
             delete EGVAR(housings,radio_1);     // looks only: the rack shows the radio it has
             RACK_SLOT_ATTRIBUTES(1);
             RACK_SPEAKER_ATTRIBUTES(1);
+            RACK_ALLOW_ATTRIBUTES;
             RACK_ATTRIBUTES;
             class EGVAR(relay,mode) {
                 displayName = ECSTRING(relay,attr_mode);
@@ -44,7 +45,7 @@ class CfgVehicles {
                     class simple { name = ECSTRING(relay,attr_mode_simple); value = "simple"; };
                     class tuned  { name = ECSTRING(relay,attr_mode_tuned);  value = "tuned"; };
                 };
-                expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(relay,mode),_value)]);
+                expression = QUOTE(_this setVariable [ARR_3(QQEGVAR(relay,mode),_value,true)]);
             };
         };
 

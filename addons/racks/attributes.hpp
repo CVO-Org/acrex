@@ -71,6 +71,24 @@
         }; \
     }
 
+// which kinds of radios the housing takes, one checkbox each (acrex_racks_fnc_getStartAllowed). RADIO: ACRE2 class
+#define RACK_ALLOW_ATTRIBUTE(RADIO) \
+    class EGVAR(racks,start_allow_##RADIO) { \
+        displayName = ECSTRING(racks,attr_allow_##RADIO); \
+        tooltip = ECSTRING(racks,attr_allow_desc); \
+        property = QEGVAR(racks,start_allow_##RADIO); \
+        control = "Checkbox"; \
+        typeName = "BOOL"; \
+        defaultValue = "true"; \
+        expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_allow_##RADIO),_value)]); \
+    }
+#define RACK_ALLOW_ATTRIBUTES \
+    RACK_ALLOW_ATTRIBUTE(ACRE_PRC117F); \
+    RACK_ALLOW_ATTRIBUTE(ACRE_PRC152); \
+    RACK_ALLOW_ATTRIBUTE(ACRE_PRC148); \
+    RACK_ALLOW_ATTRIBUTE(ACRE_PRC77); \
+    RACK_ALLOW_ATTRIBUTE(ACRE_SEM70)
+
 // the whole rack
 #define RACK_ATTRIBUTES \
     class EGVAR(racks,start_name) { \

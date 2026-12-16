@@ -28,6 +28,7 @@ if (!isServer || { is3DEN }) exitWith {};
     if (isNull _case) exitWith {};
 
     [_case, [
+        ["allowedRadios", [_case] call EFUNC(racks,getStartAllowed)],
         ["open",   _case getVariable [QGVAR(lidOpen), false]],
         ["modes",  [_case getVariable [QGVAR(mode), ""]]],
         ["speakers", [[_case getVariable [QEGVAR(racks,start_speaker1), false], _case getVariable [QEGVAR(racks,start_volume1), 0.6]]]],

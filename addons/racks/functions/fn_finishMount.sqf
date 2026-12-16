@@ -33,11 +33,4 @@ if !(_job get "new") then {
 _job set ["done", true];
 [_object] call FUNC(updateAntennas);
 
-// a dedicated server can't set a channel
-private _channel = _job get "channel";
-private _hasChannels = getNumber (configFile >> QGVAR(radios) >> ([_radio] call FUNC(getRadioClass)) >> "hasChannels") == 1;
-if (_channel > 0 && { _hasChannels }) then {
-    private _players = ([] call CBA_fnc_players) select RACKS_READY;
-    if (_players isEqualTo []) exitWith { WARNING_2("no player there to set radio %1 to channel %2",_radio,_channel) };
-    [QGVAR(setChannel), [_radio, _channel], _players select 0] call CBA_fnc_targetEvent;
-};
+[_radio, _job get "channel"] call FUNC(sendChannel);

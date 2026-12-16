@@ -83,6 +83,9 @@ GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID or li
     }] call CBA_fnc_addEventHandler;
 } forEach [QEGVAR(racks,modeChanged), QEGVAR(racks,slotChanged)];
 
+// Zeus sets a Radio Station Rack to Simple or Tuned
+["relayForwarding", { _this call FUNC(getEditLine) }, { _this call FUNC(setRackForwarding) }] call EFUNC(racks,addEditLine);
+
 // relays are kept by the server; clients send their changes as server events
 if (isServer) then {
     GVAR(nextRelayId) = 0;

@@ -36,6 +36,7 @@ if (!isServer || { is3DEN }) exitWith {};
         _speakers pushBack [_object getVariable [format [QGVAR(start_speaker%1), _slot], false], _object getVariable [format [QGVAR(start_volume%1), _slot], SPEAKER_VOLUME]];
     };
     [_object, [
+        ["allowedRadios", [_object] call FUNC(getStartAllowed)],
         ["modes",  _modes],
         ["speakers", _speakers],
         ["name",   _object getVariable [QGVAR(start_name), ""]],

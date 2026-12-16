@@ -27,6 +27,7 @@ class CfgFunctions {
             class getChain {};
             class getCheckName {};
             class getConnections {};
+            class getEditLine {};
             class getForwarded {};
             class getForwardRadio {};
             class getForwardRadios {};
@@ -60,6 +61,7 @@ class CfgFunctions {
             class runNetworkCheck {};
             class sendLinks {};
             class setRackChannels {};
+            class setRackForwarding {};
             class setRelayActive {};
             class startNetworkCheck {};
             class updateRelay {};

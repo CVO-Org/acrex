@@ -4,6 +4,7 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
 
+            class addEditLine {};
             class addHandover {};
             class addJob {};
             class announceRacks {};
@@ -16,6 +17,7 @@ class CfgFunctions {
             class checkConnections {};
             class checkRacks {};
             class clearRack {};
+            class clearSlot {};
             class connect {};
             class connectChildren {};
             class connectServer {};
@@ -24,6 +26,7 @@ class CfgFunctions {
             class detachAntenna {};
             class disconnect {};
             class disconnectServer {};
+            class editServer {};
             class emptyRack {};
             class endUse {};
             class fillRack {};
@@ -31,6 +34,8 @@ class CfgFunctions {
             class finishMount {};
             class followMast {};
             class getConnectorPos {};
+            class getEditChanges {};
+            class getEditLines {};
             class getExternalAntenna {};
             class getGroundPos {};
             class getMastPairs {};
@@ -44,6 +49,7 @@ class CfgFunctions {
             class getReach {};
             class getRelayRadios {};
             class getSpeaker {};
+            class getStartAllowed {};
             class giveRadio {};
             class handleAcreConnect {};
             class handleMount {};
@@ -61,8 +67,10 @@ class CfgFunctions {
             class isRadioReady {};
             class layDown {};
             class linkAntenna {};
+            class moduleEdit {};
             class mountRadio {};
             class mountRadioServer {};
+            class openEdit {};
             class playSpeakers {};
             class rackActions {};
             class radioGiven {};
@@ -76,6 +84,7 @@ class CfgFunctions {
             class renewCables {};
             class runHandovers {};
             class runJobs {};
+            class sendChannel {};
             class setChannel {};
             class setInternalAntenna {};
             class setMode {};
@@ -85,6 +94,7 @@ class CfgFunctions {
             class setSpeaker {};
             class setSpeakerServer {};
             class show3DEN {};
+            class showEditMessage {};
             class showRadios {};
             class slotActions {};
             class speakerIsOn {};

@@ -114,3 +114,12 @@
 
 // the edit field of the dialog acrex_racks_rename
 #define IDC_NAME                7301
+
+// Zeus module (acrex_racks_fnc_moduleEdit): how far from a rack it can be dropped (metres), and its window acrex_racks_edit
+#define EDIT_DISTANCE           3
+#define IDC_EDIT_TITLE          7311
+#define IDC_EDIT_BACKGROUND     7312
+#define IDC_EDIT_SLOT           7313
+#define EDIT_X                  0.2
+#define EDIT_W                  0.6
+#define EDIT_ROW                0.05
