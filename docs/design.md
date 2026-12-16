@@ -38,7 +38,7 @@ Everything about radios builds on one thing, the **Stationary Radio Rack (SRR)**
 | Radio mounted | Works, over a short internal antenna |
 | Radio mounted and external antenna connected | Works, over the external antenna, and reaches further |
 
-What a working SRR does depends on its **mode**: in **Radio Operator Mode** players use it as a radio station, in **Relay Mode** it passes transmissions on. So a relay is not an object of its own. It is an SRR in Relay Mode.
+What a working SRR does depends on the **mode** of its radio: in **Radio Operator Mode** players use it as a radio station, in **Relay Mode** it passes transmissions on. So a relay is not an object of its own. It is an SRR with a radio in Relay Mode.
 
 ## 2. Terms
 
@@ -52,7 +52,7 @@ What a working SRR does depends on its **mode**: in **Radio Operator Mode** play
 | External antenna | Antenna that is connected to the SRR: a ground spike or a tower |
 | Connector box | Small box at the foot of a tower, where SRRs are connected to the tower's antenna |
 | Ground spike | ACRE2's ground spike antenna, with or without its mast |
-| Relay | SRR in Relay Mode. Receives and sends on the same frequency |
+| Relay | SRR with at least one radio in Relay Mode. Receives and sends on the same frequency |
 | Relay chain | A transmission that goes over several relays in a row |
 | Gateway | Receives on one frequency and sends on another. Not part of v0.2 |
 
@@ -63,7 +63,7 @@ An SRR is made of:
 1. **A rack with 1 to 5 slots.** Each slot takes one radio that fits an ACRE2 rack.
 2. **An internal antenna.** Always there, cannot be removed.
 3. **A connection for an external antenna.** Optional. Proposed: one per SRR, shared by all its radios.
-4. **A mode.** Proposed: one for the whole SRR, not one per slot.
+4. **A mode for each radio.** Not one for the whole SRR, so that housings with several radios can use both modes at the same time later.
 
 ### Radios
 
@@ -76,6 +76,8 @@ The radio is a real ACRE2 radio. Its frequency, channel, power and on / off swit
 | AN/PRC-148 | VRC-111 | yes | yes |
 | AN/PRC-77 | VRC-64 | no | no |
 | SEM 70 | SEM 90 | no | yes |
+
+Not every radio has to support Relay Mode. The config says for each radio whether it can relay (`canRelay`, exists in v0.1.0). Today the AN/PRC-117F, AN/PRC-152 and AN/PRC-148 can. A radio that can't relay stays in Radio Operator Mode, and the action to switch isn't shown for it.
 
 v0.2 starts with the three radios of v0.1.0. The models already have room for all five.
 
@@ -154,7 +156,7 @@ The SRR treats every external antenna the same way. Each kind has these values:
 
 - The action **Connect to antenna** lists every free antenna in reach, whatever kind it is. Reach is 10 m, as in ACRE2.
 - A connected external antenna replaces the internal one. When it is disconnected, the internal one counts again.
-- Proposed: an antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
+- An antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
 - The connection ends when the antenna is destroyed or picked up, or when the SRR is moved out of reach.
 - When players put a mast on the ground spike or take it off, the SRR stays connected.
 
@@ -169,7 +171,7 @@ Towers are normal objects of the game and often part of the map. They have no ac
 - The box is our own object. It has the actions, the socket for the cable and the list of connected SRRs.
 - Several SRRs can be connected to one box, as real towers carry many antennas. ACRE2's ground spike remembers only one radio, so the box keeps a list of its own.
 - The server places the boxes, on towers of the map as well as on towers placed in 3DEN.
-- Proposed: all known towers get their box at mission start. A setting turns this off for towers of the map.
+- The known towers get their box at mission start. A CBA setting decides which ones: all, only towers placed in 3DEN, or none. Proposed default: all.
 - If the tower is destroyed, its box stops working and all connections end.
 
 A tower is known when it is in a list in the config. Other mods can add their towers. Each entry has:
@@ -194,9 +196,10 @@ These five towers have been measured for the cabinet. The place of the box is st
 
 ## 6. Modes
 
-- An SRR whose housing allows both starts in **Radio Operator Mode**, so nobody sets up a relay by accident. A cabinet is always in Relay Mode.
+- Every radio in an SRR has its own mode. Which modes it can have depends on the housing and on the radio.
+- Where both are possible, it starts in **Radio Operator Mode**, so nobody sets up a relay by accident. In a cabinet it is always in Relay Mode.
 - Players switch the mode at the SRR. Mission makers can set it in 3DEN.
-- Proposed: the mode stays when the radio is taken out or the antenna changes.
+- Proposed: the mode belongs to the slot. It stays when the antenna changes or another radio is mounted, as long as that radio supports it.
 
 | | Radio Operator Mode | Relay Mode |
 |---|---|---|
@@ -219,12 +222,12 @@ Players use the SRR like a radio that another person shares with them: go there,
 
 ### Relay Mode
 
-Nobody can talk over the radios of an SRR in Relay Mode, so it is always clear what it does.
+Nobody can talk over a radio in Relay Mode, so it is always clear what it does.
 
 The relay receives a transmission and sends it again on the same frequency. It reaches the receiver directly or over further relays. Players use their radios as usual, the mod takes the relay when it gives a better signal than the direct way.
 
 A relay works when:
-1. a radio is mounted and switched on,
+1. a radio that can relay is mounted, switched on and in Relay Mode,
 2. it forwards the frequency of the transmission,
 3. the sender reaches the relay, and the relay reaches the receiver or the next relay.
 
@@ -258,6 +261,10 @@ To leave, do it the other way round: take the radio out, pack up the case, pick 
 
 Steps 1 to 4 are the same, and the SRR stays in Radio Operator Mode. A radio operator talks over the radio in the case. With the speaker on, the people around it can listen.
 
+### Finding out why nobody answers
+
+Low priority, only if there is time in v0.2: a **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) tells players what is missing, for example an external antenna that isn't connected, or a relay that they hear but that doesn't hear them.
+
 ### Using a tower
 
 1. Set up the case at the foot of a tower, near its connector box.
@@ -277,7 +284,7 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Attribute | Housings |
 |---|---|
 | Radio at start, per slot, and its channel | all |
-| Mode at start | portable case, desk station |
+| Mode at start, per slot | portable case, desk station |
 | Connect to the nearest antenna at start | all |
 | Forwarding: Simple or Tuned | all |
 | Name shown by "Check relay" | all |
@@ -285,7 +292,7 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Lid open | portable case |
 | Colour and wear | all |
 
-Zeus can place all housings. Which attributes Zeus can change is open.
+Zeus can place all housings, but has no 3DEN attributes. What Zeus can change on an SRR during the mission is open.
 
 ### Settings
 
@@ -293,7 +300,7 @@ Zeus can place all housings. Which attributes Zeus can change is open.
 |---|---|
 | Relays on / off | exists |
 | Relays per transmission | exists |
-| Players can connect to towers of the map | new in v0.2 |
+| Connector boxes on towers: all, only towers placed in 3DEN, none | new in v0.2 |
 
 ### Missions made with v0.1.0
 
@@ -315,7 +322,7 @@ Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become
 | `babel_feedback` | Babel feedback | exists, not changed |
 | `debug` | Coverage map and other tools, only in DEV releases | exists |
 
-`relay` asks an SRR three things and needs to know nothing else about it: which radios are in it, where its antenna is and of which type, and whether it is in Relay Mode. The same is true for every housing, so a new housing needs no change in the signal code.
+`relay` asks an SRR three things and needs to know nothing else about it: which radios are in it, which of them are in Relay Mode, and where its antenna is and of which type. The same is true for every housing, so a new housing needs no change in the signal code.
 
 ### State of an SRR
 
@@ -325,7 +332,7 @@ The server decides, every machine knows the result. Players who join later get i
 |---|---|
 | Radios per slot | ACRE2, when a player mounts or takes out a radio |
 | Connected antenna | Server, at a player's request or when the connection ends |
-| Mode | Server, at a player's request |
+| Mode per slot | Server, at a player's request |
 | Speaker on / off, volume | Server, at a player's request |
 | Lid | Server, at a player's request |
 
@@ -369,12 +376,9 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 
 | Question | Proposal |
 |---|---|
-| One mode for the whole SRR? | Yes |
-| Connect an antenna without a radio? | Yes |
-| When do connector boxes appear? | At mission start, on all known towers |
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected SRR |
-| How much can Zeus change? | open |
-| Are the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7)) and the radio check ([#23](https://github.com/CVO-Org/acrex/issues/23)) part of v0.2? | open |
+| What can Zeus change on an SRR during the mission? | Radio, mode and antenna connection |
+| Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
 
 ## 12. Later
 
