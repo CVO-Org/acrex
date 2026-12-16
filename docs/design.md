@@ -243,6 +243,24 @@ This exists in v0.1.0 and stays:
 | **Relay chains** | Up to 3 relays per transmission by default, set with a CBA setting (1 to 8) |
 | **Check relay** | Shows whether radio, antenna and relay work, and which other relays it reaches |
 
+#### Signal loss per relay (proposed)
+
+Today the weakest section alone decides the quality. Over three relays with a perfect signal, a voice sounds as clear as over none. Each relay should cost some quality, so that a relayed transmission reaches further but sounds like one.
+
+- Every relay takes a fixed share of the quality that is left. With 15 %:
+
+| Relays | Best possible quality |
+|---|---|
+| 0 (direct) | 100 % |
+| 1 | 85 % |
+| 2 | 72 % |
+| 3 | 61 % |
+
+- It is a share and not a fixed amount, so a weak signal gets worse but is never lost because of it. The reach of relays stays the same.
+- The loss counts when the best way is chosen. With similar signals the direct way wins over a relay, and a short chain over a long one.
+- "Check relay" and the coverage map take it into account.
+- A CBA setting sets the share, 0 % turns it off. Proposed default: 15 %, to be settled by listening to it in the game.
+
 ## 7. How players use it
 
 ### Mobile relay station
@@ -301,6 +319,7 @@ Zeus can place all housings, but has no 3DEN attributes. What Zeus can change on
 |---|---|
 | Relays on / off | exists |
 | Relays per transmission | exists |
+| Signal loss per relay | new in v0.2 (proposed) |
 | Connector boxes on towers: all, only towers placed in 3DEN, none | new in v0.2 |
 
 ### Missions made with v0.1.0
@@ -341,6 +360,7 @@ Two players can do something at the same time, for example connect two cases to 
 
 ### What we know about ACRE2
 
+- ACRE2 turns the signal quality (0 to 100 %) into sound: the lower the quality, the more noise and distortion. Players can switch the radio noise off in ACRE2's settings.
 - The signal is calculated on the machine of the player who listens. Our relay code is hooked in there.
 - ACRE2 racks take only certain radios. A universal case therefore has one rack per kind of radio, and only one of them can be used at a time.
 - ACRE2 measures the 10 m to a rack from the middle of the object. A rack on a tall tower is out of reach from the ground, so racks are never put on the tower itself.
@@ -378,6 +398,7 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 | Question | Proposal |
 |---|---|
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected SRR |
+| How much quality does each relay cost? | 15 % of what is left, as a CBA setting |
 | What can Zeus change on an SRR during the mission? | Radio, mode and antenna connection |
 | Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
 
