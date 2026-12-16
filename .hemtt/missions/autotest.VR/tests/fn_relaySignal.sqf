@@ -41,6 +41,9 @@
 
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
         autotest_modelBefore = acre_sys_signal_signalModel;
+        // and without the loss per relay, they compare with the weakest section
+        autotest_lossBefore = acrex_relay_set_loss;
+        ["acrex_relay_set_loss", 0, 0, "server"] call CBA_settings_fnc_set;
         // one relay per transmission: these tests count requests, as before relay chains (suite relayChains)
         autotest_maxRelaysBefore = acrex_relay_set_maxRelays;
         ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
@@ -728,6 +731,7 @@
 
         acre_sys_signal_signalModel = autotest_modelBefore;
         ["acrex_relay_set_maxRelays", autotest_maxRelaysBefore, 0, "server"] call CBA_settings_fnc_set;
+        ["acrex_relay_set_loss", autotest_lossBefore, 0, "server"] call CBA_settings_fnc_set;
         acrex_relay_directSignalFunc = _directFunc;
         { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
         { deleteVehicle _x } forEach _objects;

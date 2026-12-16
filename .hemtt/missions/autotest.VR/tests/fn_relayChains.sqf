@@ -73,6 +73,16 @@
             [{ round acrex_relay_set_maxRelays == _this }, 5, _max] call autotest_fnc_waitFor
         };
 
+        // loss per relay in percent, and the time until the setting has arrived
+        autotest_fnc_setLoss = {
+            params ["_loss"];
+            ["acrex_relay_set_loss", _loss, 0, "server"] call CBA_settings_fnc_set;
+            [{ round acrex_relay_set_loss == _this }, 5, _loss] call autotest_fnc_waitFor
+        };
+        // these tests compare with the weakest section; the loss has its own ones
+        _ctx set ["loss", acrex_relay_set_loss];
+        [0] call autotest_fnc_setLoss;
+
         // until the map of the relays has looked at every change and has all its answers: [done, seconds]
         autotest_fnc_settle = {
             private _start = diag_tickTime;
@@ -222,6 +232,113 @@
         ["destroyed in the chain, the way without it", ([_tx, _rx] call autotest_fnc_measure) select 1, [_r0, _r2]] call autotest_fnc_checkEqual;
         [_m1, true] call acrex_relay_fnc_setRelayActive;
     }, 400],
+
+    ["Loss per relay: the search on given values, also against every possible way", {
+        private _fnc_known = { _this apply { [_x, true] } };
+        // [text, from the transmitter, to the receiver, links [from, to, quality], most relays, loss, wanted way, quality, strongest]
+        {
+            _x params ["_title", "_in", "_out", "_pairs", "_max", "_loss", "_way", "_quality", "_strongest"];
+            private _links = _in apply { [] };
+            { _x params ["_from", "_to", "_link"]; (_links select _from) pushBack [_to, _link, true] } forEach _pairs;
+            private _found = [_in call _fnc_known, _out call _fnc_known, _links, _max, false, _loss] call acrex_relay_fnc_findBestWay;
+            _found params ["_foundQuality", "_foundWay", "", "_foundStrongest"];
+            [_title, _foundWay isEqualTo _way && { abs (_foundQuality - _quality) < 0.0001 } && { abs (_foundStrongest - _strongest) < 0.0001 }, [_found, "wanted", _quality, _way, _strongest]] call autotest_fnc_check;
+        } forEach [
+            ["a shorter way to a relay that looks worse there, but ends better", [0.8, 1, 0], [0, 0, 1], [[1, 0, 1], [0, 2, 0.8]], 3, 0.15, [0, 2], 0.578, 0.8],
+            ["without the loss the strongest way wins, over three relays", [0.8, 0.9, 0, 0], [0.8, 0, 0, 0.9], [[1, 2, 0.9], [2, 3, 0.9]], 3, 0, [1, 2, 3], 0.9, 0.9],
+            ["with 15 % the single relay wins there", [0.8, 0.9, 0, 0], [0.8, 0, 0, 0.9], [[1, 2, 0.9], [2, 3, 0.9]], 3, 0.15, [0], 0.68, 0.9],
+            ["three relays still win when they are much stronger", [0.5, 1, 0, 0], [0.5, 0, 0, 1], [[1, 2, 1], [2, 3, 1]], 3, 0.15, [1, 2, 3], 0.614125, 1],
+            ["equal quality without a loss: the shorter way", [0.8, 0.8], [0.8, 0], [[1, 0, 0.8]], 3, 0, [0], 0.8, 0.8],
+            ["equal quality with a loss: the shorter way", [0.4, 0.8, 0], [0.4, 0, 0.8], [[1, 2, 0.8]], 3, 0.5, [0], 0.2, 0.8],
+            ["not more relays than allowed", [0.1, 1, 0, 0], [0.1, 0, 0, 1], [[1, 2, 1], [2, 3, 1]], 2, 0.15, [0], 0.085, 0.1],
+            ["no contact", [0, 0], [1, 1], [[0, 1, 1]], 3, 0.15, [], 0, 0]
+        ];
+        ["one, two and three relays", [1, 2, 3] apply { ([1, _x, 0.15] call acrex_relay_fnc_applyLoss) toFixed 4 }, ["0.8500", "0.7225", "0.6141"]] call autotest_fnc_checkEqual;
+
+        // random values for five relays, up to three on a way: the same as trying all 85 ways
+        private _wrong = [];
+        for "_run" from 1 to 60 do {
+            private _fnc_random = { [0, (floor random 21) / 20] select (random 1 < 0.7) };
+            private _in = [0, 1, 2, 3, 4] apply { call _fnc_random };
+            private _out = [0, 1, 2, 3, 4] apply { call _fnc_random };
+            private _matrix = [0, 1, 2, 3, 4] apply { [0, 1, 2, 3, 4] apply { call _fnc_random } };
+            private _links = _matrix apply { private _row = []; { if (_x > 0) then { _row pushBack [_forEachIndex, _x, true] } } forEach _x; _row };
+            { private _from = _forEachIndex; _links set [_from, _x select { (_x select 0) != _from }] } forEach _links;
+            private _loss = [0, 0.15, 0.5] select (_run mod 3);
+
+            private _ways = [];
+            for "_a" from 0 to 4 do {
+                _ways pushBack [_a];
+                for "_b" from 0 to 4 do {
+                    if (_b == _a) then { continue };
+                    _ways pushBack [_a, _b];
+                    for "_c" from 0 to 4 do { if !(_c in [_a, _b]) then { _ways pushBack [_a, _b, _c] } };
+                };
+            };
+            private _best = 0;
+            private _strongest = 0;
+            {
+                private _way = _x;
+                private _weakest = (_in select (_way select 0)) min (_out select (_way select -1));
+                for "_i" from 1 to (count _way - 1) do { _weakest = _weakest min ((_matrix select (_way select (_i - 1))) select (_way select _i)) };
+                _strongest = _strongest max _weakest;
+                _best = _best max ([_weakest, count _way, _loss] call acrex_relay_fnc_applyLoss);
+            } forEach _ways;
+            private _found = [_in call _fnc_known, _out call _fnc_known, _links, 3, false, _loss] call acrex_relay_fnc_findBestWay;
+            if (abs ((_found select 0) - _best) > 0.0001 || { abs ((_found select 3) - _strongest) > 0.0001 }) then { _wrong pushBack [_in, _out, _matrix, _loss, _found, _best, _strongest] };
+        };
+        ["60 random sets: the best quality and the strongest way of all 85", [count _wrong, _wrong param [0, []]], [0, []]] call autotest_fnc_checkEqual;
+    }, 60],
+
+    ["Loss per relay: a transmission over relays sounds worse and is as strong as before", {
+        params ["_ctx"];
+        if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        (_ctx get "masts") params ["_m0", "_m1", "_m2", "_m3"];
+        acre_sys_signal_signalModel = 1;
+        [8] call autotest_fnc_setMax;
+        { [_x, true] call acrex_relay_fnc_setRelayActive } forEach [_m0, _m1, _m2];
+        [_m3, false] call acrex_relay_fnc_setRelayActive;
+        {
+            _x params ["_title", "_relays"];
+            { [_x, _x in _relays] call acrex_relay_fnc_setRelayActive } forEach [_m0, _m1, _m2];
+            [0] call autotest_fnc_setLoss;
+            [true] call autotest_fnc_forget;
+            ([_tx, _rx] call autotest_fnc_measure) params ["_without", "_wayWithout"];
+            [15] call autotest_fnc_setLoss;
+            [true] call autotest_fnc_forget;
+            ([_tx, _rx] call autotest_fnc_measure) params ["_with", "_wayWith"];
+            [0] call autotest_fnc_setLoss;
+            private _fnc_count = { if (_this isEqualType []) then { count _this } else { [1, 0] select (_this isEqualTo "") } };
+            private _count = _wayWithout call _fnc_count;
+            [_title + ": there is contact over a relay", (_without select 0) > 0 && { _count > 0 }, [_without, _wayWithout]] call autotest_fnc_check;
+            private _least = [_without select 0, _count, 0.15] call acrex_relay_fnc_applyLoss;
+            [_title + ": the quality with the loss", if (_wayWith isEqualTo _wayWithout) then { abs ((_with select 0) - _least) < 0.01 } else { (_with select 0) >= _least - 0.01 }, [_without, _wayWithout, _with, _wayWith, _least]] call autotest_fnc_check;
+            [_title + ": worse than without", (_with select 0) < (_without select 0), [_without select 0, _with select 0]] call autotest_fnc_check;
+            // the squelch of a radio looks at these: the loss must not cut a transmission off
+            [_title + ": the same dBm", abs ((_with select 1) - (_without select 1)) < 0.5, [_without select 1, _with select 1]] call autotest_fnc_check;
+        } forEach [["one relay", [_m1]], ["three relays", [_m0, _m1, _m2]]];
+
+        // a direct signal as good as a relay can be: no relay is asked
+        private _args = [autotest_frequency, RELAY_POWER, _rx, _tx];
+        [15] call autotest_fnc_setLoss;
+        {
+            _x params ["_quality", "_direct"];
+            autotest_direct = [_quality, -60];
+            [true] call autotest_fnc_forget;
+            // the radios are far apart: the direct signal comes first once it has been heard
+            for "_i" from 1 to 2 do { _args call autotest_fnc_ask; uiSleep 0.2 };
+            [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+            isNil { { acrex_relay_legs deleteAt _x } forEach (keys acrex_relay_legs) };
+            for "_i" from 1 to 5 do { _args call autotest_fnc_ask; uiSleep 0.2 };
+            private _asked = (keys acrex_relay_legs) findIf { _tx in _x && { !("estimate" in _x) } } != -1;
+            [format ["direct signal of %1: relays asked", _quality], _asked, !_direct] call autotest_fnc_checkEqual;
+        } forEach [[0.86, true], [0.5, false]];
+        autotest_direct = [0, -150];
+        [0] call autotest_fnc_setLoss;
+        { [_x, true] call acrex_relay_fnc_setRelayActive } forEach [_m0, _m1, _m2];
+        [true] call autotest_fnc_forget;
+    }, 200],
 
     ["Only the links of a changed relay are calculated again, moved relay", {
         params ["_ctx"];
@@ -1041,6 +1158,7 @@
         acrex_relay_directSignalFunc = _ctx get "directFunc";
         acrex_relay_trackRelayUse = _ctx get "trackRelayUse";
         [_ctx get "maxRelays"] call autotest_fnc_setMax;
+        [_ctx get "loss"] call autotest_fnc_setLoss;
         player setPosASL (_ctx get "playerPos");
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
     }]
