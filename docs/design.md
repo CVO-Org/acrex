@@ -127,7 +127,7 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 
 - For tents, bunkers and offices. A low metal housing with one radio on top and a speaker with a handset below it.
 - It has no lid, everything is always in reach.
-- It can be connected to an external antenna like every RSR, with a longer cable of 20 m. So it can stand inside and the antenna outside.
+- It can be connected to an external antenna like every RSR, with a longer cable of 20 m. The typical setup: the station stands on the ground floor of a building, and the ground spike, best with its mast, on the roof.
 - Two nets need two stations side by side. One speaker for two radios would need a switch, and nobody could tell which radio is talking.
 
 ### Cabinet
@@ -177,11 +177,11 @@ Tested in the game: this works for all five radios. The measured gain of the oth
 | AN/PRC-77 | -2 to 1 | -3 to 2 | -13 to 26 |
 | SEM 70 | 1 to 4 | 1 to 4 | -1 to 18 |
 
-Terrain decides more than the antenna. The mast helps most where a hill is in the way (2 km in this test). The vehicle antenna is about as good as a ground spike without mast, so for the desk station only the mast is a clear gain.
+Terrain decides more than the antenna. The mast helps most where a hill is in the way (2 km in this test). The vehicle antenna is about as good as a ground spike without mast, so on the same level only the mast is a clear gain for the desk station. On a roof the height of the building comes on top.
 
 A rack also raises the power of the radio in ACRE2, whatever antenna it has: to 50 W for the AN/PRC-117F and AN/PRC-77, and to 20 W for the AN/PRC-152. It should do the same for the AN/PRC-148 (20 W) and the SEM 70 (40 W), but because of two bugs in ACRE2 they stayed at 5 W and 4 W in the test. The extra power only helps sending (4 to 12 dB), not receiving.
 
-**Proposed:** an RSR gives no extra power, a radio keeps the power it has when carried. Then all five radios follow the same rule, both directions are equally good, and the antenna is what makes the difference. **To check:** whether the mod can switch it off.
+**Decided:** an RSR gives no extra power, a radio keeps the power it has when carried. An RSR is there for its speaker, for larger antennas and for relaying, and more power on top would make it too strong. **To check:** switching it off. Planned: a mount function of our own in ACRE2's rack config, which doesn't set the higher power for an RSR.
 
 ### Antennas and frequencies
 
@@ -225,7 +225,7 @@ The RSR treats every external antenna the same way. Each kind has these values:
 
 A cable is drawn from the RSR's socket to the connection point of the antenna. It hangs loose and lies on the ground. Every player sees it, also those who join later. It is laid again when the RSR is moved within reach.
 
-It goes the direct way, so from inside a building it can run through a wall. That is accepted for v0.2. **To check:** how a 20 m cable looks in the game.
+It goes the direct way, so from inside a building it can run through a wall. That is accepted for v0.2. **To check:** how a 20 m cable looks in the game, also from a roof down to the ground floor.
 
 ### Towers and the connector box
 
@@ -504,7 +504,7 @@ These come before the framework, because the answers can change the design:
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
 | Can several players use one rack radio like a shared radio? | open | One player at a time |
 | Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes in singleplayer, open on a dedicated server | One rack per allowed radio from the start, as in v0.1.0 |
-| Can the extra power of ACRE2's racks be switched off? | open | Keep it for all radios |
+| Can the extra power of ACRE2's racks be switched off? | open | Set it back after mounting |
 
 The results are from 2026-12-16, Altis, singleplayer.
 
@@ -514,7 +514,6 @@ How the speaker works: ACRE2 asks each radio whether it plays over a speaker and
 
 | Question | Proposal |
 |---|---|
-| Does an RSR keep the extra power of ACRE2's racks? | No, a radio keeps the power it has when carried |
 | Does the vehicle antenna of the desk station still count when an external antenna is connected? | Yes, the better one is used |
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
 | Who can use the checks by default? | Everyone |
