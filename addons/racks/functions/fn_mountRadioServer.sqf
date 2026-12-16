@@ -30,6 +30,8 @@ private _state = ((_object getVariable [QGVAR(slots), []]) param [_slot, []]) pa
 private _refused = "";
 call {
     if (_state == -1 || { !("_id_" in _radio) }) exitWith { _refused = LSTRING(mountFailed) };
+    // the radio is out, its ACRE2 rack goes a moment later
+    if (_state == STATE_TAKING) exitWith { _refused = LSTRING(slotClearing) };
     if (_state != STATE_EMPTY) exitWith { _refused = LSTRING(slotTaken) };
     if !([_object, _radio] call FUNC(isRadioAllowed)) exitWith { _refused = LSTRING(radioNotAllowed) };
     if !([_object, _unit, REACH_SERVER] call FUNC(canReach)) exitWith { _refused = LSTRING(outOfReach) };
@@ -37,6 +39,7 @@ call {
     if (GVAR(jobs) findIf { (_x get "radio") isEqualTo _radio } != -1) exitWith { _refused = LSTRING(mountFailed) };
 };
 if (_refused isNotEqualTo "") exitWith {
+    INFO_6("%1: radio %2 of %3 not mounted in slot %4, its state is %5: %6",_object,_radio,_unit,_slot,_state,_refused);
     [QGVAR(notify), [_refused], _unit] call CBA_fnc_targetEvent;
     false
 };

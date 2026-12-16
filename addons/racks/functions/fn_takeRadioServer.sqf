@@ -35,6 +35,7 @@ call {
     if !([_object, _unit, REACH_SERVER] call FUNC(canReach)) exitWith { _refused = LSTRING(outOfReach) };
 };
 if (_refused isNotEqualTo "") exitWith {
+    INFO_6("%1: radio %2 not taken out of slot %3 by %4, its state is %5: %6",_object,_radio,_slot,_unit,_state,_refused);
     [QGVAR(notify), [_refused], _unit] call CBA_fnc_targetEvent;
     false
 };
