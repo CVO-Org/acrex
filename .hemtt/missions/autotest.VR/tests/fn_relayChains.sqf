@@ -1012,17 +1012,18 @@
             _box allowDamage false;
             (_ctx get "objects") pushBack _box;
             _boxes pushBack _box;
-            [_box, [["modes", ["relay"]]]] call acrex_racks_fnc_initRack;
+            [_box, [["slots", 1], ["modes", ["relay"]]]] call acrex_racks_fnc_initRack;
             [_box, 0, "ACRE_PRC152"] call acrex_racks_fnc_createRadio;
         };
-        private _there = [{ _this findIf { "" in ([_x] call acrex_racks_fnc_getRadios) } == -1 }, 90, _boxes] call autotest_fnc_waitFor;
+        private _there = [{ _this findIf { !("_id_" in (([_x] call acrex_racks_fnc_getRadios) param [0, ""])) } == -1 }, 90, _boxes] call autotest_fnc_waitFor;
         ["eight racks with a radio within 90 s", _there] call autotest_fnc_check;
         uiSleep 1.2;
+        ["all eight are relays and forward the frequency", { !isNil { [_x, autotest_frequency, _rx, _tx] call acrex_relay_fnc_getForwardRadio } } count (call acrex_relay_fnc_getRelays), 8] call autotest_fnc_checkEqual;
         (call _fnc_both) params ["", "_rackMs"];
         [format ["eight racks with one radio each: %1 ms with the new functions", _rackMs toFixed 3]] call autotest_fnc_log;
         // a whole call took up to 3 ms with ten relays: 10 % of that
         ["towers: at most 0.3 ms more for eight relays than before", _newMs - _oldMs < 0.3, [_oldMs, _newMs]] call autotest_fnc_check;
-        ["racks: at most 0.3 ms more than eight towers before", _rackMs - _oldMs < 0.3, [_oldMs, _rackMs]] call autotest_fnc_check;
+        ["racks: at most 0.3 ms more than eight towers before", _rackMs > 0 && { _rackMs - _oldMs < 0.3 }, [_oldMs, _rackMs]] call autotest_fnc_check;
         { deleteVehicle _x } forEach _boxes;
     }, 300],
 
