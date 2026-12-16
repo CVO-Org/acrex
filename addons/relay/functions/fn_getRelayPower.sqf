@@ -2,11 +2,12 @@
 
 /*
 * Author: Zorn
-* Returns the transmit power of a relay: the power of its radio's current channel times its power factor,
-* or its own power when it has no radio.
+* Returns the transmit power of a relay over one of its radios: the power of the radio's current channel times the
+* relay's power factor, or the relay's own power when it has no radio.
 *
 * Arguments:
 * 0: Relay <HASHMAP>
+* 1: Radio ID <STRING> (default: the first one it can forward over)
 *
 * Return Value:
 * Power in mW <NUMBER>
@@ -17,9 +18,9 @@
 * Public: No
 */
 
-params ["_relay"];
+params ["_relay", "_radio"];
 
-private _radio = ([_relay] call FUNC(getRelayRadios)) param [0, ""];
+if (isNil "_radio") then { _radio = ([_relay] call FUNC(getForwardRadios)) param [0, ""] };
 if (_radio isEqualTo "") exitWith { _relay get "power" };
 
 private _channel = [_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent;

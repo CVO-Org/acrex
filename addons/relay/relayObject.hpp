@@ -25,6 +25,19 @@ class Attributes {
         defaultValue = "true";
         expression = QUOTE(_this setVariable [ARR_2(QQGVAR(active),_value)]);
     };
+    class GVAR(mode) {
+        displayName = CSTRING(attr_mode);
+        tooltip = CSTRING(attr_mode_desc);
+        property = QGVAR(mode);
+        control = "Combo";
+        typeName = "STRING";
+        defaultValue = "'simple'";
+        class Values {
+            class simple { name = CSTRING(attr_mode_simple); value = "simple"; };
+            class tuned  { name = CSTRING(attr_mode_tuned);  value = "tuned"; };
+        };
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(mode),_value)]);
+    };
     class GVAR(preset) {
         displayName = CSTRING(attr_preset);
         tooltip = CSTRING(attr_preset_desc);
@@ -41,6 +54,84 @@ class Attributes {
         };
         expression = QUOTE(_this setVariable [ARR_2(QQGVAR(preset),_value)]);
     };
+    // one pair per rack in acrex_relay_racks (acrex_relay_fnc_getRelayRacks)
+    class GVAR(radio1) {
+        displayName = CSTRING(attr_radio1);
+        tooltip = CSTRING(attr_radio_desc);
+        property = QGVAR(radio1);
+        control = "Combo";
+        typeName = "STRING";
+        defaultValue = "'ACRE_PRC117F'";
+        class Values {
+            class none    { name = CSTRING(attr_radio_none); value = ""; };
+            class prc117f { name = "AN/PRC-117F"; value = "ACRE_PRC117F"; };
+            class prc152  { name = "AN/PRC-152"; value = "ACRE_PRC152"; };
+            class prc148  { name = "AN/PRC-148"; value = "ACRE_PRC148"; };
+        };
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(radio1),_value)]);
+    };
+    class GVAR(channel1) {
+        displayName = CSTRING(attr_channel1);
+        tooltip = CSTRING(attr_channel_desc);
+        property = QGVAR(channel1);
+        control = "EditShort";
+        typeName = "NUMBER";
+        validate = "number";
+        defaultValue = "1";
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(channel1),_value)]);
+    };
+#ifdef RELAY_THREE_RADIOS
+    class GVAR(radio2) {
+        displayName = CSTRING(attr_radio2);
+        tooltip = CSTRING(attr_radio_desc);
+        property = QGVAR(radio2);
+        control = "Combo";
+        typeName = "STRING";
+        defaultValue = "'ACRE_PRC117F'";
+        class Values {
+            class none    { name = CSTRING(attr_radio_none); value = ""; };
+            class prc117f { name = "AN/PRC-117F"; value = "ACRE_PRC117F"; };
+            class prc152  { name = "AN/PRC-152"; value = "ACRE_PRC152"; };
+            class prc148  { name = "AN/PRC-148"; value = "ACRE_PRC148"; };
+        };
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(radio2),_value)]);
+    };
+    class GVAR(channel2) {
+        displayName = CSTRING(attr_channel2);
+        tooltip = CSTRING(attr_channel_desc);
+        property = QGVAR(channel2);
+        control = "EditShort";
+        typeName = "NUMBER";
+        validate = "number";
+        defaultValue = "2";
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(channel2),_value)]);
+    };
+    class GVAR(radio3) {
+        displayName = CSTRING(attr_radio3);
+        tooltip = CSTRING(attr_radio_desc);
+        property = QGVAR(radio3);
+        control = "Combo";
+        typeName = "STRING";
+        defaultValue = "'ACRE_PRC117F'";
+        class Values {
+            class none    { name = CSTRING(attr_radio_none); value = ""; };
+            class prc117f { name = "AN/PRC-117F"; value = "ACRE_PRC117F"; };
+            class prc152  { name = "AN/PRC-152"; value = "ACRE_PRC152"; };
+            class prc148  { name = "AN/PRC-148"; value = "ACRE_PRC148"; };
+        };
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(radio3),_value)]);
+    };
+    class GVAR(channel3) {
+        displayName = CSTRING(attr_channel3);
+        tooltip = CSTRING(attr_channel_desc);
+        property = QGVAR(channel3);
+        control = "EditShort";
+        typeName = "NUMBER";
+        validate = "number";
+        defaultValue = "3";
+        expression = QUOTE(_this setVariable [ARR_2(QQGVAR(channel3),_value)]);
+    };
+#endif
 };
 
 class ACE_Actions {

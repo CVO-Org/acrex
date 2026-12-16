@@ -21,21 +21,28 @@ class CfgFunctions {
             class getAntennas {};
             class getChain {};
             class getConnections {};
+            class getForwarded {};
             class getForwardRadio {};
+            class getForwardRadios {};
             class getLink {};
+            class getRadioFrequency {};
+            class getRadioGroundSpike {};
+            class getRadioRange {};
             class getRelayAntenna {};
+            class getRelayFindings {};
             class getRelayGroundSpike {};
             class getRelayName {};
             class getRelayPower {};
+            class getRelayRacks {};
             class getRelayRadios {};
             class getRelays {};
-            class getRelayFindings {};
             class getRelayStatus {};
             class getSensitivity {};
             class getSignal {};
             class handleLegReturn {};
             class initRacks {};
             class initRelayObject {};
+            class isRadioOn {};
             class isRelayActive {};
             class isRelayUsable {};
             class placeRackObject {};
@@ -43,6 +50,7 @@ class CfgFunctions {
             class removeRelay {};
             class requestLinks {};
             class sendLinks {};
+            class setRackChannels {};
             class setRelayActive {};
             class updateRelay {};
 

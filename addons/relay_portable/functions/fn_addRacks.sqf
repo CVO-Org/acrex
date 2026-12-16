@@ -5,7 +5,8 @@
 * Adds the empty racks to a relay case (server): one per radio type (CASE_RACKS), reached from outside, the radio
 * removable. ACRE2's own rack actions (Racks > Rack > Mount radio) only offer a radio its rack takes.
 * The racks themselves: acrex_relay_fnc_addRacks.
-* 3DEN attributes of the case: "Radio at start" (acrex_relay_portable_radio) mounts that radio in its rack, "Connect
+* 3DEN attributes of the case: "Radio at start" (acrex_relay_portable_radio) mounts that radio in its rack, on the
+* channel "Channel at start" (acrex_relay_portable_channel), "Connect
 * ground spike at start" (acrex_relay_portable_connectAtStart) then connects it to the nearest free ground spike,
 * "Radio preset" (acrex_relay_preset) is the ACRE2 preset of the racks.
 *
@@ -33,6 +34,12 @@ private _racks = CASE_RACKS apply {
         ["", _radioClass] select (_radioClass == _startRadio),
         format [localize LSTRING(rackName), getText (configFile >> "CfgWeapons" >> _radioClass >> "displayName")]
     ]
+};
+
+// set by a player's machine once the radio is there (acrex_relay_fnc_setRackChannels)
+if (_startRadio isNotEqualTo "") then {
+    private _channel = 1 max round (_case getVariable [QGVAR(channel), 1]);
+    _case setVariable [QEGVAR(relay,channels), (CASE_RACKS select { (_x select 1) == _startRadio }) apply { _x + [_channel] }, true];
 };
 
 [_case, _racks, localize LSTRING(rackShortName), true, _case getVariable [QEGVAR(relay,preset), ""], {

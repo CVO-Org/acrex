@@ -30,6 +30,7 @@ private _types = createHashMapFromArray [
     ["antenna",       ""],
     ["height",        0],
     ["power",         0],
+    ["mode",          ""],
     ["radio",         ""],
     ["rackObject",    objNull],
     ["powerFactor",   0],
@@ -52,6 +53,10 @@ private _valid = createHashMap;
     };
     if (_x isEqualTo "antenna" && { !isClass (configFile >> "CfgAcreComponents" >> _y) }) then {
         WARNING_1("relay setting antenna: ACRE2 has no antenna class %1",_y);
+        continue
+    };
+    if (_x isEqualTo "mode" && { !(_y in [MODE_SIMPLE, MODE_TUNED]) }) then {
+        WARNING_1("relay setting mode must be simple or tuned: %1",_y);
         continue
     };
     _valid set [_x, _y];

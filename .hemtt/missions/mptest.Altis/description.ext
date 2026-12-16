@@ -86,10 +86,17 @@ class CfgFunctions {
             class respawnListen {};
             class zeusTags {};
             class scenarioZeus {};
+            class caseState {};
+            class caseWatch {};
+            class caseAct {};
+            class caseTrace {};
+            class caseCable {};
+            class scenarioCase {};
             class runChecks {};
             class scenario {};
             class scenarioClient {};
             class scenarioChain {};
+            class scenarioTuned {};
             class chainWatch {};
             class chainLinks {};
             class someoneAt {};

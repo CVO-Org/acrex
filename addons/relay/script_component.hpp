@@ -89,6 +89,18 @@
 #define DIRECT_CHANGED_FACTOR   3
 #define DIRECT_CHANGED_MIN      2
 
+// what a relay forwards (setting "mode", 3DEN attribute acrex_relay_mode): everything in the frequency range of its radios,
+// or only the frequency each radio is set to
+#define MODE_SIMPLE             "simple"
+#define MODE_TUNED              "tuned"
+
+// two frequencies are the same up to this difference (MHz); ACRE2's radios have steps of at least 5 kHz
+#define FREQUENCY_MATCH         0.001
+// the upper end of "every frequency" (MHz): a relay without a radio, a radio that isn't in acrex_relay_radios
+#define FREQUENCY_ANY           1e6
+// the frequency a relay radio is set to is looked up again after this many seconds
+#define FREQUENCY_CACHE_TIME    0.5
+
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
 

@@ -54,6 +54,10 @@ if (_try > 1) then { WARNING_3("%1: %2 ACRE2 racks missing, try %3",_object,coun
 
 { [_object, _x, false, RACKS_READY] call acre_api_fnc_addRackToVehicle } forEach _missing;
 
+// the starting channels as soon as the radios are there; should that player leave, the check at the end does it
+private _ready = (([] call CBA_fnc_players) select RACKS_READY);
+if (_ready isNotEqualTo []) then { [QGVAR(setRackChannels), [_object], _ready select 0] call CBA_fnc_targetEvent };
+
 [{
     params ["_object", "_configurations", "_try"];
     // waits for a player again, should all have left

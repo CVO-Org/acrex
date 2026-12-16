@@ -48,11 +48,12 @@ private _mW = GVAR(power);
 private _txPos = _txGround vectorAdd [0, 0, GVAR(height)];
 private _rxHeight = 1.5;
 
-// the relays as the relay addon sees them
+// the relays as the relay addon sees them: those that forward the frequency, over the radio that does it
 GVAR(relayData) = (call EFUNC(relay,getRelays)) apply {
     ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "", "_relayAnt"];
-    private _radio = ([_x] call EFUNC(relay,getRelayRadios)) param [0, ""];
-    [_pos, _relayAnt, [_x] call EFUNC(relay,getRelayPower), (_x get "active") && { alive (_x get "object") } && { _radio isNotEqualTo "" }, _radio]
+    private _radio = [_x, _f, "", ""] call EFUNC(relay,getForwardRadio);
+    if (isNil "_radio") then { _radio = "" };
+    [_pos, _relayAnt, [_x, _radio] call EFUNC(relay,getRelayPower), _radio isNotEqualTo "", _radio]
 };
 
 // the squares, nearest first, so the map fills from the transmitter outwards

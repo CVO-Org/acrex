@@ -4,6 +4,8 @@
 * On flat VR everything reaches everything, only weaker with the distance. So all relays send with very little power
 * (RELAY_POWER) and stand in a row: T (500 m) R0 (2 km) R1 (2 km) R2 (500 m) B, and R3 beside R1 as a detour. The way
 * with the shortest legs is then the best one. The direct signal is replaced by a fixed value (autotest_direct).
+* The last tests put radios into the relays: Simple and Tuned (issue #12), and compare the connections of the debug addon's
+* coverage map with what a transmission really uses.
 *
 * Arguments:
 * None
@@ -509,6 +511,404 @@
             } forEach [1, 2, 3, 8];
         } forEach [[1, "LOS Simple", 1], [2, "LOS Multipath", 2]];
     }, 200],
+
+    ["Simple and Tuned: every relay of a chain has to forward the frequency", {
+        params ["_ctx"];
+        if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+        acre_sys_signal_signalModel = 1;
+        [8] call autotest_fnc_setMax;
+
+        // one PRC-152 per relay, on the ground beside them
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 3 do { player addItemToBackpack "ACRE_PRC152" };
+        private _fnc_new = { (([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" } };
+        [{ count ((_this select 0) call (_this select 1)) >= 3 }, 30, [_before, _fnc_new]] call autotest_fnc_waitFor;
+        private _radios = _before call _fnc_new;
+        ["three PRC-152 with IDs", count _radios, 3] call autotest_fnc_checkEqual;
+        if (count _radios < 3) exitWith { { player removeItem _x } forEach _radios };
+        private _holder = objNull;
+        isNil {
+            _holder = createVehicle ["GroundWeaponHolder", [4000, 3100, 0], [], 0, "CAN_COLLIDE"];
+            { _holder addItemCargoGlobal [_x, 1]; player removeItem _x } forEach _radios;
+        };
+        (_ctx get "objects") pushBack _holder;
+        private _moved = [{
+            params ["_radios", "_holder"];
+            _radios findIf { private _o = [_x] call acre_sys_radio_fnc_getRadioObject; isNil "_o" || { _o isNotEqualTo _holder } } == -1
+        }, 20, [_radios, _holder]] call autotest_fnc_waitFor;
+        ["they lie on the ground", _moved] call autotest_fnc_check;
+
+        private _fnc_channel = { params ["_radio", "_channel"]; [_radio, _channel] call acre_api_fnc_setRadioChannel; uiSleep 0.6 };
+        private _fnc_data = { params ["_radio", "_key"]; ([_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable _key };
+        private _channel = [_tx] call acre_api_fnc_getRadioChannel;
+        private _other = _channel + 1;
+        { [_x, _channel] call _fnc_channel } forEach _radios;
+        ["the relays' radios are on the frequency", _radios apply { [_x, "frequencyTX"] call _fnc_data }, [autotest_frequency, autotest_frequency, autotest_frequency]] call autotest_fnc_checkEqual;
+
+        private _masts = [];
+        private _ids = [];
+        {
+            private _mast = createVehicle ["Land_TTowerSmall_1_F", _x, [], 0, "CAN_COLLIDE"];
+            (_ctx get "objects") pushBack _mast;
+            _masts pushBack _mast;
+            private _radio = _radios select _forEachIndex;
+            private _factor = RELAY_POWER / ([_radio, "power"] call _fnc_data);
+            [_mast, [["height", 6], ["radio", _radio], ["powerFactor", _factor], ["mode", "tuned"], ["name", format ["Tuned %1", _forEachIndex]]]] call acrex_relay_fnc_addRelay;
+            _ids pushBack ((((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _mast }) select 0) get "id");
+        } forEach [[2000, 3000, 0], [4000, 3000, 0], [6000, 3000, 0]];
+        _ids params ["_r0", "_r1", "_r2"];
+        _radios params ["_radio0", "_radio1", "_radio2"];
+        _ctx set ["tunedMasts", _masts];
+        _ctx set ["tunedIds", _ids];
+        _ctx set ["tunedRadios", _radios];
+        private _fnc_way = { ([_tx, _rx] call autotest_fnc_measure) select 1 };
+
+        {
+            _x params ["_model", "_name"];
+            acre_sys_signal_signalModel = _model;
+            [true] call autotest_fnc_forget;
+            [_name + ": all tuned to the frequency", call _fnc_way, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+            [_radio1, _other] call _fnc_channel;
+            private _without = [_tx, _rx] call autotest_fnc_measure;
+            [_name + ": the middle one on another channel, not in the chain", _without select 1, [_r0, _r2]] call autotest_fnc_checkEqual;
+            [_name + ": still contact", (_without select 0 select 0) > 0, _without] call autotest_fnc_check;
+            [_radio1, _channel] call _fnc_channel;
+            [_name + ": back on the channel, in the chain again", call _fnc_way, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+        } forEach [[2, "LOS Multipath"], [1, "LOS Simple"]];
+
+        // links that are known aren't calculated again
+        private _requests = acrex_relay_linkRequests;
+        [_radio1, _other] call _fnc_channel;
+        call autotest_fnc_settle;
+        [_radio1, _channel] call _fnc_channel;
+        call autotest_fnc_settle;
+        ["channel changed and back: no request for the map", acrex_relay_linkRequests - _requests, 0] call autotest_fnc_checkEqual;
+
+        // a mixed chain: what a Simple relay's radio is set to doesn't matter
+        [_radio1, _other] call _fnc_channel;
+        [_masts select 1, [["mode", "simple"]]] call acrex_relay_fnc_updateRelay;
+        ["mixed: the middle one Simple and on another channel, in the chain", call _fnc_way, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+        [_radio1, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
+        ["mixed: its radio switched off, not in the chain", call _fnc_way, [_r0, _r2]] call autotest_fnc_checkEqual;
+        [_radio1, "setOnOffState", 1] call acre_sys_data_fnc_dataEvent;
+        [_masts select 1, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+        ["back to Tuned on another channel: not in the chain", call _fnc_way, [_r0, _r2]] call autotest_fnc_checkEqual;
+
+        // only one left, also with a single relay per transmission; then none
+        [_radio0, _other] call _fnc_channel;
+        ["one relay on the frequency: only that one", call _fnc_way, _r2] call autotest_fnc_checkEqual;
+        [1] call autotest_fnc_setMax;
+        ["limit 1: the relay on the frequency", call _fnc_way, _r2] call autotest_fnc_checkEqual;
+        [_radio2, _other] call _fnc_channel;
+        {
+            [_x] call autotest_fnc_setMax;
+            private _none = [_tx, _rx] call autotest_fnc_measure;
+            [format ["limit %1, none on the frequency: nothing to hear, no waiting", _x], [_none select 0 select 0, (_none select 0 select 1) != -992, _none select 1], [0, true, ""]] call autotest_fnc_checkEqual;
+        } forEach [1, 8];
+        { [_x, _channel] call _fnc_channel } forEach _radios;
+        ["all back on the frequency", call _fnc_way, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+        _ctx set ["tunedReady", true];
+    }, 300],
+
+    ["Tuned: frequency changed during a call, connections, power of the radio that forwards", {
+        params ["_ctx"];
+        if !("tunedReady" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        (_ctx get "tunedRadios") params ["_radio0", "_radio1", "_radio2"];
+        (_ctx get "tunedIds") params ["_r0", "_r1", "_r2"];
+        private _masts = _ctx get "tunedMasts";
+        private _channel = [_tx] call acre_api_fnc_getRadioChannel;
+        private _other = _channel + 1;
+        acre_sys_signal_signalModel = 1;
+        [8] call autotest_fnc_setMax;
+
+        // asked every 0.2 s as in a call; the change comes after 2 s: [[seconds since the change, quality, way], ...]
+        private _fnc_call = {
+            params ["_change", "_seconds"];
+            [_tx, _rx] call autotest_fnc_measure;
+            private _course = [];
+            private _start = diag_tickTime + 2;
+            private _changed = false;
+            while { diag_tickTime < _start + _seconds } do {
+                if (!_changed && { diag_tickTime >= _start }) then { _changed = true; call _change };
+                private _answer = [autotest_frequency, RELAY_POWER, _rx, _tx] call autotest_fnc_ask;
+                _course pushBack [diag_tickTime - _start, _answer select 0, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]];
+                uiSleep 0.2;
+            };
+            _course
+        };
+        private _course = [{ [_radio1, _other] call acre_api_fnc_setRadioChannel }, 4] call _fnc_call;
+        ["the middle relay tuned away during a call: no gap", _course select { (_x select 1) <= 0 }, []] call autotest_fnc_checkEqual;
+        private _over = _course select { (_x select 2) isEqualType [] && { _r1 in (_x select 2) } };
+        ["the call goes over it before", _over findIf { (_x select 0) < 0 } > -1] call autotest_fnc_check;
+        ["the call leaves it within 1.5 s", _over select { (_x select 0) > 1.5 }, []] call autotest_fnc_checkEqual;
+        _course = [{ { [_x, _other] call acre_api_fnc_setRadioChannel } forEach [_radio0, _radio2] }, 4] call _fnc_call;
+        ["all tuned away during a call: heard until then", _course select { (_x select 0) < 0 && { (_x select 1) <= 0 } }, []] call autotest_fnc_checkEqual;
+        ["all tuned away: silent after 1.5 s", _course select { (_x select 0) > 1.5 && { (_x select 1) > 0 } }, []] call autotest_fnc_checkEqual;
+
+        // connections: only relays with a frequency in common
+        private _fnc_connections = {
+            private _mast = _this;
+            uiSleep 0.6;
+            [_mast] call acrex_relay_fnc_getConnections;
+            call autotest_fnc_settle;
+            ([_mast] call acrex_relay_fnc_getConnections) params ["_found", "_pending"];
+            [format ["connections of %1: %2, pending %3", _masts find _mast, _found, _pending]] call autotest_fnc_log;
+            private _with = _found apply { _masts find (_x select 0) };
+            _with sort true;
+            _with
+        };
+        { [_x, _channel] call acre_api_fnc_setRadioChannel } forEach [_radio0, _radio2];
+        ["connections of the first: not with the one on another channel", (_masts select 0) call _fnc_connections, [2]] call autotest_fnc_checkEqual;
+        ["connections of the one on another channel: none", (_masts select 1) call _fnc_connections, []] call autotest_fnc_checkEqual;
+        [_masts select 1, [["mode", "simple"]]] call acrex_relay_fnc_updateRelay;
+        ["Simple on another channel: connected to both", (_masts select 1) call _fnc_connections, [0, 2]] call autotest_fnc_checkEqual;
+        ["and the first one to it", (_masts select 0) call _fnc_connections, [1, 2]] call autotest_fnc_checkEqual;
+
+        // a relay with two radios: the one on the frequency counts. The middle relay gets the racks of a tower
+        private _tower = objNull;
+        isNil {
+            _tower = createVehicle ["acrex_relay_large", [4000, 5000, 0], [], 0, "CAN_COLLIDE"];
+            _tower setVariable ["acrex_relay_radio1", "ACRE_PRC117F"];
+            _tower setVariable ["acrex_relay_channel1", _other];
+            _tower setVariable ["acrex_relay_radio2", "ACRE_PRC148"];
+            _tower setVariable ["acrex_relay_channel2", _channel];
+            _tower setVariable ["acrex_relay_radio3", ""];
+        };
+        (_ctx get "objects") pushBack _tower;
+        private _ready = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 2 }, 60, _tower] call autotest_fnc_waitFor;
+        ["tower with two radios within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith {};
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+        [_tower, false] call acrex_relay_fnc_setRelayActive;
+        [_masts select 1, [["mode", "tuned"], ["radio", ""], ["rackObject", _terminal]]] call acrex_relay_fnc_updateRelay;
+        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "id") == _r1 }) select 0;
+        uiSleep 1.2;    // its radios are stored for a second
+        private _own = [_relay] call acrex_relay_fnc_getRelayRadios;
+        // a rack radio has more power than the same one in the hand. The stronger one gets the power of the other relays: with
+        // more, the leg to this relay is the weakest one and the last relay isn't needed
+        private _ownPowers = _own apply { ([_x, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power" };
+        [format ["power of the rack radios: %1 mW", _ownPowers]] call autotest_fnc_log;
+        [_masts select 1, [["powerFactor", RELAY_POWER / selectMax _ownPowers]]] call acrex_relay_fnc_updateRelay;
+        uiSleep 1.2;
+        private _fnc_own = { private _class = _this; (_own select { ([_x] call acre_api_fnc_getBaseRadio) == _class }) param [0, ""] };
+        private _p117 = "ACRE_PRC117F" call _fnc_own;
+        private _p148 = "ACRE_PRC148" call _fnc_own;
+        private _fnc_radio = { private _radio = [_relay, autotest_frequency, "", ""] call acrex_relay_fnc_getForwardRadio; if (isNil "_radio") then { "none" } else { _radio } };
+        // the power in the signature of the link to the last relay
+        private _fnc_power = { ((acrex_relay_links getOrDefault [[_r1, _r2, autotest_frequency], [0, []]]) select 1) param [3, -1] };
+
+        ["two radios, the second one on the frequency: in the chain", ([_tx, _rx] call autotest_fnc_measure) select 1, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+        ["the PRC-148 forwards", call _fnc_radio, _p148] call autotest_fnc_checkEqual;
+        private _power148 = [_relay, _p148] call acrex_relay_fnc_getRelayPower;
+        private _power117 = [_relay, _p117] call acrex_relay_fnc_getRelayPower;
+        private _link148 = [_r1, _r2, autotest_frequency] call acrex_relay_fnc_getLink;
+        [format ["power %1 mW (PRC-148), %2 mW (PRC-117F)", _power148, _power117]] call autotest_fnc_log;
+        ["the radios differ in power", _power148 != _power117] call autotest_fnc_check;
+        ["the link has its power", call _fnc_power, _power148] call autotest_fnc_checkEqual;
+
+        [_p148, _other] call acre_api_fnc_setRadioChannel;
+        [_p117, _channel] call acre_api_fnc_setRadioChannel;
+        uiSleep 0.6;
+        ["channels swapped: still in the chain", ([_tx, _rx] call autotest_fnc_measure) select 1, [_r0, _r1, _r2]] call autotest_fnc_checkEqual;
+        ["the PRC-117F forwards", call _fnc_radio, _p117] call autotest_fnc_checkEqual;
+        ["the link has the other power", call _fnc_power, _power117] call autotest_fnc_checkEqual;
+        private _gain = ([_r1, _r2, autotest_frequency] call acrex_relay_fnc_getLink) - _link148;
+        private _wanted = 10 * log (_power117 / _power148);
+        ["the link is calculated again, stronger by the power", abs (_gain - _wanted) < 1, [_gain, _wanted]] call autotest_fnc_check;
+
+        // the radio on the frequency off: the other one doesn't take over
+        [_p117, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
+        ["radio on the frequency switched off: not in the chain", ([_tx, _rx] call autotest_fnc_measure) select 1, [_r0, _r2]] call autotest_fnc_checkEqual;
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+    }, 300],
+
+    ["Eight relays with three rack radios each: time per call", {
+        params ["_ctx"];
+        if !("ready" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+        private _channel = [_tx] call acre_api_fnc_getRadioChannel;
+
+        // the racks of one tower for all eight: every relay asks ACRE2 about its radios itself, as with eight towers.
+        // Tuned: only the last radio is on the frequency, so all three are looked at
+        private _tower = objNull;
+        isNil {
+            _tower = createVehicle ["acrex_relay_large", [4000, 5500, 0], [], 0, "CAN_COLLIDE"];
+            { _tower setVariable [format ["acrex_relay_channel%1", _forEachIndex + 1], _x] } forEach [_channel + 1, _channel + 2, _channel];
+        };
+        (_ctx get "objects") pushBack _tower;
+        private _ready = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 3 }, 60, _tower] call autotest_fnc_waitFor;
+        ["tower with three radios within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith {};
+        [_tower, false] call acrex_relay_fnc_setRelayActive;
+        private _terminal = _tower getVariable ["acrex_relay_rackObject", objNull];
+
+        private _masts = [];
+        for "_i" from 0 to 7 do {
+            private _mast = createVehicle ["Land_TTowerSmall_1_F", [2000 + 1300 * floor (_i / 2), 2500 + 1000 * (_i % 2), 0], [], 0, "CAN_COLLIDE"];
+            (_ctx get "objects") pushBack _mast;
+            _masts pushBack _mast;
+            [_mast, [["height", 6], ["rackObject", _terminal], ["powerFactor", RELAY_POWER / 20000]]] call acrex_relay_fnc_addRelay;
+        };
+        uiSleep 1.2;
+
+        private _args = [autotest_frequency, RELAY_POWER, _rx, _tx];
+        acre_sys_signal_signalModel = 1;
+        {
+            private _mode = _x;
+            { [_x, [["mode", _mode]]] call acrex_relay_fnc_updateRelay } forEach _masts;
+            private _forward = { !isNil { [_x, autotest_frequency, "", ""] call acrex_relay_fnc_getForwardRadio } } count (call acrex_relay_fnc_getRelays);
+            [_mode + ": all eight forward the frequency", _forward, 8] call autotest_fnc_checkEqual;
+            {
+                private _limit = _x;
+                [_limit] call autotest_fnc_setMax;
+                [_tx, _rx] call autotest_fnc_measure;
+                private _times = [false, true] apply {
+                    private _again = _x;
+                    private _ms = 0;
+                    isNil {
+                        private _start = diag_tickTime;
+                        for "_i" from 1 to 200 do {
+                            if (_again) then { acrex_relay_chains deleteAt (_tx + ">" + _rx) };
+                            _args call acrex_relay_fnc_getSignal;
+                        };
+                        _ms = (diag_tickTime - _start) * 1000 / 200;
+                    };
+                    _ms
+                };
+                _times params ["_kept", "_search"];
+                [format ["%1, limit %2: %3 ms per call, %4 ms with a search for the best way (once a second at most)", _mode, _limit, _kept toFixed 2, _search toFixed 2]] call autotest_fnc_log;
+                [format ["%1, limit %2: a call with a search takes less than 10 ms", _mode, _limit], _search < 10, _search] call autotest_fnc_check;
+            } forEach [1, 3, 8];
+        } forEach ["simple", "tuned"];
+        [_tower, true] call acrex_relay_fnc_removeRelay;
+    }, 300],
+
+    ["Coverage map: the connection marked as used is the one a transmission takes", {
+        params ["_ctx"];
+        if !("tunedReady" in _ctx) exitWith { ["setup missing"] call autotest_fnc_skip };
+        (_ctx get "radios") params ["_tx", "_rx"];
+        private _radios = _ctx get "tunedRadios";
+        private _radio1 = _radios select 1;
+        private _channel = [_tx] call acre_api_fnc_getRadioChannel;
+        { [_x] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+        { [_x, _channel] call acre_api_fnc_setRadioChannel } forEach _radios;
+        autotest_direct = [0, -150];
+
+        // the same distance from each one to the next, so a relay left out doubles a leg
+        private _masts = [];
+        private _ids = [];
+        {
+            private _mast = createVehicle ["Land_TTowerSmall_1_F", [_x, 3000, 0], [], 0, "CAN_COLLIDE"];
+            (_ctx get "objects") pushBack _mast;
+            _masts pushBack _mast;
+            [_mast, [["height", 6], ["radio", _radios select _forEachIndex], ["mode", "tuned"], ["name", format ["Row %1", _forEachIndex]]]] call acrex_relay_fnc_addRelay;
+            _ids pushBack ((((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _mast }) select 0) get "id");
+        } forEach [2750, 4000, 5250];
+        _ids params ["_r0", "_r1", "_r2"];
+        uiSleep 1.2;
+
+        // the coverage map's transmitter and receiver: the antennas of the two radios
+        if (isNil "acrex_debug_initDone") then { [] call acrex_debug_fnc_coverageInit };
+        [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+        private _state = [acrex_debug_radioIndex, acrex_debug_power, acrex_debug_height, missionNamespace getVariable ["acrex_debug_txPos", 0], missionNamespace getVariable ["acrex_debug_rxPos", 0]];
+        private _fnc_end = { (([_this] call acrex_relay_fnc_getAntennas) select 0) params ["_antenna", "", "_pos", "_dir"]; [_pos, _dir, _antenna] };
+        private _txEnd = _tx call _fnc_end;
+        private _rxEnd = _rx call _fnc_end;
+        acrex_debug_radioIndex = 2;
+        acrex_debug_height = 1.5;
+        acrex_debug_txPos = (_txEnd select 0) vectorAdd [0, 0, -1.5];
+        acrex_debug_rxPos = (_rxEnd select 0) vectorAdd [0, 0, -1.5];
+        (acrex_debug_radios select 2) params ["", "_min", "_max", "_antenna", "_frequency"];
+        ["same radio: antenna at both ends, frequency", [_txEnd select 2, _rxEnd select 2, _frequency], [_antenna, _antenna, autotest_frequency]] call autotest_fnc_checkEqual;
+
+        // so much power that the next one is reached, and the one after it isn't: the limit lies in the middle between both
+        private _fnc_power = {
+            params ["_from", "_near", "_far"];
+            private _a = [_from, _near, 1] call autotest_fnc_leg;
+            private _b = [_from, _far, 1] call autotest_fnc_leg;
+            [format ["1 mW: %1 dBm to the next one, %2 dBm to the one after it", _a, _b]] call autotest_fnc_log;
+            ["the next one is reached better", _a > _b + 1 && { _b > -500 }, [_a, _b]] call autotest_fnc_check;
+            10 ^ ((_min - (_a + _b) / 2) / 10)
+        };
+        private _fnc_setPower = { // [power of the transmitter, of the three relays] in mW, times a factor
+            params ["_powers", "_by"];
+            autotest_txPower = (_powers select 0) * _by;
+            acrex_debug_power = autotest_txPower;
+            {
+                private _own = ([_radios select _forEachIndex, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "power";
+                [_x, [["powerFactor", (_powers select (_forEachIndex + 1)) * _by / _own]]] call acrex_relay_fnc_updateRelay;
+            } forEach _masts;
+        };
+        // both ways to ask: [quality, relay IDs], and the whole list of the coverage map
+        private _fnc_compare = {
+            params ["_text"];
+            uiSleep 0.6;
+            ([_tx, _rx, autotest_txPower] call autotest_fnc_measure) params ["_signal", "_way"];
+            if !(_way isEqualType []) then { _way = [_way] - [""] };
+            [] call acrex_debug_fnc_coveragePaths;
+            private _relays = call acrex_relay_fnc_getRelays;
+            private _used = (acrex_debug_paths select { _x select 5 }) param [0, [-1, [], [], [], 0]];
+            private _usedIds = (_used select 1) apply { (_relays select parseNumber (_x select [1])) get "id" };
+            [format ["%1: the transmission %2 over %3, the coverage map %4 over %5, its legs %6", _text, _signal, _way, _used select 0, _usedIds, _used select 2]] call autotest_fnc_log;
+            [_text + ": the same relays", _usedIds, _way] call autotest_fnc_checkEqual;
+            // a connection without contact for LOS Simple isn't calculated (-2): for a transmission that is no contact, 0
+            [_text + ": the same quality", (_used select 0) != -1 && { abs (((_used select 0) max 0) - (_signal select 0)) < 0.01 }, [_used select 0, _signal select 0]] call autotest_fnc_check;
+            [_signal select 0, _way, acrex_debug_paths]
+        };
+
+        {
+            _x params ["_model", "_name"];
+            acre_sys_signal_signalModel = _model;
+            [_radio1, _channel] call acre_api_fnc_setRadioChannel;
+            [true] call autotest_fnc_forget;
+            private _ends = [_txEnd] + ((call acrex_relay_fnc_getRelays) apply { [_x] call acrex_relay_fnc_getRelayAntenna }) + [_rxEnd];
+            private _powers = [0, 1, 2] apply { [_ends select _x, _ends select (_x + 1), _ends select (_x + 2)] call _fnc_power };
+            // the last one has only the receiver: quality 0.5
+            _powers pushBack (10 ^ (((_min + _max) / 2 - ([_ends select 3, _ends select 4, 1] call autotest_fnc_leg)) / 10));
+
+            [_powers, 1] call _fnc_setPower;
+            [3] call autotest_fnc_setMax;
+            ([_name + ", limit 3, three in a row"] call _fnc_compare) params ["_quality", "_way", "_paths"];
+            [_name + ": over all three, in order", [_quality > 0, _way], [true, [_r0, _r1, _r2]]] call autotest_fnc_checkEqual;
+            [_name + ": all three are needed, nothing shorter has contact", _paths select { (_x select 4) < 3 && { (_x select 0) > 0 } }, []] call autotest_fnc_checkEqual;
+
+            // the route on the map: its four legs in order, the weakest one marked
+            private _legs = (_paths select { _x select 5 }) select 0 select 2;
+            private _texts = [0, 1, 2, 3] apply { markerText format ["acrex_debug_pathLeg_%1", _x] };
+            [format ["%1: on the map %2", _name, _texts]] call autotest_fnc_log;
+            [_name + ": the legs on the map, in order", _texts apply { (_x splitString " ") select [0, 4] },
+                [["1.", "TX", ">", "R0"], ["2.", "R0", ">", "R1"], ["3.", "R1", ">", "R2"], ["4.", "R2", ">", "RX"]]] call autotest_fnc_checkEqual;
+            private _weakest = localize "STR_acrex_debug_path_weakest";
+            [_name + ": the weakest one is marked", _texts apply { _weakest in _x }, _legs apply { _x == selectMin _legs }] call autotest_fnc_checkEqual;
+
+            [2] call autotest_fnc_setMax;
+            ([_name + ", limit 2"] call _fnc_compare) params ["_quality", "", "_paths"];
+            [_name + ": limit 2, no contact and no longer chain in the list", [_quality, _paths select { (_x select 4) > 2 }], [0, []]] call autotest_fnc_checkEqual;
+
+            // the middle one Tuned to another channel: no contact; with four times the power the others do without it
+            [3] call autotest_fnc_setMax;
+            [_radio1, _channel + 1] call acre_api_fnc_setRadioChannel;
+            ([_name + ", the middle one on another channel"] call _fnc_compare) params ["_quality", "", "_paths"];
+            [_name + ": no contact, and nothing over the middle one in the list", [_quality, _paths select { "R1" in (_x select 1) }], [0, []]] call autotest_fnc_checkEqual;
+            [_powers, 4] call _fnc_setPower;
+            ([_name + ", the middle one on another channel, more power"] call _fnc_compare) params ["_quality", "_way"];
+            [_name + ": contact without the middle one", [_quality > 0, _r1 in _way], [true, false]] call autotest_fnc_checkEqual;
+        } forEach [[1, "LOS Simple"], [2, "LOS Multipath"]];
+
+        [_radio1, _channel] call acre_api_fnc_setRadioChannel;
+        [] call acrex_debug_fnc_coverageClear;
+        _state params ["_radioIndex", "_power", "_height", "_txPos", "_rxPos"];
+        acrex_debug_radioIndex = _radioIndex;
+        acrex_debug_power = _power;
+        acrex_debug_height = _height;
+        if (_txPos isEqualTo 0) then { acrex_debug_txPos = nil } else { acrex_debug_txPos = _txPos };
+        if (_rxPos isEqualTo 0) then { acrex_debug_rxPos = nil } else { acrex_debug_rxPos = _rxPos };
+        hintSilent "";
+    }, 300],
 
     ["Cleanup", {
         params ["_ctx"];

@@ -1,0 +1,181 @@
+/*
+* Author: Zorn
+* What a player does with a portable relay case (addon relay_portable), without its progress bars: one step on a client
+* (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
+*
+* Arguments:
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "event", "mast", "have", "trace", "where", "cable", "look", "clear", "drop" or "pickUp" <STRING>
+* 1...: see there
+*
+* Return Value:
+* Depends on the step <ARRAY>
+*
+* Example:
+* ["giveRadio"] call mptest_fnc_caseAct
+*
+* Public: No
+*/
+
+#define CASE_ITEM "acrex_relay_portable_case_olive"
+#define CASE_CLASS "acrex_relay_portable_deployed_olive"
+
+params ["_step", ["_a", objNull], ["_b", objNull], ["_c", objNull]];
+
+private _fnc_radios = { ([] call acre_api_fnc_getCurrentRadioList) select { ([_x] call acre_api_fnc_getBaseRadio) isEqualTo "ACRE_PRC152" } };
+private _fnc_rack = {
+    (([_this] call acre_sys_rack_fnc_getVehicleRacks) select { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) isEqualTo "acre_vrc110" }) param [0, ""]
+};
+private _fnc_until = {
+    params ["_condition", "_timeout"];
+    private _end = diag_tickTime + _timeout;
+    waitUntil { (call _condition) || { diag_tickTime > _end } };
+    call _condition
+};
+
+switch ( _step ) do {
+
+    // case, ground spike, radio
+    case "state": { [[_a, _b, _c] call mptest_fnc_caseState] };
+    case "watch": { [["start", _a, _b] call mptest_fnc_caseWatch] };
+    case "stop": { [["stop"] call mptest_fnc_caseWatch] };
+
+    // position ASL -> [case]
+    case "deploy": {
+        private _old = allMissionObjects CASE_CLASS;
+        ["acrex_relay_portable_deploy", [player, CASE_CLASS, _a, 0]] call CBA_fnc_serverEvent;
+        private _new = [];
+        [{ _new = (allMissionObjects CASE_CLASS) - _old; _new isNotEqualTo [] }, 10] call _fnc_until;
+        [_new param [0, objNull]]
+    };
+
+    // one more PRC-152 -> [its ID]
+    case "giveRadio": {
+        private _old = call _fnc_radios;
+        player addItem "ACRE_PRC152";
+        private _new = [];
+        [{ _new = (call _fnc_radios) - _old; _new isNotEqualTo [] }, 20] call _fnc_until;
+        [_new param [0, ""]]
+    };
+
+    // case, radio, [event, its arguments] half a second later (optional) -> [ms when mounted, ms of the event]
+    case "mount": {
+        private _rack = _a call _fnc_rack;
+        private _times = [-1, -1];
+        isNil {
+            _times set [0, ["now"] call mptest_fnc_caseWatch];
+            [_rack, _b, player] call acre_sys_rack_fnc_mountRadio;
+        };
+        if ( _c isEqualType [] ) then {
+            uiSleep 0.5;
+            _times set [1, ["now"] call mptest_fnc_caseWatch];
+            _c call CBA_fnc_serverEvent;
+        };
+        _times
+    };
+
+    // case -> [ms]
+    case "unmount": {
+        private _rack = _a call _fnc_rack;
+        private _time = -1;
+        isNil {
+            _time = ["now"] call mptest_fnc_caseWatch;
+            [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        };
+        [_time]
+    };
+
+    // event for the server, its arguments -> [ms]
+    case "event": {
+        private _time = ["now"] call mptest_fnc_caseWatch;
+        [_a, _b] call CBA_fnc_serverEvent;
+        [_time]
+    };
+
+    // title, case, [radio, seconds]: goes on in the background
+    case "trace": { [_a, _b, _c select 0, _c select 1] call mptest_fnc_caseTrace; [true] };
+
+    // object -> what this machine knows: [ASL, local here, vectorUp, vectorDir, getPosWorld]
+    case "where": { [getPosASL _a, local _a, vectorUp _a, vectorDir _a, getPosWorld _a] };
+
+    // case, ground spike -> where the cable starts and ends
+    case "cable": { [_a, _b] call mptest_fnc_caseCable };
+
+    // case, ground spike: the camera looks at both from the side for some seconds, for a picture
+    case "look": {
+        private _from = getPosASL _a;
+        private _to = getPosASL _b;
+        private _middle = (_from vectorAdd _to) vectorMultiply 0.5;
+        private _side = (vectorNormalized (_to vectorDiff _from)) vectorCrossProduct [0, 0, 1];
+        private _camera = "camera" camCreate ASLToAGL (_middle vectorAdd (_side vectorMultiply 7) vectorAdd [0, 0, 4]);
+        _camera cameraEffect ["internal", "back"];
+        _camera camSetTarget ASLToAGL (_middle vectorAdd [0, 0, 1.8]);
+        _camera camCommit 0;
+        // no grass in front of the case
+        private _grid = getTerrainGrid;
+        setTerrainGrid 50;
+        [_camera, _grid] spawn {
+            params ["_camera", "_grid"];
+            uiSleep 8;
+            setTerrainGrid _grid;
+            _camera cameraEffect ["terminate", "back"];
+            camDestroy _camera;
+        };
+        [true]
+    };
+
+    // ground spike, mast on <BOOL>
+    case "mast": {
+        isNil { [player, _a, _b] call acre_sys_gsa_fnc_handleMast };
+        [true]
+    };
+
+    // radio -> [this player has it, its antenna, antenna of the other PRC-152, packed cases with the player, on the ground around]
+    case "have": {
+        private _radios = call _fnc_radios;
+        // unscheduled like ACRE2 does it: scheduled, its findAntenna logs an error for a radio that was in a rack before
+        private _fnc_antenna = {
+            private _radio = _this;
+            private _found = [];
+            isNil { if ( _radio isNotEqualTo "" ) then { _found = [_radio] call acrex_relay_fnc_getAntennas } };
+            (_found param [0, []]) param [0, ""]
+        };
+        private _ground = 0;
+        {
+            (getItemCargo _x) params ["_classes", "_counts"];
+            private _index = _classes find CASE_ITEM;
+            if ( _index != -1 ) then { _ground = _ground + (_counts select _index) };
+        } forEach (nearestObjects [player, ["GroundWeaponHolder", "WeaponHolderSimulated"], 10]);
+        [
+            _a in _radios,
+            ([_a, ""] select !(_a in _radios)) call _fnc_antenna,
+            ((_radios - [_a]) param [0, ""]) call _fnc_antenna,
+            { _x isEqualTo CASE_ITEM } count items player,
+            _ground
+        ]
+    };
+
+    // packed cases away again
+    case "clear": {
+        player removeItems CASE_ITEM;
+        { deleteVehicle _x } forEach (nearestObjects [player, ["GroundWeaponHolder"], 10]);
+        [true]
+    };
+
+    // radio -> [what it lies in]
+    case "drop": {
+        private _holder = createVehicle ["GroundWeaponHolder", getPosATL player, [], 0, "CAN_COLLIDE"];
+        player removeItem _a;
+        _holder addItemCargoGlobal [_a, 1];
+        uiSleep 2;
+        [_holder]
+    };
+
+    // radio, what it lies in -> [this player has it]
+    case "pickUp": {
+        deleteVehicle _b;
+        player addItem _a;
+        [[{ _a in (call _fnc_radios) }, 10] call _fnc_until]
+    };
+
+    default { [] };
+}

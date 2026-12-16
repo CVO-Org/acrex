@@ -109,8 +109,13 @@
         ["with relays never below direct", acrex_debug_results select { (_x select 3) < (_x select 2) }, []] call autotest_fnc_checkEqual;
         ["relay marker", acrex_debug_staticMarkers select { markerType _x == "loc_Transmitter" } apply { markerType _x }, ["loc_Transmitter"]] call autotest_fnc_checkEqual;
 
-        ["layer", "gain"] call acrex_debug_fnc_coverageChange;
-        ["layer change goes through the queue", count acrex_debug_queue, count acrex_debug_results] call autotest_fnc_checkEqual;
+        // in one frame: the queue starts working on it in the next one
+        private _queued = -1;
+        isNil {
+            ["layer", "gain"] call acrex_debug_fnc_coverageChange;
+            _queued = count acrex_debug_queue;
+        };
+        ["layer change goes through the queue", _queued, count acrex_debug_results] call autotest_fnc_checkEqual;
         private _drained = [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
         ["queue worked off within 10 s", _drained] call autotest_fnc_check;
         private _shown = acrex_debug_cellMarkers select { markerAlpha _x > 0 };
@@ -213,7 +218,7 @@
             _x params ["_q", "_hops", "_legs", "", "_kind", "_used"];
             [format ["#%1 %2 %3 legs %4 kind %5%6", _forEachIndex + 1, _q toFixed 2, _hops, _legs apply { _x toFixed 2 }, _kind, ["", " USED"] select _used]] call autotest_fnc_log;
         } forEach _paths;
-        // n relays: 1 direct + n single + n (n - 1) chains
+        // n relays: 1 direct + n single + n (n - 1) pairs. With two relays there's nothing longer
         ["connections: direct, one per relay, chains", count _paths, 1 + _count + _count * (_count - 1)] call autotest_fnc_checkEqual;
         ["one direct", { (_x select 4) == 0 } count _paths, 1] call autotest_fnc_checkEqual;
         private _unsorted = [];
@@ -224,7 +229,10 @@
         ["exactly one used", count _used, 1] call autotest_fnc_checkEqual;
         private _max = round acrex_relay_set_maxRelays;
         [format ["the used one has at most as many relays as allowed (%1)", _max], (_used param [0, [0, [], [], [], 9]]) select 4 <= _max] call autotest_fnc_check;
-        ["the used one is the best of those", (_used param [0, [0]]) select 0, selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 })] call autotest_fnc_checkEqual;
+        // no relay when the direct signal is good, as in acrex_relay_fnc_getSignal
+        private _direct = ((_paths select { (_x select 4) == 0 }) param [0, [0]]) select 0;
+        private _wanted = if (_direct >= 0.99) then { _direct } else { selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 }) };
+        ["the used one is the best of those, or a good direct one", (_used param [0, [0]]) select 0, _wanted] call autotest_fnc_checkEqual;
         ["lines on the map", acrex_debug_pathMarkers select { markerShape _x == "POLYLINE" } isNotEqualTo [] || { (_paths select 0 select 0) < 0.01 }] call autotest_fnc_check;
         ["receiver marker", markerType "acrex_debug_rx", "mil_end"] call autotest_fnc_checkEqual;
         ["diary record of the connections", !isNil "acrex_debug_pathRecord"] call autotest_fnc_check;
@@ -276,5 +284,46 @@
         acrex_debug_layer = _layer;
         [] call acrex_debug_fnc_coverageClear;
         [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
-    }, 90]
+    }, 90],
+
+    ["A Tuned relay counts only on the frequency its radio is set to", {
+        [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+        acrex_debug_cellSize = 100;
+        acrex_debug_radius = 300;
+        private _tx = AGLToASL [worldSize / 2, worldSize / 2, 0];
+        private _object = [(_tx getPos [800, 90]) select [0, 2], "acrex_relay_medium"] call acrex_debug_fnc_coverageAddRelay;
+        private _ready = [{ count ((_this getVariable ["acrex_relay_rackObject", objNull]) getVariable ["acrex_relay_channelsDone", []]) == 1 }, 60, _object] call autotest_fnc_waitFor;
+        ["relay with its radio on its channel within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { deleteVehicle _object };
+        uiSleep 1.2;
+        private _index = (call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _object };
+        private _radio = ([(call acrex_relay_fnc_getRelays) select _index] call acrex_relay_fnc_getRelayRadios) param [0, ""];
+        [_object, [["mode", "tuned"]]] call acrex_relay_fnc_updateRelay;
+
+        {
+            _x params ["_channel", "_counts"];
+            [_radio, _channel] call acre_api_fnc_setRadioChannel;
+            uiSleep 0.6;
+            [_tx] call acrex_debug_fnc_coverageMeasure;
+            [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
+            hintSilent "";
+            (acrex_debug_relayData param [_index, []]) params ["", "", "", ["_usable", false], ["_used", "?"]];
+            [format ["channel %1: the relay counts", _channel], [_usable, _used], [_counts, ["", _radio] select _counts]] call autotest_fnc_checkEqual;
+            if (!_counts) then {
+                [format ["channel %1: no square over it", _channel], acrex_debug_results select { (_x select 4) == _index }, []] call autotest_fnc_checkEqual;
+            };
+        } forEach [[1, true], [5, false]];
+
+        private _run = missionNamespace getVariable ["acrex_debug_pathRun", 0];
+        acrex_debug_txPos = _tx;
+        acrex_debug_rxPos = _tx vectorAdd [1500, 0, 0];
+        [] call acrex_debug_fnc_coveragePaths;
+        private _done = [{ acrex_debug_pathRun > _this && { acrex_debug_paths isNotEqualTo [] } }, 30, _run] call autotest_fnc_waitFor;
+        ["connections: only the direct one", [_done, acrex_debug_paths apply { _x select 4 }], [true, [0]]] call autotest_fnc_checkEqual;
+
+        [] call acrex_debug_fnc_coverageClear;
+        deleteVehicle _object;
+        acrex_debug_rxPos = nil;
+        hintSilent "";
+    }, 180]
 ]

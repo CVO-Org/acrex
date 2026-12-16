@@ -24,5 +24,6 @@ class CfgPatches {
 };
 
 #include "CfgFunctions.hpp"
+#include "CfgRelayRadios.hpp"
 #include "CfgVehicles.hpp"
 #include "XEH\CfgXEH.hpp"

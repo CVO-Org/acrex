@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Returns the ACRE2 radio IDs of a relay: its "radio" setting, if set, otherwise the radios mounted in the racks of
-* its rack object. The first one is the relay's radio (power, on/off state, sensitivity).
+* its rack object. Which one forwards a frequency: acrex_relay_fnc_getForwardRadio.
 * Reads ACRE2's rack data directly (acre_sys_rack_fnc_getMountedRadio), so it works on every client; cached 1 s.
 *
 * Arguments:
