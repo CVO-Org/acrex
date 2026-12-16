@@ -730,6 +730,77 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 120],
 
+    ["Built-in speaker: what ACRE2 is told for all five radios, on, louder, off, in Relay Mode, with a closed lid, taken out", {
+        private _box = [[["slots", 2], ["speaker", "none in the model"]]] call autotest_racks_fnc_box;
+        private _fnc_asked = {
+            params ["_radio"];
+            private _answers = [];
+            isNil { _answers = [[_radio, "isExternalAudio"] call acre_sys_data_fnc_dataEvent, [_radio, "getVolume"] call acre_sys_data_fnc_dataEvent, [_radio, "getExternalAudioPosition"] call acre_sys_data_fnc_physicalEvent] };
+            _answers
+        };
+        private _fnc_is = { params ["_radio", "_on", "_volume"]; ([_radio] call _fnc_asked) params ["_isOn", "_loud"]; _isOn isEqualTo _on && { abs (_loud - _volume ^ 3) < 0.001 } };
+        ["off at the start, 60 %", [_box] call acrex_racks_fnc_getSpeaker, [false, 0.6]] call autotest_fnc_checkEqual;
+        private _hand = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _handBefore = ([_hand] call _fnc_asked) select [0, 2];
+        {
+            _x params ["_class"];
+            private _radio = [_class] call autotest_racks_fnc_newRadio;
+            private _before = ([_radio] call _fnc_asked) select [0, 2];
+            [_box, 0, false] call acrex_racks_fnc_setSpeaker;
+            [_box, 0, 0.6] call acrex_racks_fnc_setSpeaker;
+            [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+            [_class + ": mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+            [_class + ": speaker off, as without the mod", ([_radio] call _fnc_asked) select [0, 2], _before] call autotest_fnc_checkEqual;
+            [player, _box, 0, true] call acrex_racks_fnc_setSpeakerServer;
+            [_class + ": on, at 60 %", [_radio, true, 0.6] call _fnc_is, [_radio] call _fnc_asked] call autotest_fnc_check;
+            [_class + ": the sound comes from the rack", (([_radio] call _fnc_asked) select 2) distance getPosWorld _box < 0.1] call autotest_fnc_check;
+            [player, _box, 0, 1] call acrex_racks_fnc_setSpeakerServer;
+            [_class + ": at 100 %", [_radio, true, 1] call _fnc_is] call autotest_fnc_check;
+            // ACRE2 collects the radios near a listener like this when somebody starts to transmit
+            private _near = ([getPosASL player, 50] call acre_sys_radio_fnc_nearRadios) select { [_x, "isExternalAudio"] call acre_sys_data_fnc_dataEvent };
+            [_class + ": ACRE2 finds it as the only speaker nearby", _near apply { toLower _x }, [_radio]] call autotest_fnc_checkEqual;
+            [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+            [_class + ": silent in Relay Mode", ([_radio] call _fnc_asked) select [0, 2], _before] call autotest_fnc_checkEqual;
+            [_box, 0, "operator"] call acrex_racks_fnc_setMode;
+            [_box, false] call acrex_racks_fnc_setOpen;
+            [_class + ": plays on with a closed lid, but can't be switched", [[_radio, true, 1] call _fnc_is, [player, _box, 0, false] call acrex_racks_fnc_setSpeakerServer], [true, false]] call autotest_fnc_checkEqual;
+            [_box, true] call acrex_racks_fnc_setOpen;
+            private _taken = [];
+            isNil { [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer; _taken = ([_radio] call _fnc_asked) select [0, 2] };
+            [_class + ": taken out, as before in the same moment", _taken, _before] call autotest_fnc_checkEqual;
+            [_class + ": the speaker stays switched on for the next one", [_box] call acrex_racks_fnc_getSpeaker, [true, 1]] call autotest_fnc_checkEqual;
+            [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+            [{ _this in ((items player) apply { toLower _x }) }, 5, _radio] call autotest_fnc_waitFor;
+            player removeItem _radio;
+        } forEach RADIOS;
+        ["a radio in the hand was never touched", [([_hand] call _fnc_asked) select [0, 2], _hand in acrex_racks_speakerRadios], [_handBefore, false]] call autotest_fnc_checkEqual;
+
+        // two in one rack, each on its own; deleted while they play
+        private _radios = [["ACRE_PRC148"] call autotest_racks_fnc_newRadio, ["ACRE_PRC117F"] call autotest_racks_fnc_newRadio];
+        { [player, _box, _forEachIndex, _x] call acrex_racks_fnc_mountRadioServer; [_box, _forEachIndex, MOUNTED, 15] call autotest_racks_fnc_waitState } forEach _radios;
+        [_box, 1, true] call acrex_racks_fnc_setSpeaker;
+        [_box, 1, 0.2] call acrex_racks_fnc_setSpeaker;
+        ["two slots: each its own volume", [[_radios select 0, true, 1] call _fnc_is, [_radios select 1, true, 0.2] call _fnc_is], [true, true]] call autotest_fnc_checkEqual;
+        private _menu = [];
+        isNil { _menu = ([_box, player, 1] call acrex_racks_fnc_slotActions) apply { (_x select 0) select [0, 2] } };
+        ["menu: switch off, and the volume", [["acrex_racks_speaker", localize "STR_acrex_racks_speakerOff"] in _menu, _menu findIf { (_x select 0) isEqualTo "acrex_racks_speakerVolume" && { "20 %" in (_x select 1) } } != -1], [true, true]] call autotest_fnc_checkEqual;
+        private _start = diag_tickTime;
+        for "_i" from 1 to 2000 do { [_hand, "isExternalAudio"] call acre_sys_data_fnc_dataEvent };
+        private _other = (diag_tickTime - _start) * 1e6 / 2000;
+        _start = diag_tickTime;
+        private _playing = _radios select 0;
+        for "_i" from 1 to 2000 do { [_playing, "isExternalAudio"] call acre_sys_data_fnc_dataEvent };
+        [format ["microseconds per question whether it is on a speaker: %1 in the hand, %2 in the rack", _other toFixed 1, ((diag_tickTime - _start) * 1e6 / 2000) toFixed 1]] call autotest_fnc_log;
+        deleteVehicle _box;
+        uiSleep 1;
+        ["deleted: nothing plays any more", count acrex_racks_speakerRadios, 0] call autotest_fnc_checkEqual;
+
+        private _without = [[["slots", 1]]] call autotest_racks_fnc_box;
+        private _names = [];
+        ["a rack without a speaker: none to switch", [[_without] call acrex_racks_fnc_getSpeaker, [_without, 0, true] call acrex_racks_fnc_setSpeaker], [[], false]] call autotest_fnc_checkEqual;
+        [_without] call autotest_racks_fnc_clean;
+    }, 180],
+
     ["Nobody talks over a radio in Relay Mode, in Radio Operator Mode as before", {
         private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
         private _first = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;

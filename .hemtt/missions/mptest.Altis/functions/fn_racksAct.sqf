@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "speaker", "setSpeaker", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -107,6 +107,15 @@ switch ( _step ) do {
         waitUntil { private _done = false; isNil { _done = [_check] call acrex_relay_fnc_runNetworkCheck }; uiSleep 0.05; _done };
         [[_a] call acrex_relay_fnc_getHardwareFindings, [_check, false] call acrex_relay_fnc_getNetworkFindings, [_check, true] call acrex_relay_fnc_getNetworkFindings, round (diag_tickTime - _start)]
     };
+
+    // radio -> what ACRE2 is told on this machine: [on a speaker, volume ^ 3 in percent]
+    case "speaker": {
+        private _answer = [];
+        isNil { _answer = [[_a, "isExternalAudio"] call acre_sys_data_fnc_dataEvent, round (100 * ([_a, "getVolume"] call acre_sys_data_fnc_dataEvent))] };
+        _answer
+    };
+    // object, slot, on or volume: as the menu does -> []
+    case "setSpeaker": { ["acrex_racks_speakerRequest", [player, _a, _b, _c]] call CBA_fnc_serverEvent; [true] };
 
     // object, slot, mode: as the menu does -> []
     case "switchMode": { ["acrex_racks_switchMode", [player, _a, _b, _c]] call CBA_fnc_serverEvent; [true] };

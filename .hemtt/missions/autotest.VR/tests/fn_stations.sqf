@@ -55,7 +55,7 @@ autotest_stations_fnc_relay = {
         private _main = _cfg >> "ACE_Actions" >> "ACE_MainActions";
         ["actions", ["acre_sys_rack_racks", "acrex_racks_connect", "acrex_racks_disconnect", "acrex_relay_checks"] select { !isClass (_main >> _x) }, []] call autotest_fnc_checkEqual;
         private _properties = ("true" configClasses (_cfg >> "Attributes")) apply { getText (_x >> "property") };
-        ["attributes", ["acrex_housings_colour", "acrex_housings_wear", "acrex_racks_start_radio1", "acrex_racks_start_channel1", "acrex_racks_start_mode1", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_racks_start_preset", "acrex_relay_mode"] - _properties, []] call autotest_fnc_checkEqual;
+        ["attributes", ["acrex_housings_colour", "acrex_housings_wear", "acrex_racks_start_radio1", "acrex_racks_start_channel1", "acrex_racks_start_mode1", "acrex_racks_start_name", "acrex_racks_start_connect", "acrex_racks_start_preset", "acrex_relay_mode", "acrex_racks_start_speaker1", "acrex_racks_start_volume1"] - _properties, []] call autotest_fnc_checkEqual;
         ["without the model's own radio", "acrex_housings_radio_1" in _properties, false] call autotest_fnc_checkEqual;
         // the variables are the ones initHousing reads
         private _expressions = ("true" configClasses (_cfg >> "Attributes")) select { "acrex_racks_start_" in getText (_x >> "property") } apply { [getText (_x >> "property"), getText (_x >> "expression")] };
@@ -134,13 +134,19 @@ autotest_stations_fnc_relay = {
     ["3DEN: radio on its channel, Relay Mode, Tuned, name, connected to the nearest antenna", {
         private _near = createVehicle ["vhf30108Item", PLACE vectorAdd [15, 0, 0], [], 0, "CAN_COLLIDE"];
         private _other = createVehicle ["vhf30108Item", PLACE vectorAdd [-18, 0, 0], [], 0, "CAN_COLLIDE"];
-        private _desk = [[["racks_start_radio1", "ACRE_PRC148"], ["racks_start_channel1", 3], ["racks_start_mode1", "relay"], ["racks_start_name", "Command post"], ["racks_start_connect", true], ["relay_mode", "tuned"]]] call autotest_stations_fnc_desk;
+        private _desk = [[["racks_start_radio1", "ACRE_PRC148"], ["racks_start_channel1", 3], ["racks_start_mode1", "relay"], ["racks_start_name", "Command post"], ["racks_start_connect", true], ["relay_mode", "tuned"], ["racks_start_speaker1", true], ["racks_start_volume1", 0.8]]] call autotest_stations_fnc_desk;
         ["connected at once, before its radio is there", [{ ([_this select 0] call acrex_racks_fnc_getExternalAntenna) isEqualTo (_this select 1) }, 5, [_desk, _near]] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _ready = [{ private _radio = ([_this] call acrex_racks_fnc_getRadios) select 0; "_id_" in _radio && { ([_radio] call acre_api_fnc_getRadioChannel) == 3 } }, 60, _desk] call autotest_fnc_waitFor;
         ["its PRC-148 on channel 3 within 60 s", _ready, [_desk] call acrex_racks_fnc_getRadios] call autotest_fnc_check;
         private _relay = [_desk] call autotest_stations_fnc_relay;
         ["a relay by itself: Tuned, with its name, on", [_relay getOrDefault ["mode", ""], _relay getOrDefault ["name", ""], _relay getOrDefault ["active", false]], ["tuned", "Command post", true]] call autotest_fnc_checkEqual;
         ["it works over the ground spike", [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable && { (([_this] call acrex_relay_fnc_getRelayAntenna) select 2) == "ACRE_643CM_VHF_TNC" } }, 10, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
+        private _radio = ([_desk] call acrex_racks_fnc_getRadios) select 0;
+        ["its speaker is on at 80 %, but silent in Relay Mode", [[_desk] call acrex_racks_fnc_getSpeaker, _radio in acrex_racks_speakerRadios], [[true, 0.8], false]] call autotest_fnc_checkEqual;
+        [_desk, 0, "operator"] call acrex_racks_fnc_setMode;
+        private _position = [_radio, "getExternalAudioPosition"] call acre_sys_data_fnc_physicalEvent;
+        ["in Radio Operator Mode it plays, from the speaker in the model", [[_radio, "isExternalAudio"] call acre_sys_data_fnc_dataEvent, _position distance (_desk modelToWorldWorld (_desk selectionPosition ["speaker", "Memory"])) < 0.05], [true, true], [_position, getPosASL _desk]] call autotest_fnc_checkEqual;
+        [_desk, 0, "relay"] call acrex_racks_fnc_setMode;
         ["nobody can talk over it", [([_desk] call acrex_racks_fnc_getRadios) select 0, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
         { deleteVehicle _x } forEach [_desk, _near, _other];
         call autotest_relay_fnc_reset;
