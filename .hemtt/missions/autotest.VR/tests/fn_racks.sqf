@@ -780,6 +780,51 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 180],
 
+    ["A rack as a relay: only the slots in Relay Mode, all its radios stay out as sender and receiver", {
+        private _box = [[["slots", 2], ["modes", ["operator", "relay"]]]] call autotest_racks_fnc_box;
+        ["added as a relay", [_box, [["rackObject", _box]]] call acrex_relay_fnc_addRelay] call autotest_fnc_check;
+        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap];
+        private _fnc_radios = { [_relay] call acrex_relay_fnc_getRelayRadios };
+        private _fnc_usable = { params [["_rx", ""], ["_tx", ""]]; [_relay, _rx, _tx] call acrex_relay_fnc_isRelayUsable };
+        ["empty: doesn't work", [call _fnc_radios, [] call _fnc_usable], [[], false]] call autotest_fnc_checkEqual;
+
+        private _first = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _second = ["ACRE_PRC117F"] call autotest_racks_fnc_newRadio;
+        { [player, _box, _forEachIndex, _x] call acrex_racks_fnc_mountRadioServer; [_box, _forEachIndex, MOUNTED, 15] call autotest_racks_fnc_waitState } forEach [_first, _second];
+        private _fnc_wait = { [{ ([_this select 0] call acrex_relay_fnc_getRelayRadios) isEqualTo (_this select 1) }, 3, [_relay, _this]] call autotest_fnc_waitFor };
+        ["only the second slot relays", [_second] call _fnc_wait, call _fnc_radios] call autotest_fnc_check;
+        ["it works without a ground spike", [] call _fnc_usable] call autotest_fnc_check;
+        ["neither of its radios is relayed, as receiver or sender", [[_first], [_second], ["", _first], ["", _second]] apply { _x call _fnc_usable }, [false, false, false, false]] call autotest_fnc_checkEqual;
+        private _fnc_antenna = { ([_relay, _this] call acrex_relay_fnc_getRelayAntenna) select 2 };
+        [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+        ["first slot in Relay Mode too: both within 3 s", [_first, _second] call _fnc_wait, call _fnc_radios] call autotest_fnc_check;
+        ["each has its own antenna", [_first, _second] apply { _x call _fnc_antenna }, ["ACRE_100CM_VHF_TNC", "ACRE_123CM_VHF_TNC"]] call autotest_fnc_checkEqual;
+        [_box, 1, "operator"] call acrex_racks_fnc_setMode;
+        ["second slot back: only the first one within 3 s", [_first] call _fnc_wait, call _fnc_radios] call autotest_fnc_check;
+        [_first, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
+        ["switched off: doesn't work", [{ !([_this, "", ""] call acrex_relay_fnc_isRelayUsable) }, 3, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
+
+        // moved in every frame, as when it is carried, with a slot event each time: the rack isn't asked more than every 0.2 s
+        private _times = [];
+        private _place = getPosASL _box;
+        private _end = diag_tickTime + 2;
+        private _frames = 0;
+        while { diag_tickTime < _end } do {
+            isNil {
+                _frames = _frames + 1;
+                _box setPosASL (_place vectorAdd [0, 2 * (_frames mod 2), 0]);
+                ["acrex_racks_slotChanged", [_box, 0, _first, MOUNTED]] call CBA_fnc_localEvent;
+                call _fnc_radios;
+                _times pushBackUnique ((_box getVariable ["acrex_relay_rackCache", [0]]) select 0);
+            };
+            uiSleep 0.01;
+        };
+        [format ["asked %1 times in 2 s and %2 rounds", count _times, _frames]] call autotest_fnc_log;
+        ["something that keeps changing: asked at most every 0.2 s", count _times <= 11, count _times] call autotest_fnc_check;
+        [_box] call acrex_relay_fnc_removeRelay;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
     ["Rack with ACRE2's vehicle antenna: a relay takes the higher tip, the external one when they are about the same", {
         private _box = [[["slots", 1], ["antenna", "rack"], ["modes", ["relay"]]]] call autotest_racks_fnc_box;
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
