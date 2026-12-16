@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "cableWatch", "cableSeen", "ways", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "cableWatch", "cableSeen", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -223,9 +223,6 @@ switch ( _step ) do {
         mptest_cableWatching = false;
         [missionNamespace getVariable ["mptest_cableWatch", []]]
     };
-
-    // [action, housings, mounted] -> see mptest_fnc_mountWays
-    case "ways": { _a call mptest_fnc_mountWays };
 
     // case -> what this machine shows in the slot
     case "look2": {

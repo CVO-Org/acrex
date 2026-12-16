@@ -3,7 +3,7 @@
 * A short two-player round with only the named cases: tools\mptest-local.ps1 -Only mount,use. Part of mptest_fnc_scenario and only
 * called from there: uses its local functions and variables (_fnc_ask, _fnc_check, _player1, ...). No start checks, no towers, no
 * speech; client 2 starts as soon as everything it has to find is there. All results are logged under R06.
-*   mount - the mount in the slot of a relay case for a player who joined late, and which way to change it reaches that player
+*   mount - the mount in the slot of a relay case for a player who joined late, and for players who were far away when it changed
 *   use   - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
@@ -62,14 +62,8 @@ if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 
 
 // ---------------------------------------------------------------- what client 2 has to find
 private _mountCase = objNull;
-private _wayCases = [];
-private _names = ["ways"] call mptest_fnc_mountWays;
 if ( _withMount ) then {
     _mountCase = [-6, 0] call _fnc_missionCase;
-    { _wayCases pushBack createVehicle ["acrex_housings_relay_case", [-10, 2 * _forEachIndex] call _fnc_place, [], 0, "CAN_COLLIDE"] } forEach _names;
-    uiSleep 1;
-    ["do", _wayCases, true] call mptest_fnc_mountWays;
-    [_player1, "ways", ["do", _wayCases, true]] call _fnc_act;
 };
 // its radio goes with it later, and ACRE2 gives the ID to the next one
 private _goneCase = if ( _withUse ) then { [-6, 8] call _fnc_missionCase } else { objNull };
@@ -102,46 +96,16 @@ if ( isNull _player2 ) exitWith { [false, "second client joined | not within 180
 private _fnc_both = { [_player1, _player2] apply { [_x, "relayCase", _this] call _fnc_send } apply { [_x, 60] call _fnc_answer } };
 
 // [radio according to the addon, according to the housing, radio models, local, [[mount, source phase, phase], ...]] on [server, client 1, client 2]
+private _fnc_looks = { [["look2", _mountCase] call mptest_fnc_caseAct] + (["look2", _mountCase] call _fnc_both) };
 private _fnc_case = {
     params ["_title", "_mount"];
-    private _looks = [["look2", _mountCase] call mptest_fnc_caseAct] + (["look2", _mountCase] call _fnc_both);
+    private _looks = call _fnc_looks;
     private _shown = _looks apply { ((_x param [4, []]) select { (_x select 1) == 0 && { (_x select 2) == 0 } }) apply { _x select 0 } };
     [_shown isEqualTo [[_mount], [_mount], [_mount]], format ["only mount, %1, every machine shows the mount '%2' | shown on [server, client 1, client 2] %3, %4", _title, _mount, _shown, _looks]] call _fnc_verdict;
 };
 
 // ---------------------------------------------------------------- mount
-if ( _withMount ) then {
-    private _fnc_ways = {
-        params ["_title", "_mounted"];
-        private _read = [["read", _wayCases] call mptest_fnc_mountWays] + (["ways", ["read", _wayCases]] call _fnc_both);
-        private _expected = [[[0, 0], [1, 1]], [[1, 1], [0, 0]]] select _mounted;
-        {
-            private _way = _forEachIndex;
-            private _seen = _read apply { _x param [_way, []] };
-            format ["only mount, way '%1' | %2: %3 | right on [server, client 1, client 2] %4, [[source phase, phase] of the empty mount, of the PRC-152's], 0 is shown: %5",
-                _x, _title, ["WRONG", "right everywhere"] select (_seen findIf { _x isNotEqualTo _expected } == -1), _seen apply { _x isEqualTo _expected }, _seen] call _fnc_note;
-        } forEach _names;
-    };
-    private _fnc_set = { // every machine: the server's ways only there
-        ["do", _wayCases, _this] call mptest_fnc_mountWays;
-        ["ways", ["do", _wayCases, _this]] call _fnc_both;
-        uiSleep 2;
-    };
-    ["1 right after the join, client 2 has done nothing", true] call _fnc_ways;
-    ["the relay case with a PRC-152, right after the join", "prc152"] call _fnc_case;
-    [_player2, "ways", ["do", _wayCases, true]] call _fnc_act;
-    uiSleep 1;
-    ["2 client 2 has set them too, where every machine does it", true] call _fnc_ways;
-    false call _fnc_set;
-    ["3 changed to the empty mount", false] call _fnc_ways;
-    true call _fnc_set;
-    ["4 changed back to the PRC-152's", true] call _fnc_ways;
-    // the same command given by client 2 alone: does it work there, and what do the others get from it?
-    [_player2, "ways", ["do", _wayCases, false, true]] call _fnc_act;
-    uiSleep 2;
-    ["5 changed to the empty mount by client 2 alone", false] call _fnc_ways;
-    { deleteVehicle _x } forEach _wayCases;
-};
+if ( _withMount ) then { ["the relay case with a PRC-152, right after the join", "prc152"] call _fnc_case };
 
 private _ready2 = [_player2, "ready", [_player2 call _fnc_speakerId], 120] call _fnc_ask;
 format ["only, client 2 ready %1", _ready2] call _fnc_note;
@@ -160,6 +124,17 @@ if ( _withMount ) then {
     [_player2, "takeAt", _mountCase, _mounted, serverTime] call _fnc_act;
     uiSleep 3;
     ["and taken it out once more", "empty"] call _fnc_case;
+
+    // both far beyond their view distance (6.6 km): parts of objects didn't move there (2026-12-16, at 4 km and
+    // more). They have to see the right mount when they come back
+    { [_x, "teleport", [mptest_base]] call _fnc_ask } forEach [_player1, _player2];
+    [_mountCase, 0, "ACRE_PRC152"] call acrex_racks_fnc_createRadio;
+    [{ (_mountCase call _fnc_radioOf) isNotEqualTo "" }, 30] call _fnc_waitFor;
+    uiSleep 3;
+    format ["only mount, a PRC-152 put in while both players are %1 m away | %2", [_player1, _player2] apply { round (_x distance _mountCase) }, call _fnc_looks] call _fnc_note;
+    { [_x, "teleport", [[-6, -2 - _forEachIndex] call _fnc_place]] call _fnc_ask } forEach [_player1, _player2];
+    uiSleep 1;
+    ["both players are back", "prc152"] call _fnc_case;
     deleteVehicle _mountCase;
 };
 if ( !_withUse ) exitWith {};

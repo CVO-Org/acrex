@@ -91,7 +91,6 @@ class CfgFunctions {
             class caseAct {};
             class caseTrace {};
             class caseCable {};
-            class mountWays {};
             class scenarioCase {};
             class racksAct {};
             class scenarioRacks {};
