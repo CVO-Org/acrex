@@ -2,7 +2,7 @@
 """
 Makes everything in addons/housings/data: the models, model.cfg, textures and materials.
 
-    python tools/models/housings/housings.py              # all of it (bakes; about two minutes)
+    python tools/models/housings/housings.py              # all of it (bakes; about five minutes)
     python tools/models/housings/housings.py --models     # only the p3d files, without a new bake - only valid while no
                                                           # shape has changed, as the texture layout follows the shapes
     python tools/models/housings/housings.py --textures   # only the textures, from the last bake

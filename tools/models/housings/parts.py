@@ -347,7 +347,7 @@ CASE_OPEN = 108              # degrees
 
 def case_items():
     W, D, H = CASE
-    data_plate("case_plate", "case", ["RELAY STATION", "SUPPLY  24 V DC  10 A", "WEIGHT  12 KG", "SERIAL NO.  0082"], .078, .044)
+    data_plate("case_plate", "case", ["RELAY STATION", "SUPPLY  24 V DC  10 A", "WEIGHT  12 KG", "SERIAL NO.  0082"], .078, .044, density=3.2)
     T, R = CASE_WALL, CASE_R
 
     def loop(extra, z, inner=False):
@@ -455,9 +455,11 @@ def case_items():
     for x in (-.19, .19):
         for yy in (-.055, .055):
             d.cyl(.005, .003, (x, yy, z - .0055), "galv", "-z", 8, .0045, "+")
-    d.box((.17, .105, .001), (0, 0, z - .0045), "white", skip=("+z",), lod=2)
+    c = item("case_card", "case", 2.6)       # more texture than the lid, so it can be read
+    c.box((.17, .105, .001), (0, 0, 0), "white", skip=("+z",), lod=2)
     for k, (t, size) in enumerate((("RELAY STATION", .012), ("1  CONNECT ANTENNA", .0075), ("2  FIT RADIO", .0075), ("3  SET CHANNEL", .0075), ("4  SWITCH ON", .0075))):
-        d.text(t, (0 if k == 0 else -.070, -.034 + k * .016 + (.004 if k else 0), z - .005), size, (180, 0, 0), "CENTER" if k == 0 else "LEFT")
+        c.text(t, (0 if k == 0 else -.070, -.034 + k * .016 + (.004 if k else 0), -.0005), size, (180, 0, 0), "CENTER" if k == 0 else "LEFT")
+    d.use(c, (0, 0, z - .0045), lod=2)
 
 
 def case_model():
@@ -600,6 +602,11 @@ def gland_x(w, i):
     return w / 2 - .08 - i * .06
 
 
+def gland():
+    """Its own item: the sizes share the roof's texture, so a gland must not leave its shadow there."""
+    item("cab_gland", "cabinet", 1.0).cyl(.016, .030, (0, 0, 0), "black", "z", 10, .012, "+", lod=2)
+
+
 def cabinet_items(name, size):
     w, d, h, shelves = size
     b = item(name + "_body", "cabinet", 1.0)
@@ -646,7 +653,7 @@ def cabinet_items(name, size):
     x, y = w / 2 - RIM - .012, d - .030
     b.tube([(.10, .20, .075), (.16, .22, .060), (x - .02, y - .05, .070), (x, y, .11), (x, y, .20), (x, y, h - .10), (x, y, h - RIM)], .006, "cable", 6, 3, lod=2)
     for i in range(len(shelves)):    # glands on the roof, one antenna cable per radio
-        b.cyl(.016, .030, (gland_x(w, i), d - .075, h + .067), "black", "z", 10, .012, "+", lod=2)
+        b.use(items["cab_gland"], (gland_x(w, i), d - .075, h + .067), lod=2)
 
     # the door, hinged on the left: x from 0 to w, its outside at y = -.014
     q = item(name + "_door", "cabinet", 1.1)
@@ -898,6 +905,7 @@ def build_all():
     trays()
     breakers()
     power_unit()
+    gland()
     door_papers()
     for n, size in CABINETS.items():
         cabinet_items(f"cabinet_{n}", size)

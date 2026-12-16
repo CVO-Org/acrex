@@ -30,15 +30,16 @@ PREFIX = "zrn\\acrex\\addons\\housings\\data\\"
 FONT = r"C:\Windows\Fonts\bahnschrift.ttf"
 # texture size, default texture and material of each atlas; the atlas' name is also its selection
 ATLAS = {
-    "metal": (2048, "metal_gray_light_co.paa", "metal_light.rvmat"),
-    "case": (2048, "case_black_light_co.paa", "case_light.rvmat"),
-    "cabinet": (4096, "cabinet_gray_light_co.paa", "cabinet_light.rvmat"),
+    "metal": (1024, "metal_gray_light_co.paa", "metal_light.rvmat"),
+    "case": (1024, "case_black_light_co.paa", "case_light.rvmat"),
+    "cabinet": (2048, "cabinet_gray_light_co.paa", "cabinet_light.rvmat"),
     "radios": (1024, "radios_co.paa", "radios.rvmat"),
 }
 LAMP_TEX, LAMP_MAT = "#(argb,8,8,3)color(0.45,0.7,0.12,1.0,CO)", PREFIX + "lamp_on.rvmat"
 LODS = ((1, 1.0), (2, 2.0), (3, 4.0))
 ANGLE = np.cos(np.radians(42))     # smooth faces that meet at less than this are shaded round
 SPACING = 3.0
+GAP = 4             # pixels between two islands of the texture
 
 
 def normals(it):
@@ -47,9 +48,180 @@ def normals(it):
 
 # ---------- unwrap ----------
 
+def share_texture():
+    """The cabinet's sizes share their texture: every face of the sizes 1 to 4 takes its place in the texture from size 5
+    (it.share: per face None or (item, face, how far along each edge)). A face that size 5 has too, only higher or lower, is
+    taken as it is; one that is only longer there takes its lower or upper part. The big painted walls that are seen from
+    outside keep a place of their own, so that their dirt and shadows fit."""
+    for part in ("body", "door", "bracket", "post"):
+        ref = parts.items[f"cabinet_5_{part}"]
+        same, longer = {}, {}
+
+        def keys(it, i):
+            p = [it.v[k] for k in it.f[i]]
+            xy = (it.mat[i], it.smooth[i]) + tuple((round(q.x, 4), round(q.y, 4)) for q in p)
+            return p, xy, xy + tuple(round(q.z - p[0].z, 4) for q in p)
+        for i in range(len(ref.f)):
+            p, xy, full = keys(ref, i)
+            same.setdefault(full, []).append((i, p))
+            longer.setdefault(xy, []).append((i, p))
+        for n in range(1, 5):
+            it = parts.items[f"cabinet_{n}_{part}"]
+            w, d, h, _ = parts.CABINETS[n]
+            top = parts.CABINETS[5][2] - h
+            it.share = []
+            for i in range(len(it.f)):
+                p, xy, full = keys(it, i)
+                outer = part == "body" and (all(abs(abs(q.x) - w / 2) < 1e-4 for q in p) or all(abs(q.y - d) < 1e-4 for q in p)) or \
+                    part == "door" and all(abs(q.y + .015) < 1e-4 for q in p)
+                if outer and max(q.z for q in p) - min(q.z for q in p) > .3:
+                    it.share.append(None)
+                    continue
+                best = None
+                if full in same:
+                    def off(c):
+                        dz = c[1][0].z - p[0].z
+                        return min(abs(dz), abs(dz - top))
+                    best = (ref, min(same[full], key=off)[0], [None] * len(p))
+                for j, r in longer.get(xy, []) if not best else []:
+                    up = [b.z - a.z for a, b in zip(p, r)]
+                    for fixed, free in ((0, top), (top, 0)):
+                        if not all(min(abs(u - fixed), abs(u - free)) < 1e-4 for u in up):
+                            continue
+                        part_of = []
+                        for k, u in enumerate(up):
+                            other = [q for q in range(len(r)) if q != k and abs(up[q] - fixed) < 1e-4 and (r[q] - r[k]).xy.length < 1e-4]
+                            if abs(u - fixed) < 1e-4:
+                                part_of.append(None)
+                            elif other:
+                                q = other[0]
+                                part_of.append((q, (p[k].z - p[q].z) / (r[k].z - r[q].z)))
+                        if len(part_of) == len(p) and not best:
+                            best = (ref, j, part_of)
+                it.share.append(best)
+
+
+def shared_uv(src, face, part_of):
+    uv = src.uv[face]
+    out = []
+    for k, c in enumerate(part_of):
+        if c:
+            q, t = c
+            out.append(tuple(a + (b - a) * t for a, b in zip(uv[q], uv[k])))
+        else:
+            out.append(uv[k])
+    return out
+
+
+def face_density(it, i):
+    """Less texture for what is hardly seen: the cabinets' inside walls and their back."""
+    if not it.name.startswith("cabinet_") or not it.name.endswith(("_body", "_door")):
+        return it.density
+    p = [it.v[k] for k in it.f[i]]
+    w, d, h, _ = parts.CABINETS[int(it.name.split("_")[1])]
+    if it.name.endswith("_door"):
+        return it.density * (.7 if all(q.y > .004 for q in p) else 1)
+    inside = all(abs(q.x) < w / 2 - .02 and q.y < d - .011 and .02 < q.z < h - .02 for q in p)
+    back = all(abs(q.y - d) < 1e-4 for q in p)
+    under = all(q.z < .004 for q in p)
+    return it.density * (.7 if inside or back or under else 1)
+
+
+def islands(me, uv, place):
+    """The connected pieces of the UV map, as lists of face numbers."""
+    up = list(range(len(me.polygons)))
+
+    def find(a):
+        while up[a] != a:
+            up[a] = up[up[a]]
+            a = up[a]
+        return a
+    at = {}
+    for p in me.polygons:
+        if place[p.index]:
+            for k in p.loop_indices:
+                key = (me.loops[k].vertex_index, round(float(uv[k, 0]), 5), round(float(uv[k, 1]), 5))
+                if key in at:
+                    up[find(p.index)] = find(at[key])
+                else:
+                    at[key] = p.index
+    out = {}
+    for p in me.polygons:
+        if place[p.index]:
+            out.setdefault(find(p.index), []).append(p.index)
+    return list(out.values())
+
+
+def fit(sizes, side):
+    """Places rectangles (width, height) in a square, or returns None: the free rectangles that are left over are kept, and
+    each piece goes where the shorter side fits best (largest pieces first)."""
+    free, out = [(0, 0, side, side)], [None] * len(sizes)
+    for i in sorted(range(len(sizes)), key=lambda k: (-max(sizes[k]), -min(sizes[k]))):
+        best = None
+        for turned in (False, True):
+            w, h = sizes[i][::-1] if turned else sizes[i]
+            for x, y, fw, fh in free:
+                if w <= fw and h <= fh:
+                    k = (min(fw - w, fh - h), max(fw - w, fh - h))
+                    if best is None or k < best[0]:
+                        best = k, x, y, w, h, turned
+        if best is None:
+            return None
+        _, x, y, w, h, turned = best
+        out[i] = x, y, turned
+        new, kept = [], []
+        for r in free:
+            rx, ry, rw, rh = r
+            if x >= rx + rw or x + w <= rx or y >= ry + rh or y + h <= ry:
+                kept.append(r)
+                continue
+            if x > rx:
+                new.append((rx, ry, x - rx, rh))
+            if x + w < rx + rw:
+                new.append((x + w, ry, rx + rw - x - w, rh))
+            if y > ry:
+                new.append((rx, ry, rw, y - ry))
+            if y + h < ry + rh:
+                new.append((rx, y + h, rw, ry + rh - y - h))
+
+        def inside(a, b):
+            return a[0] >= b[0] and a[1] >= b[1] and a[0] + a[2] <= b[0] + b[2] and a[1] + a[3] <= b[1] + b[3]
+        new = [r for r in set(new) if r[2] > GAP and r[3] > GAP]
+        new = [r for r in new if not any(inside(r, q) for q in kept) and not any(q != r and inside(r, q) for q in new)]
+        free = kept + new
+    return out
+
+
+def pack(me, uv, place, side):
+    """Puts the islands into the texture as large as they fit. Blender's own packing leaves half of it empty here."""
+    isl = [np.concatenate([np.arange(me.polygons[i].loop_start, me.polygons[i].loop_start + me.polygons[i].loop_total) for i in x])
+           for x in islands(me, uv, place)]
+    lo = [uv[k].min(0) for k in isl]
+    ext = [uv[k].max(0) - a for k, a in zip(isl, lo)]
+    good, small, large = None, 0, None
+    scale = side * (.8 / sum(float(e.prod()) for e in ext)) ** .5
+    for _ in range(12):
+        got = fit([tuple(int(np.ceil(c * scale)) + GAP for c in e) for e in ext], side)
+        if got:
+            good, small = (got, scale), scale
+        else:
+            large = scale
+        scale = (small + large) / 2 if small and large else scale * (1.1 if got else .9)
+        if small and large and large / small < 1.004:
+            break
+    got, scale = good
+    uv = uv.copy()
+    for k, a, e, (x, y, turned) in zip(isl, lo, ext, got):
+        q = (uv[k] - a) * scale
+        if turned:
+            q = np.stack([e[1] * scale - q[:, 1], q[:, 0]], -1)
+        uv[k] = (q + (x + GAP / 2, y + GAP / 2)) / side
+    return uv
+
+
 def atlas_object(name, its):
     """All items of one atlas as one object, next to each other, with a UV map; the UVs go back into the items."""
-    verts, faces, mats, smooth, owner = [], [], [], [], []
+    verts, faces, mats, smooth, owner, place, dens = [], [], [], [], [], [], []
     for n, it in enumerate(its):
         o, shift = len(verts), Vector((n * SPACING, 0, 0))
         verts += [p + shift for p in it.v]
@@ -57,6 +229,9 @@ def atlas_object(name, its):
         mats += it.mat
         smooth += it.smooth
         owner += [n] * len(it.f)
+        place += [s is None for s in getattr(it, "share", None) or [None] * len(it.f)]
+        dens += [face_density(it, i) for i in range(len(it.f))]
+    place = np.array(place)
     me = bpy.data.meshes.new(name)
     me.from_pydata(verts, [], faces)
     for m in MATS:
@@ -71,8 +246,14 @@ def atlas_object(name, its):
     ob.select_set(True)
     bpy.context.view_layer.objects.active = ob
     me.uv_layers.new(name="uv")
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
+
+    def edit():      # with only the faces selected that get a place of their own
+        me.vertices.foreach_set("select", np.zeros(len(me.vertices), bool))
+        me.edges.foreach_set("select", np.zeros(len(me.edges), bool))
+        me.polygons.foreach_set("select", place)
+        bpy.context.scene.tool_settings.mesh_select_mode = (False, False, True)
+        bpy.ops.object.mode_set(mode="EDIT")
+    edit()
     bpy.ops.uv.smart_project(angle_limit=np.radians(60), island_margin=0.0, area_weight=0.0)
     bpy.ops.uv.select_all(action="SELECT")
     bpy.ops.uv.average_islands_scale()
@@ -81,24 +262,29 @@ def atlas_object(name, its):
     me.uv_layers[0].data.foreach_get("uv", uv)
     uv = uv.reshape(-1, 2)
     for p in me.polygons:
-        uv[p.loop_start:p.loop_start + p.loop_total] *= its[owner[p.index]].density
+        uv[p.loop_start:p.loop_start + p.loop_total] *= dens[p.index]
     me.uv_layers[0].data.foreach_set("uv", uv.ravel())
-    bpy.ops.object.mode_set(mode="EDIT")
-    bpy.ops.mesh.select_all(action="SELECT")
-    bpy.ops.uv.select_all(action="SELECT")
-    bpy.ops.uv.pack_islands(rotate=True, rotate_method="CARDINAL", scale=True, margin_method="FRACTION",
-                            margin=3.0 / ATLAS[name][0], shape_method="AABB")
-    bpy.ops.object.mode_set(mode="OBJECT")
-    me.uv_layers[0].data.foreach_get("uv", uv2 := np.empty(len(me.loops) * 2, "f"))
-    uv = uv2.reshape(-1, 2)
+    uv = pack(me, uv, place, ATLAS[name][0])
     for it in its:
         it.uv = []
     area3 = area2 = 0
     for p in me.polygons:
         q = uv[p.loop_start:p.loop_start + p.loop_total]
         its[owner[p.index]].uv.append([tuple(map(float, c)) for c in q])
-        area3 += p.area
+        if not place[p.index]:
+            continue
+        area3 += p.area * (dens[p.index] / its[owner[p.index]].density) ** 2
         area2 += abs(np.dot(q[:, 0], np.roll(q[:, 1], 1)) - np.dot(q[:, 1], np.roll(q[:, 0], 1))) / 2
+    for it in its:
+        for i, s in enumerate(getattr(it, "share", None) or ()):
+            if s:
+                it.uv[i] = shared_uv(*s)
+    # what has no place of its own still throws its shadow in the bake, but must not be painted: outside of the picture
+    for p in me.polygons:
+        if not place[p.index]:
+            uv[p.loop_start:p.loop_start + p.loop_total] = -5
+    me.uv_layers[0].data.foreach_set("uv", uv.ravel())
+    uv = uv[np.repeat(place, [p.loop_total for p in me.polygons])]
     print(f"ATLAS {name}: {len(its)} items, {len(faces)} faces, {area3:.2f} m2, {area2 * 100:.0f}% used, "
           f"{ATLAS[name][0] * (area2 / area3) ** .5:.0f} px/m, uv {uv.min():.3f}..{uv.max():.3f}")
     return ob
@@ -513,6 +699,7 @@ def main():
     sc.render.threads_mode, sc.render.threads = "FIXED", 10
     sc.world = bpy.data.worlds.new("world")
     models = parts.build_all()
+    share_texture()
     for a in ATLAS:
         its = [i for i in parts.items.values() if i.atlas == a and i.f]
         if its:
