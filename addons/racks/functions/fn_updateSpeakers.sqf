@@ -19,7 +19,7 @@
 
 params ["_object"];
 
-if (!isServer || { isNull _object } || { (_object getVariable [QGVAR(speakerPoint), ""]) isEqualTo "" }) exitWith {};
+if (!isServer || { isNull _object } || { (_object getVariable [QGVAR(speakerPoint), ""]) isEqualTo "" } || { !GVAR(hasSpeakers) }) exitWith {};
 
 private _playing = [];
 {

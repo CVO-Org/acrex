@@ -796,9 +796,20 @@ autotest_racks_fnc_clean = {
         ["deleted: nothing plays any more", count acrex_racks_speakerRadios, 0] call autotest_fnc_checkEqual;
 
         private _without = [[["slots", 1]]] call autotest_racks_fnc_box;
-        private _names = [];
         ["a rack without a speaker: none to switch", [[_without] call acrex_racks_fnc_getSpeaker, [_without, 0, true] call acrex_racks_fnc_setSpeaker], [[], false]] call autotest_fnc_checkEqual;
         [_without] call autotest_racks_fnc_clean;
+
+        // an ACRE2 that can't play them: nothing to switch, nothing in the menu
+        private _box2 = [[["slots", 1], ["speaker", "none in the model"]]] call autotest_racks_fnc_box;
+        private _last = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box2, 0, _last] call acrex_racks_fnc_mountRadioServer;
+        [_box2, 0, MOUNTED, 10] call autotest_racks_fnc_waitState;
+        private _fnc_offered = { private _offered = false; isNil { _offered = (([_box2, player, 0] call acrex_racks_fnc_slotActions) findIf { "acrex_racks_speaker" in ((_x select 0) select 0) }) != -1 }; _offered };
+        private _with = call _fnc_offered;
+        acrex_racks_hasSpeakers = false;
+        ["ACRE2 can't play it: not in the menu, not to switch", [_with, call _fnc_offered, [_box2, 0, true] call acrex_racks_fnc_setSpeaker], [true, false, false]] call autotest_fnc_checkEqual;
+        acrex_racks_hasSpeakers = true;
+        [_box2] call autotest_racks_fnc_clean;
     }, 180],
 
     ["Nobody talks over a radio in Relay Mode, in Radio Operator Mode as before", {

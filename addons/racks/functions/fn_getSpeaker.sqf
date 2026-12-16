@@ -10,7 +10,7 @@
 * 1: Slot, from 0 <NUMBER> (default: 0)
 *
 * Return Value:
-* [on <BOOL>, volume 0.2 to 1 <NUMBER>], [] for a rack without a speaker <ARRAY>
+* [on <BOOL>, volume 0.2 to 1 <NUMBER>], [] for a rack without a speaker, or when ACRE2 can't play it (XEH_preInit) <ARRAY>
 *
 * Example:
 * [_case, 0] call acrex_racks_fnc_getSpeaker
@@ -20,5 +20,5 @@
 
 params [["_object", objNull, [objNull]], ["_slot", 0, [0]]];
 
-if ((_object getVariable [QGVAR(speakerPoint), ""]) isEqualTo "") exitWith { [] };
+if ((_object getVariable [QGVAR(speakerPoint), ""]) isEqualTo "" || { !GVAR(hasSpeakers) }) exitWith { [] };
 +((_object getVariable [QGVAR(speakers), []]) param [_slot, [false, SPEAKER_VOLUME]])

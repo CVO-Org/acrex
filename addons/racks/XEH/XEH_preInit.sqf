@@ -92,6 +92,9 @@ GVAR(acreCableGroundSpike) = [];
 
 // the built-in speakers: radio ID -> [object, volume] for those that play now (acrex_racks_fnc_playSpeakers)
 GVAR(speakerRadios) = createHashMap;
+// they need a list ACRE2 keeps for itself. Without it there are no speakers, and the menu and Zeus don't offer any
+GVAR(hasSpeakers) = !isNil "acre_sys_data_radioEventCache" && { acre_sys_data_radioEventCache isEqualType locationNull };
+if (!GVAR(hasSpeakers)) then { WARNING("this version of ACRE2 has no acre_sys_data_radioEventCache as acrex knows it: the built-in speakers of the racks are switched off") };
 [QGVAR(playSpeakers), { _this call FUNC(playSpeakers) }] call CBA_fnc_addEventHandler;
 if (isServer) then {
     { [_x, { [_this select 0] call FUNC(updateSpeakers) }] call CBA_fnc_addEventHandler } forEach [QGVAR(slotChanged), QGVAR(modeChanged)];

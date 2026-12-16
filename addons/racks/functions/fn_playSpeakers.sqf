@@ -22,7 +22,7 @@
 
 params [["_object", objNull, [objNull]], ["_playing", [], [[]]]];
 
-if (isNil "acre_sys_data_radioEventCache") exitWith { ERROR("ACRE2 has no acre_sys_data_radioEventCache: no speakers") };
+if (!GVAR(hasSpeakers)) exitWith {};
 
 private _fnc_answer = { // [radio, function or not]
     params ["_radio", "_ours"];
@@ -47,6 +47,13 @@ private _radios = _playing apply { _x select 0 };
     GVAR(speakerRadios) set [_radio, [_object, _volume]];
     [_radio, true] call _fnc_answer;
 } forEach _playing;
+
+// the list is there, but ACRE2 no longer asks it: once is enough, then no speakers any more on this machine (XEH_preInit)
+private _known = _radios select { !isNil { acre_sys_data_radioData getVariable _x } };
+if (_known findIf { ([_x, "isExternalAudio"] call acre_sys_data_fnc_dataEvent) isNotEqualTo true } != -1) then {
+    GVAR(hasSpeakers) = false;
+    WARNING("this version of ACRE2 doesn't use acre_sys_data_radioEventCache as acrex knows it: the built-in speakers of the racks are switched off");
+};
 
 // a transmission that is on counts the new volume
 acre_sys_core_speaking_cache_valid = false;
