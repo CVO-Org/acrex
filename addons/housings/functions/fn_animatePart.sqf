@@ -5,6 +5,8 @@
 * Moves a part of a housing at once, e.g. hides it. Only for parts with animPeriod 0.
 * The functions that use it run on every machine, but only one of them moves the part, the server: the effect of animate is
 * global. A local object is moved by its own machine.
+* A player kilometres away (seen at 4 km and more) still has the old phase, and gets the new one when coming near (server round of
+* 2026-12-16): don't read it there.
 * In 3DEN nothing is simulated, only an instant animateSource moves anything there.
 *
 * Arguments:

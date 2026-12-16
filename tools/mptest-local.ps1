@@ -54,8 +54,8 @@ param(
     [switch] $Short,
     # With -RelayCase: only the cable between case and ground spike, also for the late joiner.
     [switch] $Cable,
-    # Only the named cases, without the start checks and everything else before them: slotlook (late joiner and the mount in an
-    # empty case), use (both players use the radio in a case). Several: -Only slotlook,use
+    # Only the named cases, without the start checks and everything else before them: slotlook (the mount in a case, for a late
+    # joiner and for players who come back from far away), use (both players use the radio in a case). Several: -Only slotlook,use
     [string[]] $Only = @(),
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
