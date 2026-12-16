@@ -209,7 +209,7 @@ These five towers have been measured for the cabinet. The place of the box is st
 | Players talk over the radio | yes | no |
 | Built-in speaker | yes | no (proposed) |
 | Players change the radio's channel | yes | yes |
-| "Check relay" | not shown (proposed) | shown |
+| [Checks](#checks): hardware and relay network | yes | yes |
 
 ### Radio Operator Mode
 
@@ -242,7 +242,6 @@ This exists in v0.1.0 and stays:
 | **Simple** | Forwards everything in the frequency range of its radios, for every side |
 | **Tuned** | Forwards only the frequency each of its radios is set to |
 | **Relay chains** | Up to 3 relays per transmission by default, set with a CBA setting (1 to 8) |
-| **Check relay** | Shows whether radio, antenna and relay work, and which other relays it reaches |
 
 #### Signal loss per relay
 
@@ -259,8 +258,24 @@ Today the weakest section alone decides the quality. Over three relays with a pe
 
 - It is a share and not a fixed amount, so a weak signal gets worse but is never lost because of it. The reach of relays stays the same.
 - The loss counts when the best way is chosen. With similar signals the direct way wins over a relay, and a short chain over a long one.
-- "Check relay" and the coverage map take it into account.
+- The relay network check and the coverage map take it into account.
 - A CBA setting sets the share, 0 % turns it off. Default: 15 %. It can be fine-tuned after listening to it in the game.
+
+### Checks
+
+Two actions on the SRR, in both modes. In v0.1.0 they are one action, "Check relay", which only relays have.
+
+**Check hardware:** does this SRR work?
+- Is a radio mounted, and is it switched on?
+- Which antenna is it using: the internal one or an external one? A missing external antenna is pointed out as a hint, not as a fault.
+- Which mode is it in, and can the radio relay?
+
+**Check relay network:** which relays does this SRR reach?
+- It lists the relays this SRR can receive on the frequency it is set to, with name and signal strength.
+- Proposed: both directions, because a contact can work one way only, for example when one side sends with much more power. "Tower North: you receive it well, it receives you badly."
+- Proposed: only relays that are reached directly. What lies behind them is a matter of their own check.
+
+Both take a moment, with a progress bar. A CBA setting for each decides who can use it: **everyone**, **only UAV hackers** (the unit trait `UAVHacker`) or **nobody**.
 
 ## 7. How players use it
 
@@ -273,7 +288,7 @@ The most important way to use the mod, and the first one that has to work comple
 3. Open the lid and mount the radio. Switch it on and set the channel.
 4. Connect the case to the ground spike. The cable appears.
 5. Switch to Relay Mode.
-6. Use "Check relay" to see whether it works, then close the lid.
+6. Check the hardware and the relay network, then close the lid.
 
 To leave, do it the other way round: take the radio out, pack up the case, pick up the ground spike. Everything is back in the player's inventory.
 
@@ -283,7 +298,9 @@ Steps 1 to 4 are the same, and the SRR stays in Radio Operator Mode. A radio ope
 
 ### Finding out why nobody answers
 
-Low priority, only if there is time in v0.2: a **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) tells players what is missing, for example an external antenna that isn't connected, or a relay that they hear but that doesn't hear them.
+At an SRR, the two [checks](#checks) show what is missing.
+
+Low priority, only if there is time in v0.2: a **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) does the same as the relay network check, but for the radio a player carries.
 
 ### Using a tower
 
@@ -307,7 +324,7 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Mode at start, per slot | portable case, desk station |
 | Connect to the nearest antenna at start | all |
 | Forwarding: Simple or Tuned | all |
-| Name shown by "Check relay" | all |
+| Name shown by the relay network check | all |
 | Speaker on at start, volume | portable case, desk station |
 | Lid open | portable case |
 | Colour and wear | all |
@@ -337,6 +354,8 @@ Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an SRR and a
 | Relays on / off | exists |
 | Relays per transmission | exists |
 | Signal loss per relay | new in v0.2 |
+| Who can check the hardware: everyone, only UAV hackers, nobody | new in v0.2 |
+| Who can check the relay network: everyone, only UAV hackers, nobody | new in v0.2 |
 | Connector boxes on towers: all, only towers placed in 3DEN, none | new in v0.2 |
 
 ### Missions made with v0.1.0
@@ -353,7 +372,7 @@ Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become
 |---|---|---|
 | `racks` | The SRR: slots, internal antenna, external antennas, connecting, cable, mode, speaker | new |
 | `housings` | Models and looks of case, desk station and cabinet | in work |
-| `relay` | Signal over relays, chains, Simple / Tuned, "Check relay" | exists |
+| `relay` | Signal over relays, chains, Simple / Tuned, the two checks | exists, "Check relay" is split in two |
 | `relay_portable` | The case as an item: set up and pack up | exists, gives racks, connecting and cable to `racks` |
 | `relay_towers` | Tower list, connector boxes, cabinets on towers | draft |
 | `babel_feedback` | Babel feedback | exists, not changed |
@@ -415,6 +434,7 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 | Question | Proposal |
 |---|---|
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected SRR |
+| One setting for both checks, or one each? | One each, both for everyone by default |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
 | Can Zeus also change the channel and the antenna connection? | Yes |
 | Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
