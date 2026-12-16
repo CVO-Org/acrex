@@ -76,6 +76,10 @@ class CfgVehicles {
     class EGVAR(housings,cabinet): EGVAR(housings,base) {
         class Attributes {
             class EGVAR(housings,racks);
+            class EGVAR(housings,mounting);
+            class EGVAR(housings,colour);
+            class EGVAR(housings,wear);
+            class EGVAR(housings,open_door);
         };
     };
     class GVAR(cabinet): EGVAR(housings,cabinet) {
@@ -102,6 +106,10 @@ class CfgVehicles {
                 tooltip = CSTRING(cabinet_racks_desc);
                 expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_slots),_value)]; [ARR_2(_this,_value)] call EFUNC(housings,setRacks));
             };
+            class EGVAR(housings,mounting): EGVAR(housings,mounting) {};
+            class EGVAR(housings,colour): EGVAR(housings,colour) {};
+            class EGVAR(housings,wear): EGVAR(housings,wear) {};
+            class EGVAR(housings,open_door): EGVAR(housings,open_door) {};
             // looks only: the rack shows the radios it has
             delete EGVAR(housings,radio_1);
             delete EGVAR(housings,radio_2);
