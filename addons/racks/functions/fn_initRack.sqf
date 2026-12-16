@@ -19,6 +19,7 @@
 *    "modes"         - mode per slot at the start, "operator" or "relay"; what is not given starts with the first one of the
 *                      housing (config acrex_racks_modes) <ARRAY> (default: [])
 *    "name"          - station name <STRING> (default: "", the server numbers it: R1, R2, ...)
+*    "reach"         - how far the external antenna can be away, in metres <NUMBER> (default: 0, as in the housing's config)
 *    "preset"        - ACRE2 preset of the radios at mission start <STRING> (default: "", as ACRE2 sets it)
 *
 * Return Value:
@@ -52,6 +53,8 @@ for "_i" from 1 to _count do { _slots pushBack ["", "", STATE_EMPTY] };
 _object setVariable [QGVAR(allowedRadios), _settings getOrDefault ["allowedRadios", getArray (_config >> QGVAR(allowedRadios))], true];
 _object setVariable [QGVAR(antenna), _antenna, true];
 _object setVariable [QGVAR(open), _settings getOrDefault ["open", true], true];
+private _reach = _settings getOrDefault ["reach", 0];
+if (_reach > 0) then { _object setVariable [QGVAR(reach), _reach, true] };
 _object setVariable [QGVAR(slots), _slots, true];
 
 private _possible = [_object] call FUNC(getModes);

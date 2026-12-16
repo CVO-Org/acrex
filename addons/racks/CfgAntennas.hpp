@@ -6,12 +6,14 @@ class GVAR(antennas) {
         // connector on its side
         cablePoint[] = {-0.097, -0.003, 0.033};
         racks = 1;                              // this many racks can be connected at the same time
-        radios[] = {"ACRE_PRC117F", "ACRE_PRC152", "ACRE_PRC148"};  // radios that can use it, {} for all
+        radios[] = {};                          // radios that can use it, {} for all. The plug doesn't matter, the mod puts it on
+        displayName = CSTRING(groundSpike);
         mastPair = "vhf30108Item";              // what it becomes when a player puts the mast on or takes it off
     };
     class vhf30108Item: vhf30108spike {
         component = "ACRE_643CM_VHF_TNC";
         cablePoint[] = {-0.097, -0.003, 4.126}; // the same ground spike on top of the mast
+        displayName = CSTRING(groundSpikeMast);
         mastPair = "vhf30108spike";
     };
 };

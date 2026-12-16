@@ -30,7 +30,7 @@ The relay works from the start of the mission. Its radios are on a terminal at t
 
 ### Relay case
 
-A relay that players carry and set up themselves. You need a **Relay Case**, a **PRC-117F, PRC-152 or PRC-148**, and an ACRE2 **ground spike antenna**, with or without its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
+A relay that players carry and set up themselves. You need a **Relay Case**, a **PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70**, and an ACRE2 **ground spike antenna**, with or without its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
 
 1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**. It opens by itself.
 2. Set up the ground spike within 10 m of the case.

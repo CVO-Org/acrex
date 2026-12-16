@@ -6,6 +6,10 @@
                 <English>Connect to antenna</English>
                 <German>Mit Antenne verbinden</German>
             </Key>
+            <Key ID="STR_acrex_racks_directions">
+                <English>N,NE,E,SE,S,SW,W,NW</English>
+                <German>N,NO,O,SO,S,SW,W,NW</German>
+            </Key>
             <Key ID="STR_acrex_racks_disconnect">
                 <English>Disconnect antenna</English>
                 <German>Antenne trennen</German>
