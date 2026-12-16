@@ -168,9 +168,20 @@ The AN/PRC-77 keeps its long antenna, because it is the one it comes with.
 
 So the rack's antenna has to be taken off, and the radio's own one is left.
 
-**To check:** whether that works, and how far these antennas reach.
+Tested in the game: this works for all five radios. The measured gain of the other antennas over the radio's own, in dB, on Altis at four distances from 0.5 to 10 km:
 
-A rack also raises the power of the radio in ACRE2, whatever antenna it has: to 50 W for the AN/PRC-117F and AN/PRC-77, to 20 W for the AN/PRC-152 and AN/PRC-148, and to ten times its own for the SEM 70. **Open:** whether an RSR keeps this extra power. It makes the internal antenna reach further, and the ground spike less needed.
+| Radio | Rack's vehicle antenna | Ground spike | Ground spike with mast |
+|---|---|---|---|
+| AN/PRC-117F | 2 to 8 | 2 to 7 | 1 to 17 |
+| AN/PRC-152, AN/PRC-148 | 2 to 8 | 2 to 3 | -2 to 21 |
+| AN/PRC-77 | -2 to 1 | -3 to 2 | -13 to 26 |
+| SEM 70 | 1 to 4 | 1 to 4 | -1 to 18 |
+
+Terrain decides more than the antenna. The mast helps most where a hill is in the way (2 km in this test). The vehicle antenna is about as good as a ground spike without mast, so for the desk station only the mast is a clear gain.
+
+A rack also raises the power of the radio in ACRE2, whatever antenna it has: to 50 W for the AN/PRC-117F and AN/PRC-77, and to 20 W for the AN/PRC-152. It should do the same for the AN/PRC-148 (20 W) and the SEM 70 (40 W), but because of two bugs in ACRE2 they stayed at 5 W and 4 W in the test. The extra power only helps sending (4 to 12 dB), not receiving.
+
+**Proposed:** an RSR gives no extra power, a radio keeps the power it has when carried. Then all five radios follow the same rule, both directions are equally good, and the antenna is what makes the difference. **To check:** whether the mod can switch it off.
 
 ### Antennas and frequencies
 
@@ -181,7 +192,7 @@ ACRE2 has a table for every antenna: how well it sends and receives on each freq
 - Both ends count: the antenna of the sender and that of the receiver.
 - ACRE2 also has a list for each antenna of the radios that can be connected to it.
 
-The ground spike, with and without mast, covers 30 to 514 MHz, the frequencies of all five radios. Its plug (TNC) fits the AN/PRC-117F, AN/PRC-152 and AN/PRC-148, but not the AN/PRC-77 (3/8 inch) and the SEM 70 (BNC). ACRE2 connects those two without a warning, but they seem to keep their own antenna, only at the place of the ground spike. **To check:** a way for the mod to give them the real one. The same goes for towers that use this antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
+The ground spike, with and without mast, covers 30 to 514 MHz, the frequencies of all five radios. Its plug (TNC) fits the AN/PRC-117F, AN/PRC-152 and AN/PRC-148, but not the AN/PRC-77 (3/8 inch) and the SEM 70 (BNC). ACRE2 connects those two without a warning, but they keep their own antenna, only at the place of the ground spike. The mod can put on the real one itself, tested in the game. The AN/PRC-77 gains from it only with the mast. The same goes for towers that use this antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
 
 ### External antennas
 
@@ -204,6 +215,7 @@ The RSR treats every external antenna the same way. Each kind has these values:
 
 - The action **Connect to antenna** lists every free antenna in reach, whatever kind it is, with distance and direction. Reach depends on the housing: 20 m for the desk station, 10 m for all others, as in ACRE2. It is one value per housing in the config, so it is easy to change later.
 - A connected external antenna replaces the internal one. When it is disconnected, the internal one counts again.
+- Proposed exception: on the desk station both count, and ACRE2 takes the better one. Otherwise a ground spike without mast could make it worse.
 - An antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
 - "Connect to antenna" only lists antennas that fit the mounted radio.
 - The connection ends when the antenna is destroyed or picked up, or when the RSR is moved out of reach.
@@ -462,7 +474,7 @@ Two players can do something at the same time, for example connect two cases to 
 - ACRE2 turns the signal quality (0 to 100 %) into sound: the lower the quality, the more noise and distortion. Players can switch the radio noise off in ACRE2's settings.
 - The signal is calculated on the machine of the player who listens. Our relay code is hooked in there.
 - ACRE2 racks take only certain radios. The universal case of v0.1.0 therefore has one rack per kind of radio, and only one of them can be used at a time.
-- In v0.2 an RSR gets an ACRE2 rack only when a radio is mounted, and only the one for that radio. So a slot never has more than one rack, and an empty one has none. The object itself stays the same, so that its antenna, cable, mode and name don't have to be moved to a new one. It needs a mount action of our own, because ACRE2's action only exists where a rack is. **To check:** how long ACRE2 takes to add a rack, and whether it can be removed cleanly.
+- In v0.2 an RSR gets an ACRE2 rack only when a radio is mounted, and only the one for that radio. So a slot never has more than one rack, and an empty one has none. The object itself stays the same, so that its antenna, cable, mode and name don't have to be moved to a new one. It needs a mount action of our own, because ACRE2's action only exists where a rack is. Tested in singleplayer: adding a rack takes about 20 ms, removing it the same, and nothing that matters is left behind. The radio must be taken out first, because ACRE2 deletes a radio for good when its rack is removed. **To check:** the same on a dedicated server.
 - ACRE2 measures the 10 m to a rack from the middle of the object. A rack on a tall tower is out of reach from the ground, so racks are never put on the tower itself.
 - For a radio a player has mounted, ACRE2 goes on naming that player as its place, and would end the ground spike connection when they walk away. Our code makes and checks the connection itself.
 - A new radio needs a few seconds before it can be connected.
@@ -484,22 +496,26 @@ Two players can do something at the same time, for example connect two cases to 
 
 These come before the framework, because the answers can change the design:
 
-| Question | If it doesn't work |
-|---|---|
-| Can a radio in a rack use the short antenna it has when carried, and how far does it reach? | The rack's own vehicle antenna, or an antenna type of our own |
-| Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | An antenna of our own with a plug that fits |
-| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | Put the antenna on the rack instead of the radio |
-| Can the built-in speaker play radios without a speaker, with a volume of its own? | Speaker only for the radios that have one in ACRE2 |
-| Can several players use one rack radio like a shared radio? | One player at a time |
-| Can a rack be added when the radio is mounted, fast enough and without leftovers? | One rack per allowed radio from the start, as in v0.1.0 |
+| Question | Result | If it doesn't work |
+|---|---|---|
+| Can a radio in a rack use the short antenna it has when carried? | yes | |
+| Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | yes, when the mod puts it on | |
+| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for the AN/PRC-117F, AN/PRC-152 and AN/PRC-148. Still to repeat for the other two with the real antenna | Put the antenna on the rack instead of the radio |
+| Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
+| Can several players use one rack radio like a shared radio? | open | One player at a time |
+| Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes in singleplayer, open on a dedicated server | One rack per allowed radio from the start, as in v0.1.0 |
+| Can the extra power of ACRE2's racks be switched off? | open | Keep it for all radios |
 
-For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radio whether it plays over a speaker and where the sound comes from, and both answers come from functions named in the config of the radio. The mod can name its own functions there without changing ACRE2. Other mods that change the same entries could get in the way.
+The results are from 2026-12-16, Altis, singleplayer.
+
+How the speaker works: ACRE2 asks each radio whether it plays over a speaker and where the sound comes from, and both answers come from functions named in the config of the radio. The mod can name its own functions there without changing ACRE2. Other mods that change the same entries could get in the way.
 
 ## 11. Open decisions
 
 | Question | Proposal |
 |---|---|
-| Does an RSR keep the extra power of ACRE2's racks? | open, after the first experiment |
+| Does an RSR keep the extra power of ACRE2's racks? | No, a radio keeps the power it has when carried |
+| Does the vehicle antenna of the desk station still count when an external antenna is connected? | Yes, the better one is used |
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
 | Who can use the checks by default? | Everyone |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
