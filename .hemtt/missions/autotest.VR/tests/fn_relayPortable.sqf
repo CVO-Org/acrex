@@ -75,6 +75,16 @@ autotest_relayPortable_fnc_socket = {
 /*
  * Whether a point (ASL) is at the case's antenna socket
  */
+/*
+ * Whether a case is connected to this ground spike and its radio has the antenna. At start the case is connected at once, its radio
+ * comes later
+ */
+autotest_relayPortable_fnc_hasAntenna = {
+    params ["_case", "_gsa"];
+    private _radio = ([_case] call acrex_racks_fnc_getRadios) param [0, ""];
+    ([_case] call acrex_racks_fnc_getExternalAntenna) isEqualTo _gsa && { _radio isNotEqualTo "" } && { ([_radio] call acrex_racks_fnc_getRadioAntenna) isEqualTo _gsa }
+};
+
 autotest_relayPortable_fnc_atSocket = {
     params ["_point", "_case"];
     _point vectorDistance ([_case] call autotest_relayPortable_fnc_socket) < 0.15
@@ -591,8 +601,8 @@ autotest_relayPortable_fnc_mast = {
         _case setVariable ["acrex_relay_portable_mode", "relay", true];
         _ctx set ["case4", _case];
         _ctx set ["gsm4", _gsm];
-        private _connected = [{ ([_this select 0] call acrex_racks_fnc_getExternalAntenna) isEqualTo (_this select 1) }, 60, [_case, _gsm]] call autotest_fnc_waitFor;
-        ["connected to the ground spike within 60 s", _connected] call autotest_fnc_check;
+        private _connected = [{ _this call autotest_relayPortable_fnc_hasAntenna }, 60, [_case, _gsm]] call autotest_fnc_waitFor;
+        ["connected to the ground spike, with its radio, within 60 s", _connected, [[_case] call acrex_racks_fnc_getExternalAntenna, [_case] call acrex_racks_fnc_getRadios]] call autotest_fnc_check;
         private _radio = ([_case] call acrex_racks_fnc_getRadios) param [0, ""];
         ["radio at start is a PRC-117F", [_radio] call acre_api_fnc_getBaseRadio, "ACRE_PRC117F"] call autotest_fnc_checkEqual;
         ["in one VRC-103 rack", ([_case] call acre_sys_rack_fnc_getVehicleRacks) apply { [toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname), [_x] call acre_sys_rack_fnc_getMountedRadio] }, [["acre_vrc103", _radio]]] call autotest_fnc_checkEqual;
@@ -712,8 +722,9 @@ autotest_relayPortable_fnc_mast = {
         waitUntil { isNull _new };
         ["ground spike deleted: another one can be connected at once", [_case, _next] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
         deleteVehicle _next;
-        private _clean = [{ !(([_this, "getState", "externalAntennaConnected"] call acre_sys_data_fnc_dataEvent) select 0) }, 5, _radio] call autotest_fnc_waitFor;
-        ["that one deleted too: radio not connected within 5 s", _clean] call autotest_fnc_check;
+        // the rack waits 3 s for a new one with another mast, and looks once a second
+        private _clean = [{ !(([_this, "getState", "externalAntennaConnected"] call acre_sys_data_fnc_dataEvent) select 0) }, 8, _radio] call autotest_fnc_waitFor;
+        ["that one deleted too: radio not connected within 8 s", _clean] call autotest_fnc_check;
         // deleted objects are gone one frame later
         [{ count allMissionObjects "acre_sys_core_connectorHelper" == _this }, 2, _before] call autotest_fnc_waitFor;
         ["no cable left", count allMissionObjects "acre_sys_core_connectorHelper", _before] call autotest_fnc_checkEqual;
@@ -941,8 +952,8 @@ autotest_relayPortable_fnc_mast = {
         _case setVariable ["acrex_relay_portable_mode", "relay", true];
         _case setVariable ["acrex_relay_mode", "tuned", true];
         private _ready = [{
-            params ["_case", "_gsa"];
-            ([_case] call acrex_racks_fnc_getExternalAntenna) isEqualTo _gsa && { ([([_case] call acrex_racks_fnc_getRadios) param [0, ""]] call acre_api_fnc_getRadioChannel) == 3 }
+            params ["_case"];
+            _this call autotest_relayPortable_fnc_hasAntenna && { ([([_case] call acrex_racks_fnc_getRadios) param [0, ""]] call acre_api_fnc_getRadioChannel) == 3 }
         }, 60, [_case, _gsa]] call autotest_fnc_waitFor;
         ["connected and on its channel within 60 s", _ready] call autotest_fnc_check;
         if (!_ready) exitWith { { deleteVehicle _x } forEach [_case, _gsa] };
