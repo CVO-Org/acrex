@@ -46,11 +46,21 @@ To take it with you again, open the lid, take the radio out and choose **Pack up
 
 A radio station for tents, bunkers and offices, placed in 3DEN or by Zeus. It takes one PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70, and everything on it is always in reach. Players talk over its radio like over a shared one, or switch it to Relay Mode. It has the antenna of a vehicle radio built in, and its cable reaches a ground spike up to 20 m away, for example on the roof.
 
-In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, and whether it is connected to the nearest ground spike.
+In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, which kinds of radios it takes, and whether it is connected to the nearest ground spike. The relay case has the same settings.
 
 ### Speaker
 
 The relay case and the desk station have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
+
+### Zeus
+
+Zeus can change every relay case and desk station while the mission runs, also those that players have set up. Drop the module **ACRE Extended > Edit Radio Station Rack** on it. A window shows its radio, channel, mode, speaker, station name, antenna and forwarding. With **OK**, only what you have changed is applied.
+
+Distance and a closed lid don't matter for Zeus. A radio that Zeus replaces or removes is deleted. Zeus Enhanced is not needed.
+
+### Which radios
+
+Two things decide which radios players can put in: the CBA settings (ACREX - Radio Station Racks), one per kind of radio, and the 3DEN attributes **Takes ...** of a single relay case or desk station. Both have to allow it. For radios placed by mission makers or Zeus, only the 3DEN attributes count.
 
 ### Checks
 
@@ -64,12 +74,12 @@ Two CBA settings decide who can use them: everyone, only UAV hackers, or nobody.
 
 ### Simple and Tuned
 
-Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower or a relay case passes on:
+Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower, a relay case or a desk station passes on:
 
 - **Simple** (default): everything in the frequency range of its radios, for every side. That covers the PRC-117F, PRC-152 and PRC-148, but not the short-range PRC-343.
 - **Tuned**: only the frequency each of its radios is set to. Sides with different frequencies stay separate. To change the frequency, players change the channel on the relay's radio.
 
-The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case passes on what its radio can, while that is in Relay Mode.
+The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case or a desk station passes on what its radio can, while that is in Relay Mode. Zeus can change the forwarding of these two.
 
 In a chain, every relay has to pass on the frequency. Relays that don't are left out.
 
@@ -82,14 +92,15 @@ Relays also pass on to other relays, so a transmission can cross the map over se
 ## Known limits
 
 - Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
-- Simple or Tuned can only be chosen in 3DEN or by script, not in Zeus.
+- The relay towers can't be edited with the Zeus module. Their Simple or Tuned can only be chosen in 3DEN or by script.
+- The speaker needs a part of ACRE2 that is not meant for other mods. If a later version of ACRE2 changes it, the speaker is no longer offered, and the log says why.
 - Many vehicle racks and relay radios in a mission make each signal request a little slower: ACRE2 goes through all racks to find a radio's antenna.
 
 ## Requirements
 
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case and the desk station, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
 ## Building from source
 
