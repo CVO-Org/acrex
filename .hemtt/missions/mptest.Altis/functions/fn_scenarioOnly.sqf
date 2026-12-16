@@ -125,8 +125,8 @@ if ( _withSlotlook ) then {
     uiSleep 3;
     ["and taken it out once more", "empty"] call _fnc_case;
 
-    // both far beyond their view distance (6.6 km): parts of objects didn't move there (2026-12-16, at 4 km and
-    // more). They have to see the right mount when they come back
+    // both far beyond their view distance (6.6 km): the mount doesn't change there, whoever the player is
+    // (2026-12-16, at 4 km and more). They have to see the right one when they come back
     { [_x, "teleport", [mptest_base]] call _fnc_ask } forEach [_player1, _player2];
     [_mountCase, 0, "ACRE_PRC152"] call acrex_racks_fnc_createRadio;
     ["acrex_relay_portable_setLid", [_mountCase, false]] call CBA_fnc_serverEvent;

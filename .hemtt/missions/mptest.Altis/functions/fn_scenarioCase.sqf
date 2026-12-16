@@ -126,7 +126,7 @@ private _fnc_delays = {
     }
 };
 
-// the server refuses players who are too far from the case
+// the server refuses players who are too far from the case. And from kilometres away a client still shows the old mount
 private _fnc_near = {
     if ( _this distance _case < 8 ) exitWith {};
     [_this, "teleport", [_site getPos [3, 180]]] call _fnc_ask;
