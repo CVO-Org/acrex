@@ -69,9 +69,13 @@ private _actions = [_object, _unit, [_rack]] call acre_sys_rack_fnc_rackChildren
     }];
 } forEach _actions;
 
+private _inRelayMode = ([_object, _slot] call FUNC(getMode)) isEqualTo MODE_RELAY;
+// nobody talks over it: opened it can be, for the channel
+if (_inRelayMode) then { _actions = _actions select { !(((_x select 0) select 0) in ["acre_sys_rack_useMountedRadio", "acre_sys_rack_stopUsingMountedRadio"]) } };
+
 // the other mode, if this housing has two and the radio can relay
 if (count ([_object] call FUNC(getModes)) > 1 && { [_mounted] call FUNC(canRelay) }) then {
-    private _relay = ([_object, _slot] call FUNC(getMode)) isEqualTo MODE_RELAY;
+    private _relay = _inRelayMode;
     private _switch = [
         QGVAR(switchMode),
         localize ([LSTRING(toRelay), LSTRING(toOperator)] select _relay),

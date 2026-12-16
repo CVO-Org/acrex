@@ -54,6 +54,13 @@ if (isServer) then {
     params ["_racks"];
     { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
 }] call CBA_fnc_addEventHandler;
+// in Relay Mode nobody uses the radio any more; ACRE2 would only notice up to a second later
+[QGVAR(modeChanged), {
+    params ["_object", "_slot"];
+    if (([_object, _slot] call FUNC(getMode)) isNotEqualTo MODE_RELAY) exitWith {};
+    private _radio = ([_object] call FUNC(getRadios)) param [_slot, ""];
+    if (_radio isNotEqualTo "") then { [_object, _radio] call FUNC(endUse) };
+}] call CBA_fnc_addEventHandler;
 // a radio leaves its rack (acrex_racks_fnc_emptyRack)
 [QGVAR(endUse), { _this call FUNC(endUse) }] call CBA_fnc_addEventHandler;
 [QGVAR(rackRemoved), {

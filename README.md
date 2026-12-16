@@ -34,7 +34,7 @@ A relay that players carry and set up themselves. You need a **Relay Case** and 
 
 1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**. It opens by itself.
 2. Mount the radio in the case and switch it on.
-3. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode and passes nothing on.
+3. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode: players talk over its radio, and it passes nothing on. In Relay Mode it is the other way round, nobody can talk over it.
 4. For more reach, set up a ground spike within 10 m of the case and choose **Connect to antenna** at the case. You can also do this before the radio is in. The case stays connected when you change the radio.
 5. Close the lid if you like. The relay keeps working, but nobody can get at the radio until the lid is open again.
 

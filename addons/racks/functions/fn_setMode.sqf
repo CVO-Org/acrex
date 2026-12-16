@@ -32,6 +32,8 @@ if ((_modes select _slot) isEqualTo _mode) exitWith { true };
 
 _modes set [_slot, _mode];
 _object setVariable [QGVAR(modes), _modes, true];
+// nobody talks over a radio in Relay Mode
+[_object] call FUNC(updateAccess);
 [QGVAR(modeChanged), [_object, _slot, _mode]] call CBA_fnc_globalEvent;
 
 true

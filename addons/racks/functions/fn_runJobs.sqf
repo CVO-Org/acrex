@@ -40,6 +40,7 @@ private _now = CBA_missionTime;
             private _ready = !_busy && { [_object] call acre_api_fnc_areVehicleRacksInitialized } && { ([] call CBA_fnc_players) findIf RACKS_READY != -1 };
             if (_ready) exitWith {
                 private _class = [_job get "radio"] call FUNC(getRadioClass);
+                // the mode of the slot is looked at once the rack is there (acrex_racks_fnc_updateAccess)
                 private _allowed = [[], ["external"]] select (_object getVariable [QGVAR(open), true]);
                 _job set ["racks", +([_object] call acre_sys_rack_fnc_getVehicleRacks)];
                 _job set ["step", STEP_RACK];
