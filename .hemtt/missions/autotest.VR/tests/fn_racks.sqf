@@ -240,6 +240,14 @@ autotest_racks_fnc_zeusWindow = {
     ["acrex_racks_edit", _handler] call CBA_fnc_removeEventHandler;
     _result + [autotest_racks_sent]
 };
+// whether the player can use a rack radio. Unscheduled, as ACRE2 asks: on foot beside a rack that nobody may use, its function works with
+// a variable it never sets (sys_core fnc_hasAccessToVehicleSystem, _role), and a script that can be suspended logs that as an error
+autotest_racks_fnc_accessible = {
+    params ["_radio"];
+    private _can = false;
+    isNil { _can = [_radio, player] call acre_sys_rack_fnc_isRadioAccessible };
+    _can
+};
 autotest_racks_fnc_clean = {
     params ["_object"];
     deleteVehicle _object;
@@ -937,7 +945,7 @@ autotest_racks_fnc_clean = {
         private _second = ["ACRE_PRC148"] call autotest_racks_fnc_newRadio;
         [_box, 1, "relay"] call acrex_racks_fnc_setMode;
         { [player, _box, _forEachIndex, _x] call acrex_racks_fnc_mountRadioServer; [_box, _forEachIndex, MOUNTED, 15] call autotest_racks_fnc_waitState } forEach [_first, _second];
-        private _fnc_can = { [_first, _second] apply { [_x, player] call acre_sys_rack_fnc_isRadioAccessible } };
+        private _fnc_can = { [_first, _second] apply { [_x] call autotest_racks_fnc_accessible } };
         ["only the one in Radio Operator Mode can be used", call _fnc_can, [true, false]] call autotest_fnc_checkEqual;
         private _fnc_names = { private _slot = _this; private _menu = []; isNil { _menu = [_box, player, _slot] call acrex_racks_fnc_slotActions }; _menu apply { (_x select 0) select 0 } };
         private _fnc_in = { private _names = _this call _fnc_names; ["acre_sys_rack_mountedRadio", "acre_sys_rack_useMountedRadio", "acrex_racks_switchMode"] apply { _x in _names } };
