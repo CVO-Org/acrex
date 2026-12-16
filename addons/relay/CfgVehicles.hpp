@@ -8,7 +8,7 @@ class CfgVehicles {
             class ACRE_Interact {
                 class GVAR(radioCheck) {
                     displayName = CSTRING(radioCheck);
-                    condition = QUOTE([ARR_2(_player,QQUOTE(network))] call FUNC(canCheck) && { ([] call acre_api_fnc_getCurrentRadio) isNotEqualTo '' } && { !([_player] call acre_api_fnc_isBroadcasting) });
+                    condition = QUOTE([_player] call FUNC(canRadioCheck));
                     exceptions[] = {"isNotInside", "isNotSitting"};
                     statement = "";
                     icon = "\a3\ui_f\data\igui\cfg\simpletasks\types\radio_ca.paa";

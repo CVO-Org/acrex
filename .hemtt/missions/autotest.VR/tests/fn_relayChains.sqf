@@ -636,6 +636,15 @@
         ["radio check: which radio, then the three relays", ["PRC-152" in (_direct select 0 select 1), _direct select 0 select 2, (_direct apply { _x select 2 }) arrayIntersect [_r0, _r1, _r2]], [true, -1, [_r0, _r1, _r2]]] call autotest_fnc_checkEqual;
         [_own, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
         ["radio check: switched off is said so", ([[player] call acrex_relay_fnc_startNetworkCheck, false] call acrex_relay_fnc_getNetworkFindings) apply { _x select 0 }, [false]] call autotest_fnc_checkEqual;
+        private _offered = [];
+        isNil {
+            private _sending = missionNamespace getVariable ["ACRE_BROADCASTING_RADIOID", ""];
+            _offered = [[player] call acrex_relay_fnc_canRadioCheck];
+            ACRE_BROADCASTING_RADIOID = _own;
+            _offered pushBack ([player] call acrex_relay_fnc_canRadioCheck);
+            ACRE_BROADCASTING_RADIOID = _sending;
+        };
+        ["radio check: offered, but not while talking", _offered, [true, false]] call autotest_fnc_checkEqual;
         ["radio check: in ACRE2's menu of the radios", isClass (configFile >> "CfgVehicles" >> "CAManBase" >> "ACE_SelfActions" >> "ACRE_Interact" >> "acrex_relay_radioCheck" >> "acrex_relay_check_direct")] call autotest_fnc_check;
         player removeItem _own;
         if (_current isNotEqualTo "") then { [_current] call acre_api_fnc_setCurrentRadio };

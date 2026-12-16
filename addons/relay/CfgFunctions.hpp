@@ -11,6 +11,7 @@ class CfgFunctions {
             class calcLeg {};
             class calcRelayLeg {};
             class canCheck {};
+            class canRadioCheck {};
             class canReceive {};
             class canSend {};
             class checkLinks {};
