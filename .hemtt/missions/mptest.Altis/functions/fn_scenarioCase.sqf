@@ -431,6 +431,8 @@ private _fnc_contactAt = {
     uiSleep 8;
     private _contact = call _fnc_contact;
     [_contact select 0, format ["%1, contact both ways over the case | %2", _title, _contact select 2]] call _fnc_verdict;
+    // too slow or not at all? The first signal at a new place can take ACRE2 seconds (4.2 s in case 12 on 2026-12-16)
+    if !( _contact select 0 ) then { format ["%1, once more | %2", _title, (call _fnc_contact) select 2] call _fnc_note };
 };
 
 // ---------------------------------------------------------------- 13: a case from the mission with a radio, connected at the start. Its radio gets its ID later
