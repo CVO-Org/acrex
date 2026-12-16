@@ -343,7 +343,7 @@ autotest_relayPortable_fnc_mast = {
             [_deployed + " scope / scopeCurator", [getNumber (_cfg >> "scope"), getNumber (_cfg >> "scopeCurator")], [_scope, _scope]] call autotest_fnc_checkEqual;
             [_deployed + " no inventory", getNumber (_cfg >> "maximumLoad"), 0] call autotest_fnc_checkEqual;
             [_deployed + " case actions",
-                ["acrex_relay_check", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
+                ["acrex_relay_checks", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
                  "acrex_relay_portable_pack", "acrex_relay_portable_openLid", "acrex_relay_portable_closeLid", "acre_sys_rack_racks"]
                 select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
             [_deployed + ": ACRE2 doesn't add its own action Racks", _deployed in (missionNamespace getVariable ["acre_sys_rack_initializedVehicleClasses", []])] call autotest_fnc_check;
@@ -1301,13 +1301,14 @@ autotest_relayPortable_fnc_mast = {
         // 6: Check relay
         ["6 the relay uses the ground spike with mast", [_case, "ACRE_643CM_VHF_TNC"] call autotest_relayPortable_fnc_usesAntenna] call autotest_fnc_check;
         autotest_relayChecked = [];
-        private _handler = ["acrex_relay_checked", { autotest_relayChecked = _this }] call CBA_fnc_addEventHandler;
-        ["6 action Check relay", [_actions >> "acrex_relay_check", _case, "condition"] call _fnc_do] call autotest_fnc_check;
-        [_actions >> "acrex_relay_check", _case, "statement"] call _fnc_do;
+        private _handler = ["acrex_relay_stationChecked", { autotest_relayChecked = [_this select 0, _this select 2] }] call CBA_fnc_addEventHandler;
+        private _checks = _actions >> "acrex_relay_checks";
+        ["6 submenu Checks with its three checks", [_checks >> "acrex_relay_check_hardware", _checks >> "acrex_relay_check_direct", _checks >> "acrex_relay_check_chained"] apply { [_x, _case, "condition"] call _fnc_do }, [true, true, true]] call autotest_fnc_checkEqual;
+        [_checks >> "acrex_relay_check_hardware", _case, "statement"] call _fnc_do;
         [{ autotest_relayChecked isNotEqualTo [] }, 20] call autotest_fnc_waitFor;
         [format ["findings %1", autotest_relayChecked param [1, []]]] call autotest_fnc_log;
-        ["6 Check relay: all fine", (autotest_relayChecked param [1, []]) apply { _x select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
-        ["acrex_relay_checked", _handler] call CBA_fnc_removeEventHandler;
+        ["6 Check hardware: radio, switched on, Relay Mode, antenna, all fine", (autotest_relayChecked param [1, []]) apply { _x select 0 }, [true, true, true, true]] call autotest_fnc_checkEqual;
+        ["acrex_relay_stationChecked", _handler] call CBA_fnc_removeEventHandler;
         hint "";
 
         // 7: it relays, also with a closed lid
