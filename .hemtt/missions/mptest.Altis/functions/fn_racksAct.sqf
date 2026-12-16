@@ -111,8 +111,12 @@ switch ( _step ) do {
         [(ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _b } != -1]
     };
     case "uses": { [(ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _a } != -1] };
-    // object -> [findings of Check hardware, of the direct check, of the chained one, seconds]
+    // object, or a player for the own PRC-152 -> [findings of Check hardware, of the direct check, of the chained one, seconds]
     case "checks": {
+        if ( _a isEqualTo player ) then {
+            { if ( ([_x] call acre_api_fnc_getBaseRadio) isEqualTo "ACRE_PRC152" ) exitWith { [_x] call acre_api_fnc_setCurrentRadio } } forEach ([] call acre_api_fnc_getCurrentRadioList);
+            uiSleep 0.5;
+        };
         private _start = diag_tickTime;
         private _check = [_a] call acrex_relay_fnc_startNetworkCheck;
         waitUntil { private _done = false; isNil { _done = [_check] call acrex_relay_fnc_runNetworkCheck }; uiSleep 0.05; _done };

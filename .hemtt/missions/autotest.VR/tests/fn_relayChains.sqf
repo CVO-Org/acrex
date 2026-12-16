@@ -593,6 +593,31 @@
         ["action: three relays found", count (autotest_stationChecked param [2, []]), 3] call autotest_fnc_checkEqual;
         ["acrex_relay_stationChecked", _handler] call CBA_fnc_removeEventHandler;
         hintSilent "";
+
+        // the same for the radio the player has in use
+        private _place = getPosASL player;
+        player setPosASL AGLToASL [1590, 3000, 0];
+        private _old = [] call acre_api_fnc_getCurrentRadioList;
+        private _current = [] call acre_api_fnc_getCurrentRadio;
+        player addItemToBackpack "ACRE_PRC152";
+        private _fnc_own = { (([] call acre_api_fnc_getCurrentRadioList) - _old) param [0, ""] };
+        [{ ([] call _this) isNotEqualTo "" }, 30, _fnc_own] call autotest_fnc_waitFor;
+        private _own = call _fnc_own;
+        ["radio check: the player has a PRC-152", _own isNotEqualTo ""] call autotest_fnc_check;
+        [_own] call acre_api_fnc_setCurrentRadio;
+        uiSleep 1;
+        _check = [player] call acrex_relay_fnc_startNetworkCheck;
+        ["radio check: for this radio only", (_check get "radios") apply { toLower (_x select 0) }, [toLower _own]] call autotest_fnc_checkEqual;
+        [_check] call _fnc_run;
+        private _direct = [_check, false] call acrex_relay_fnc_getNetworkFindings;
+        [format ["radio check: %1", _direct]] call autotest_fnc_log;
+        ["radio check: which radio, then the three relays", ["PRC-152" in (_direct select 0 select 1), _direct select 0 select 2, (_direct apply { _x select 2 }) arrayIntersect [_r0, _r1, _r2]], [true, -1, [_r0, _r1, _r2]]] call autotest_fnc_checkEqual;
+        [_own, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
+        ["radio check: switched off is said so", ([[player] call acrex_relay_fnc_startNetworkCheck, false] call acrex_relay_fnc_getNetworkFindings) apply { _x select 0 }, [false]] call autotest_fnc_checkEqual;
+        ["radio check: in ACRE2's menu of the radios", isClass (configFile >> "CfgVehicles" >> "CAManBase" >> "ACE_SelfActions" >> "ACRE_Interact" >> "acrex_relay_radioCheck" >> "acrex_relay_check_direct")] call autotest_fnc_check;
+        player removeItem _own;
+        if (_current isNotEqualTo "") then { [_current] call acre_api_fnc_setCurrentRadio };
+        player setPosASL _place;
         deleteVehicle _box;
     }, 200],
 

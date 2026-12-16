@@ -123,6 +123,11 @@ private _found = _direct apply { _x select 2 };
 private _grid = mapGridPosition relay_medium;
 [(_direct + _chained) findIf { _grid in (_x select 1) } == -1, "only station, 8: no place in the list"] call _fnc_verdict;
 
+// the same for the radio client 2 carries
+_checks = [_player2, "racks", "checks", _player2] call _fnc_to;
+_found = (_checks select 1) apply { _x select 2 };
+[_near in _found, format ["only station, 8: the radio check of client 2 finds the tower close by (%1) | %2", _near, _checks select 1]] call _fnc_verdict;
+
 // the radio out and another one in, by client 2, while client 1 is far away
 [_player2, "racks", "switchMode", _desk, 0, "operator"] call _fnc_to;
 [_player1, "teleport", [mptest_base]] call _fnc_ask;
