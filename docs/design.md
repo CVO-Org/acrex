@@ -45,7 +45,7 @@ What a working RSR does depends on the **mode** of its radio: in **Radio Operato
 | Term | Meaning |
 |---|---|
 | RSR | Radio Station Rack. Players see the full name, with the kind in brackets: (Portable), (Desk) or (Tower) |
-| Station name | Name of one RSR, set by players, mission makers or Zeus, for example "Tower North" |
+| Station name | Name of one RSR, set by players, mission makers or Zeus, for example "Tower North". Without one: R1, R2, ... |
 | Housing | The object around the rack: portable case, desk station, cabinet |
 | Slot | Place for one radio. A housing has 1 to 5 |
 | Internal antenna | Short antenna that belongs to the rack |
@@ -306,7 +306,8 @@ Today the weakest section alone decides the quality. Over three relays with a pe
 Every RSR can have a name, for example "Tower North". It is shown in the checks, so players know which station they reach.
 
 - Players set it at the RSR, on the portable case with the lid open. Mission makers set it in 3DEN, Zeus in the Zeus module.
-- Without a name, the checks show the kind of RSR and its map grid.
+- Without a name of its own, an RSR is called **R1**, **R2** and so on. The server numbers them in the order they are set up, and no number is used twice in a mission.
+- The map grid is not shown. A check can also list relays of the other side, and the grid would give away where they are.
 - Proposed: up to 20 characters. The name stays when the radio is changed, and is gone when the case is packed up.
 
 ### Checks
