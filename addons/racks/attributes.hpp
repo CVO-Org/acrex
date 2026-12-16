@@ -2,10 +2,10 @@
 
 // radio, channel and mode of a slot, counted from 1
 #define RACK_SLOT_ATTRIBUTES(SLOT) \
-    class EGVAR(racks,DOUBLES(start_radio,SLOT)) { \
+    class EGVAR(racks,start_radio##SLOT) { \
         displayName = ECSTRING(racks,attr_radio); \
         tooltip = ECSTRING(racks,attr_radio_desc); \
-        property = QEGVAR(racks,DOUBLES(start_radio,SLOT)); \
+        property = QEGVAR(racks,start_radio##SLOT); \
         control = "Combo"; \
         typeName = "STRING"; \
         defaultValue = "''"; \
@@ -19,20 +19,20 @@
             class sem70  { name = "SEM 70"; value = "ACRE_SEM70"; }; \
         }; \
     }; \
-    class EGVAR(racks,DOUBLES(start_channel,SLOT)) { \
+    class EGVAR(racks,start_channel##SLOT) { \
         displayName = ECSTRING(racks,attr_channel); \
         tooltip = ECSTRING(racks,attr_channel_desc); \
-        property = QEGVAR(racks,DOUBLES(start_channel,SLOT)); \
+        property = QEGVAR(racks,start_channel##SLOT); \
         control = "EditShort"; \
         typeName = "NUMBER"; \
         validate = "number"; \
         defaultValue = "1"; \
         expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_channel##SLOT),_value)]); \
     }; \
-    class EGVAR(racks,DOUBLES(start_mode,SLOT)) { \
+    class EGVAR(racks,start_mode##SLOT) { \
         displayName = ECSTRING(racks,attr_mode); \
         tooltip = ECSTRING(racks,attr_mode_desc); \
-        property = QEGVAR(racks,DOUBLES(start_mode,SLOT)); \
+        property = QEGVAR(racks,start_mode##SLOT); \
         control = "Combo"; \
         typeName = "STRING"; \
         defaultValue = "'operator'"; \
