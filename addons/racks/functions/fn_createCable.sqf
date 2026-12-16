@@ -38,8 +38,7 @@ _atGsa disableCollisionWith _gsa;
 _atGsa attachTo [_gsa, _connector];
 hideObjectGlobal _atGsa;
 
-private _point = getText (configOf _object >> QGVAR(cablePoint));
-private _socket = _object selectionPosition [[_point, CABLE_POINT] select (_point isEqualTo ""), "Memory"];
+private _socket = [_object] call FUNC(getSocket);
 private _objectPos = _object modelToWorldWorld _socket;
 private _atObject = createVehicle [CABLE_HELPER, ASLToATL _objectPos, [], 0, "CAN_COLLIDE"];
 _atObject allowDamage false;

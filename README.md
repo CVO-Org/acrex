@@ -48,9 +48,13 @@ A radio station for tents, bunkers and offices, placed in 3DEN or by Zeus. It ta
 
 In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, which kinds of radios it takes, and whether it is connected to the nearest ground spike. The portable one has the same settings.
 
+### Radio Station Rack (Tower)
+
+A cabinet for one to five of these radios, placed in 3DEN or by Zeus. It only relays: nobody talks over its radios, and it has no speaker. Players can still change the radios and their channels, and connect the cabinet to a ground spike within 10 m. In 3DEN you choose how many radios it has room for, which ones are in it, and whether it stands on its feet, hangs on its own post or on a mast.
+
 ### Speaker
 
-Both kinds of Radio Station Rack have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
+The portable Radio Station Rack and the one for the desk have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
 
 ### Zeus
 

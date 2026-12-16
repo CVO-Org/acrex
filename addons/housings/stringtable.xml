@@ -2,8 +2,8 @@
 <Project name="acrex">
     <Package name="housings">
         <Key ID="STR_acrex_housings_cabinet">
-            <English>Radio Cabinet</English>
-            <German>Funkschrank</German>
+            <English>Radio Station Rack (Tower)</English>
+            <German>Radio Station Rack (Turm)</German>
         </Key>
         <Key ID="STR_acrex_housings_colour">
             <English>Color</English>

@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * What Zeus can change at a Radio Station Rack, with the values it has now. What a housing doesn't have is left out. On the machine of Zeus.
-* Keys: "radio", "channel", "mode", "speaker", "volume" per slot; "name", "antenna" and those of acrex_racks_fnc_addEditLine for the rack.
+* Keys: "radio", "channel", "mode", "speaker", "volume" per slot; "slots" (how many), "name", "antenna" and those of acrex_racks_fnc_addEditLine for the rack.
 *
 * Arguments:
 * 0: Object <OBJECT>
@@ -61,6 +61,12 @@ private _modes = [_object] call FUNC(getModes);
     };
 } forEach (_object getVariable [QGVAR(slots), []]);
 
+private _max = getNumber (configOf _object >> QGVAR(maxSlots));
+if (_max > 0) then {
+    private _sizes = [];
+    for "_i" from 1 to _max do { _sizes pushBack [_i, str _i] };
+    _lines pushBack ["slots", -1, localize LSTRING(edit_slots), _sizes, count (_object getVariable [QGVAR(slots), []])];
+};
 _lines pushBack ["name", -1, localize LSTRING(name), [], [_object] call FUNC(getName)];
 
 private _connected = !isNull ([_object] call FUNC(getExternalAntenna));

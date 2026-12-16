@@ -103,8 +103,8 @@ class CfgVehicles {
     // radio cabinet with 1 to 5 racks, slot 1 is the lowest shelf. The model holds every size, the box's lower edge and the
     // slots are in the same place in all of them; only the mounting on its own post raises the whole box
     class GVAR(cabinet): GVAR(base) {
-        scope = 2;
-        scopeCurator = 2;
+        scope = 1;       // the model only. The one players use: acrex_stations_cabinet
+        scopeCurator = 1;
         displayName = CSTRING(cabinet);
         model = QPATHTOF(data\cabinet.p3d);
         editorPreview = QPATHTOF(data\preview_cabinet.jpg);

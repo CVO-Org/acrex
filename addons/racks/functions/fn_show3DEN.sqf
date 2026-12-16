@@ -21,5 +21,6 @@ params ["_object"];
 if !(is3DEN) exitWith {};
 
 private _radios = [];
-for "_slot" from 1 to getNumber (configOf _object >> QGVAR(slots)) do { _radios pushBack (_object getVariable [format [QGVAR(start_radio%1), _slot], ""]) };
+private _config = configOf _object;
+for "_slot" from 1 to (getNumber (_config >> QGVAR(slots)) max getNumber (_config >> QGVAR(maxSlots))) do { _radios pushBack (_object getVariable [format [QGVAR(start_radio%1), _slot], ""]) };
 [_object, _radios] call FUNC(showRadios);

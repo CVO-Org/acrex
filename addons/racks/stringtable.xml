@@ -2,6 +2,54 @@
 <Project name="acrex">
     <Package name="racks">
         <Container name="Actions">
+            <Key ID="STR_acrex_racks_edit_slots">
+                <English>Slots</English>
+                <German>Plätze</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slotsInUse">
+                <English>There is a radio in a slot that would go</English>
+                <German>In einem Platz, der wegfallen würde, steckt ein Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio1">
+                <English>Radio 1 at start</English>
+                <German>Funkgerät 1 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel1">
+                <English>Channel 1 at start</English>
+                <German>Kanal 1 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio2">
+                <English>Radio 2 at start</English>
+                <German>Funkgerät 2 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel2">
+                <English>Channel 2 at start</English>
+                <German>Kanal 2 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio3">
+                <English>Radio 3 at start</English>
+                <German>Funkgerät 3 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel3">
+                <English>Channel 3 at start</English>
+                <German>Kanal 3 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio4">
+                <English>Radio 4 at start</English>
+                <German>Funkgerät 4 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel4">
+                <English>Channel 4 at start</English>
+                <German>Kanal 4 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio5">
+                <English>Radio 5 at start</English>
+                <German>Funkgerät 5 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel5">
+                <English>Channel 5 at start</English>
+                <German>Kanal 5 beim Start</German>
+            </Key>
             <Key ID="STR_acrex_racks_subcategory">
                 <English>Radio Station Racks</English>
                 <German>Radio Station Racks</German>

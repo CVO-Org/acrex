@@ -36,6 +36,7 @@ private _new = createHashMap;
 } forEach _changes;
 
 private _problems = [];
+if (["slots", -1] in _new && { !([_object, _new get ["slots", -1]] call FUNC(resize)) }) then { _problems pushBack LSTRING(slotsInUse) };
 {
     private _slot = _forEachIndex;
     _x params ["_radio", "_rack", "_state"];

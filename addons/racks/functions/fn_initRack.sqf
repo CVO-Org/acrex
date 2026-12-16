@@ -73,6 +73,7 @@ for "_i" from 0 to (_count - 1) do {
 _object setVariable [QGVAR(modes), _modes, true];
 
 GVAR(racks) pushBack _object;
+[_object] call FUNC(showSize);
 [_object] call FUNC(updateLook);
 {
     _x params [["_on", false], ["_volume", SPEAKER_VOLUME]];

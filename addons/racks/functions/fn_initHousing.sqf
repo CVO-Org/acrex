@@ -26,7 +26,7 @@ if (!isServer || { is3DEN }) exitWith {};
     params ["_object"];
     if (isNull _object) exitWith {};
 
-    private _count = getNumber (configOf _object >> QGVAR(slots));
+    private _count = _object getVariable [QGVAR(start_slots), getNumber (configOf _object >> QGVAR(slots))];
     private _radios = [];
     private _modes = [];
     private _speakers = [];
@@ -36,6 +36,7 @@ if (!isServer || { is3DEN }) exitWith {};
         _speakers pushBack [_object getVariable [format [QGVAR(start_speaker%1), _slot], false], _object getVariable [format [QGVAR(start_volume%1), _slot], SPEAKER_VOLUME]];
     };
     [_object, [
+        ["slots",  _count],
         ["allowedRadios", [_object] call FUNC(getStartAllowed)],
         ["modes",  _modes],
         ["speakers", _speakers],

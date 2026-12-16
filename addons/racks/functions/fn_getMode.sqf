@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Returns the mode of a slot. With a radio that can't relay it is always Radio Operator Mode, whatever the slot is set to.
+* Returns the mode of a slot. With a radio that can't relay it is always Radio Operator Mode, whatever the slot is set to, unless the
+* housing only has Relay Mode.
 * The same on every machine.
 *
 * Arguments:
@@ -22,6 +23,6 @@ params [["_object", objNull, [objNull]], ["_slot", 0, [0]]];
 
 private _mode = (_object getVariable [QGVAR(modes), []]) param [_slot, MODE_OPERATOR];
 private _radio = ((_object getVariable [QGVAR(slots), []]) param [_slot, [""]]) select SLOT_RADIO;
-if (_radio isNotEqualTo "" && { !([_radio] call FUNC(canRelay)) }) exitWith { MODE_OPERATOR };
+if (_radio isNotEqualTo "" && { !([_radio] call FUNC(canRelay)) && { MODE_OPERATOR in ([_object] call FUNC(getModes)) } }) exitWith { MODE_OPERATOR };
 
 _mode

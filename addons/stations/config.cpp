@@ -16,7 +16,7 @@ class CfgPatches {
 
         skipWhenMissingDependencies = 1;
 
-        units[] = {QGVAR(desk_station)};
+        units[] = {QGVAR(desk_station), QGVAR(cabinet)};
 
         weapons[] = {};
 

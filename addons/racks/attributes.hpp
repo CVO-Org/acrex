@@ -2,8 +2,12 @@
 
 // radio, channel and mode of a slot, counted from 1
 #define RACK_SLOT_ATTRIBUTES(SLOT) \
+    RACK_RADIO_ATTRIBUTES(SLOT,attr_radio,attr_channel); \
+    RACK_MODE_ATTRIBUTE(SLOT)
+// without the mode, for housings that only have one. RADIO_TITLE, CHANNEL_TITLE: stringtable keys
+#define RACK_RADIO_ATTRIBUTES(SLOT,RADIO_TITLE,CHANNEL_TITLE) \
     class EGVAR(racks,start_radio##SLOT) { \
-        displayName = ECSTRING(racks,attr_radio); \
+        displayName = ECSTRING(racks,RADIO_TITLE); \
         tooltip = ECSTRING(racks,attr_radio_desc); \
         property = QEGVAR(racks,start_radio##SLOT); \
         control = "Combo"; \
@@ -20,7 +24,7 @@
         }; \
     }; \
     class EGVAR(racks,start_channel##SLOT) { \
-        displayName = ECSTRING(racks,attr_channel); \
+        displayName = ECSTRING(racks,CHANNEL_TITLE); \
         tooltip = ECSTRING(racks,attr_channel_desc); \
         property = QEGVAR(racks,start_channel##SLOT); \
         control = "EditShort"; \
@@ -28,7 +32,8 @@
         validate = "number"; \
         defaultValue = "1"; \
         expression = QUOTE(_this setVariable [ARR_2(QQEGVAR(racks,start_channel##SLOT),_value)]); \
-    }; \
+    }
+#define RACK_MODE_ATTRIBUTE(SLOT) \
     class EGVAR(racks,start_mode##SLOT) { \
         displayName = ECSTRING(racks,attr_mode); \
         tooltip = ECSTRING(racks,attr_mode_desc); \

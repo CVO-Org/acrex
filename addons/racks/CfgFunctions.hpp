@@ -48,6 +48,7 @@ class CfgFunctions {
             class getRadios {};
             class getReach {};
             class getRelayRadios {};
+            class getSocket {};
             class getSpeaker {};
             class getStartAllowed {};
             class giveRadio {};
@@ -82,6 +83,7 @@ class CfgFunctions {
             class rename {};
             class renameServer {};
             class renewCables {};
+            class resize {};
             class runHandovers {};
             class runJobs {};
             class sendChannel {};
@@ -96,6 +98,7 @@ class CfgFunctions {
             class show3DEN {};
             class showEditMessage {};
             class showRadios {};
+            class showSize {};
             class slotActions {};
             class speakerIsOn {};
             class speakerPosition {};
