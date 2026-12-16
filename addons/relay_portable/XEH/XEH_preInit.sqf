@@ -7,6 +7,7 @@ if (isServer) then {
 
     [ QGVAR(deploy),     { _this call FUNC(deployServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(pack),       { _this call FUNC(packServer) } ]       call CBA_fnc_addEventHandler;
+    [ QGVAR(takeRadio),  { _this call FUNC(takeRadioServer) } ]  call CBA_fnc_addEventHandler;
     [ QGVAR(setLid),     { _this call FUNC(setLidServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(connect),    { _this call FUNC(connectServer) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(disconnect), { _this call FUNC(disconnectServer) } ] call CBA_fnc_addEventHandler;
@@ -22,6 +23,14 @@ if (isServer) then {
             if (_spike isNotEqualTo [] && { (_spike select 0) isEqualTo _gsa }) then { _spike set [4, CBA_missionTime] };
         } forEach GVAR(cases);
     } ] call CBA_fnc_addEventHandler;
+};
+
+// the case classes have their own action "Racks" (acrex_relay_portable_fnc_rackActions). ACRE2 adds its one once per class
+// (sys_rack fnc_initActionVehicle) and leaves out the classes in this list
+if (hasInterface) then {
+    {
+        acre_sys_rack_initializedVehicleClasses pushBackUnique configName _x;
+    } forEach (QUOTE(getNumber (_x >> QQGVAR(isCase)) == 1) configClasses (configFile >> "CfgVehicles"));
 };
 
 // racks of a relay case: their states (which radio is mounted) go to the server at once (acrex_relay_portable_fnc_checkCases)
@@ -60,4 +69,13 @@ GVAR(acreCableGroundSpike) = [];
     private _holder = createVehicle ["GroundWeaponHolder", getPosATL _unit, [], 0, "CAN_COLLIDE"];
     _holder addItemCargoGlobal [_item, 1];
     [localize LSTRING(itemOnGround)] call CBA_fnc_notify;
+} ] call CBA_fnc_addEventHandler;
+
+// the radio from the rack (acrex_relay_portable_fnc_takeRadioServer); to the ground when there's no room any more
+[ QGVAR(giveRadio), {
+    params ["_unit", "_radio"];
+    if (_unit canAdd _radio) exitWith { _unit addItem _radio; };
+    private _holder = createVehicle ["GroundWeaponHolder", getPosATL _unit, [], 0, "CAN_COLLIDE"];
+    _holder addItemCargoGlobal [_radio, 1];
+    [localize LSTRING(radioOnGround)] call CBA_fnc_notify;
 } ] call CBA_fnc_addEventHandler;

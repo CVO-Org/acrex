@@ -279,8 +279,9 @@ autotest_relayPortable_fnc_mast = {
             [_deployed + " no inventory", getNumber (_cfg >> "maximumLoad"), 0] call autotest_fnc_checkEqual;
             [_deployed + " case actions",
                 ["acrex_relay_check", "acrex_relay_portable_connect", "acrex_relay_portable_disconnect",
-                 "acrex_relay_portable_pack", "acrex_relay_portable_openLid", "acrex_relay_portable_closeLid"]
+                 "acrex_relay_portable_pack", "acrex_relay_portable_openLid", "acrex_relay_portable_closeLid", "acre_sys_rack_racks"]
                 select { !isClass (_cfg >> "ACE_Actions" >> "ACE_MainActions" >> _x) }, []] call autotest_fnc_checkEqual;
+            [_deployed + ": ACRE2 doesn't add its own action Racks", _deployed in (missionNamespace getVariable ["acre_sys_rack_initializedVehicleClasses", []])] call autotest_fnc_check;
             [_item + ": inventory picture", fileExists getText (_itemCfg >> "picture"), getText (_itemCfg >> "picture")] call autotest_fnc_check;
             [_deployed + ": preview picture", fileExists getText (_cfg >> "editorPreview"), getText (_cfg >> "editorPreview")] call autotest_fnc_check;
             [_deployed + ": attributes of v0.1.0", OLD_PROPERTIES - (("true" configClasses (_cfg >> "Attributes")) apply { getText (_x >> "property") }), []] call autotest_fnc_checkEqual;
@@ -1211,7 +1212,7 @@ autotest_relayPortable_fnc_mast = {
         private _before = call _fnc_measure;
         ["4 without a connected case: no contact, no relay", [((_before select 0) select 0) < 0.1, _before select 1], [true, ""]] call autotest_fnc_checkEqual;
         private _rack = [_case, "ACRE_VRC103"] call autotest_relayPortable_fnc_rack;
-        private _fnc_racks = { private _list = []; isNil { _list = [_case, player, []] call acre_sys_rack_fnc_rackListChildrenActions }; _list };
+        private _fnc_racks = { [_actions >> "acre_sys_rack_racks", _case, "insertChildren"] call _fnc_do };
         private _fnc_rackMenu = { [call _fnc_racks, _rack, _case, true] call _fnc_choose };
         private _radios = [call _fnc_rackMenu, "acre_sys_rack_mountRadio", _case, true] call _fnc_choose;
         ["4 the menu offers the PRC-117F for this rack, and nothing else", _radios apply { (_x select 0) select 0 }, [_radio]] call autotest_fnc_checkEqual;
@@ -1265,6 +1266,10 @@ autotest_relayPortable_fnc_mast = {
         _list = [call _fnc_rackMenu, "acre_sys_rack_mountedRadio", _case, true] call _fnc_choose;
         ["8 take the radio out", [_list, "acre_sys_rack_unmount", _case] call _fnc_choose] call autotest_fnc_check;
         ["8 radio with the player within 10 s", [{ toLower _this in ((items player) apply { toLower _x }) }, 10, _radio] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // a second player who took it out at the same moment
+        private _second = [player, _case, _rack, _radio] call acrex_relay_portable_fnc_takeRadioServer;
+        uiSleep 2;
+        ["8 taken out once more: refused, still one radio", [_second, { "acre_prc117f" in toLower _x } count items player], [false, 1]] call autotest_fnc_checkEqual;
 
         private _pickUp = configOf _gsa >> "ACE_Actions" >> "ACE_MainActions" >> "ACRE_pickup";
         [_pickUp, _gsa, "statement"] call _fnc_do;

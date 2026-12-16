@@ -532,11 +532,28 @@ uiSleep 3;
 _using = "use" call _fnc_both;
 [_using isEqualTo [true, true], format ["15: lid open again, both can use the radio | %1", _using]] call _fnc_verdict;
 
-// the radio out (server side, like a player's), then both pack at the same moment: one case, one item
-{
-    if ( ([_x] call acre_sys_rack_fnc_getMountedRadio) isNotEqualTo "" ) then { [_x, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent };
-} forEach ([_case] call acre_sys_rack_fnc_getVehicleRacks);
-uiSleep 3;
+// both take the radio out at the same moment, three times: one of them gets it, with the ID it had
+private _class = ["ACRE_PRC148", "ACRE_PRC152"] select (_inside isEqualTo [_radio]);
+private _rackType = ["acre_vrc111", "acre_vrc110"] select (_inside isEqualTo [_radio]);
+// the radios of this kind with both players; the same kind may be in their own equipment
+private _fnc_holds = { [_player1, _player2] apply { ([_x, "holds", _class] call _fnc_act) param [0, []] } };
+private _own = call _fnc_holds;
+for "_round" from 1 to 3 do {
+    _when = serverTime + 3;
+    _asks = [_player1, _player2] apply { [_x, "relayCase", ["takeAt", _case, _mounted, _when]] call _fnc_send };
+    private _times = _asks apply { ([_x, 30] call _fnc_answer) param [0, -1] };
+    // ACRE2's server looks for duplicates every 10 s and gives them a new ID
+    uiSleep 13;
+    private _holds = call _fnc_holds;
+    private _new = [(_holds select 0) - (_own select 0), (_holds select 1) - (_own select 1)];
+    _states = [format ["15, both took the radio out, round %1", _round]] call _fnc_states;
+    [(_new select 0) + (_new select 1) isEqualTo [toLower _mounted] && { _states findIf { (_x param [3, [""]]) isNotEqualTo [] } == -1 },
+        format ["15: both take the radio out at the same moment, round %1, one gets it and the case is empty everywhere | %2 ms apart, radio %3, new with client 1 and 2: %4", _round, round (1000 * abs ((_times select 0) - (_times select 1))), _mounted, _new]] call _fnc_verdict;
+    private _holder = [_player1, _player2] param [_new findIf { _x isNotEqualTo [] }, objNull];
+    if ( _round == 3 || { isNull _holder } ) exitWith {};
+    [_holder, "mountAt", _case, _mounted, [_rackType, serverTime]] call _fnc_act;
+    uiSleep 4;
+};
 _when = serverTime + 3;
 _asks = [_player1, _player2] apply { [_x, "relayCase", ["eventAt", "acrex_relay_portable_pack", [_x, _case], _when]] call _fnc_send };
 { [_x, 30] call _fnc_answer } forEach _asks;

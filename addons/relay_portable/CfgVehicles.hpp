@@ -146,6 +146,14 @@ class CfgVehicles {
                     statement = QUOTE([ARR_2(_target,false)] call FUNC(setLid));
                     icon = "\a3\ui_f\data\igui\cfg\actions\open_door_ca.paa";
                 };
+                // instead of ACRE2's own action of the same name (acrex_relay_portable_fnc_rackActions)
+                class acre_sys_rack_racks {
+                    displayName = "$STR_ACRE_sys_rack_Racks";
+                    condition = "alive _target";
+                    statement = "";
+                    insertChildren = QUOTE([ARR_2(_target,_player)] call FUNC(rackActions));
+                    icon = "\idi\acre\addons\ace_interact\data\icons\rack3.paa";
+                };
                 class EGVAR(relay,check) {
                     displayName = ECSTRING(relay,check);
                     condition = "alive _target";

@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "event", "mast", "have", "trace", "where", "cable", "look", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -113,9 +113,23 @@ switch ( _step ) do {
         private _time = -1;
         isNil {
             _time = ["now"] call mptest_fnc_caseWatch;
-            [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+            [player, _a, _rack, [_rack] call acre_sys_rack_fnc_getMountedRadio] call acrex_relay_portable_fnc_takeRadio;
         };
         [_time]
+    };
+
+    // case, radio, server time: takes the radio out at that time, whatever the other player does -> [time]
+    case "takeAt": {
+        private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
+        waitUntil { serverTime >= _c };
+        isNil { [player, _a, _rack, _b] call acrex_relay_portable_fnc_takeRadio };
+        [serverTime]
+    };
+
+    // radio class -> [radios of that kind this player carries]
+    case "holds": {
+        private _start = (toLower _a) + "_id_";
+        [((items player) apply { toLower _x }) select { (_x find _start) == 0 }]
     };
 
     // event for the server, its arguments -> [ms]

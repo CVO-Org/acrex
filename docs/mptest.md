@@ -110,7 +110,7 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 | 7, 8 | einpacken mit Funkgerät; Funkgerät ausbauen, solange verbunden ist, dann einpacken | nein |
 | 9 | ein verbundener Koffer wird gelöscht | nein |
 | 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
-| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines bleibt, das andere liegt daneben), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide packen im selben Moment ein (genau ein Koffer) | nein |
+| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines bleibt, das andere liegt daneben), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide bauen das Funkgerät im selben Moment aus (genau einer bekommt es), beide packen im selben Moment ein (genau ein Koffer) | nein |
 
 Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log steht dann "cases 1 to 9, 12 and 15 not run".
 

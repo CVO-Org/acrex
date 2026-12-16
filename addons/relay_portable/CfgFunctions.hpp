@@ -17,6 +17,7 @@ class CfgFunctions {
             class deployServer {};
             class disconnect {};
             class disconnectServer {};
+            class emptyRack {};
             class findGroundSpike {};
             class getCaseGroundSpike {};
             class getCaseRadio {};
@@ -27,12 +28,15 @@ class CfgFunctions {
             class isRadioReady {};
             class pack {};
             class packServer {};
+            class rackActions {};
             class removeAcreCheck {};
             class removeCable {};
             class setLid {};
             class setLidServer {};
             class show3DEN {};
             class showCase {};
+            class takeRadio {};
+            class takeRadioServer {};
             class updateCase {};
 
         };

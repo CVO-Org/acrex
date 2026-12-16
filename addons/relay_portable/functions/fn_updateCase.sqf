@@ -42,10 +42,7 @@ _case setVariable [QGVAR(usedRack), _used];
     private _radio = [_x] call acre_sys_rack_fnc_getMountedRadio;
     if !("_id_" in toLower _radio) then { continue };
     INFO_3("relay case %1: second radio %2 taken out of rack %3",_case,_radio,_x);
-    // as ACRE2 sys_rack fnc_unmountRadio, without a player
-    [_x, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent;
-    [_x, _radio] call acre_sys_components_fnc_detachAllConnectorsFromComponent;
-    [_x, "unmountRadio", _radio] call acre_sys_data_fnc_dataEvent;
+    [_x, _radio] call FUNC(emptyRack);
     private _pos = _case modelToWorldWorld [0, -0.6, 0];
     _pos set [2, (getPosASL _case) select 2];
     private _holder = createVehicle ["GroundWeaponHolder", ASLToATL _pos, [], 0, "CAN_COLLIDE"];
