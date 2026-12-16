@@ -1,6 +1,7 @@
 // Relay case cable shots: pictures of Relay case cable, in Screenshots\acrex_cable\<name>.png:
 //   nomast_*, mast_*   ground spike without and with mast, 2, 5 and 9.9 m from the case
 //   *_side, *_plug, *_case          from the side, the connector of the ground spike, the end at the case
+//   open_*, lid_<percent>           a case with a radio, and the cable in its lid while the lid opens
 // The RPT gets "[acrex][cableshots] ..." lines: one "shot|<name>|true" per picture, "done|true" at the end.
 // Screenshots need HDR quality >= 16 and no -profiles parameter. The screenshot command leaves out the UI.
 //
@@ -103,8 +104,16 @@ cableshots_fnc_aim = {
         ["all", [1.5, -6.5, 1.7], [2.3, 0, 1.6], 0.9],
         ["front", [0.7, -1.3, 1.3], [0, 0, 0.3], 0.6],
         ["back", [0.7, 1.3, 1.3], [0, 0, 0.3], 0.6],
-        ["top", [0, -0.35, 1.4], [0, 0, 0.3], 0.6]
+        ["top", [0, -0.35, 1.4], [0, 0, 0.3], 0.6],
+        ["lid", [0.1, -0.7, 1.0], [0, 0.1, 0.5], 0.6]
     ];
+    // the cable between the case and its lid, on the way of the lid: it changes its shape nine times
+    [_cam, _at vectorAdd [0.8, -0.9, 1.0], _at vectorAdd [0, 0.05, 0.45], 0.5] call cableshots_fnc_aim;
+    {
+        _case animateSource ["lid", _x, true];
+        uiSleep 1;
+        [format ["lid_%1", round (_x * 100)]] call cableshots_fnc_shot;
+    } forEach [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1];
     { [_x select 2] call acrex_relay_portable_fnc_removeCable } forEach _sets;
     _cam cameraEffect ["terminate", "back"];
     camDestroy _cam;

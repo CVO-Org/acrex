@@ -2,12 +2,13 @@
 // Everything in data is made by tools/models/housings/housings.py (shapes and selections: parts.py there).
 //   hiddenSelections   metal (metal housings and all mounts), case (the relay case's plastic),
 //                      cabinet (the radio cabinet with its trays), lamp
-//   animation sources  lid, door: 0 = closed, 1 = open
+//   animation sources  lid, door: 0 = closed, 1 = open. The cable between the case and its lid follows the lid by itself
+//                      handset (desk station, case): 0 = shown, 1 = hidden
 //                      cabinet: size_<racks> (box and door), bracket_<racks> (for a mast), post_<racks>, ground (feet):
 //                      0 = shown, 1 = hidden; lift: 1 = raised, for the post (acrex_housings_fnc_setRacks, acrex_housings_fnc_setMounting)
 //                      mount_<slot>_<radio> and mount_<slot>_empty: 0 = shown, 1 = hidden (acrex_housings_fnc_setRadio)
 //   memory points      slot_<slot>_<radio> (the radio's origin), ..._dir (10 cm ahead of it), ..._up (10 cm above it);
-//                      action, switch, lamp_point, antenna; station: speaker, handset_point; case: antenna_2, lid_grip;
+//                      action, switch, lamp_point, antenna; station and case: speaker, handset_point; case: antenna_2, lid_grip;
 //                      cabinet: door_grip_<racks>, mast (the axis of the mast in the bracket), antenna_2 to antenna_5
 //                      (antenna and antenna_<racks> are on the roof of the size with that many racks)
 
@@ -88,6 +89,7 @@ class CfgVehicles {
         class AnimationSources {
             MOUNT_SOURCES(1);
             class lid { source = "user"; animPeriod = 0.8; initPhase = 0; };
+            class handset { source = "user"; animPeriod = 0; initPhase = 0; };
         };
 
         class Attributes {

@@ -5,10 +5,12 @@ Atlases: metal (desk station, the front plates for radios), case (the plastic re
 cabinet with their trays), radios (stand-ins).
 """
 
+import json
 import math
 
 from mathutils import Matrix, Vector
 
+import cable
 from geo import Item, place, rrect
 
 RADIOS = ["prc77", "prc117f", "sem70", "prc152", "prc148"]
@@ -342,12 +344,16 @@ def desk_model():
 CASE = (.49, .215, .405)     # body without feet and lid
 CASE_FEET, CASE_LID, CASE_WALL, CASE_R = .012, .058, .012, .032
 CASE_PANEL = .030            # the panel with the slot lies this far below the rim: high enough to read the radio standing
-CASE_OPEN = 108              # degrees
+CASE_OPEN = cable.OPEN       # degrees
+CASE_LINER = CASE_LID - .016 # the lid's inside, above the rim
+TALK, TALK_X, TALK_SINK = .88, .100, .012    # the handset in the lid: size against the desk station's, place, how deep it is
+#                              sunk into the lid: less, and the handles of the AN/PRC-117F hit it
+SPEAKER_X, CARD_X = -.140, -.034
 
 
 def case_items():
     W, D, H = CASE
-    data_plate("case_plate", "case", ["RELAY STATION", "SUPPLY  24 V DC  10 A", "WEIGHT  12 KG", "SERIAL NO.  0082"], .078, .044)
+    data_plate("case_plate", "case", ["RADIO STATION", "SUPPLY  24 V DC  10 A", "WEIGHT  12 KG", "SERIAL NO.  0082"], .078, .044)
     T, R = CASE_WALL, CASE_R
 
     def loop(extra, z, inner=False):
@@ -421,14 +427,18 @@ def case_items():
         with q.at((sx, 0, 0)):
             q.box((.076, .004, .175), (0, .002, 0), "plate", .001, skip=("+y",), lod=2)
             screws(q, .076, .175, .007)
-            q.use(items["nsocket_case"], (0, 0, .056))
-            q.use(items["toggle_case"], (0, 0, .010))
-            q.cyl(.0062, .003, (0, -.0015, -.016), "black", "-y", 10, .0055, "")
+            q.text("VOLUME", (0, 0, .0800), .0085)
+            q.use(items["knob_case"], (0, 0, .0555))
+            q.ticks((0, 0, .0555), .0165)
+            q.text("SPEAKER", (0, 0, .0290), .0085)
+            q.use(items["toggle_case"], (0, 0, .0120))
+            q.text("ON", (.0205, 0, .0150), .0080)
+            q.text("POWER", (0, 0, -.0110), .0085)
+            q.use(items["toggle_case"], (0, 0, -.0290))
+            q.cyl(.0062, .003, (.024, -.0015, -.0290), "black", "-y", 10, .0055, "")
             for x, t in ((-.017, "F1"), (.017, "F2")):
-                q.use(items["fuse_case"], (x, 0, -.052))
-                q.text(t, (x, 0, -.070), .009)
-            q.text("ANT", (0, 0, .037), .009)
-            q.text("ON", (.022, 0, .010), .009)
+                q.use(items["fuse_case"], (x, 0, -.0580))
+                q.text(t, (x, 0, -.0755), .0085)
     items["case_panel"].slot, items["case_panel"].strip = mx, sx
 
     # lid, made closed, its z = 0 on the rim
@@ -455,12 +465,76 @@ def case_items():
     for x in (-.19, .19):
         for yy in (-.055, .055):
             d.cyl(.005, .003, (x, yy, z - .0055), "galv", "-z", 8, .0045, "+")
-    d.box((.17, .105, .001), (0, 0, z - .0045), "white", skip=("+z",), lod=2)
-    for k, (t, size) in enumerate((("RELAY STATION", .012), ("1  CONNECT ANTENNA", .0075), ("2  FIT RADIO", .0075), ("3  SET CHANNEL", .0075), ("4  SWITCH ON", .0075))):
-        d.text(t, (0 if k == 0 else -.070, -.034 + k * .016 + (.004 if k else 0), z - .005), size, (180, 0, 0), "CENTER" if k == 0 else "LEFT")
+
+
+def case_lid_items():
+    """What is in the lid: speaker, card and handset, and the cable from the case. y = away from the lid, z = up when the lid
+    is open; only the cable is in the lid's own axes. Not part of case_lid, as the carried case is always closed."""
+    s = item("case_speaker", "case", 1.2)        # flat: it lies above the radio's left handle
+    s.cyl(.0600, .0035, (0, -.00175, 0), "black", "-y", 36, .0585, "", lod=3)
+    s.cyl(.0585, .0005, (0, -.0034, 0), "black", "-y", 36, None, "+", lod=3)
+    s.cyl(.0490, .0005, (0, -.0040, 0), "dark", "-y", 28, None, "+", lod=2)
+    for i in range(7):
+        z = -.0366 + i * .0122
+        s.box((2 * (.0505 ** 2 - z * z) ** .5, .0030, .0046), (0, -.0050, z), "black", .0008, skip=("+y",), lod=2)
+    for a in (45, 135, 225, 315):
+        q = math.radians(a)
+        s.use(items["screw_case"], (.0538 * math.cos(q), -.0036, .0538 * math.sin(q)))
+
+    k = item("case_card", "case", 3.0)           # more texture than the rest, so it can be read
+    k.box((.072, .001, .092), (0, -.0005, 0), "white", skip=("+y",), lod=2)
+    for i, (t, size) in enumerate((("RADIO STATION", .0082), ("1 CONNECT ANTENNA", .0056), ("2 FIT RADIO", .0056), ("3 SET CHANNEL", .0056), ("4 SWITCH ON", .0056))):
+        k.text(t, (0 if i == 0 else -.031, -.001, .032 - i * .0155 - (.002 if i else 0)), size, (90, 0, 0), "CENTER" if i == 0 else "LEFT")
+
+    f = -TALK_SINK / TALK                        # the lid's inside in the handset's measures
+    c = item("case_cradle", "case", 1.3)
+    c.xf = Matrix.Scale(TALK, 4)
+    c.box((.200, .003, .064), (0, f - .0005, 0), "black", .0012, skip=("+y",), lod=2)
+    c.box((.191, .010, .053), (0, -.005, 0), "black", .0018, skip=("+y",), lod=3)
+    for q in (-1, 1):
+        for z in (-1, 1):
+            c.prism([(q * .032, -.009), (q * .050, -.0235), (q * .0955, -.0235), (q * .0955, -.009)], *sorted((z * .0235, z * .0265)), "black", lod=2)
+        c.box((.003, .012, .047), (q * .094, -.0145, 0), "black", skip=("+y",), lod=2)
+    c.cyl(.0130, .006, (-.088, f - .003, -.0480), "galv", "-y", 14, .0125, "+")
+
+    h = item("case_handset", "case", 1.2)        # the desk station's shape (desk_items), with a strap
+    h.hands((0, -.045 * TALK, 0), .060)
+    h.xf = Matrix.Scale(TALK, 4)
+    st = [(.0915, .0285, .0150, .0205), (.0895, .0315, .0115, .0225), (.0480, .0450, .0115, .0225), (.0400, .0450, .0280, .0225)]
+    loops = []
+    for x, o, b, hw in [(-x, o, b, hw) for x, o, b, hw in st] + st[::-1]:
+        loops.append([(x, -b, -hw + .002), (x, -b - .002, -hw), (x, -o + .0095, -hw), (x, -o, -hw + .0085),
+                      (x, -o, hw - .0085), (x, -o + .0095, hw), (x, -b - .002, hw), (x, -b, hw - .002)][::-1])
+    h.loft(loops, "black", True, True, False, 3)
+    h.cyl(.0052, .012, (.0965, -.0215, 0), "rubber", "x", 8, .0040, "+")
+    for z in (-1, 1):
+        h.box((.020, .0320, .0014), (0, -.0300, z * .0240), "rubber", lod=2)
+    h.box((.020, .0012, .0490), (0, -.0458, 0), "rubber", .0004, lod=2)
+    h.box((.024, .0110, .0030), (0, f - .012, .0252), "galv", .0008, lod=2)
+    h.cyl(.0105, .010, (-.088, f - .011, -.0480), "galv", "-y", 14, .0098, "+")
+    h.cyl(.0062, .008, (-.088, f - .019, -.0480), "rubber", "-y", 10, .0045, "+")
+    n, turns, x0, x1 = 6, 13, -.062, .072
+    coil = [(x0 + (x1 - x0) * q / (n * turns), f - .0105 + .0068 * math.sin(2 * math.pi * q / n), -.0480 - .0068 * math.cos(2 * math.pi * q / n))
+            for q in range(n * turns + 1)]
+    h.tube([(-.088, f - .0215, -.048), (-.086, f - .0250, -.0485), (-.078, f - .0240, -.053), (-.069, f - .016, -.0555), coil[0]], .0025, "cable", 5, 3)
+    h.tube(coil, .0027, "cable", 5, 1)
+    h.tube([coil[-1], (.082, f - .0095, -.0535), (.095, f - .009, -.046), (.1050, f - .008, -.024), (.1075, -.0215, -.008), (.1060, -.0215, 0), (.1000, -.0215, 0)],
+           .0025, "cable", 5, 3)
+
+    g = item("case_gland", "case", 1.3)          # z = out of the surface
+    g.cyl(.0105, .004, (0, 0, .002), "galv", "z", 6, None, "+", lod=2)
+    g.cyl(.0085, .009, (0, 0, .0085), "black", "z", 14, .0070, "+", lod=2)
+    g.cyl(.0052, .010, (0, 0, .0180), "rubber", "z", 10, .0042, "+")
+    with open(cable.FILE) as fh:
+        shapes = json.load(fh)
+    for i, pts in enumerate(shapes):             # the shapes of the moving lid are only seen for a moment
+        rest = i in (0, len(shapes) - 1)
+        item(f"case_cable_{i}", "case", 1.0).tube(pts if rest else pts[::2], cable.RADIUS, "cable", 6, 1, lod=2 if rest else 1)
 
 
 def case_model():
+    """Selections: lid, handset (hangs on the lid), mount_1_<radio>, and cable_<n>: the cable's shape for that position of the
+    lid, 0 = closed. The ones that don't fit it are moved down into the closed part of the case."""
     W, D, H = CASE
     m = new_model("relay_case")
     base = place((0, 0, CASE_FEET))
@@ -469,7 +543,7 @@ def case_model():
     p.append(("case_panel", base, []))
     panel = base @ place((0, 0, H - CASE_PANEL), (-90, 0, 0))
     strip = panel @ place((items["case_panel"].strip, 0, 0))
-    p.append(("lamp", strip @ place((0, -.003, -.016)), ["lamp"]))
+    p.append(("lamp", strip @ place((.024, -.003, -.029)), ["lamp"]))
     slot = panel @ place((items["case_panel"].slot, 0, 0))
     mounts_at(m, 1, slot, RADIOS)
     slot_points(m, 1, slot, plate_frames(False))    # not deeper: the rim would hide the front
@@ -479,10 +553,29 @@ def case_model():
     hinge = lid @ Vector((0, D / 2 + .016, 0))
     pt["lid_axis"], pt["lid_axis_end"] = hinge + Vector((.2, 0, 0)), hinge - Vector((.2, 0, 0))
     pt["lid_grip"] = lid @ Vector((0, -D / 2, .02))
-    m["psel"] = {"lid_grip": ["lid"]}
+    def inside(x, y=0, up=0.0):      # a place on the lid's inside, turned as case_lid_items has it
+        return lid @ place((x, y, CASE_LINER + up), (90, 0, 0))
+    p.append(("case_speaker", inside(SPEAKER_X), ["lid"]))
+    p.append(("case_card", inside(CARD_X, -.008), ["lid"]))
+    talk = inside(TALK_X, -.016, TALK_SINK)
+    p.append(("case_cradle", talk, ["lid"]))
+    p.append(("case_handset", talk, ["handset"]))
+    p.append(("case_gland", lid @ place(cable.ON_LID, (180, 0, 0)), ["lid"]))
+    p.append(("case_gland", lid @ place(cable.ON_PANEL), []))
+    last = cable.STEPS - 1
+    m["shown"] = {}
+    for i in range(cable.STEPS):
+        p.append((f"case_cable_{i}", lid, [f"cable_{i}"]))
+        m["shown"][f"cable_{i}"] = ("lid", (i - .5) / last if i else None, (i + .5) / last if i < last else None)
+    pt["cable_axis"] = Vector((0, 0, 0))
+    pt["cable_axis_end"] = Vector((0, -.08, -.28))     # into the case, below the panel
+    pt["speaker"] = inside(SPEAKER_X) @ Vector((0, -.02, 0))
+    pt["handset_point"] = talk @ Vector((0, -.055 * TALK, 0))
+    m["psel"] = {"lid_grip": ["lid"], "speaker": ["lid"], "handset_point": ["handset"]}
+    m["child"] = {"handset": "lid"}
     m["turn"] = {"lid": CASE_OPEN}
-    pt["switch"] = strip @ Vector((0, -.02, .010))
-    pt["lamp_point"] = strip @ Vector((0, -.006, -.016))
+    pt["switch"] = strip @ Vector((0, -.02, -.029))
+    pt["lamp_point"] = strip @ Vector((.024, -.006, -.029))
     pt["antenna"] = base @ Vector((-W / 2 - .03, .032, .250))
     pt["antenna_2"] = base @ Vector((-W / 2 - .03, -.032, .250))
     pt["action"] = base @ Vector((0, 0, H * .6))
@@ -908,6 +1001,7 @@ def build_all():
     slot_mounts()
     desk_items()
     case_items()
+    case_lid_items()
     data_plate("cab_warning", "cabinet", ["CAUTION", "DISCONNECT POWER FIRST"], .084, .020, "yellow", 4.0)
     trays()
     breakers()

@@ -14,6 +14,7 @@ from mathutils import Matrix, Vector
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import cable  # noqa: E402
 import mlod  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
@@ -74,8 +75,9 @@ def material(sel, tex, colour, wear):
     return m
 
 
-def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=None, lod=0, lift=0):
-    """Puts a p3d into the scene. show: the mounts to show; turn: {selection: degrees};
+def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=None, lod=0, lift=0, child=None):
+    """Puts a p3d into the scene. show: the mounts to show; turn: {selection: degrees}; child: {selection: the one it
+    hangs on};
     lift: metres the cabinet goes up on its post."""
     d = mlod.load(os.path.join(DATA, name + ".p3d"))
     vis = [l for l in d["lods"] if l["res"] < 1000]
@@ -89,7 +91,7 @@ def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=N
         a, b = mem[ax + "_axis"], mem[ax + "_axis_end"]
         R = Matrix.Translation(a) @ Matrix.Rotation(math.radians(deg), 4, (b - a).normalized()) @ Matrix.Translation(-a)
         for i, p in enumerate(L["points"]):
-            if s in p["sel"]:
+            if s in p["sel"] or any((child or {}).get(c) == s for c in p["sel"]):
                 P[i] = R @ P[i]
     if lift:
         for i, p in enumerate(L["points"]):
@@ -174,7 +176,9 @@ def stage(size=(1800, 1100), eye=(.9, -1.5, .75), at=(0, 0, .16), lens=50, sun=3
 
 def case(x=0, y=0, a=0, radio="prc117f", colour="black", wear="light", lid=108, **kw):
     m = T(x, y, 0, a)
-    _, mem = load("relay_case", m, colour, wear, show=[f"mount_1_{radio or 'empty'}"], turn={"lid": lid}, **kw)
+    fits = round(lid / cable.OPEN * (cable.STEPS - 1))
+    _, mem = load("relay_case", m, colour, wear, show=[f"mount_1_{radio or 'empty'}"], turn={"lid": lid}, child={"handset": "lid"},
+                  hide=[f"cable_{i}" for i in range(cable.STEPS) if i != fits], **kw)
     if radio and lid:
         radio_in(mem, 1, radio, m)
 
@@ -272,6 +276,22 @@ def case_looks():
 def case_back():
     case(lid=0)
     case(-.75, .2, 0)
+
+
+@shot(size=(1800, 1400), eye=(.12, -.85, 1.65), at=(0, .03, .40), lens=58)
+def case_standing():
+    case(colour="olive")
+
+
+@shot(size=(1800, 1400), eye=(.10, -.62, 1.02), at=(0, .10, .53), lens=48)
+def case_lid():
+    case(colour="olive")
+
+
+@shot(size=(3000, 1300), eye=(3.2, -6.4, 3.1), at=(0, .1, .36), lens=52)
+def case_lid_moving():
+    for i in range(cable.STEPS):
+        case((i % 5 - 2) * .8 + (.4 if i > 4 else 0), (i > 4) * -1.0 + .5, 0, colour="olive", lid=cable.OPEN * i / (cable.STEPS - 1))
 
 
 MIXED = ("sem70", "prc117f", "prc77", "prc152", "prc148")

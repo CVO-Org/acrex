@@ -1010,8 +1010,13 @@ autotest_relayPortable_fnc_mast = {
         ["set up with an open lid: all racks in reach", [_case, _all] call _fnc_wait, [_case] call autotest_relayPortable_fnc_reachable] call autotest_fnc_check;
         ["lid open", [{ _this animationSourcePhase "lid" == 1 }, 5, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["empty slot", [_case] call autotest_relayPortable_fnc_mounts, ["empty"]] call autotest_fnc_checkEqual;
+        // speaker and handset are in the lid and move with it
+        private _fnc_height = { (_this selectionPosition ["speaker", "Memory"]) select 2 };
+        ["the speaker is up in the open lid", _case call _fnc_height > 0.5, _case call _fnc_height] call autotest_fnc_check;
+        ["the handset too", ((_case selectionPosition ["handset_point", "Memory"]) select 2) > 0.5, _case selectionPosition ["handset_point", "Memory"]] call autotest_fnc_check;
 
         [_case, false] call acrex_relay_portable_fnc_setLid;
+        ["the speaker comes down with the lid", [{ (_this select 0) call (_this select 1) < 0.46 }, 5, [_case, _fnc_height]] call autotest_fnc_waitFor, _case call _fnc_height] call autotest_fnc_check;
         ["closed and empty: no rack in reach", [_case, []] call _fnc_wait] call autotest_fnc_check;
         [_case, true] call acrex_relay_portable_fnc_setLid;
         ["open again: all racks in reach", [_case, _all] call _fnc_wait] call autotest_fnc_check;
