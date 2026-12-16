@@ -143,8 +143,10 @@ private _fnc_round = { params ["_n"]; (round (_n * 1000)) / 1000 };
         [_object] call acrex_relay_fnc_getRelayStatus]] call mptest_fnc_log;
 
     if ( _active ) then {
-        ["R03", ["FAIL", "PASS"] select (_used isNotEqualTo "" && { _used isNotEqualTo "?" }), format ["relay used %1 | relay '%2' (pair relay %3)", _label, _used, _relayId]] call mptest_fnc_log;
-        ["R03", ["FAIL", "PASS"] select (_viaQ > _directQ), format ["relay better than direct %1 | %2 > %3", _label, [_viaQ] call _fnc_round, [_directQ] call _fnc_round]] call mptest_fnc_log;
+        // each relay costs a share of the quality: a direct signal better than that wins
+        private _directWins = _directQ >= ([1, 1] call acrex_relay_fnc_applyLoss) && { _used isEqualTo "" };
+        ["R03", ["FAIL", "PASS"] select (_directWins || { _used isNotEqualTo "" && { _used isNotEqualTo "?" } }), format ["relay used %1 | relay '%2' (pair relay %3)", _label, _used, _relayId]] call mptest_fnc_log;
+        ["R03", ["FAIL", "PASS"] select ([_viaQ > _directQ, _viaQ >= _directQ - 0.01] select _directWins), format ["with relays better than direct, or as good when that wins %1 | %2, direct %3", _label, [_viaQ] call _fnc_round, [_directQ] call _fnc_round]] call mptest_fnc_log;
         ["R03", "INFO", format ["terrain shadowing %1 | direct quality %2 - %3", _label, [_directQ] call _fnc_round,
             ["weak: the points still reach each other directly", "the terrain blocks the direct path"] select (_directQ < 0.5)]] call mptest_fnc_log;
     } else {

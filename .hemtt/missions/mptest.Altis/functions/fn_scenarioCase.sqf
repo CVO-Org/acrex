@@ -360,6 +360,11 @@ private _fnc_case15 = {
         _states = [format ["15, both took the radio out, round %1", _round]] call _fnc_states;
         [(_new select 0) + (_new select 1) isEqualTo [toLower _mounted] && { _states findIf { (_x param [3, [""]]) isNotEqualTo [] } == -1 },
             format ["15: both take the radio out at the same moment, round %1, one gets it and the case is empty everywhere | %2 ms apart, radio %3, new with client 1 and 2: %4", _round, round (1000 * abs ((_times select 0) - (_times select 1))), _mounted, _new]] call _fnc_verdict;
+        if ( _round == 1 ) then {
+            // both used it until then
+            private _still = call _fnc_uses;
+            [_still isEqualTo [false, false], format ["15: taken out while both players used it, nobody uses it any more | client 1 and 2 %1", _still]] call _fnc_verdict;
+        };
         private _holder = [_player1, _player2] param [_new findIf { _x isNotEqualTo [] }, objNull];
         if ( _round == 3 || { isNull _holder } ) exitWith {};
         [_holder, "mountAt", _case, _mounted, serverTime] call _fnc_act;
