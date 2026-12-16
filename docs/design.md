@@ -127,6 +127,7 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 
 - For tents, bunkers and offices. A low metal housing with one radio on top and a speaker with a handset below it.
 - It has no lid, everything is always in reach.
+- It can be connected to an external antenna like every RSR, with a longer cable of 20 m. So it can stand inside and the antenna outside.
 - Two nets need two stations side by side. One speaker for two radios would need a switch, and nobody could tell which radio is talking.
 
 ### Cabinet
@@ -192,7 +193,6 @@ The RSR treats every external antenna the same way. Each kind has these values:
 | Position of the tip | Where the signal is calculated from |
 | Point for the cable | Where the cable is plugged in |
 | Number of RSRs | How many can be connected at the same time |
-| Reach | How far away the RSR may stand |
 
 | Antenna | ACRE2 antenna type | Height | RSRs |
 |---|---|---|---|
@@ -202,7 +202,7 @@ The RSR treats every external antenna the same way. Each kind has these values:
 
 ### Connecting
 
-- The action **Connect to antenna** lists every free antenna in reach, whatever kind it is. Reach is 10 m, as in ACRE2.
+- The action **Connect to antenna** lists every free antenna in reach, whatever kind it is, with distance and direction. Reach depends on the housing: 20 m for the desk station, 10 m for all others, as in ACRE2. It is one value per housing in the config, so it is easy to change later.
 - A connected external antenna replaces the internal one. When it is disconnected, the internal one counts again.
 - An antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
 - "Connect to antenna" only lists antennas that fit the mounted radio.
@@ -212,6 +212,8 @@ The RSR treats every external antenna the same way. Each kind has these values:
 ### Cable
 
 A cable is drawn from the RSR's socket to the connection point of the antenna. It hangs loose and lies on the ground. Every player sees it, also those who join later. It is laid again when the RSR is moved within reach.
+
+It goes the direct way, so from inside a building it can run through a wall. That is accepted for v0.2. **To check:** how a 20 m cable looks in the game.
 
 ### Towers and the connector box
 
@@ -508,6 +510,7 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 
 Not part of v0.2:
 
+- **Laying a cable by hand:** a player walks from the RSR to the antenna, and the cable follows that way, for example through a door.
 - **Vehicles as relays.** A radio mounted in a vehicle passes transmissions on. More work for the game, because a moving relay has to be calculated again and again.
 - **Own models for external antennas.** ACRE2's OE-303 antenna (`acre_oe_303`) is only an object to look at and has no radio function, so nothing builds on it.
 - **Gateway:** receive on one frequency, send on another ([#11](https://github.com/CVO-Org/acrex/issues/11)).
