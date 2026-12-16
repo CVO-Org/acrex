@@ -28,13 +28,13 @@
             </Key>
         </Container>
         <Container name="Messages">
-            <Key ID="STR_acrex_racks_connected">
-                <English>Radio connected to the ground spike</English>
-                <German>Funkgerät mit dem Ground Spike verbunden</German>
-            </Key>
             <Key ID="STR_acrex_racks_connectFailed">
                 <English>Could not connect to the ground spike</English>
                 <German>Verbindung mit dem Ground Spike nicht möglich</German>
+            </Key>
+            <Key ID="STR_acrex_racks_connected">
+                <English>Radio connected to the ground spike</English>
+                <German>Funkgerät mit dem Ground Spike verbunden</German>
             </Key>
             <Key ID="STR_acrex_racks_mountFailed">
                 <English>The radio could not be mounted</English>
