@@ -37,7 +37,9 @@ autotest_relayPortable_fnc_ready = {
     params ["_case", ["_relay", true]];
     [{ [_this] call acrex_racks_fnc_isRack }, 10, _case] call autotest_fnc_waitFor;
     if (_relay) then { [_case, 0, "relay"] call acrex_racks_fnc_setMode };
-    [{ [_this] call acrex_racks_fnc_isRack && { [_this] call acre_api_fnc_areVehicleRacksInitialized } }, 60, _case] call autotest_fnc_waitFor
+    private _ready = [{ [_this] call acrex_racks_fnc_isRack && { [_this] call acre_api_fnc_areVehicleRacksInitialized } }, 60, _case] call autotest_fnc_waitFor;
+    if (!_ready) then { autotest_endSuite = "a case didn't get ready within 60 s" };
+    _ready
 };
 
 /*
@@ -48,14 +50,18 @@ autotest_relayPortable_fnc_mount = {
     // in reach, the server checks that
     if (player distance _case > 8) then { player setPosASL (getPosASL _case vectorAdd [-2, 0, 0]) };
     [player, _case, 0, _radio] call acrex_racks_fnc_mountRadio;
-    [{ ([_this select 0] call acrex_racks_fnc_getRadios) isEqualTo [toLower (_this select 1)] }, 15, [_case, _radio]] call autotest_fnc_waitFor
+    private _in = [{ ([_this select 0] call acrex_racks_fnc_getRadios) isEqualTo [toLower (_this select 1)] }, 15, [_case, _radio]] call autotest_fnc_waitFor;
+    if (!_in) then { autotest_endSuite = format ["radio '%1' didn't get into its case within 15 s", _radio] };
+    _in
 };
 autotest_relayPortable_fnc_take = {
     params ["_case", "_radio"];
     // in reach, the server checks that
     if (player distance _case > 8) then { player setPosASL (getPosASL _case vectorAdd [-2, 0, 0]) };
     [player, _case, 0, _radio] call acrex_racks_fnc_takeRadio;
-    [{ [_this select 0] call acrex_racks_fnc_isEmpty && { toLower (_this select 1) in ((items player) apply { toLower _x }) } }, 15, [_case, _radio]] call autotest_fnc_waitFor
+    private _out = [{ [_this select 0] call acrex_racks_fnc_isEmpty && { toLower (_this select 1) in ((items player) apply { toLower _x }) } }, 15, [_case, _radio]] call autotest_fnc_waitFor;
+    if (!_out) then { autotest_endSuite = format ["radio '%1' didn't come back out of its case within 15 s", _radio] };
+    _out
 };
 
 /*
@@ -160,14 +166,14 @@ autotest_relayPortable_fnc_fits = {
 };
 
 /*
- * The PRC-152 that the tests hand on, which the player has to carry at the start of a test. When an earlier test has lost it: one
- * failed check that says so, and "", the test ends then
+ * The PRC-152 that the tests hand on, which the player has to carry at the start of a test. When an earlier test has lost it, the
+ * suite ends here
  */
 autotest_relayPortable_fnc_radio = {
     params ["_ctx"];
     private _radio = _ctx getOrDefault ["radio", ""];
     if (_radio isNotEqualTo "" && { toLower _radio in (([] call acre_api_fnc_getCurrentRadioList) apply { toLower _x }) }) exitWith { _radio };
-    [format ["not run: an earlier test has lost the radio '%1' that this one needs", _radio], false] call autotest_fnc_check;
+    autotest_endSuite = format ["an earlier test has lost the radio '%1' that the next ones need", _radio];
     ""
 };
 
@@ -1229,13 +1235,18 @@ autotest_relayPortable_fnc_mast = {
         private _gsa = (call _fnc_spikes) param [0, objNull];
         ["3 the item is gone", "ACRE_VHF30108" in items player, false] call autotest_fnc_checkEqual;
 
-        // 4: the radio, over ACRE2's menu Racks > rack > Mount radio
+        // 4: the radio, over the menu Racks
         ["4 case ready within 60 s", [_case, false] call autotest_relayPortable_fnc_ready] call autotest_fnc_check;
         private _before = call _fnc_measure;
         ["4 without a connected case: no contact, no relay", [((_before select 0) select 0) < 0.1, _before select 1], [true, ""]] call autotest_fnc_checkEqual;
         private _fnc_menu = { [_actions >> "acre_sys_rack_racks", _case, "insertChildren"] call _fnc_do };
         private _radios = call _fnc_menu;
-        ["4 the menu offers the PRC-117F and the station name, and nothing else", _radios apply { (_x select 0) select 0 }, [_radio, "acrex_racks_rename"]] call autotest_fnc_checkEqual;
+        // the player may carry other radios that fit, from the tests before
+        private _offered = _radios apply { toLower ((_x select 0) select 0) };
+        ["4 the menu offers the PRC-117F and the station name, otherwise only radios of the player", [
+            toLower _radio in _offered, "acrex_racks_rename" in _offered,
+            _offered - ["acrex_racks_rename"] - ((items player) apply { toLower _x })
+        ], [true, true, []]] call autotest_fnc_checkEqual;
         ["4 mount it", [_radios, _radio, _case] call _fnc_choose] call autotest_fnc_check;
         ["4 it is in the case within 10 s", [{ ([_this select 0] call acrex_racks_fnc_getRadios) isEqualTo [_this select 1] }, 10, [_case, _radio]] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["4 the slot shows it within 5 s", [{ ([_this] call autotest_relayPortable_fnc_mounts) isEqualTo ["prc117f"] }, 5, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
