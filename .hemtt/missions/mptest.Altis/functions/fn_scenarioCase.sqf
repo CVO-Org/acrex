@@ -263,6 +263,8 @@ if ( _phase isEqualTo "before" ) exitWith {
         [{ ([_closed] call acrex_relay_portable_fnc_getCaseRadio) isNotEqualTo [] }, 60] call _fnc_waitFor;
     };
     mptest_caseBefore = [_case, _gsa, _radio, _place, _closed];
+    // the server lays the cable again when client 2 joins: what client 1 sees of it
+    [_player1, "cableWatch", _case, _gsa] call _fnc_act;
 };
 
 mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed"];
@@ -289,6 +291,8 @@ _states = ["10, lid closed"] call _fnc_states;
 if !( _states call _fnc_connected ) then { mptest_caseMastFailed = true };
 
 "10, client 2 joined after two mast changes" call _fnc_cable;
+private _seen = ([_player1, "cableSeen"] call _fnc_act) param [0, []];
+format ["10, the cable laid again when client 2 joined, on client 1, who was there before | [ms since it changed, ropes, [m from the end at the case, m from the connector], sag in m]: %1", _seen] call _fnc_note;
 // a case that isn't connected has no cable to look at
 if ( _cableOnly || { !_short && { _states call _fnc_connected } } ) then {
     { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];

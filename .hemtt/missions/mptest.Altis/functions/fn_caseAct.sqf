@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "cableWatch", "cableSeen", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -171,6 +171,37 @@ switch ( _step ) do {
             camDestroy _camera;
         };
         [true]
+    };
+
+    // case, ground spike: watches the cable in the background until "cableSeen", at most 5 min
+    case "cableWatch": {
+        mptest_cableWatch = [];
+        mptest_cableWatching = true;
+        [_a, _b] spawn {
+            params ["_case", "_gsa"];
+            private _end = diag_tickTime + 300;
+            private _last = "";
+            private _changed = -1e6;
+            while { mptest_cableWatching && { diag_tickTime < _end } } do {
+                ([_case, _gsa] call mptest_fnc_caseCable) params ["", "_ropes", "", "", "_ends", "_shape", "", "_id"];
+                // another end at the case is another cable; the first one is the cable from before
+                if ( _id isNotEqualTo _last ) then {
+                    if ( _last isNotEqualTo "" || { _changed > 0 } ) then { _changed = diag_tickTime };
+                    _last = _id;
+                };
+                if ( _changed < 0 && { _id isNotEqualTo "" } ) then { _changed = 0 };
+                if ( diag_tickTime - _changed < 6 ) then {
+                    mptest_cableWatch pushBack [round (1000 * (diag_tickTime - _changed)), _ropes, _ends apply { _x toFixed 2 }, (_shape select 4) toFixed 2];
+                };
+                uiSleep 0.2;
+            };
+        };
+        [true]
+    };
+    // -> [[ms since the cable changed, ropes, [m from the end at the case, m from the connector], sag in m], ...]
+    case "cableSeen": {
+        mptest_cableWatching = false;
+        [missionNamespace getVariable ["mptest_cableWatch", []]]
     };
 
     // case -> what this machine shows in the slot, then three ways to show the empty one (the scenario knows why)
