@@ -36,7 +36,7 @@
             </Key>
             <Key ID="STR_acrex_racks_toOperator">
                 <English>Switch to Radio Operator Mode</English>
-                <German>Auf Funker-Modus umschalten</German>
+                <German>Auf Sprechfunk-Modus umschalten</German>
             </Key>
             <Key ID="STR_acrex_racks_toRelay">
                 <English>Switch to Relay Mode</English>
@@ -74,7 +74,7 @@
             </Key>
             <Key ID="STR_acrex_racks_nowOperator">
                 <English>The radio is in Radio Operator Mode now</English>
-                <German>Das Funkgerät ist jetzt im Funker-Modus</German>
+                <German>Das Funkgerät ist jetzt im Sprechfunk-Modus</German>
             </Key>
             <Key ID="STR_acrex_racks_nowRelay">
                 <English>The radio is in Relay Mode now</English>

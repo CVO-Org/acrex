@@ -180,7 +180,7 @@
             </Key>
             <Key ID="STR_acrex_relay_finding_inactive">
                 <English>Relay: off. The radio is in Radio Operator Mode, or the mission has switched the relay off</English>
-                <German>Relais: aus. Das Funkgerät ist im Funker-Modus, oder die Mission hat das Relais abgeschaltet</German>
+                <German>Relais: aus. Das Funkgerät ist im Sprechfunk-Modus, oder die Mission hat das Relais abgeschaltet</German>
             </Key>
             <Key ID="STR_acrex_relay_finding_noAntenna">
                 <English>Antenna: none connected</English>

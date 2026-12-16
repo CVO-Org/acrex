@@ -58,11 +58,11 @@
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_mode_desc">
                 <English>Radio Operator Mode: players talk over the radio in the case. Relay Mode: it passes transmissions on. Players can switch it at the open case.</English>
-                <German>Funker-Modus: Spieler funken über das Funkgerät im Koffer. Relais-Modus: Es leitet Funksprüche weiter. Spieler können am offenen Koffer umschalten.</German>
+                <German>Sprechfunk-Modus: Spieler funken über das Funkgerät im Koffer. Relais-Modus: Es leitet Funksprüche weiter. Spieler können am offenen Koffer umschalten.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_mode_operator">
                 <English>Radio Operator Mode</English>
-                <German>Funker-Modus</German>
+                <German>Sprechfunk-Modus</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_mode_relay">
                 <English>Relay Mode</English>
