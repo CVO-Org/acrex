@@ -68,6 +68,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -RelayCase -Short # davon nur Beitritt, Mastwechsel, Koffer aus der Mission, Funkgerät aus einem Rack
 .\tools\mptest-local.ps1 -RelayCase -Cable # davon nur das Kabel zwischen Koffer und Erdspieß
 .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay # die drei in einer Runde, spart zwei Serverstarts
+.\tools\mptest-local.ps1 -Racks      # nur das: Radio Station Racks (Addon racks) an einfachen Kisten
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -119,6 +120,16 @@ Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log 
 `-Cable` prüft nur das Kabel. Die Runde mit allen Fällen enthält dieselben Prüfungen, `-Short` lässt Ruhe, Versetzen und Trennen weg: verbunden mit Mast, Mast ab, Mast auf, Client 2 kommt dazu, 20 s Ruhe am Hang, Koffer um 1,5 m versetzt, getrennt. Auf jeder Maschine muss es genau ein Kabel geben, vom Koffer zum Anschluss des Erdspießes (mit Mast oben). Es muss locker hängen und an beiden Enden gehalten sein. Nach dem Versetzen liegt ein neues Kabel am neuen Ort, nach dem Trennen keines mehr.
 
 `-Short` und `-Cable` wirken nur zusammen mit `-RelayCase`; sind beide angegeben, gilt `-Cable`. Dauer auf dem PC, auf dem der Test entstanden ist, ohne den Build: mit allen Fällen etwa 12 Minuten, mit `-Cable` etwa 5 Minuten.
+
+### Radio Station Racks: `-Racks`
+
+Eine eigene Runde nur für das Addon `racks`, an einfachen Kisten. Alle Ergebnisse stehen unter R06 und beginnen mit "2P racks". Geprüft wird auf dem Server und auf beiden Clients, mit welchen IDs welche Funkgeräte wo sind: keines doppelt, keines verloren.
+
+- Client 2 kommt später dazu, kennt die Plätze und das eingebaute Funkgerät und baut es aus.
+- Beide bauen im selben Moment ein Funkgerät in denselben Platz ein, dann beide im selben Moment dasselbe aus, je dreimal.
+- Beide füllen im selben Moment je einen Platz.
+- Eine Kiste mit zwei Funkgeräten wird gelöscht.
+- Client 2 verlässt das Spiel mitten im Ein- und Ausbauen.
 
 **TeamSpeak ist ersetzt:** Das Szenario löst auf dem empfangenden Client das Ereignis aus, das sonst das ACRE2-Plugin schickt, wenn jemand die Sprechtaste drückt. Ab da läuft ACRE2 normal, und das Szenario liest in jedem Frame, welche Signalqualität ACRE2 an das Plugin geben würde.
 

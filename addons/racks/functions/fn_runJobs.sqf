@@ -80,6 +80,9 @@ private _now = CBA_missionTime;
             if (_job get "released") exitWith { [_job] call FUNC(finishMount) };
 
             private _unit = _job get "unit";
+            private _radio = _job get "radio";
+            // the unit of a player who leaves can be deleted: then the last look at the inventory counts
+            if (!isNull _unit) then { _job set ["seen", [_unit, _radio] call FUNC(hasRadio)] };
             if ([_unit, _job get "remote"] call FUNC(isGone)) then {
                 // what the player's machine has sent last may still come
                 private _since = _job getOrDefault ["gone", _now, true];
@@ -87,8 +90,7 @@ private _now = CBA_missionTime;
             };
             if (!_late) exitWith {};
 
-            private _radio = _job get "radio";
-            if (isNull _unit || { [_unit, _radio] call FUNC(hasRadio) }) exitWith {
+            if (_job getOrDefault ["seen", true]) exitWith {
                 INFO_3("%1: radio %2 stays with %3, not mounted",_object,_radio,_unit);
                 [_job, LSTRING(mountFailed)] call FUNC(cancelJob);
             };

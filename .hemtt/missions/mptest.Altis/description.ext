@@ -92,6 +92,8 @@ class CfgFunctions {
             class caseTrace {};
             class caseCable {};
             class scenarioCase {};
+            class racksAct {};
+            class scenarioRacks {};
             class runChecks {};
             class scenario {};
             class scenarioClient {};

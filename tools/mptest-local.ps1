@@ -25,6 +25,7 @@
     .\tools\mptest-local.ps1
     .\tools\mptest-local.ps1 -NoBuild
     .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear?
+    .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
@@ -46,6 +47,8 @@ param(
     [switch] $ZeusView,
     # Only the portable relay case (addon relay_portable): set up, mount, connect, pack, delete, late joiner.
     [switch] $RelayCase,
+    # Only the Radio Station Racks (addon racks) on plain boxes, alone. Client 2 leaves at the end of the round.
+    [switch] $Racks,
     # With -RelayCase: only the late joiner, mast changes, a case from the mission and a radio from a rack (cases 10, 11, 13, 14).
     [switch] $Short,
     # With -RelayCase: only the cable between case and ground spike, also for the late joiner.
@@ -63,6 +66,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
 if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?
@@ -103,7 +107,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' })
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($Racks) { 'radio racks' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' })
 if (-not $?) { throw 'Packing the mission failed' }
 # own name, so a mission somebody put there is never touched
 $missionPbo = Join-Path $armaDir 'MPMissions\acrex_mptest_local.Altis.pbo'

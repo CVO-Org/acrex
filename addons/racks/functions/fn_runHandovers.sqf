@@ -23,6 +23,9 @@ private _now = CBA_missionTime;
 {
     private _handover = _x;
     private _unit = _handover get "unit";
+    private _radio = _handover get "radio";
+    // the unit of a player who leaves can be deleted: then the last look at the inventory counts
+    if (!isNull _unit) then { _handover set ["seen", [_unit, _radio] call FUNC(hasRadio)] };
     if !([_unit, _handover get "remote"] call FUNC(isGone)) then { continue };
 
     // what their machine has sent last may still come
@@ -30,8 +33,7 @@ private _now = CBA_missionTime;
     if (_now - _since <= GONE_TIME) then { continue };
 
     _handover set ["done", true];
-    private _radio = _handover get "radio";
-    if ([_unit, _radio] call FUNC(hasRadio)) then { continue };
+    if (_handover getOrDefault ["seen", false]) then { continue };
     INFO_2("radio %1 laid down, %2 is gone",_radio,_unit);
     [_radio, _handover get "pos"] call FUNC(layDown);
 } forEach GVAR(handovers);
