@@ -269,7 +269,7 @@ if ( _phase isEqualTo "before" ) exitWith {
     if !( _cableOnly ) then {
         _closed = createVehicle ["acrex_relay_portable_deployed_sand", [(_site select 0) - 6, _site select 1, 0], [], 0, "CAN_COLLIDE"];
         _closed setVariable ["acrex_relay_portable_radio", "ACRE_PRC148", true];
-        [{ ([_closed] call acrex_racks_fnc_getConnectRadio) isNotEqualTo "" }, 60] call _fnc_waitFor;
+        [{ (([_closed] call acrex_racks_fnc_getRadios) param [0, ""]) isNotEqualTo "" }, 60] call _fnc_waitFor;
     };
     mptest_caseBefore = [_case, _gsa, _radio, _place, _closed];
     // the server lays the cable again when client 2 joins: what client 1 sees of it
@@ -456,7 +456,7 @@ isNil {
     _case setVariable ["acrex_relay_portable_mode", "relay", true];
 };
 private _start = diag_tickTime;
-private _fnc_readRadio = { _radio = [_case] call acrex_racks_fnc_getConnectRadio };
+private _fnc_readRadio = { _radio = ([_case] call acrex_racks_fnc_getRadios) param [0, ""] };
 private _fnc_ready = { (_states call _fnc_connected) && { (toLower _radio) find "_id_" != -1 } };
 private _firstReady = -1;
 private _lost = false;
@@ -641,6 +641,8 @@ if !( isNull _case ) then {
     _states = ["8, connected"] call _fnc_states;
     private _before = _states call _fnc_connected;
     ["8: radio taken out while connected", _player1] call _fnc_unmount;
+    // the case stays connected without a radio
+    ["acrex_racks_disconnect", [_case]] call _fnc_event;
     _states = ["8, radio taken out"] call _fnc_states;
     private _have = [_player1, "have", _radio] call _fnc_act;
     [_before && { _states call _fnc_disconnected } && { _have param [0, false] } && { (_have select 1) isNotEqualTo "" } && { (_have select 1) isEqualTo (_have select 2) },

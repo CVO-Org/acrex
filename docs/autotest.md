@@ -14,7 +14,7 @@ Nur was allein gelaufen ist, gilt als belegt. Nach dem Code geprüft heißt: die
 
 | Suite | Stand |
 |---|---|
-| `racks` | richtet Rucksack und Funkgerät selbst ein, nach dem Code geprüft |
+| `racks` | allein gelaufen am 16.12.2026 (7e4455c, 17 von 17) |
 | `relayPortable` | eigener Rucksack, nach dem Code geprüft |
 | `acreFoundations`, `relaySignal`, `relayChains`, `relayObjects`, `debugHud` | geben dem Spieler einen Rucksack, wenn er keinen hat. Ob ein vorhandener Platz hat, prüfen sie nicht |
 | `babelFeedback`, `babelZeus`, `debugCoverage`, `example` | brauchen keinen Rucksack |

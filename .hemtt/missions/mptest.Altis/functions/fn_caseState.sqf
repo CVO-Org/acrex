@@ -38,7 +38,7 @@ private _ropes = 0;
     _racks,
     _racks isNotEqualTo [] && { _racks findIf { !(_x in _priority) } == -1 },
     ([_case] call acrex_racks_fnc_getRadios) - [""],
-    _case getVariable ["acrex_racks_connectedRadio", ""],
+    if ( isNull ([_case] call acrex_racks_fnc_getExternalAntenna) ) then { "" } else { ([_case] call acrex_racks_fnc_getRadios) param [0, ""] },
     if ( isNull _gsa ) then { "gone" } else { _gsa getVariable ["acre_sys_gsa_connectedRadio", ""] },
     _state,
     count _ends,

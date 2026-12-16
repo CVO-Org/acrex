@@ -52,7 +52,7 @@ private _fnc_missionCase = { // a case as from the mission, open, with a PRC-152
     _new
 };
 private _fnc_radioOf = { // the radio in a case, "" until it has its ID
-    private _radio = [_this] call acrex_racks_fnc_getConnectRadio;
+    private _radio = ([_this] call acrex_racks_fnc_getRadios) param [0, ""];
     [_radio, ""] select !("_id_" in _radio)
 };
 

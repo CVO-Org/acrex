@@ -172,9 +172,49 @@ autotest_racks_fnc_silentJob = {
     _id
 };
 
+/*
+ * A ground spike east of the player. 0: metres east, 1: metres north (default: 0), 2: class (default: without mast)
+ */
+autotest_racks_fnc_spike = {
+    params ["_east", ["_north", 0], ["_class", "vhf30108spike"]];
+    private _spike = createVehicle [_class, ORIGIN vectorAdd [_east, _north, 0], [], 0, "CAN_COLLIDE"];
+    _spike setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
+    _spike
+};
+
+/*
+ * Whether a rack is connected to this antenna, objNull for none: [antenna, cable there, the antenna knows the rack]
+ */
+autotest_racks_fnc_connection = {
+    params ["_object", "_antenna"];
+    private _cable = _object getVariable ["acrex_racks_cable", []];
+    [([_object] call acrex_racks_fnc_getExternalAntenna) isEqualTo _antenna, _cable isNotEqualTo [] && { !isNull (_cable select 0) }, _object in (_antenna getVariable ["acrex_racks_connectedRacks", []])]
+};
+
+/*
+ * Waits until the rack isn't connected any more (0: rack, 1: antenna, 2: seconds). Connected, cable and mark of ACRE2 gone
+ */
+autotest_racks_fnc_waitFree = {
+    params ["_object", "_antenna", "_time"];
+    [{
+        params ["_object", "_antenna"];
+        isNull ([_object] call acrex_racks_fnc_getExternalAntenna) && { (_object getVariable ["acrex_racks_antennaPlace", []]) isEqualTo [] } && { (_object getVariable ["acrex_racks_cable", []]) isEqualTo [] }
+        && { isNull _antenna || { (_antenna getVariable ["acre_sys_gsa_connectedRadio", ""]) isEqualTo "" && { !([_antenna] call acrex_racks_fnc_hasRacks) } } }
+    }, _time, [_object, _antenna]] call autotest_fnc_waitFor
+};
+
+/*
+ * Whether a radio has exactly this antenna within 5 s
+ */
+autotest_racks_fnc_waitAntenna = {
+    params ["_radio", "_class"];
+    [{ ([_this select 0] call autotest_racks_fnc_antennas) isEqualTo [_this select 1] }, 5, [_radio, _class]] call autotest_fnc_waitFor
+};
+
 autotest_racks_fnc_clean = {
     params ["_object"];
     deleteVehicle _object;
+    { deleteVehicle _x } forEach (nearestObjects [ORIGIN, ["vhf30108spike", "vhf30108Item"], 60]);
     { player removeItem _x } forEach (items player select { (_x select [0, 5]) == "ACRE_" && { toLower _x find "acre_prc343" != 0 } });
     { deleteVehicle _x } forEach (nearestObjects [ORIGIN, ["GroundWeaponHolder", "WeaponHolderSimulated"], 30]);
     uiSleep 1;
@@ -261,8 +301,6 @@ autotest_racks_fnc_clean = {
         ["no extra power", _radios apply { ([_x] call autotest_racks_fnc_power) select 0 }, ["BAT", "BAT", "BAT", "BAT", "BAT"]] call autotest_fnc_checkEqual;
         ["PRC-152 on channel 2 within 10 s", [{ [_this] call acre_api_fnc_getRadioChannel == 2 }, 10, _radios select 1] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["one more radio: refused", [_box, 1, "ACRE_PRC152"] call acrex_racks_fnc_createRadio, false] call autotest_fnc_checkEqual;
-        ["a ground spike is for the radios with its plug", _radios select { getNumber (configFile >> "acrex_racks_radios" >> ([_x] call acrex_racks_fnc_getRadioClass) >> "groundSpike") == 1 }, _radios select [0, 3]] call autotest_fnc_checkEqual;
-        ["the first of them would be connected", [_box] call acrex_racks_fnc_getConnectRadio, _radios select 0] call autotest_fnc_checkEqual;
         private _menu = [_box, player] call acrex_racks_fnc_rackActions;
         ["menu: one entry per slot and the station name", count _menu, 6] call autotest_fnc_checkEqual;
         [_box] call autotest_racks_fnc_clean;
@@ -604,6 +642,166 @@ autotest_racks_fnc_clean = {
         ["and can be taken out", [player, _box, 0, _mounted] call acrex_racks_fnc_takeRadioServer] call autotest_fnc_check;
         [_setting, true, 0, "server"] call CBA_settings_fnc_set;
         ["switched on again within 5 s", [{ missionNamespace getVariable [_this, false] }, 5, _setting] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
+    ["External antenna: connected without a radio, each radio gets it and has its own again when taken out", {
+        private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
+        private _spike = [6] call autotest_racks_fnc_spike;
+        private _mark = { _spike getVariable ["acre_sys_gsa_connectedRadio", ""] };
+        // ACRE2's action for a player's own radio, as in the config
+        private _fnc_offered = {
+            private _player = player;
+            private _target = _spike;
+            private _ok = true;
+            isNil { _ok = call compile getText (configFile >> "CfgVehicles" >> "vhf30108spike" >> "ACE_Actions" >> "ACE_MainActions" >> "ACRE_connect" >> "condition") };
+            _ok
+        };
+        ["before: ACRE2's action is offered", call _fnc_offered] call autotest_fnc_check;
+        ["empty rack: can be connected", [_box] call acrex_racks_fnc_canConnect] call autotest_fnc_check;
+        ["connected", [_box, _spike, player] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+        ["antenna, cable, and the antenna knows the rack", [_box, _spike] call autotest_racks_fnc_connection, [true, true, true]] call autotest_fnc_checkEqual;
+        ["no mark of ACRE2 without a radio, its action isn't offered", [call _mark, call _fnc_offered], ["", false]] call autotest_fnc_checkEqual;
+        ["a second time, and not free for another rack: refused", [[_box, _spike] call acrex_racks_fnc_connectServer, [_spike] call acrex_racks_fnc_isAntennaFree], [false, false]] call autotest_fnc_checkEqual;
+
+        private _first = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _second = ["ACRE_PRC148"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _first] call acrex_racks_fnc_mountRadioServer;
+        ["first radio mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["it has the ground spike's antenna", [_first, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_first] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+        [player, _box, 1, _second] call acrex_racks_fnc_mountRadioServer;
+        ["second radio mounted", [_box, 1, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["it has it too", [_second, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_second] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+        ["ACRE2's mark: the first one", toLower (call _mark), _first] call autotest_fnc_checkEqual;
+
+        private _after = "";
+        isNil { [player, _box, 0, _first] call acrex_racks_fnc_takeRadioServer; _after = toLower (call _mark) };
+        ["first one out: the mark goes to the second in the same moment", _after, _second] call autotest_fnc_checkEqual;
+        [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+        ["the first one has its own antenna again", [[_first, "ACRE_100CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_first] call acrex_racks_fnc_getRadioAntenna], [true, objNull]] call autotest_fnc_checkEqual;
+        ["the second one still the ground spike's", [_second] call autotest_racks_fnc_antennas, ["ACRE_243CM_VHF_TNC"]] call autotest_fnc_checkEqual;
+        [player, _box, 1, _second] call acrex_racks_fnc_takeRadioServer;
+        [_box, 1, EMPTY, 5] call autotest_racks_fnc_waitState;
+        uiSleep 1.5;
+        ["both out: still connected, without a mark", [[_box, _spike] call autotest_racks_fnc_connection, call _mark], [[true, true, true], ""]] call autotest_fnc_checkEqual;
+
+        [_box] call acrex_racks_fnc_disconnectServer;
+        ["disconnected: everything free", [_box, _spike, 1] call autotest_racks_fnc_waitFree] call autotest_fnc_check;
+        ["ACRE2's action is offered again", call _fnc_offered] call autotest_fnc_check;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
+    ["The connection ends: antenna destroyed, antenna or rack too far away, with and without a radio", {
+        {
+            private _radio = _x;
+            private _title = ["empty rack", "with a radio"] select (_radio isNotEqualTo "");
+            private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
+            if (_radio isNotEqualTo "") then {
+                _radio = [_radio] call autotest_racks_fnc_newRadio;
+                [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+                [_title + ": mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+            };
+            private _place = getPosASL _box;
+            {
+                _x params ["_how", "_end"];
+                private _spike = [6] call autotest_racks_fnc_spike;
+                [format ["%1, %2: connected", _title, _how], [_box, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+                if (_radio isNotEqualTo "") then { [_title + ": the radio has the antenna", [_radio, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna] call autotest_fnc_check };
+                [_box, _spike] call _end;
+                // a deleted one may come back with another mast: the rack waits 3 s for it
+                [format ["%1, %2: over within 6 s, cable gone", _title, _how], [_box, _spike, 6] call autotest_racks_fnc_waitFree] call autotest_fnc_check;
+                if (_radio isNotEqualTo "") then { [format ["%1, %2: the radio has its own antenna", _title, _how], [_radio, "ACRE_100CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check };
+                _box setPosASL _place;
+                deleteVehicle _spike;
+                uiSleep 0.1;
+            } forEach [
+                ["antenna destroyed", { (_this select 1) setDamage [1, false] }],
+                ["antenna deleted", { deleteVehicle (_this select 1) }],
+                ["antenna moved 20 m", { (_this select 1) setPosASL (getPosASL (_this select 1) vectorAdd [20, 0, 0]) }],
+                ["rack moved 20 m", { (_this select 0) setPosASL (getPosASL (_this select 0) vectorAdd [0, 20, 0]) }]
+            ];
+            [_box] call autotest_racks_fnc_clean;
+        } forEach ["", "ACRE_PRC152"];
+    }, 120],
+
+    ["Mast on and off: the rack goes on with the new ground spike, the one next to it stays out of it", {
+        private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
+        private _spike = [6] call autotest_racks_fnc_spike;
+        private _neighbour = [6, 1.5] call autotest_racks_fnc_spike;
+        private _place = getPosASL _spike;
+        ["empty rack: connected", [_box, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+        // the server looks once a second what stands around
+        uiSleep 1.5;
+        private _fnc_change = {
+            params ["_title", "_mast", "_class", "_radio"];
+            private _old = [_box] call acrex_racks_fnc_getExternalAntenna;
+            // unscheduled, as the ACE action
+            isNil { [player, _old, _mast] call acre_sys_gsa_fnc_handleMast };
+            private _there = [{ typeOf ([_this select 0] call acrex_racks_fnc_getExternalAntenna) == (_this select 1) }, 5, [_box, _class]] call autotest_fnc_waitFor;
+            private _new = [_box] call acrex_racks_fnc_getExternalAntenna;
+            [_title + ": connected to the new one within 5 s", _there && { ([_box, _new] call autotest_racks_fnc_connection) isEqualTo [true, true, true] }, [typeOf _new, [_box, _new] call autotest_racks_fnc_connection]] call autotest_fnc_check;
+            [_title + ": in the same place", getPosASL _new vectorDistance _place < 0.5, [getPosASL _new, _place]] call autotest_fnc_check;
+            if (_radio isNotEqualTo "") then {
+                private _component = getText (configFile >> "acrex_racks_antennas" >> _class >> "component");
+                [_title + ": the radio has its antenna", [_radio, _component] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+            };
+            uiSleep 1.5;
+            [_title + ": the one next to it is as before, no third one", [alive _neighbour, [_neighbour] call acrex_racks_fnc_hasRacks, count (nearestObjects [ORIGIN, ["vhf30108spike", "vhf30108Item"], 60])], [true, false, 2]] call autotest_fnc_checkEqual;
+        };
+        ["empty rack, mast on", true, "vhf30108Item", ""] call _fnc_change;
+        ["empty rack, mast off", false, "vhf30108spike", ""] call _fnc_change;
+
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["radio mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        [_radio, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna;
+        // ACRE2 looks once a second where its radios are
+        uiSleep 2;
+        ["with a radio, mast on", true, "vhf30108Item", _radio] call _fnc_change;
+        ["with a radio, mast off", false, "vhf30108spike", _radio] call _fnc_change;
+
+        private _last = [_box] call acrex_racks_fnc_getExternalAntenna;
+        isNil { [player, _last] call acre_sys_gsa_fnc_pickUp };
+        ["picked up: over within 6 s", [_box, _last, 6] call autotest_racks_fnc_waitFree] call autotest_fnc_check;
+        ["the radio has its own antenna", [_radio, "ACRE_100CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+        ["the one next to it isn't taken instead", [_neighbour] call acrex_racks_fnc_hasRacks, false] call autotest_fnc_checkEqual;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
+    ["A player's own radio and the antenna of a rack", {
+        private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
+        private _spike = [6] call autotest_racks_fnc_spike;
+        private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        // ACRE2's cable between a ground spike and a player
+        private _fnc_acreCable = { (missionNamespace getVariable ["acre_sys_core_connectorRopeHelpers", []]) findIf { !isNull _x } != -1 };
+        ["connected, empty", [_box, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+
+        // as from a menu that was already open
+        ["acre_sys_gsa_connectGsa", [_spike, _radio, player]] call CBA_fnc_serverEvent;
+        uiSleep 2;
+        ["the player's radio has its own antenna again", [[_radio] call autotest_racks_fnc_antennas, [_radio] call acrex_racks_fnc_getRadioAntenna], [["ACRE_100CM_VHF_TNC"], objNull]] call autotest_fnc_checkEqual;
+        ["no cable of ACRE2, no mark", [call _fnc_acreCable, _spike getVariable ["acre_sys_gsa_connectedRadio", ""]], [false, ""]] call autotest_fnc_checkEqual;
+        ["the rack is still connected", [_box, _spike] call autotest_racks_fnc_connection, [true, true, true]] call autotest_fnc_checkEqual;
+
+        // ACRE2's action "disconnect" at the ground spike, while a radio is in the rack
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        ["it has the antenna", [_radio, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna] call autotest_fnc_check;
+        uiSleep 2;
+        [player, _spike] call acre_sys_gsa_fnc_disconnect;
+        ["disconnected at the ground spike: over within 5 s", [_box, _spike, 5] call autotest_racks_fnc_waitFree] call autotest_fnc_check;
+        ["the radio has its own antenna", [_radio, "ACRE_100CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+        [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer;
+        [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+
+        // connected by the player first, then mounted: the rack takes the connection over
+        ["acre_sys_gsa_connectGsa", [_spike, _radio, player]] call CBA_fnc_serverEvent;
+        uiSleep 1;
+        ["the player's radio is connected", [_radio] call acrex_racks_fnc_getRadioAntenna, _spike] call autotest_fnc_checkEqual;
+        [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+        ["mounted again", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        uiSleep 1.5;
+        ["the rack has the connection, ACRE2's cable is gone", [[_box, _spike] call autotest_racks_fnc_connection, call _fnc_acreCable], [[true, true, true], false]] call autotest_fnc_checkEqual;
         [_box] call autotest_racks_fnc_clean;
     }, 90],
 
