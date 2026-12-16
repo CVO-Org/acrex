@@ -6,9 +6,10 @@ How to read it:
 
 - **Decided:** this is how it will be built. Text without a mark is decided too.
 - **Proposed:** a suggestion that can still change.
+- **Built that way:** a proposal that the code follows already. It can still change.
 - **To check:** nobody has tried it in the game yet.
 
-Most of this document describes v0.2, which is not built yet. What v0.1.0 can do is in the [README](../README.md).
+This document describes v0.2, which is in work. What is built and tested is in the [roadmap](https://github.com/CVO-Org/acrex/issues/38), what v0.1.0 can do in the README of that version.
 
 1. [Overview](#1-overview)
 2. [Terms](#2-terms)
@@ -62,7 +63,7 @@ An RSR is made of:
 
 1. **A rack with 1 to 5 slots.** Each slot takes one radio that fits an ACRE2 rack.
 2. **An internal antenna.** Always there, cannot be removed.
-3. **A connection for an external antenna.** Optional. Proposed: one per RSR, shared by all its radios.
+3. **A connection for an external antenna.** Optional. Proposed, built that way: one per RSR, shared by all its radios.
 4. **A mode for each radio.** Not one for the whole RSR, so that housings with several radios can use both modes at the same time later.
 
 ### Radios
@@ -215,7 +216,7 @@ The RSR treats every external antenna the same way. Each kind has these values:
 
 - The action **Connect to antenna** lists every free antenna in reach, whatever kind it is, with distance and direction. Reach depends on the housing: 20 m for the desk station, 10 m for all others, as in ACRE2. It is one value per housing in the config, so it is easy to change later.
 - A connected external antenna replaces the internal one. When it is disconnected, the internal one counts again.
-- Proposed exception: on the desk station both count, and ACRE2 takes the better one. Otherwise a ground spike without mast could make it worse.
+- Proposed exception, built that way: on the desk station both count when a player talks, and ACRE2 takes the better one. For relaying only one is calculated, to save time: the external one, unless its tip is more than 2 m lower than that of the vehicle antenna.
 - An antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
 - "Connect to antenna" only lists antennas that fit the mounted radio.
 - The connection ends when the antenna is destroyed or picked up, or when the RSR is moved out of reach.
@@ -262,13 +263,13 @@ These five towers have been measured for the cabinet. The place of the box is st
 - Every radio in an RSR has its own mode. Which modes it can have depends on the housing and on the radio.
 - Where both are possible, it starts in **Radio Operator Mode**, so nobody sets up a relay by accident. In a cabinet it is always in Relay Mode.
 - Players switch the mode at the RSR. Mission makers can set it in 3DEN.
-- Proposed: the mode belongs to the slot. It stays when the antenna changes or another radio is mounted, as long as that radio supports it.
+- Proposed, built that way: the mode belongs to the slot. It stays when the antenna changes or another radio is mounted, as long as that radio supports it.
 
 | | Radio Operator Mode | Relay Mode |
 |---|---|---|
 | Passes transmissions on | no | yes |
 | Players talk over the radio | yes | no |
-| Built-in speaker | yes | no (proposed) |
+| Built-in speaker | yes | no (proposed, built that way) |
 | Players change the radio's channel | yes | yes |
 | [Checks](#checks): hardware and relay network | yes | yes |
 
@@ -277,7 +278,8 @@ These five towers have been measured for the cabinet. The place of the box is st
 Players use the RSR like a radio that another person shares with them: go there, use the radio, listen and talk, without taking it out.
 
 **Built-in speaker:**
-- It can be switched on and off and has its own volume.
+- It can be switched on and off and has its own volume, in five steps. Proposed, built that way: at the start it is off, the volume 60 %.
+- Who uses the radio hears it over the speaker like everybody else while it is on, not twice. Proposed, built that way.
 - When it is on, everybody nearby hears what the radio receives, as a sound that comes from the RSR.
 - It works for every radio, also for the AN/PRC-117F and AN/PRC-77, which have no speaker in ACRE2.
 
@@ -413,7 +415,7 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 
 Zeus can place all housings and edit every RSR while the mission runs, also those that players have set up. The module works without Zeus Enhanced.
 
-Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an RSR and a window shows the current values. Only what Zeus changes is applied.
+Proposed, built that way: one module, **Edit Radio Station Rack**. Zeus drops it on an RSR and a window shows the current values. Only what Zeus changes is applied.
 
 | Value | Housings |
 |---|---|
@@ -423,17 +425,19 @@ Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an RSR and a
 | Speaker on / off and volume | portable case, desk station |
 | Station name | all |
 | Antenna: connect to the nearest free one, or disconnect (proposed) | all |
+| Forwarding: Simple or Tuned | all |
 
 - If Zeus changes a radio, the old one is deleted. It doesn't go to a player.
 - The lid doesn't matter for Zeus.
 - With this, Zeus can set up a working relay without a player.
+- When a player has changed something while the window was open, the rules of the slot decide. What isn't possible any more is left out, and Zeus gets a message.
 
 ### Settings
 
 | CBA setting | State |
 |---|---|
 | Relays on / off | exists |
-| Radios allowed in an RSR, one setting per radio | new in v0.2 |
+| Radios players can mount in an RSR, one setting per radio. Mission makers and Zeus can still put in any (proposed, built that way) | new in v0.2 |
 | Relays per transmission | exists |
 | Signal loss per relay | new in v0.2 |
 | Who can check the hardware: everyone, only UAV hackers, nobody | new in v0.2 |
@@ -452,10 +456,11 @@ Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become
 
 | Addon | Job | State |
 |---|---|---|
-| `racks` | The RSR: slots, internal antenna, external antennas, connecting, cable, mode, speaker | new |
+| `racks` | The RSR: slots, internal antenna, external antennas, connecting, cable, mode, speaker, Zeus module | new |
+| `stations` | Housings that stay in one place: desk station, cabinet | new |
 | `housings` | Models and looks of case, desk station and cabinet | in work |
 | `relay` | Signal over relays, chains, Simple / Tuned, the checks | exists, "Check relay" is split in three |
-| `relay_portable` | The case as an item: set up and pack up | exists, gives racks, connecting and cable to `racks` |
+| `relay_portable` | The case as an item: set up and pack up | exists, its racks, connecting and cable moved to `racks` |
 | `relay_towers` | Tower list, connector boxes, cabinets on towers | draft |
 | `babel_feedback` | Babel feedback | exists, not changed |
 | `debug` | Coverage map and other tools, only in DEV releases | exists |
@@ -510,24 +515,25 @@ These come before the framework, because the answers can change the design:
 | Can a radio in a rack use the short antenna it has when carried? | yes | |
 | Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | yes, when the mod puts it on | |
 | Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for all five radios | Put the antenna on the rack instead of the radio |
-| Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
+| Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes, it is built. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
 | Can several players use one rack radio like a shared radio? | yes, when the server decides who takes the radio out. Open: how it sounds | One player at a time |
 | Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes, also on a dedicated server, when changes are sent at once | One rack per allowed radio from the start, as in v0.1.0 |
 | Can the extra power of ACRE2's racks be switched off? | yes, with a mount function of our own | Set it back after mounting |
 
 The results are from 2026-12-16 on Altis, in singleplayer and on a local dedicated server with two players.
 
-How the speaker works: ACRE2 asks each radio whether it plays over a speaker and where the sound comes from, and both answers come from functions named in the config of the radio. The mod can name its own functions there without changing ACRE2. Other mods that change the same entries could get in the way.
+How the speaker works: ACRE2 asks each radio whether it plays over a speaker, where the sound comes from and how loud it is. It remembers for every radio which function gives the answer. Only for a radio that plays over a rack's speaker, the mod puts its own functions there, and takes them away again afterwards. Radios in the hand or in vehicles, and the functions of other mods, are never touched. If a later version of ACRE2 works differently, the speaker isn't offered and the log says so.
 
 ## 11. Open decisions
 
 | Question | Proposal |
 |---|---|
-| Does the vehicle antenna of the desk station still count when an external antenna is connected? | Yes, the better one is used |
+| Does the vehicle antenna of the desk station still count when an external antenna is connected? | Yes, the better one is used when a player talks. Built that way |
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
-| Who can use the checks by default? | Everyone |
-| Zeus: one module for everything, or one per value? | One, with everything in one window |
-| Can Zeus also change the channel and the antenna connection? | Yes |
+| Who can use the checks by default? | Everyone. Built that way |
+| Zeus: one module for everything, or one per value? | One, with everything in one window. Built that way |
+| Can Zeus also change the channel and the antenna connection? | Yes. Built that way |
+| Can a mission maker put in a radio that players aren't allowed to mount? | Yes. Built that way |
 | Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
 
 ## 12. Later
