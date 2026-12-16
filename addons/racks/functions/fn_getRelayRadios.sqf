@@ -6,7 +6,7 @@
 * all the addon relay asks a rack. Whether a radio is switched on is up to the relay. The same on every machine.
 *
 * The antenna is the external one when the radio has one, else the internal one. A rack with ACRE2's vehicle antenna (acrex_racks_antenna
-* "rack") has both: then the one with the higher tip, the external one up to ANTENNA_TIP_MARGIN below the other. When a player talks
+* "rack") has both: then the external one, unless its tip is more than ANTENNA_TIP_MARGIN below the other. When a player talks
 * over the radio, ACRE2 calculates both and takes the better one; for a relay that would double the requests.
 *
 * Not over ACRE2's antenna search (sys_components fnc_findAntenna), which looks through all racks of the mission each time. The tip of

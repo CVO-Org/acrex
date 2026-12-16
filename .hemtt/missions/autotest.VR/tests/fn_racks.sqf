@@ -825,7 +825,7 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 90],
 
-    ["Rack with ACRE2's vehicle antenna: a relay takes the higher tip, the external one when they are about the same", {
+    ["Rack with ACRE2's vehicle antenna: a relay takes the external one, unless its tip is more than 2 m lower", {
         private _box = [[["slots", 1], ["antenna", "rack"], ["modes", ["relay"]]]] call autotest_racks_fnc_box;
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
         [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
@@ -842,7 +842,7 @@ autotest_racks_fnc_clean = {
             _spike setPosASL [(getPosASL _spike) select 0, (getPosASL _spike) select 1, _height - 2.43 - _below];
             private _entry = call _fnc_entry;
             [_title, [_entry select 1, _entry select 4], [["ACRE_270CM_VEH_BNC", objNull], ["ACRE_243CM_VHF_TNC", _spike]] select _external] call autotest_fnc_checkEqual;
-        } forEach [["external 1 m higher: that one", -1, true], ["external 0.4 m lower: that one", 0.4, true], ["external 0.6 m lower: the vehicle antenna", 0.6, false]];
+        } forEach [["external 1 m higher: that one", -1, true], ["external 1.9 m lower: that one", 1.9, true], ["external 2.1 m lower: the vehicle antenna", 2.1, false]];
         [_box] call autotest_racks_fnc_clean;
     }, 60],
 

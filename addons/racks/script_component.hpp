@@ -68,8 +68,9 @@
 
 // the external antenna can be this far (metres) from a housing without an entry acrex_racks_reach, as in ACRE2 (sys_gsa ANTENNA_MAXDISTANCE)
 #define DEFAULT_REACH           10
-// a relay takes the external antenna although its tip is this much (m) lower than that of the rack's vehicle antenna
-#define ANTENNA_TIP_MARGIN      0.5
+// a relay takes the external antenna unless its tip is more than this (m) lower than that of the rack's vehicle antenna: on the same
+// ground connecting one always counts, in a ditch or on a floor below it doesn't make the relay worse
+#define ANTENNA_TIP_MARGIN      2
 
 // how long connecting waits for a new radio (s): ACRE2 sends its first states after up to 5 s
 #define READY_TIMEOUT           8
