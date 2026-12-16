@@ -55,6 +55,8 @@ _with = _with arrayIntersect _radios;
     if (isNull _antenna || { !([_radio, _antenna] call FUNC(canUseAntenna)) }) then {
         if (_radio in _with) then { [_radio] call FUNC(detachAntenna) };
         _with = _with - [_radio];
+        // the next connection waits anew
+        GVAR(antennaWaits) deleteAt _radio;
         continue
     };
     if (_has isEqualTo _antenna) then { _with pushBackUnique _radio; continue };
