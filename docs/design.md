@@ -12,7 +12,7 @@ Most of this document describes v0.2, which is not built yet. What v0.1.0 can do
 
 1. [Overview](#1-overview)
 2. [Terms](#2-terms)
-3. [Stationary Radio Rack](#3-stationary-radio-rack)
+3. [Radio Station Rack](#3-radio-station-rack)
 4. [Housings](#4-housings)
 5. [Antennas](#5-antennas)
 6. [Modes](#6-modes)
@@ -30,7 +30,7 @@ The mod has two independent parts:
 - **Radio racks:** places where a radio can be mounted and then works as a radio station or as a relay. This document is about them.
 - **Babel feedback:** shows who speaks which language. It has nothing to do with the racks and does not change in v0.2.
 
-Everything about radios builds on one thing, the **Stationary Radio Rack (SRR)**:
+Everything about radios builds on one thing, the **Radio Station Rack (RSR)**:
 
 | State | What it does |
 |---|---|
@@ -38,54 +38,58 @@ Everything about radios builds on one thing, the **Stationary Radio Rack (SRR)**
 | Radio mounted | Works, over a short internal antenna |
 | Radio mounted and external antenna connected | Works, over the external antenna, and reaches further |
 
-What a working SRR does depends on the **mode** of its radio: in **Radio Operator Mode** players use it as a radio station, in **Relay Mode** it passes transmissions on. So a relay is not an object of its own. It is an SRR with a radio in Relay Mode.
+What a working RSR does depends on the **mode** of its radio: in **Radio Operator Mode** players use it as a radio station, in **Relay Mode** it passes transmissions on. So a relay is not an object of its own. It is an RSR with a radio in Relay Mode.
 
 ## 2. Terms
 
 | Term | Meaning |
 |---|---|
-| SRR | Stationary Radio Rack, the name in code and documents |
-| Radio Station Rack | What players see, with the kind in brackets: (Portable), (Desk) or (Tower) |
+| RSR | Radio Station Rack. Players see the full name, with the kind in brackets: (Portable), (Desk) or (Tower) |
+| Station name | Name of one RSR, set by players, mission makers or Zeus, for example "Tower North" |
 | Housing | The object around the rack: portable case, desk station, cabinet |
 | Slot | Place for one radio. A housing has 1 to 5 |
 | Internal antenna | Short antenna that belongs to the rack |
-| External antenna | Antenna that is connected to the SRR: a ground spike or a tower |
-| Connector box | Small box at the foot of a tower, where SRRs are connected to the tower's antenna |
+| External antenna | Antenna that is connected to the RSR: a ground spike or a tower |
+| Connector box | Small box at the foot of a tower, where RSRs are connected to the tower's antenna |
 | Ground spike | ACRE2's ground spike antenna, with or without its mast |
-| Relay | SRR with at least one radio in Relay Mode. Receives and sends on the same frequency |
+| Relay | RSR with at least one radio in Relay Mode. Receives and sends on the same frequency |
 | Relay chain | A transmission that goes over several relays in a row |
 | Gateway | Receives on one frequency and sends on another. Not part of v0.2 |
 
-## 3. Stationary Radio Rack
+## 3. Radio Station Rack
 
-An SRR is made of:
+An RSR is made of:
 
 1. **A rack with 1 to 5 slots.** Each slot takes one radio that fits an ACRE2 rack.
 2. **An internal antenna.** Always there, cannot be removed.
-3. **A connection for an external antenna.** Optional. Proposed: one per SRR, shared by all its radios.
-4. **A mode for each radio.** Not one for the whole SRR, so that housings with several radios can use both modes at the same time later.
+3. **A connection for an external antenna.** Optional. Proposed: one per RSR, shared by all its radios.
+4. **A mode for each radio.** Not one for the whole RSR, so that housings with several radios can use both modes at the same time later.
 
 ### Radios
 
 The radio is a real ACRE2 radio. Its frequency, channel, power and on / off switch are the ones set on the radio itself, there is no second menu for them.
 
-| Radio | ACRE2 rack | Portable case in v0.1.0 | Speaker in ACRE2 |
+Every RSR takes these five radios:
+
+| Radio | ACRE2 rack | Frequencies | Speaker in ACRE2 |
 |---|---|---|---|
-| AN/PRC-117F | VRC-103 | yes | no |
-| AN/PRC-152 | VRC-110 | yes | yes |
-| AN/PRC-148 | VRC-111 | yes | yes |
-| AN/PRC-77 | VRC-64 | no | no |
-| SEM 70 | SEM 90 | no | yes |
+| AN/PRC-117F | VRC-103 | 30 to 512 MHz | no |
+| AN/PRC-152 | VRC-110 | 30 to 512 MHz | yes |
+| AN/PRC-148 | VRC-111 | 30 to 512 MHz | yes |
+| AN/PRC-77 | VRC-64 | 30 to 76 MHz | no |
+| SEM 70 | SEM 90 | 30 to 80 MHz | yes |
 
-Not every radio has to support Relay Mode. The config says for each radio whether it can relay (`canRelay`, exists in v0.1.0). Today the AN/PRC-117F, AN/PRC-152 and AN/PRC-148 can. A radio that can't relay stays in Radio Operator Mode, and the action to switch isn't shown for it.
+ACRE2's other radios (AN/PRC-343, SEM 52 SL, BF-888S) have no rack there, so they can't be mounted.
 
-v0.2 starts with the three radios of v0.1.0. The models already have room for all five.
+Not every radio has to support Relay Mode. The config says for each radio whether it can relay (`canRelay`, exists in v0.1.0). All five radios of the table can. A radio that can't relay stays in Radio Operator Mode, and the action to switch isn't shown for it.
+
+The AN/PRC-77 and SEM 70 are new in v0.2, the case of v0.1.0 only takes the other three. **To check:** a Tuned relay with a SEM 70 in its automatic mode, where the radio picks one of 16 frequencies for each transmission.
 
 ### Stationary
 
-An SRR is put down and then stays where it is. That saves work: the signal between two relays that stand still is calculated once and kept. The way between a relay and a player is calculated again when the player moves.
+An RSR is put down and then stays where it is. That saves work: the signal between two relays that stand still is calculated once and kept. The way between a relay and a player is calculated again when the player moves.
 
-An SRR that is carried, dragged or pushed away keeps working where it ends up, and its signals are calculated again. If it is then too far from its external antenna, the connection ends.
+An RSR that is carried, dragged or pushed away keeps working where it ends up, and its signals are calculated again. If it is then too far from its external antenna, the connection ends.
 
 ## 4. Housings
 
@@ -132,23 +136,42 @@ An SRR that is carried, dragged or pushed away keeps working where it ends up, a
 
 ### Internal antenna
 
-Every SRR has one, so that a radio in a rack works without anything else. Its reach is short, also because it is close to the ground.
+Every RSR has one, so that a radio in a rack works without anything else. Its reach is short, also because it is close to the ground.
 
-In ACRE2 a radio in a rack uses the antenna of the **rack**, not its own. So we choose which antenna the internal one is. **To check:** which of ACRE2's short antennas fits and how far it reaches.
+In ACRE2 a radio in a rack uses the antenna of the **rack**, not its own. ACRE2's racks are made for vehicles and come with a vehicle antenna:
+
+| Rack | Antenna | Length | Frequencies |
+|---|---|---|---|
+| VRC-103, VRC-110, VRC-111 | `ACRE_270CM_VEH_BNC` | 2.70 m | 30 to 514 MHz |
+| VRC-64 | `ACRE_AS1729_38` | 3.39 m | 30 to 85 MHz |
+| SEM 90 | `ACRE_FA80_BNC` | 1.66 m | 30 to 85 MHz |
+
+Nothing like a 2.70 m antenna can be seen on our housings. Proposed: the internal antenna is the one the radio has when it is carried, about 1 m long. **To check:** how far it reaches.
+
+### Antennas and frequencies
+
+ACRE2 has a table for every antenna: how well it sends and receives on each frequency and in each direction.
+
+- **Outside its frequency range an antenna doesn't work at all.** There is no contact, not just a weaker one.
+- **Within its range it isn't equally good everywhere.** For example, the 1 m antenna of the AN/PRC-148 and AN/PRC-152 is good from 30 to 150 MHz and bad around 300 MHz.
+- Both ends count: the antenna of the sender and that of the receiver.
+- ACRE2 also has a list for each antenna of the radios that can be connected to it.
+
+The ground spike, with and without mast, covers 30 to 514 MHz and accepts all five radios. So every radio that fits an RSR works with it, and with towers that use the same antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
 
 ### External antennas
 
-The SRR treats every external antenna the same way. Each kind has these values:
+The RSR treats every external antenna the same way. Each kind has these values:
 
 | Value | What for |
 |---|---|
 | ACRE2 antenna type | Gain and the frequencies it is made for |
 | Position of the tip | Where the signal is calculated from |
 | Point for the cable | Where the cable is plugged in |
-| Number of SRRs | How many can be connected at the same time |
-| Reach | How far away the SRR may stand |
+| Number of RSRs | How many can be connected at the same time |
+| Reach | How far away the RSR may stand |
 
-| Antenna | ACRE2 antenna type | Height | SRRs |
+| Antenna | ACRE2 antenna type | Height | RSRs |
 |---|---|---|---|
 | Ground spike | `ACRE_243CM_VHF_TNC` | 2.43 m | 1 |
 | Ground spike with mast | `ACRE_643CM_VHF_TNC` | 6.43 m | 1 |
@@ -159,19 +182,20 @@ The SRR treats every external antenna the same way. Each kind has these values:
 - The action **Connect to antenna** lists every free antenna in reach, whatever kind it is. Reach is 10 m, as in ACRE2.
 - A connected external antenna replaces the internal one. When it is disconnected, the internal one counts again.
 - An antenna can be connected before a radio is mounted, and stays connected when the radio is changed. In v0.1.0 it needs a radio and the connection ends with it.
-- The connection ends when the antenna is destroyed or picked up, or when the SRR is moved out of reach.
-- When players put a mast on the ground spike or take it off, the SRR stays connected.
+- "Connect to antenna" only lists antennas that fit the mounted radio.
+- The connection ends when the antenna is destroyed or picked up, or when the RSR is moved out of reach.
+- When players put a mast on the ground spike or take it off, the RSR stays connected.
 
 ### Cable
 
-A cable is drawn from the SRR's socket to the connection point of the antenna. It hangs loose and lies on the ground. Every player sees it, also those who join later. It is laid again when the SRR is moved within reach.
+A cable is drawn from the RSR's socket to the connection point of the antenna. It hangs loose and lies on the ground. Every player sees it, also those who join later. It is laid again when the RSR is moved within reach.
 
 ### Towers and the connector box
 
 Towers are normal objects of the game and often part of the map. They have no actions of ours and no point for a cable, and data stored on map objects can get lost. So players don't connect to the tower. They connect to a **connector box** at its foot, and the box stands for the tower's antenna.
 
-- The box is our own object. It has the actions, the socket for the cable and the list of connected SRRs.
-- Several SRRs can be connected to one box, as real towers carry many antennas. ACRE2's ground spike remembers only one radio, so the box keeps a list of its own.
+- The box is our own object. It has the actions, the socket for the cable and the list of connected RSRs.
+- Several RSRs can be connected to one box, as real towers carry many antennas. ACRE2's ground spike remembers only one radio, so the box keeps a list of its own.
 - The server places the boxes, on towers of the map as well as on towers placed in 3DEN.
 - The known towers get their box at mission start. A CBA setting decides which ones: all, only towers placed in 3DEN, or none. Proposed default: all.
 - If the tower is destroyed, its box stops working and all connections end.
@@ -198,9 +222,9 @@ These five towers have been measured for the cabinet. The place of the box is st
 
 ## 6. Modes
 
-- Every radio in an SRR has its own mode. Which modes it can have depends on the housing and on the radio.
+- Every radio in an RSR has its own mode. Which modes it can have depends on the housing and on the radio.
 - Where both are possible, it starts in **Radio Operator Mode**, so nobody sets up a relay by accident. In a cabinet it is always in Relay Mode.
-- Players switch the mode at the SRR. Mission makers can set it in 3DEN.
+- Players switch the mode at the RSR. Mission makers can set it in 3DEN.
 - Proposed: the mode belongs to the slot. It stays when the antenna changes or another radio is mounted, as long as that radio supports it.
 
 | | Radio Operator Mode | Relay Mode |
@@ -213,11 +237,11 @@ These five towers have been measured for the cabinet. The place of the box is st
 
 ### Radio Operator Mode
 
-Players use the SRR like a radio that another person shares with them: go there, use the radio, listen and talk, without taking it out.
+Players use the RSR like a radio that another person shares with them: go there, use the radio, listen and talk, without taking it out.
 
 **Built-in speaker:**
 - It can be switched on and off and has its own volume.
-- When it is on, everybody nearby hears what the radio receives, as a sound that comes from the SRR.
+- When it is on, everybody nearby hears what the radio receives, as a sound that comes from the RSR.
 - It works for every radio, also for the AN/PRC-117F and AN/PRC-77, which have no speaker in ACRE2.
 
 **To check:** how ACRE2's rack radios behave when several players use one. ACRE2 lets players on foot use a rack within 10 m.
@@ -261,21 +285,32 @@ Today the weakest section alone decides the quality. Over three relays with a pe
 - The relay network check and the coverage map take it into account.
 - A CBA setting sets the share, 0 % turns it off. Default: 15 %. It can be fine-tuned after listening to it in the game.
 
+### Station name
+
+Every RSR can have a name, for example "Tower North". It is shown in the checks, so players know which station they reach.
+
+- Players set it at the RSR, on the portable case with the lid open. Mission makers set it in 3DEN, Zeus in the Zeus module.
+- Without a name, the checks show the kind of RSR and its map grid.
+- Proposed: up to 20 characters. The name stays when the radio is changed, and is gone when the case is packed up.
+
 ### Checks
 
-Two actions on the SRR, in both modes. In v0.1.0 they are one action, "Check relay", which only relays have.
+Three actions on the RSR, in both modes. In v0.1.0 they are one action, "Check relay", which only relays have.
 
-**Check hardware:** does this SRR work?
+**Check hardware:** does this RSR work?
 - Is a radio mounted, and is it switched on?
 - Which antenna is it using: the internal one or an external one? A missing external antenna is pointed out as a hint, not as a fault.
 - Which mode is it in, and can the radio relay?
 
-**Check relay network:** which relays does this SRR reach?
-- It lists the relays this SRR can receive on the frequency it is set to, with name and signal strength.
-- Proposed: both directions, because a contact can work one way only, for example when one side sends with much more power. "Tower North: you receive it well, it receives you badly."
-- Proposed: only relays that are reached directly. What lies behind them is a matter of their own check.
+**Check direct relays:** which relays does this RSR reach itself?
+- It lists them with station name and signal strength, on the frequency the radio is set to.
+- It shows both directions, because a contact can work one way only, for example when one side sends with much more power. "Tower North: you receive it well, it receives you badly."
 
-Both take a moment, with a progress bar. A CBA setting for each decides who can use it: **everyone**, **only UAV hackers** (the unit trait `UAVHacker`) or **nobody**.
+**Check relay chains:** which relays does it reach over other relays?
+- It lists them with the way to get there and the signal strength at the end, with the loss of every relay: "Tower South, over Tower North and Hill 214".
+- Proposed: only the best way to each relay, and only as many relays in a row as the setting **Relays per transmission** allows. All possible ways would be a very long list: with 6 relays there can be hundreds.
+
+Each check takes a moment, with a progress bar. CBA settings decide who can use them, one for the hardware check and one for both network checks: **everyone**, **only UAV hackers** (the unit trait `UAVHacker`) or **nobody**.
 
 ## 7. How players use it
 
@@ -294,13 +329,11 @@ To leave, do it the other way round: take the radio out, pack up the case, pick 
 
 ### Mobile radio station
 
-Steps 1 to 4 are the same, and the SRR stays in Radio Operator Mode. A radio operator talks over the radio in the case. With the speaker on, the people around it can listen.
+Steps 1 to 4 are the same, and the RSR stays in Radio Operator Mode. A radio operator talks over the radio in the case. With the speaker on, the people around it can listen.
 
 ### Finding out why nobody answers
 
-At an SRR, the two [checks](#checks) show what is missing.
-
-Low priority, only if there is time in v0.2: a **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) does the same as the relay network check, but for the radio a player carries.
+At an RSR, the [checks](#checks) show what is missing. A **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) does the same as the network checks, but for the radio a player carries. It comes with v0.2, or with v0.3 at the latest.
 
 ### Using a tower
 
@@ -324,16 +357,16 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Mode at start, per slot | portable case, desk station |
 | Connect to the nearest antenna at start | all |
 | Forwarding: Simple or Tuned | all |
-| Name shown by the relay network check | all |
+| Station name | all |
 | Speaker on at start, volume | portable case, desk station |
 | Lid open | portable case |
 | Colour and wear | all |
 
 ### In Zeus
 
-Zeus can place all housings and edit every SRR while the mission runs, also those that players have set up. The module works without Zeus Enhanced.
+Zeus can place all housings and edit every RSR while the mission runs, also those that players have set up. The module works without Zeus Enhanced.
 
-Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an SRR and a window shows the current values. Only what Zeus changes is applied.
+Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an RSR and a window shows the current values. Only what Zeus changes is applied.
 
 | Value | Housings |
 |---|---|
@@ -341,6 +374,7 @@ Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an SRR and a
 | Channel, per slot (proposed) | all |
 | Mode, per slot | portable case, desk station |
 | Speaker on / off and volume | portable case, desk station |
+| Station name | all |
 | Antenna: connect to the nearest free one, or disconnect (proposed) | all |
 
 - If Zeus changes a radio, the old one is deleted. It doesn't go to a player.
@@ -362,7 +396,7 @@ Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an SRR and a
 
 v0.2 doesn't have to support them, because there are none. Class names and 3DEN attributes may change.
 
-Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become towers with a connected SRR in Relay Mode. Then there is no second kind of relay beside the SRR.
+Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become towers with a connected RSR in Relay Mode. Then there is no second kind of relay beside the RSR.
 
 ## 9. How it is built
 
@@ -370,17 +404,17 @@ Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become
 
 | Addon | Job | State |
 |---|---|---|
-| `racks` | The SRR: slots, internal antenna, external antennas, connecting, cable, mode, speaker | new |
+| `racks` | The RSR: slots, internal antenna, external antennas, connecting, cable, mode, speaker | new |
 | `housings` | Models and looks of case, desk station and cabinet | in work |
-| `relay` | Signal over relays, chains, Simple / Tuned, the two checks | exists, "Check relay" is split in two |
+| `relay` | Signal over relays, chains, Simple / Tuned, the checks | exists, "Check relay" is split in three |
 | `relay_portable` | The case as an item: set up and pack up | exists, gives racks, connecting and cable to `racks` |
 | `relay_towers` | Tower list, connector boxes, cabinets on towers | draft |
 | `babel_feedback` | Babel feedback | exists, not changed |
 | `debug` | Coverage map and other tools, only in DEV releases | exists |
 
-`relay` asks an SRR three things and needs to know nothing else about it: which radios are in it, which of them are in Relay Mode, and where its antenna is and of which type. The same is true for every housing, so a new housing needs no change in the signal code.
+`relay` asks an RSR three things and needs to know nothing else about it: which radios are in it, which of them are in Relay Mode, and where its antenna is and of which type. The same is true for every housing, so a new housing needs no change in the signal code.
 
-### State of an SRR
+### State of an RSR
 
 The server decides, every machine knows the result. Players who join later get it too.
 
@@ -389,6 +423,7 @@ The server decides, every machine knows the result. Players who join later get i
 | Radios per slot | ACRE2, when a player mounts or takes out a radio |
 | Connected antenna | Server, at a player's request or when the connection ends |
 | Mode per slot | Server, at a player's request |
+| Station name | Server, at a player's request |
 | Speaker on / off, volume | Server, at a player's request |
 | Lid | Server, at a player's request |
 
@@ -422,7 +457,7 @@ These come before the framework, because the answers can change the design:
 
 | Question | If it doesn't work |
 |---|---|
-| Can a radio in a rack use a short internal antenna, and how far does it reach? | Another ACRE2 antenna, or an antenna type of our own |
+| Can a radio in a rack use the short antenna it has when carried, and how far does it reach? | The rack's own vehicle antenna, or an antenna type of our own |
 | Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | Put the antenna on the rack instead of the radio |
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | Speaker only for the radios that have one in ACRE2 |
 | Can several players use one rack radio like a shared radio? | One player at a time |
@@ -433,8 +468,9 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 
 | Question | Proposal |
 |---|---|
-| What happens to the two relay towers of v0.1.0? | They become towers with a connected SRR |
-| One setting for both checks, or one each? | One each, both for everyone by default |
+| What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
+| What is the internal antenna? | The one the radio has when it is carried |
+| Who can use the checks by default? | Everyone |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
 | Can Zeus also change the channel and the antenna connection? | Yes |
 | Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
