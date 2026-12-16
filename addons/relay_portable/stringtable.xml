@@ -57,8 +57,8 @@
                 <German>Funkgerät beim Start</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_radio_desc">
-                <English>Radio mounted in its rack at mission start. It can be taken out like any other.</English>
-                <German>Funkgerät, das beim Missionsstart in seinem Rack steckt. Es kann wie jedes andere herausgenommen werden.</German>
+                <English>Radio in the case at mission start. It can be taken out like any other. The PRC-77 has no channels and the PRC-77 and SEM 70 don't fit a ground spike.</English>
+                <German>Funkgerät, das beim Missionsstart im Koffer steckt. Es kann wie jedes andere herausgenommen werden. Das PRC-77 hat keine Kanäle, und PRC-77 und SEM 70 passen nicht an einen Ground Spike.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_radio_none">
                 <English>None</English>
@@ -71,8 +71,8 @@
                 <German>Relais-Koffer (Schwarz)</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc">
-                <English>Rack, batteries and cables for a radio relay. Set it up, mount a PRC-117F, PRC-152 or PRC-148 and connect it to a ground spike antenna.</English>
-                <German>Rack, Batterien und Kabel für ein Funk-Relais. Aufstellen, ein PRC-117F, PRC-152 oder PRC-148 einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+                <English>Rack, batteries and cables for a radio relay. Set it up and mount a PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70. The first three can be connected to a ground spike antenna.</English>
+                <German>Rack, Batterien und Kabel für ein Funk-Relais. Aufstellen und ein PRC-117F, PRC-152, PRC-148, PRC-77 oder SEM 70 einbauen. Die ersten drei lassen sich an eine Ground-Spike-Antenne anschließen.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc_prc117f">
                 <English>Rack, batteries and cables for a radio relay with one PRC-117F. Set it up, mount the radio and connect it to a ground spike antenna.</English>

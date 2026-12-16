@@ -30,7 +30,7 @@ class CfgVehicles {
         GVAR(radioClass) = "";
         // a Radio Station Rack with one slot (addon racks)
         EGVAR(racks,slots) = 1;
-        EGVAR(racks,allowedRadios)[] = {"ACRE_PRC117F", "ACRE_PRC152", "ACRE_PRC148"};
+        EGVAR(racks,allowedRadios)[] = {};  // all
         EGVAR(racks,antenna) = "radio";
         EGVAR(racks,cablePoint) = "antenna";
         class EventHandlers {
@@ -50,6 +50,8 @@ class CfgVehicles {
                     class prc117 { name = "AN/PRC-117F"; value = "ACRE_PRC117F"; };
                     class prc152 { name = "AN/PRC-152"; value = "ACRE_PRC152"; };
                     class prc148 { name = "AN/PRC-148"; value = "ACRE_PRC148"; };
+                    class prc77  { name = "AN/PRC-77"; value = "ACRE_PRC77"; };
+                    class sem70  { name = "SEM 70"; value = "ACRE_SEM70"; };
                 };
             };
             class GVAR(channel) {

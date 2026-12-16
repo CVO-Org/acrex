@@ -13,4 +13,12 @@ class GVAR(radios) {
     class ACRE_PRC148: ACRE_PRC117F {
         rack = "ACRE_VRC111";
     };
+    class ACRE_PRC77: ACRE_PRC117F {
+        rack = "ACRE_VRC64";
+        frequencyMax = 76;
+    };
+    class ACRE_SEM70: ACRE_PRC117F {
+        rack = "ACRE_SEM90";
+        frequencyMax = 80;
+    };
 };
