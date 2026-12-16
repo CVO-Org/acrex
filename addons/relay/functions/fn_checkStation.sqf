@@ -52,7 +52,12 @@ private _fnc_finished = {
     [_check, _fnc_finished],
     { _this call ((_this select 0) select 1) },
     // ACE ends the bar early only as a failure: ours when everything is there, the player's when not
-    { if (((_this select 0) select 0) getOrDefault ["ready", false]) then { _this call ((_this select 0) select 1) } },
+    {
+        params ["_args", "_elapsed", "", "_reason"];
+        if ((_args select 0) getOrDefault ["ready", false]) exitWith { _this call (_args select 1) };
+        // ACE's numbers: 1 the bar was closed (Esc), 2 another unit or dead, 3 the rack is gone, 4 the player can't interact (map, vehicle, ...)
+        INFO_2("check ended by ACE after %1 s, reason %2",_elapsed,_reason);
+    },
     _title,
     {
         (_this select 0) params ["_check"];
