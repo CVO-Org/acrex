@@ -100,18 +100,18 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 
 | Fall | Geprüft | `-Short` |
 |---|---|---|
-| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Racks, Funkgerät, Verbindung und Kabel und sieht das richtige Funkgerät im offenen Koffer; daneben ein geschlossener Koffer aus der Mission mit einem anderen Funkgerät; Kontakt über den Koffer bei geschlossenem Deckel | ja |
+| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Rack, Funkgerät, Verbindung und Kabel und sieht das richtige Funkgerät im offenen Koffer; daneben ein geschlossener Koffer aus der Mission mit einem anderen Funkgerät; Kontakt über den Koffer bei geschlossenem Deckel | ja |
 | 11 | Mast ab und auf durch beide Clients: der Erdspieß steht danach an derselben Stelle und aufrecht, der Koffer bleibt verbunden; ein abgelegtes Funkgerät, das der andere Spieler einbaut | ja |
 | 13 | ein Koffer aus der Mission mit Funkgerät, der beim Start verbunden wird | ja |
 | 14 | Senden und Empfangen mit einem Funkgerät, das vorher in einem Rack war, ohne Relais | ja |
-| 1-3 | aufstellen, Funkgerät einbauen, eine halbe Sekunde später verbinden | nein |
+| 1-3 | aufstellen, Funkgerät einbauen, dann verbinden | nein |
 | 4 | Kontakt nur über den Koffer, nicht ohne ihn | nur für Fall 10 |
 | 5 | der Spieler, der das Funkgerät eingebaut hat, geht weg | nein |
 | 6 | trennen und wieder verbinden | nein |
 | 7, 8 | einpacken mit Funkgerät; Funkgerät ausbauen, solange verbunden ist, dann einpacken | nein |
 | 9 | ein verbundener Koffer wird gelöscht | nein |
 | 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
-| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines bleibt, das andere liegt daneben), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide bauen das Funkgerät im selben Moment aus (genau einer bekommt es), beide packen im selben Moment ein (genau ein Koffer) | nein |
+| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines geht hinein, das andere bleibt bei seinem Spieler), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide bauen das Funkgerät im selben Moment aus (genau einer bekommt es), beide packen im selben Moment ein (genau ein Koffer) | nein |
 
 Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log steht dann "cases 1 to 9, 12 and 15 not run".
 

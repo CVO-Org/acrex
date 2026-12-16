@@ -12,7 +12,7 @@
 * Position in model space, as for attachTo and modelToWorld <ARRAY>
 *
 * Example:
-* [_gsa] call acrex_relay_portable_fnc_getConnectorPos
+* [_gsa] call acrex_racks_fnc_getConnectorPos
 *
 * Public: No
 */

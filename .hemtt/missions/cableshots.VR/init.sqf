@@ -62,7 +62,7 @@ cableshots_fnc_aim = {
         private _gsa = createVehicle [_class, _pos, [], 0, "CAN_COLLIDE"];
         _gsa setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
         private _case = createVehicle ["acrex_relay_portable_deployed_olive", _pos vectorAdd [-_distance, 0, 0], [], 0, "CAN_COLLIDE"];
-        [_case, _gsa] call acrex_relay_portable_fnc_createCable;
+        [_case, _gsa] call acrex_racks_fnc_createCable;
         _spawned append [_gsa, _case];
         _sets pushBack [_name, _gsa, _case, _pos, _distance];
     } forEach [
@@ -77,7 +77,7 @@ cableshots_fnc_aim = {
     {
         _x params ["_name", "_gsa", "_case", "_pos", "_distance"];
         private _middle = _pos vectorAdd [-_distance / 2, 0, [2.4, 1] select ("nomast" in _name)];
-        private _plug = ASLToAGL (_gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos));
+        private _plug = ASLToAGL (_gsa modelToWorldWorld ([_gsa] call acrex_racks_fnc_getConnectorPos));
         {
             _x params ["_view", "_from", "_to", "_fov"];
             [_cam, _from, _to, _fov] call cableshots_fnc_aim;
@@ -116,7 +116,7 @@ cableshots_fnc_aim = {
         uiSleep 1;
         [format ["lid_%1", round (_x * 100)]] call cableshots_fnc_shot;
     } forEach [0, 0.15, 0.3, 0.43, 0.44, 0.6, 0.75, 1];
-    { [_x select 2] call acrex_relay_portable_fnc_removeCable } forEach _sets;
+    { [_x select 2] call acrex_racks_fnc_removeCable } forEach _sets;
     _cam cameraEffect ["terminate", "back"];
     camDestroy _cam;
     { deleteVehicle _x } forEach _spawned;

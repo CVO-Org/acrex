@@ -22,4 +22,5 @@ params [["_case", objNull, [objNull]], ["_open", true, [true]]];
 if (!isServer || { !alive _case } || { getNumber (configOf _case >> QGVAR(isCase)) != 1 }) exitWith {};
 
 _case setVariable [QGVAR(lidOpen), _open, true];
+[_case, _open] call EFUNC(racks,setOpen);
 [_case] call FUNC(updateCase);

@@ -9,7 +9,7 @@
 * 0: Object <OBJECT>
 * 1: Slot, from 0 <NUMBER>
 * 2: Radio class <STRING>
-* 3: Channel, 0: as ACRE2 sets it <NUMBER> (default: 0)
+* 3: Channel, 0: as ACRE2 sets it; the AN/PRC-77 has no channels <NUMBER> (default: 0)
 *
 * Return Value:
 * Accepted <BOOL>

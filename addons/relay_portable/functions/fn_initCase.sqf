@@ -3,8 +3,8 @@
 /*
 * Author: Zorn
 * Init of a deployed relay case (CBA InitPost, every machine; works on the server only).
-* The case becomes a relay whose antenna is the ground spike its radio is connected to (relay setting "groundSpike"),
-* and gets an empty rack for each radio type (CASE_RACKS): a player mounts the relay radio with ACRE2's rack actions.
+* The case becomes a Radio Station Rack with one slot (acrex_racks_fnc_initRack), open as long as its lid is, and a relay whose
+* antenna is the ground spike its radio is connected to (relay setting "groundSpike").
 *
 * Arguments:
 * 0: Relay case <OBJECT>
@@ -27,6 +27,11 @@ if (!isServer || { is3DEN }) exitWith {};
     if (isNull _case) exitWith {};
 
     [_case, [
+        ["open",   _case getVariable [QGVAR(lidOpen), false]],
+        ["preset", _case getVariable [QEGVAR(relay,preset), ""]]
+    ]] call EFUNC(racks,initRack);
+
+    [_case, [
         ["antenna",     CASE_ANTENNA],
         ["height",      0],
         ["power",       CASE_POWER],
@@ -37,14 +42,9 @@ if (!isServer || { is3DEN }) exitWith {};
         ["active",      _case getVariable [QEGVAR(relay,active), true]]
     ]] call EFUNC(relay,addRelay);
 
-    GVAR(cases) pushBackUnique _case;
+    // the ground spike: acrex_racks_fnc_clearRack
+    _case addEventHandler ["Deleted", { [_this select 0] call EFUNC(relay,removeRelay) }];
 
-    // the case is gone: give the ground spike free while ACRE2 still knows the radio (sys_gsa leaves it marked otherwise)
-    _case addEventHandler ["Deleted", {
-        params ["_case"];
-        [_case] call FUNC(disconnectServer);
-        [_case] call EFUNC(relay,removeRelay);
-    }];
-
-    [_case] call FUNC(addRacks);
+    [_case] call FUNC(updateCase);
+    [_case] call FUNC(fillCase);
 }, [_case]] call CBA_fnc_execNextFrame;

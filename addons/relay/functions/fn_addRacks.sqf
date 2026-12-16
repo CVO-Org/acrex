@@ -14,7 +14,6 @@
 * 2: Short name of the racks <STRING>
 * 3: Radios can be taken out <BOOL>
 * 4: ACRE2 preset, "" = not set <STRING> (default: "")
-* 5: Code called once after the racks were first added, _this: the object <CODE> (default: {})
 *
 * Return Value:
 * None
@@ -25,7 +24,7 @@
 * Public: No
 */
 
-params ["_object", "_racks", "_shortName", "_removable", ["_preset", ""], ["_onAdded", {}]];
+params ["_object", "_racks", "_shortName", "_removable", ["_preset", ""]];
 
 if !(isServer) exitWith {};
 
@@ -38,8 +37,4 @@ private _configurations = _racks apply {
     [_rackClass, _name, _shortName, _removable, ["external"], [], _radioClass, [], []]
 };
 
-[_object, {
-    params ["_object", "_configurations", "_onAdded"];
-    [_object, _configurations] call FUNC(fillRacks);
-    _object call _onAdded;
-}, [_object, _configurations, _onAdded]] call EFUNC(racks,initRacks);
+[_object, { _this call FUNC(fillRacks) }, [_object, _configurations]] call EFUNC(racks,initRacks);

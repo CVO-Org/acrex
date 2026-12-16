@@ -21,6 +21,9 @@ params ["_object"];
 
 if (!isServer) exitWith {};
 
+// gives the ground spike free while ACRE2 still knows the radio (sys_gsa leaves it marked otherwise)
+[_object] call FUNC(disconnectServer);
+
 {
     if ((_x get "object") isNotEqualTo _object) then { continue };
     _x set ["done", true];

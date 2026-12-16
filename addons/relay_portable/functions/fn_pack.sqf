@@ -20,7 +20,7 @@
 
 params ["_unit", "_case"];
 
-if (([_case] call FUNC(getCaseRadio)) isNotEqualTo []) exitWith {
+if !([_case] call EFUNC(racks,isEmpty)) exitWith {
     [localize LSTRING(removeRadioFirst)] call CBA_fnc_notify;
 };
 
@@ -29,5 +29,5 @@ if (([_case] call FUNC(getCaseRadio)) isNotEqualTo []) exitWith {
     [ QGVAR(pack), [_unit, _case] ] call CBA_fnc_serverEvent;
 }, {}, localize LSTRING(packProgress), {
     (_this select 0) params ["_unit", "_case"];
-    alive _case && { _unit distance _case < 5 } && { ([_case] call FUNC(getCaseRadio)) isEqualTo [] }
+    alive _case && { _unit distance _case < 5 } && { [_case] call EFUNC(racks,isEmpty) }
 }] call ace_common_fnc_progressBar;

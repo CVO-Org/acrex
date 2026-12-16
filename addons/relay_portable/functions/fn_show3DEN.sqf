@@ -20,6 +20,4 @@ params ["_case"];
 
 if !(is3DEN) exitWith {};
 
-private _class = _case getVariable [QGVAR(radio), ""];
-private _radio = ((CASE_RACKS select { (_x select 1) == _class }) param [0, ["", "", ""]]) select 2;
-[_case, _radio, _case getVariable [QGVAR(lidOpen), false]] call FUNC(showCase);
+[_case, [_case getVariable [QGVAR(radio), ""]] call FUNC(getMount), _case getVariable [QGVAR(lidOpen), false]] call FUNC(showCase);

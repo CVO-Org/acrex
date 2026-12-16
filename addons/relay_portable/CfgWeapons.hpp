@@ -31,9 +31,11 @@ class CfgWeapons {
     RELAY_CASE_ITEM(black);
     RELAY_CASE_ITEM(gray);
 
-    // cases for one kind of radio, the same list as in CfgVehicles.hpp
+    // cases for one kind of radio, hidden, the same list as in CfgVehicles.hpp
     #define FIXED_RELAY_CASE_ITEM(COLOUR,RADIO) \
     class GVAR(TRIPLES(case,RADIO,COLOUR)): GVAR(DOUBLES(case,COLOUR)) { \
+        scope = 1; \
+        scopeArsenal = 1; \
         displayName = CSTRING(TRIPLES(deployed,RADIO,COLOUR)); \
         descriptionShort = CSTRING(DOUBLES(case_desc,RADIO)); \
         GVAR(deployed) = QGVAR(TRIPLES(deployed,RADIO,COLOUR)); \

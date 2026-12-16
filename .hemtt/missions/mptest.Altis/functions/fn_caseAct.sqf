@@ -22,9 +22,6 @@
 params ["_step", ["_a", objNull], ["_b", objNull], ["_c", objNull]];
 
 private _fnc_radios = { ([] call acre_api_fnc_getCurrentRadioList) select { ([_x] call acre_api_fnc_getBaseRadio) isEqualTo "ACRE_PRC152" } };
-private _fnc_rack = {
-    (([_this] call acre_sys_rack_fnc_getVehicleRacks) select { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) isEqualTo "acre_vrc110" }) param [0, ""]
-};
 private _fnc_until = {
     params ["_condition", "_timeout"];
     private _end = diag_tickTime + _timeout;
@@ -66,13 +63,11 @@ switch ( _step ) do {
         [(call _fnc_new) param [0, ""]]
     };
 
-    // case, radio, [rack type, server time]: mounts it at that time, whatever the other player does -> [mounted here, time]
+    // case, radio, server time: asks to mount it at that time, whatever the other player does -> [time]
     case "mountAt": {
-        _c params ["_type", "_when"];
-        private _rack = (([_a] call acre_sys_rack_fnc_getVehicleRacks) select { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) isEqualTo _type }) param [0, ""];
-        waitUntil { serverTime >= _when };
-        isNil { [_rack, _b, player] call acre_sys_rack_fnc_mountRadio };
-        [([_rack] call acre_sys_rack_fnc_getMountedRadio) isEqualTo _b, serverTime]
+        waitUntil { serverTime >= _c };
+        isNil { [player, _a, 0, _b] call acrex_racks_fnc_mountRadio };
+        [serverTime]
     };
 
     // event for the server, its arguments, server time
@@ -93,15 +88,16 @@ switch ( _step ) do {
     };
     case "uses": { [_a in (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS)] };
 
-    // case, radio, [event, its arguments] half a second later (optional) -> [ms when mounted, ms of the event]
+    // case, radio, [event, its arguments] (optional) -> [ms when asked, ms of the event]. A connection half a second after this
+    // player sees the radio mounted, as the menu offers it only then; anything else half a second after asking
     case "mount": {
-        private _rack = _a call _fnc_rack;
         private _times = [-1, -1];
         isNil {
             _times set [0, ["now"] call mptest_fnc_caseWatch];
-            [_rack, _b, player] call acre_sys_rack_fnc_mountRadio;
+            [player, _a, 0, _b] call acrex_racks_fnc_mountRadio;
         };
         if ( _c isEqualType [] ) then {
+            if ( (_c select 0) isEqualTo "acrex_racks_connect" ) then { [{ _b in ([_a] call acrex_racks_fnc_getRadios) }, 15] call _fnc_until };
             uiSleep 0.5;
             _times set [1, ["now"] call mptest_fnc_caseWatch];
             _c call CBA_fnc_serverEvent;
@@ -111,20 +107,18 @@ switch ( _step ) do {
 
     // case -> [ms]
     case "unmount": {
-        private _rack = _a call _fnc_rack;
         private _time = -1;
         isNil {
             _time = ["now"] call mptest_fnc_caseWatch;
-            [player, _a, _rack, [_rack] call acre_sys_rack_fnc_getMountedRadio] call acrex_relay_portable_fnc_takeRadio;
+            [player, _a, 0, ([_a] call acrex_racks_fnc_getRadios) param [0, ""]] call acrex_racks_fnc_takeRadio;
         };
         [_time]
     };
 
     // case, radio, server time: takes the radio out at that time, whatever the other player does -> [time]
     case "takeAt": {
-        private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
         waitUntil { serverTime >= _c };
-        isNil { [player, _a, _rack, _b] call acrex_relay_portable_fnc_takeRadio };
+        isNil { [player, _a, 0, _b] call acrex_racks_fnc_takeRadio };
         [serverTime]
     };
 

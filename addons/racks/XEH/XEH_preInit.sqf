@@ -11,6 +11,34 @@ if (isServer) then {
     [QGVAR(takeRadio),     { _this call FUNC(takeRadioServer) }]  call CBA_fnc_addEventHandler;
     [QGVAR(radioReleased), { _this call FUNC(radioReleased) }]    call CBA_fnc_addEventHandler;
     [QGVAR(radioGiven),    { _this call FUNC(radioGiven) }]       call CBA_fnc_addEventHandler;
+    [QGVAR(connect),       { _this call FUNC(connectServer) }]    call CBA_fnc_addEventHandler;
+    [QGVAR(disconnect),    { _this call FUNC(disconnectServer) }] call CBA_fnc_addEventHandler;
+
+    // a player has joined (XEH_postInit): the cables once for all who join shortly after each other, e.g. at mission start
+    GVAR(joins) = []; // [time of the first one, time of the last one], [] while nobody waits
+    [QGVAR(joined), {
+        if (GVAR(joins) isNotEqualTo []) exitWith { GVAR(joins) set [1, CBA_missionTime] };
+        GVAR(joins) = [CBA_missionTime, CBA_missionTime];
+        [{
+            GVAR(joins) params ["_first", "_last"];
+            CBA_missionTime - _last >= JOIN_DELAY || { CBA_missionTime - _first >= JOIN_DELAY_MAX }
+        }, {
+            GVAR(joins) = [];
+            [] call FUNC(renewCables);
+        }] call CBA_fnc_waitUntilAndExecute;
+    }] call CBA_fnc_addEventHandler;
+
+    // ACRE2 connects a radio in a housing itself after a mast change (sys_gsa fnc_handleMast); this handler runs right after
+    // ACRE2's own one, before ACRE2's player-based check can drop the connection
+    ["acre_sys_gsa_connectGsa", { _this call FUNC(handleConnect) }] call CBA_fnc_addEventHandler;
+    // when a housing lost its ground spike: a mast change disconnects the old one right before it connects the new one
+    ["acre_sys_gsa_disconnectGsa", {
+        params ["_gsa"];
+        {
+            private _spike = _x getVariable [QGVAR(groundSpike), []];
+            if (_spike isNotEqualTo [] && { (_spike select 0) isEqualTo _gsa }) then { _spike set [4, CBA_missionTime] };
+        } forEach GVAR(racks);
+    }] call CBA_fnc_addEventHandler;
 };
 
 // changes of these ACRE2 racks go out at once (acrex_racks_fnc_announceRacks)
@@ -27,6 +55,22 @@ if (isServer) then {
 ["acre_sys_rack_returnRackId", {
     params ["_object", "_rack"];
     if ([_object] call FUNC(isRack)) then { [_rack] call acre_sys_data_fnc_addHighPriorityId };
+}] call CBA_fnc_addEventHandler;
+
+// [ground spike] ACRE2's player cable of this machine starts from (sys_core fnc_handleConnectorRope, type 1), [] without
+GVAR(acreCableGroundSpike) = [];
+["acre_sys_core_handleConnectorRopeEvent", {
+    params ["_state", ["_type", 0], ["_from", objNull]];
+    GVAR(acreCableGroundSpike) = [[], [_from]] select (_state && { _type == 1 });
+}] call CBA_fnc_addEventHandler;
+
+// ACRE2's player cable to a ground spike that a housing took over (acrex_racks_fnc_adoptConnection); a
+// cable from another ground spike stays. The ground spike can already be deleted here (null), then the cable goes too
+[QGVAR(dropAcreCable), {
+    params ["_gsa"];
+    if (GVAR(acreCableGroundSpike) isEqualTo [_gsa]) then {
+        ["acre_sys_core_handleConnectorRopeEvent", [false]] call CBA_fnc_localEvent;
+    };
 }] call CBA_fnc_addEventHandler;
 
 // from the server to one player's machine

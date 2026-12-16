@@ -16,6 +16,7 @@
 *    "antenna"       - antenna without an external one: "radio", the radio's own, or "rack", the vehicle antenna of its
 *                      ACRE2 rack <STRING>
 *    "open"          - players can reach the radios at the start <BOOL> (default: true)
+*    "preset"        - ACRE2 preset of the radios at mission start <STRING> (default: "", as ACRE2 sets it)
 *
 * Return Value:
 * Is a Radio Station Rack now <BOOL>
@@ -54,6 +55,9 @@ GVAR(racks) pushBack _object;
 
 // a destroyed one: acrex_racks_fnc_checkRacks
 _object addEventHandler ["Deleted", { [_this select 0] call FUNC(clearRack) }];
+
+private _preset = _settings getOrDefault ["preset", ""];
+if (_preset isNotEqualTo "") then { [_object, _preset] call acre_api_fnc_setVehicleRacksPreset };
 
 // ACRE2 only adds racks to an object it has prepared, and a player's machine does that
 [_object, {}] call FUNC(initRacks);

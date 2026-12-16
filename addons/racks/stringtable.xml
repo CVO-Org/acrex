@@ -2,6 +2,22 @@
 <Project name="acrex">
     <Package name="racks">
         <Container name="Actions">
+            <Key ID="STR_acrex_racks_connect">
+                <English>Connect to ground spike</English>
+                <German>Mit Ground Spike verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_disconnect">
+                <English>Disconnect ground spike</English>
+                <German>Ground Spike trennen</German>
+            </Key>
+            <Key ID="STR_acrex_racks_groundSpike">
+                <English>Ground spike</English>
+                <German>Ground Spike</German>
+            </Key>
+            <Key ID="STR_acrex_racks_groundSpikeMast">
+                <English>Ground spike with mast</English>
+                <German>Ground Spike mit Mast</German>
+            </Key>
             <Key ID="STR_acrex_racks_mount">
                 <English>Mount %1</English>
                 <German>%1 einbauen</German>
@@ -12,6 +28,14 @@
             </Key>
         </Container>
         <Container name="Messages">
+            <Key ID="STR_acrex_racks_connected">
+                <English>Radio connected to the ground spike</English>
+                <German>Funkgerät mit dem Ground Spike verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_connectFailed">
+                <English>Could not connect to the ground spike</English>
+                <German>Verbindung mit dem Ground Spike nicht möglich</German>
+            </Key>
             <Key ID="STR_acrex_racks_mountFailed">
                 <English>The radio could not be mounted</English>
                 <German>Das Funkgerät konnte nicht eingebaut werden</German>
@@ -27,6 +51,10 @@
             <Key ID="STR_acrex_racks_radioOnGround">
                 <English>No room: the radio is on the ground</English>
                 <German>Kein Platz: Das Funkgerät liegt am Boden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioStarting">
+                <English>The radio is still starting up, connecting in a moment</English>
+                <German>Das Funkgerät startet noch, die Verbindung folgt gleich</German>
             </Key>
             <Key ID="STR_acrex_racks_radioTaken">
                 <English>The radio is no longer in the rack</English>

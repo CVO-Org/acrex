@@ -221,6 +221,8 @@ autotest_racks_fnc_clean = {
         ["no extra power", _radios apply { ([_x] call autotest_racks_fnc_power) select 0 }, ["BAT", "BAT", "BAT", "BAT", "BAT"]] call autotest_fnc_checkEqual;
         ["PRC-152 on channel 2 within 10 s", [{ [_this] call acre_api_fnc_getRadioChannel == 2 }, 10, _radios select 1] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["one more radio: refused", [_box, 1, "ACRE_PRC152"] call acrex_racks_fnc_createRadio, false] call autotest_fnc_checkEqual;
+        ["a ground spike is for the radios with its plug", _radios select { getNumber (configFile >> "acrex_racks_radios" >> ([_x] call acrex_racks_fnc_getRadioClass) >> "groundSpike") == 1 }, _radios select [0, 3]] call autotest_fnc_checkEqual;
+        ["the first of them would be connected", [_box] call acrex_racks_fnc_getConnectRadio, _radios select 0] call autotest_fnc_checkEqual;
         private _menu = [_box, player] call acrex_racks_fnc_rackActions;
         ["menu: one entry per slot", count _menu, 5] call autotest_fnc_checkEqual;
         [_box] call autotest_racks_fnc_clean;

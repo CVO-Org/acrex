@@ -30,9 +30,8 @@ if (_radio isNotEqualTo (_case getVariable [QGVAR(shownRadio), "-"])) then {
 
     private _class = getText (configOf _case >> QGVAR(radioClass));
     if (_radio isEqualTo "" && { _class isNotEqualTo "" }) then {
-        private _mount = ((CASE_RACKS select { (_x select 1) == _class }) param [0, ["", "", "empty"]]) select 2;
         [_case, "mount_1_empty", 1] call EFUNC(housings,animatePart);
-        [_case, "mount_1_" + _mount, 0] call EFUNC(housings,animatePart);
+        [_case, "mount_1_" + ([_class] call FUNC(getMount)), 0] call EFUNC(housings,animatePart);
     };
 };
 

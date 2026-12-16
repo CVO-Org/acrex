@@ -28,6 +28,11 @@ class CfgVehicles {
         editorSubcategory = QGVAR(subcategory);
         GVAR(isCase) = 1;
         GVAR(radioClass) = "";
+        // a Radio Station Rack with one slot (addon racks)
+        EGVAR(racks,slots) = 1;
+        EGVAR(racks,allowedRadios)[] = {"ACRE_PRC117F", "ACRE_PRC152", "ACRE_PRC148"};
+        EGVAR(racks,antenna) = "radio";
+        EGVAR(racks,cablePoint) = "antenna";
         class EventHandlers {
             class CBA_Extended_EventHandlers: CBA_Extended_EventHandlers {};
         };
@@ -146,12 +151,12 @@ class CfgVehicles {
                     statement = QUOTE([ARR_2(_target,false)] call FUNC(setLid));
                     icon = "\a3\ui_f\data\igui\cfg\actions\open_door_ca.paa";
                 };
-                // instead of ACRE2's own action of the same name (acrex_relay_portable_fnc_rackActions)
+                // instead of ACRE2's own action of the same name (acrex_racks_fnc_rackActions)
                 class acre_sys_rack_racks {
                     displayName = "$STR_ACRE_sys_rack_Racks";
                     condition = "alive _target";
                     statement = "";
-                    insertChildren = QUOTE([ARR_2(_target,_player)] call FUNC(rackActions));
+                    insertChildren = QUOTE([ARR_2(_target,_player)] call EFUNC(racks,rackActions));
                     icon = "\idi\acre\addons\ace_interact\data\icons\rack3.paa";
                 };
                 class EGVAR(relay,check) {
@@ -160,16 +165,16 @@ class CfgVehicles {
                     statement = QUOTE([_target] call EFUNC(relay,checkRelay));
                 };
                 class GVAR(connect) {
-                    displayName = CSTRING(connect);
-                    condition = QUOTE([_target] call FUNC(canConnect));
-                    statement = QUOTE([_target] call FUNC(connect));
-                    insertChildren = QUOTE([_target] call FUNC(connectChildren));
+                    displayName = ECSTRING(racks,connect);
+                    condition = QUOTE([_target] call EFUNC(racks,canConnect));
+                    statement = QUOTE([_target] call EFUNC(racks,connect));
+                    insertChildren = QUOTE([_target] call EFUNC(racks,connectChildren));
                     icon = "\idi\acre\addons\ace_interact\data\icons\connect.paa";
                 };
                 class GVAR(disconnect) {
-                    displayName = CSTRING(disconnect);
-                    condition = QUOTE(!isNull ([_target] call FUNC(getCaseGroundSpike)));
-                    statement = QUOTE([_target] call FUNC(disconnect));
+                    displayName = ECSTRING(racks,disconnect);
+                    condition = QUOTE(!isNull ([_target] call EFUNC(racks,getGroundSpike)));
+                    statement = QUOTE([_target] call EFUNC(racks,disconnect));
                     icon = "\idi\acre\addons\ace_interact\data\icons\disconnect.paa";
                 };
                 class GVAR(pack) {
@@ -198,33 +203,21 @@ class CfgVehicles {
     RELAY_CASE(black);
     RELAY_CASE(gray);
 
-    // a case for one kind of radio. 3DEN only shows the attributes that stand in the class itself, so the others are named
-    // again. RADIO as in acrex_housings_radios, its name, its ACRE2 class
-    #define FIXED_RELAY_CASE(COLOUR,RADIO,NAME,CLASS) \
+    // a case for one kind of radio: not in the lists of 3DEN, Zeus and the arsenal, mission makers give it out by its class name.
+    // RADIO as in acrex_housings_radios, its ACRE2 class
+    #define FIXED_RELAY_CASE(COLOUR,RADIO,CLASS) \
     class GVAR(TRIPLES(deployed,RADIO,COLOUR)): GVAR(DOUBLES(deployed,COLOUR)) { \
+        scope = 1; \
+        scopeCurator = 1; \
         displayName = CSTRING(TRIPLES(deployed,RADIO,COLOUR)); \
         GVAR(item) = QGVAR(TRIPLES(case,RADIO,COLOUR)); \
         GVAR(radioClass) = CLASS; \
-        class Attributes: Attributes { \
-            class GVAR(radio): GVAR(radio) { \
-                class Values { \
-                    class none { name = CSTRING(attr_radio_none); value = ""; }; \
-                    class RADIO { name = NAME; value = CLASS; }; \
-                }; \
-            }; \
-            class GVAR(channel): GVAR(channel) {}; \
-            class GVAR(lidOpen): GVAR(lidOpen) {}; \
-            class GVAR(connectAtStart): GVAR(connectAtStart) {}; \
-            class EGVAR(relay,name): EGVAR(relay,name) {}; \
-            class EGVAR(relay,active): EGVAR(relay,active) {}; \
-            class EGVAR(relay,mode): EGVAR(relay,mode) {}; \
-            class EGVAR(relay,preset): EGVAR(relay,preset) {}; \
-        }; \
+        EGVAR(racks,allowedRadios)[] = {CLASS}; \
     }
     #define FIXED_RELAY_CASES(COLOUR) \
-    FIXED_RELAY_CASE(COLOUR,prc117f,"AN/PRC-117F","ACRE_PRC117F"); \
-    FIXED_RELAY_CASE(COLOUR,prc152,"AN/PRC-152","ACRE_PRC152"); \
-    FIXED_RELAY_CASE(COLOUR,prc148,"AN/PRC-148","ACRE_PRC148")
+    FIXED_RELAY_CASE(COLOUR,prc117f,"ACRE_PRC117F"); \
+    FIXED_RELAY_CASE(COLOUR,prc152,"ACRE_PRC152"); \
+    FIXED_RELAY_CASE(COLOUR,prc148,"ACRE_PRC148")
 
     FIXED_RELAY_CASES(olive);
 };
