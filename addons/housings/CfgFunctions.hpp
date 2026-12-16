@@ -4,12 +4,14 @@ class CfgFunctions {
 
             file = PATH_TO_FUNC;
             class animatePart {};
+            class dress {};
 
             class placeRadio {};
             class setLook {};
             class setMounting {};
             class setRacks {};
             class setRadio {};
+            class share {};
             class showRadioClass {};
 
         };

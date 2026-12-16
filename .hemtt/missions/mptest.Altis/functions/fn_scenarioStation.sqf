@@ -56,6 +56,9 @@ if ( _phase isEqualTo "before" ) exitWith {
         _desk setVariable ["acrex_racks_start_name", "Command post", true];
         _desk setVariable ["acrex_racks_start_speaker1", true, true];
         _desk setVariable ["acrex_racks_start_volume1", 0.8, true];
+        // as the 3DEN attributes do, which run on the server only
+        [_desk, "olive"] call acrex_housings_fnc_setLook;
+        [_desk, "", "weathered"] call acrex_housings_fnc_setLook;
     };
     if !( [{ "_id_" in (([_desk] call acrex_racks_fnc_getRadios) param [0, ""]) }, 60] call _fnc_waitFor ) then { throw "the desk station didn't get its radio within 60 s" };
     [_player1, "teleport", [[-6, -2] call _fnc_place]] call _fnc_ask;
@@ -66,6 +69,9 @@ if ( _phase isEqualTo "before" ) exitWith {
 private _desk = mptest_station;
 private _radio = ([_desk] call acrex_racks_fnc_getRadios) select 0;
 ["2 client 2 has joined late, right away", [_player1, _player2], "prc148"] call _fnc_looks;
+private _paints = [];
+private _painted = [{ _paints = (["paint", _desk] call _fnc_both) apply { _x param [0, ""] }; _paints findIf { !("olive_weathered" in _x) } == -1 }, 5] call _fnc_waitFor;
+[_painted, format ["only station, 2: both players see the colour and wear set on the server | %1", _paints]] call _fnc_verdict;
 { [_x, "teleport", [[-6 + _forEachIndex, -2] call _fnc_place]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
 

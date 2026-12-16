@@ -4,7 +4,7 @@
 * Author: Zorn
 * Paints a housing in one of its colours (acrex_housings_colours[]) at one of its wear levels (acrex_housings_wears[]).
 * An argument left "" keeps the current one; an unknown name falls back to the config's default.
-* Local effect: the 3DEN attributes run it on every machine.
+* Called on the server, every player sees it, also those who join later (acrex_housings_fnc_share); elsewhere the effect is local.
 *
 * Arguments:
 * 0: Housing <OBJECT>
@@ -47,5 +47,7 @@ private _selections = getArray (_cfg >> "hiddenSelections");
 
 _housing setVariable [QGVAR(colour), _colour];
 _housing setVariable [QGVAR(wear), _wear];
+
+[_housing] call FUNC(share);
 
 [_colour, _wear]

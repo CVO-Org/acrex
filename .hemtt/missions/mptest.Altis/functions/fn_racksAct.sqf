@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "paint", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -91,6 +91,8 @@ switch ( _step ) do {
             !isNull ((_a getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [1, objNull])
         ]
     };
+    // housing -> [its first texture on this machine]
+    case "paint": { [toLower ((getObjectTextures _a) param [0, ""])] };
     // -> [radio models near the player that hang on nothing any more]
     case "strayModels": { [{ !isNil { _x getVariable "acrex_housings_place" } && { isNull attachedTo _x } } count (nearestObjects [player, [], 30, true])] };
     // object, radio: uses it as the menu does, then for 2.5 s -> [still in use]

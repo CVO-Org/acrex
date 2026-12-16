@@ -6,7 +6,7 @@
 * in-game radio's own model, or a placeholder where it has none that fits (acrex_housings_radios in the config).
 * Only the looks; no ACRE2 rack and no radio item yet.
 * A slot above the cabinet's size shows nothing, its radio is kept for when the cabinet gets bigger (acrex_housings_fnc_setRacks).
-* Local effect: the 3DEN attributes run it on every machine.
+* Local effect.
 *
 * Arguments:
 * 0: Housing <OBJECT>

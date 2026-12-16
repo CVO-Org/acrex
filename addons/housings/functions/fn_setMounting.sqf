@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Sets what a radio cabinet stands on or hangs from. The box stays where it is, only its own post raises it, with its radios.
-* Local effect: the 3DEN attributes run it on every machine.
+* Called on the server, every player sees it, also those who join later (acrex_housings_fnc_share); elsewhere the effect is local.
 *
 * Arguments:
 * 0: Cabinet <OBJECT>
@@ -38,5 +38,6 @@ for "_i" from 1 to 5 do {
 };
 [_housing, "lift", parseNumber (_mounting == "post")] call FUNC(animatePart);
 [_housing] call FUNC(placeRadio);
+[_housing] call FUNC(share);
 
 _mounting

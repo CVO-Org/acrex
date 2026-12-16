@@ -4,7 +4,7 @@
 * Author: Zorn
 * Sets the size of a radio cabinet: the number of racks it has room for. It grows upwards, the racks it already has stay
 * where they are. Radios in slots above the new size are hidden and come back when the cabinet gets bigger again.
-* Local effect: the 3DEN attributes run it on every machine.
+* Called on the server, every player sees it, also those who join later (acrex_housings_fnc_share); elsewhere the effect is local.
 *
 * Arguments:
 * 0: Cabinet <OBJECT>
@@ -37,5 +37,6 @@ private _radios = _housing getVariable [QGVAR(radios), createHashMap];
 for "_i" from 1 to 5 do {
     [_housing, _i, _radios getOrDefault [_i, ""]] call FUNC(setRadio);
 };
+[_housing] call FUNC(share);
 
 _racks
