@@ -81,6 +81,8 @@ Every RSR takes these five radios:
 
 ACRE2's other radios (AN/PRC-343, SEM 52 SL, BF-888S) have no rack there, so they can't be mounted.
 
+Mission makers decide which of the five are allowed, with one CBA setting per radio. All are allowed by default. Proposed: a single RSR can be limited further in 3DEN.
+
 Not every radio has to support Relay Mode. The config says for each radio whether it can relay (`canRelay`, exists in v0.1.0). All five radios of the table can. A radio that can't relay stays in Radio Operator Mode, and the action to switch isn't shown for it.
 
 The AN/PRC-77 and SEM 70 are new in v0.2, the case of v0.1.0 only takes the other three. **To check:** a Tuned relay with a SEM 70 in its automatic mode, where the radio picks one of 16 frequencies for each transmission.
@@ -108,7 +110,8 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 - Proposed: it has a speaker and a handset in the model, like the desk station, so players see that it is also a radio station. Open: where they fit, and whether the lid closes over them.
 - It can only be packed up when the radio has been taken out.
 - Case (180), AN/PRC-117F (120) and ground spike with mast (160) need 460 units of space. One player needs a Bergen (480) for that, or two share it. The weights can be fine-tuned later.
-- There is a universal case that takes every fitting radio, and cases for one kind of radio.
+- **One universal item,** in four colours, takes every radio that is allowed. The mount in the model changes to fit the radio.
+- **Cases for one kind of radio** also exist, but hidden (`scope = 1`): they are not in the arsenal or the editor lists. Mission makers who want them give them out by class name, in crates or loadouts. They can't be added to a limited ACE arsenal, because ACE only accepts items that are visible in the config.
 
 | Action | Lid open | Lid closed |
 |---|---|---|
@@ -371,6 +374,7 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Attribute | Housings |
 |---|---|
 | Radio at start, per slot, and its channel | all |
+| Allowed radios (proposed) | all |
 | Mode at start, per slot | portable case, desk station |
 | Connect to the nearest antenna at start | all |
 | Forwarding: Simple or Tuned | all |
@@ -403,6 +407,7 @@ Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an RSR and a
 | CBA setting | State |
 |---|---|
 | Relays on / off | exists |
+| Radios allowed in an RSR, one setting per radio | new in v0.2 |
 | Relays per transmission | exists |
 | Signal loss per relay | new in v0.2 |
 | Who can check the hardware: everyone, only UAV hackers, nobody | new in v0.2 |
@@ -450,7 +455,8 @@ Two players can do something at the same time, for example connect two cases to 
 
 - ACRE2 turns the signal quality (0 to 100 %) into sound: the lower the quality, the more noise and distortion. Players can switch the radio noise off in ACRE2's settings.
 - The signal is calculated on the machine of the player who listens. Our relay code is hooked in there.
-- ACRE2 racks take only certain radios. A universal case therefore has one rack per kind of radio, and only one of them can be used at a time.
+- ACRE2 racks take only certain radios. The universal case of v0.1.0 therefore has one rack per kind of radio, and only one of them can be used at a time.
+- In v0.2 an RSR gets an ACRE2 rack only when a radio is mounted, and only the one for that radio. So a slot never has more than one rack, and an empty one has none. The object itself stays the same, so that its antenna, cable, mode and name don't have to be moved to a new one. It needs a mount action of our own, because ACRE2's action only exists where a rack is. **To check:** how long ACRE2 takes to add a rack, and whether it can be removed cleanly.
 - ACRE2 measures the 10 m to a rack from the middle of the object. A rack on a tall tower is out of reach from the ground, so racks are never put on the tower itself.
 - For a radio a player has mounted, ACRE2 goes on naming that player as its place, and would end the ground spike connection when they walk away. Our code makes and checks the connection itself.
 - A new radio needs a few seconds before it can be connected.
@@ -478,6 +484,7 @@ These come before the framework, because the answers can change the design:
 | Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | Put the antenna on the rack instead of the radio |
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | Speaker only for the radios that have one in ACRE2 |
 | Can several players use one rack radio like a shared radio? | One player at a time |
+| Can a rack be added when the radio is mounted, fast enough and without leftovers? | One rack per allowed radio from the start, as in v0.1.0 |
 
 For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radio whether it plays over a speaker and where the sound comes from, and both answers come from functions named in the config of the radio. The mod can name its own functions there without changing ACRE2. Other mods that change the same entries could get in the way.
 
