@@ -262,46 +262,12 @@ if ( _phase isEqualTo "before" ) exitWith {
         _closed setVariable ["acrex_relay_portable_radio", "ACRE_PRC148", true];
         [{ ([_closed] call acrex_relay_portable_fnc_getCaseRadio) isNotEqualTo [] }, 60] call _fnc_waitFor;
     };
-
-    // which way to change a mount reaches a late joiner: one housing per way, the mount of a PRC-152 shows before the join
-    private _wayCases = [];
-    if !( _cableOnly ) then {
-        { _wayCases pushBack createVehicle ["acrex_housings_relay_case", [(_site select 0) - 10, (_site select 1) + 2 * _forEachIndex, 0], [], 0, "CAN_COLLIDE"] } forEach (["ways"] call mptest_fnc_mountWays);
-        uiSleep 1;
-        ["do", _wayCases, true] call mptest_fnc_mountWays;
-        [_player1, "ways", ["do", _wayCases, true]] call _fnc_act;
-    };
-    mptest_caseBefore = [_case, _gsa, _radio, _place, _closed, _wayCases];
+    mptest_caseBefore = [_case, _gsa, _radio, _place, _closed];
     // the server lays the cable again when client 2 joins: what client 1 sees of it
     [_player1, "cableWatch", _case, _gsa] call _fnc_act;
 };
 
-mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed", "_wayCases"];
-
-// ---------------------------------------------------------------- 10: ways to change a mount, only for the log
-if ( _wayCases isNotEqualTo [] ) then {
-    private _names = ["ways"] call mptest_fnc_mountWays;
-    private _fnc_read = {
-        params ["_title"];
-        private _read = [["read", _wayCases] call mptest_fnc_mountWays];
-        { _read pushBack ([_x, "ways", ["read", _wayCases]] call _fnc_act) } forEach (call _fnc_machines);
-        {
-            private _way = _forEachIndex;
-            format ["10, way to change a mount, %1 | %2 | [[source phase, phase] of the empty mount, of the PRC-152's], 0 is shown: server, client 1, client 2 %3", _x, _title, _read apply { _x param [_way, []] }] call _fnc_note;
-        } forEach _names;
-    };
-    "joined, nothing done on client 2 yet, expected [[1,1],[0,0]]" call _fnc_read;
-    // what the event for late joiners does: only the ways that every machine does for itself
-    [_player2, "ways", ["do", _wayCases, true]] call _fnc_act;
-    uiSleep 2;
-    "joined, 2 s after client 2 has set them too, expected [[1,1],[0,0]]" call _fnc_read;
-    { [_x, "ways", ["do", _wayCases, false]] call _fnc_act } forEach (call _fnc_machines);
-    ["do", _wayCases, false] call mptest_fnc_mountWays;
-    uiSleep 3;
-    "3 s after changing to the empty mount, expected [[0,0],[1,1]]" call _fnc_read;
-    { deleteVehicle _x } forEach _wayCases;
-};
-{ [_player1, "switchRelay", [_x, false]] call _fnc_ask } forEach [relay_medium, relay_large];
+mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed"];
 
 // ---------------------------------------------------------------- 10: what the late joiner knows
 private _states = ["10, client 2 joined late"] call _fnc_states;

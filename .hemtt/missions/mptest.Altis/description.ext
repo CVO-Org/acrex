@@ -93,6 +93,7 @@ class CfgFunctions {
             class caseCable {};
             class mountWays {};
             class scenarioCase {};
+            class scenarioOnly {};
             class runChecks {};
             class scenario {};
             class scenarioClient {};
