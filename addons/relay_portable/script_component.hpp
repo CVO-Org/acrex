@@ -45,6 +45,8 @@
 #define CABLE_HELPER_HEIGHT     0.025
 // the cable has come to rest after this time (s), then its end is attached to the case
 #define CABLE_SETTLE_TIME       3
+// the cables are laid again this long (s) after the last player has joined (acrex_relay_portable_fnc_renewCables)
+#define JOIN_DELAY              2
 // the cable is laid again when the case has been moved this far (metres)
 #define CABLE_MOVED             0.3
 

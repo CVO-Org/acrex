@@ -920,8 +920,10 @@ autotest_relayPortable_fnc_mast = {
 
         // a player has joined: every cable is laid again
         private _last = (_case call _fnc_cable) select 0;
-        [] call acrex_relay_portable_fnc_renewCables;
-        uiSleep 5;
+        // two at once, as their machines report it
+        ["acrex_relay_portable_joined", []] call CBA_fnc_serverEvent;
+        ["acrex_relay_portable_joined", []] call CBA_fnc_serverEvent;
+        uiSleep 8;
         ["player joined: a new cable, the old one is gone", isNull _last && { !isNull ((_case call _fnc_cable) select 0) }, [_last, _case call _fnc_cable]] call autotest_fnc_check;
         ["player joined: its end is attached to the case again", attachedTo ((_case call _fnc_cable) select 1), _case] call autotest_fnc_checkEqual;
         ([(_case call _fnc_cable) select 0, [_case] call autotest_relayPortable_fnc_socket, _gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos)]
