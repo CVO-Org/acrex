@@ -587,7 +587,22 @@
         private _handler = ["acrex_relay_stationChecked", { autotest_stationChecked = _this }] call CBA_fnc_addEventHandler;
         private _start = diag_tickTime;
         [_box, "direct"] call acrex_relay_fnc_checkStation;
-        private _finished = [{ autotest_stationChecked isNotEqualTo [] }, 25] call autotest_fnc_waitFor;
+        // the bar ended at once in the run of 2026-12-17: what ACE looks at, whenever it changes
+        private _seen = [];
+        private _finished = false;
+        waitUntil {
+            private _now = [];
+            isNil {
+                _now = [
+                    ["dialog", dialog], ["bar", !isNull (uiNamespace getVariable ["ace_common_ctrlProgressBar", controlNull])],
+                    ["player", ACE_player isEqualTo player && { acre_player isEqualTo player }], ["box", alive _box],
+                    ["against it", (keys ace_common_interactionConditions) select { !([ACE_player, objNull] call (ace_common_interactionConditions get _x)) }]
+                ];
+            };
+            if (_now isNotEqualTo _seen) then { _seen = _now; [format ["action: after %1 s %2", (diag_tickTime - _start) toFixed 2, _now]] call autotest_fnc_log };
+            _finished = autotest_stationChecked isNotEqualTo [];
+            _finished || { diag_tickTime - _start > 25 }
+        };
         private _seconds = diag_tickTime - _start;
         ["action: done after at least 3 s, long before 20 s", _finished && { _seconds >= 2.9 } && { _seconds < 15 }, _seconds] call autotest_fnc_check;
         ["action: three relays found", count (autotest_stationChecked param [2, []]), 3] call autotest_fnc_checkEqual;
