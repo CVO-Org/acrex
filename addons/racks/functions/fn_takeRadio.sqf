@@ -19,7 +19,9 @@
 * Public: No
 */
 
-params ["_unit", "_object", "_slot", "_radio"];
+params [["_unit", objNull], ["_object", objNull], ["_slot", 0], ["_radio", ""]];
+
+if (isNull _unit || { isNull _object } || { _radio isEqualTo "" }) exitWith {};
 
 // as ACRE2: without room the radio stays in the rack
 if !(_unit canAdd _radio) exitWith { [localize "STR_ACRE_sys_rack_unableUnmount"] call CBA_fnc_notify };
