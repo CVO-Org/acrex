@@ -58,7 +58,8 @@ GVAR(linkRejected) = [];                // the same for links that LOS Simple re
 GVAR(linkOpen) = [];                    // [[leg ID, key, STAGE_*, signature, time sent], ...]
 GVAR(linkDuration) = 0;                 // seconds the last link request took
 
-// "<tx radio>><rx radio>" -> [time of the last use, relay IDs of the chain in use, time of the last search]
+// "<tx radio>><rx radio>" -> [time of the last use, relay IDs of the chain in use, time of the last search, quality
+// of the weakest section of the strongest way then]
 GVAR(chains) = createHashMap;
 
 // [frequency, receiver type, relay IDs, their radios] -> [link revision, links as qualities] (acrex_relay_fnc_getChain)

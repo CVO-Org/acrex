@@ -27,8 +27,8 @@
 * 7: The radio each relay forwards the frequency over <ARRAY of STRINGs>
 *
 * Return Value:
-* [quality 0..1, relay IDs from the transmitter to the receiver, a better way may be found once values being calculated
-* are there <BOOL>] <ARRAY>
+* [quality 0..1 with the loss per relay, relay IDs from the transmitter to the receiver, a better way may be found once values being
+* calculated are there <BOOL>, quality of the weakest section of the strongest way] <ARRAY>
 *
 * Example:
 * [_relays, 60, 5000, "acre_prc152_id_2", "acre_prc152_id_1", _rxAntennas, _txAntennas, _relayRadios] call acrex_relay_fnc_getChain
@@ -42,7 +42,7 @@ params ["_relays", "_frequency", "_power", "_rxId", "_txId", "_rxAntennas", "_tx
 
 private _now = diag_tickTime;
 private _useKey = _txId + ">" + _rxId;
-(GVAR(chains) getOrDefault [_useKey, [-1e6, [], -1e6]]) params ["", "_path", "_planned"];
+(GVAR(chains) getOrDefault [_useKey, [-1e6, [], -1e6]]) params ["", "_path", "_planned", ["_strongest", 0]];
 
 // a leg as quality at the receiving end, -1 while unknown. A relay without a radio counts as the receiver's radio
 private _fnc_quality = {
@@ -67,7 +67,7 @@ private _fnc_askEnds = {
 
 // the one in use, or that there was none a moment ago
 private _recent = _now - _planned < CHAIN_PLAN_INTERVAL;
-if (_recent && { _path isEqualTo [] }) exitWith { [0, [], false] };
+if (_recent && { _path isEqualTo [] }) exitWith { [0, [], false, 0] };
 private _px = 0;
 if (_recent) then {
     private _ids = _nodes apply { _x select 0 };
@@ -85,7 +85,7 @@ if (_recent) then {
 };
 if (_px > 0) exitWith {
     (GVAR(chains) get _useKey) set [0, _now];
-    [_px, _path, false]
+    [[_px, count _path] call FUNC(applyLoss), _path, false, _px max _strongest]
 };
 
 // ---------------------------------------------------------------- the search
@@ -187,49 +187,7 @@ if (_revision != GVAR(linkRevision)) then {
     GVAR(linkQuality) set [_qualityKey, [GVAR(linkRevision), _links]];
 };
 
-// the best way: one more relay per round, as long as that makes a way better. With the argument true only over values
-// that are known. Returns [quality, indices in _nodes, every value on it is known]
-private _maxRelays = round SET(maxRelays);
-private _fnc_search = {
-    params ["_knownOnly"];
-    // the best way so far from the transmitter to each relay: [quality, indices, known]
-    private _ways = _entries apply { [[_x select 0, 0] select (_knownOnly && { !(_x select 1) }), [], _x select 1] };
-    { _x set [1, [_forEachIndex]] } forEach _ways;
-    private _best = [0, [], true];
-
-    for "_round" from 1 to _maxRelays do {
-        {
-            _x params ["_px", "_indices", "_known"];
-            (_exits select _forEachIndex) params ["_exitPx", "_exitKnown"];
-            if (_knownOnly && { !_exitKnown }) then { continue };
-            private _total = _px min _exitPx;
-            if (_total > (_best select 0)) then { _best = [_total, _indices, _known && _exitKnown] };
-        } forEach _ways;
-        if (_round == _maxRelays) exitWith {};
-
-        private _next = +_ways;
-        private _better = false;
-        {
-            _x params ["_px", "_indices", "_known"];
-            // no way over this relay can beat the best one any more
-            if (_px <= (_best select 0)) then { continue };
-            {
-                _x params ["_to", "_linkPx", "_linkKnown"];
-                if (_knownOnly && { !_linkKnown }) then { continue };
-                private _through = _px min _linkPx;
-                if (_through > ((_next select _to) select 0) && { !(_to in _indices) }) then {
-                    _next set [_to, [_through, _indices + [_to], _known && _linkKnown]];
-                    _better = true;
-                };
-            } forEach (_links select _forEachIndex);
-        } forEach _ways;
-        if (!_better) exitWith {};
-        _ways = _next;
-    };
-
-    _best
-};
-
+private _fnc_search = { params ["_knownOnly"]; [_entries, _exits, _links, round SET(maxRelays), _knownOnly] call FUNC(findBestWay) };
 private _best = [false] call _fnc_search;
 private _pending = !(_best select 2);
 
@@ -249,11 +207,11 @@ if (_pending) then {
     _best = [true] call _fnc_search;
 };
 
-_best params ["_bestPx", "_indices"];
+_best params ["_bestPx", "_indices", "", "_bestStrongest"];
 _path = _indices apply { (_nodes select _x) select 0 };
 if (_path isNotEqualTo []) then { [_nodes select (_indices select 0), _nodes select (_indices select -1)] call _fnc_askEnds };
 
 // still waiting for values: look again at the next request
-GVAR(chains) set [_useKey, [_now, _path, [_now, -1e6] select _pending]];
+GVAR(chains) set [_useKey, [_now, _path, [_now, -1e6] select _pending, _bestStrongest]];
 
-[_bestPx, _path, _pending]
+[_bestPx, _path, _pending, _bestStrongest]
