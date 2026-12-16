@@ -59,7 +59,8 @@ autotest_relayPortable_fnc_take = {
     // in reach, the server checks that
     if (player distance _case > 8) then { player setPosASL (getPosASL _case vectorAdd [-2, 0, 0]) };
     [player, _case, 0, _radio] call acrex_racks_fnc_takeRadio;
-    private _out = [{ [_this select 0] call acrex_racks_fnc_isEmpty && { toLower (_this select 1) in ((items player) apply { toLower _x }) } }, 15, [_case, _radio]] call autotest_fnc_waitFor;
+    // free again (state 0) only once its ACRE2 rack is gone, half a second after the radio: until then no other one goes in
+    private _out = [{ (((_this select 0) getVariable ["acrex_racks_slots", [["", "", 0]]]) select 0 select 2) == 0 && { toLower (_this select 1) in ((items player) apply { toLower _x }) } }, 15, [_case, _radio]] call autotest_fnc_waitFor;
     if (!_out) then { autotest_endSuite = format ["radio '%1' didn't come back out of its case within 15 s", _radio] };
     _out
 };
@@ -1071,7 +1072,15 @@ autotest_relayPortable_fnc_mast = {
 
         [_case, true] call acrex_relay_portable_fnc_setLid;
         ["open: the radio is in the menu again", [{ "acre_sys_rack_mountedRadio" in ([_this] call autotest_relayPortable_fnc_menu) }, 5, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
-        [_case, _radio] call autotest_relayPortable_fnc_take;
+        // in the moment after it the slot isn't free yet: the server says so
+        private _messages = [];
+        autotest_relayPortable_messages = _messages;
+        private _handler = ["acrex_racks_notify", { autotest_relayPortable_messages pushBack (_this select 0) }] call CBA_fnc_addEventHandler;
+        private _again = true;
+        isNil { [player, _case, 0, _radio] call acrex_racks_fnc_takeRadioServer; _again = [player, _case, 0, _radio] call acrex_racks_fnc_mountRadioServer };
+        ["acrex_racks_notify", _handler] call CBA_fnc_removeEventHandler;
+        ["mounted again in the same moment: refused, with its own message", [_again, _messages], [false, ["STR_acrex_racks_slotClearing"]]] call autotest_fnc_checkEqual;
+        ["free again, and the radio with the player, within 5 s", [{ (((_this select 0) getVariable "acrex_racks_slots") select 0 select 2) == 0 && { toLower (_this select 1) in ((items player) apply { toLower _x }) } }, 5, [_case, _radio]] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["radio taken out: the slot shows empty within 3 s", [{ ([_this] call autotest_relayPortable_fnc_mounts) isEqualTo ["empty"] }, 3, _case] call autotest_fnc_waitFor, [_case] call autotest_relayPortable_fnc_mounts] call autotest_fnc_check;
         ["and the menu offers the radio again", (call _fnc_offered) select 0] call autotest_fnc_check;
         player removeItem _radio;
