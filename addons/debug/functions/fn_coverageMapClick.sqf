@@ -51,7 +51,7 @@ switch (GVAR(clickMode)) do {
             private _until = time + 30;
             waitUntil {
                 sleep 0.5;
-                time > _until || { (call EFUNC(relay,getRelays)) findIf { ([_x] call EFUNC(relay,getRelayRadios)) isEqualTo [] } == -1 }
+                time > _until || { (call EFUNC(relay,getRelays)) findIf { (_x get "active") && { ([_x] call EFUNC(relay,getRelayRadios)) isEqualTo [] } } == -1 }
             };
             [] call FUNC(coverageMeasure);
             if ((missionNamespace getVariable [QGVAR(rxPos), 0]) isEqualType []) then { [] call FUNC(coveragePaths) };

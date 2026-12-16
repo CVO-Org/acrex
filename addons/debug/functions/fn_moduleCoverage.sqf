@@ -43,7 +43,7 @@ if (!_activated) exitWith {};
     private _until = time + 60;
     waitUntil {
         sleep 1;
-        time > _until || { (call EFUNC(relay,getRelays)) findIf { ([_x] call EFUNC(relay,getRelayRadios)) isEqualTo [] } == -1 }
+        time > _until || { (call EFUNC(relay,getRelays)) findIf { (_x get "active") && { ([_x] call EFUNC(relay,getRelayRadios)) isEqualTo [] } } == -1 }
     };
     GVAR(txPos) = AGLToASL ((getPosATL _logic select [0, 2]) + [0]);
     openMap true;

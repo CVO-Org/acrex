@@ -14,6 +14,7 @@
 *
 * Arguments:
 * 0: Object <OBJECT>
+* 1: Every mounted radio, whatever its mode: for the relay's checks <BOOL> (default: false)
 *
 * Return Value:
 * [[radio ID, ACRE2 antenna, position ASL of its tip, direction, external antenna or objNull], ...] <ARRAY>
@@ -24,13 +25,13 @@
 * Public: No
 */
 
-params [["_object", objNull, [objNull]]];
+params [["_object", objNull, [objNull]], ["_all", false, [false]]];
 
 private _components = configFile >> "CfgAcreComponents";
 private _found = [];
 {
     _x params ["_radio", "_rack", "_state"];
-    if (_state != STATE_MOUNTED || { ([_object, _forEachIndex] call FUNC(getMode)) isNotEqualTo MODE_RELAY }) then { continue };
+    if (_state != STATE_MOUNTED || { !_all && { ([_object, _forEachIndex] call FUNC(getMode)) isNotEqualTo MODE_RELAY } }) then { continue };
 
     private _internal = [[_radio] call FUNC(getOwnAntenna)];
     if ((_object getVariable [QGVAR(antenna), ANTENNA_RADIO]) isEqualTo ANTENNA_RACK) then {

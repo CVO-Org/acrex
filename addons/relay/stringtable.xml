@@ -182,6 +182,10 @@
                 <English>Relay: off. The radio is in Radio Operator Mode, or the mission has switched the relay off</English>
                 <German>Relais: aus. Das Funkgerät ist im Sprechfunk-Modus, oder die Mission hat das Relais abgeschaltet</German>
             </Key>
+            <Key ID="STR_acrex_relay_finding_internalAntenna">
+                <English>Antenna: %1 (%2 m), the internal one. A ground spike reaches further</English>
+                <German>Antenne: %1 (%2 m), die eingebaute. Ein Ground Spike reicht weiter</German>
+            </Key>
             <Key ID="STR_acrex_relay_finding_noAntenna">
                 <English>Antenna: none connected</English>
                 <German>Antenne: keine verbunden</German>

@@ -39,7 +39,7 @@ private _relays = [];
 {
     private _radio = [_x, _f, "", ""] call EFUNC(relay,getForwardRadio);
     if (!isNil "_radio") then {
-        ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "_dir", "_relayAnt"];
+        ([_x, _radio] call EFUNC(relay,getRelayAntenna)) params ["_pos", "_dir", "_relayAnt"];
         private _sens = if (_radio isEqualTo "") then { [_sensMin, _sensMax] } else { [_radio] call EFUNC(relay,getSensitivity) };
         _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x, _radio] call EFUNC(relay,getRelayPower), _sens, _dir, _x get "id"];
     };

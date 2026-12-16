@@ -30,14 +30,13 @@ The relay works from the start of the mission. Its radios are on a terminal at t
 
 ### Relay case
 
-A relay that players carry and set up themselves. You need a **Relay Case**, a **PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70**, and an ACRE2 **ground spike antenna**, with or without its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
+A relay that players carry and set up themselves. You need a **Relay Case** and a **PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70**. It relays over the radio's own antenna. With an ACRE2 **ground spike antenna** it reaches further, most of all with its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
 
 1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**. It opens by itself.
-2. Set up the ground spike within 10 m of the case.
-3. Mount the radio in the case and switch it on.
-4. Interact with the case: **Connect to antenna**. You can also do this before the radio is in. The case stays connected when you change the radio.
-5. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode and passes nothing on.
-6. Close the lid if you like. The relay keeps working, but nobody can get at the radio until the lid is open again.
+2. Mount the radio in the case and switch it on.
+3. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode and passes nothing on.
+4. For more reach, set up a ground spike within 10 m of the case and choose **Connect to antenna** at the case. You can also do this before the radio is in. The case stays connected when you change the radio.
+5. Close the lid if you like. The relay keeps working, but nobody can get at the radio until the lid is open again.
 
 Every case has a station name: R1, R2 and so on, or one you give it under **Racks > Station name**.
 
@@ -50,7 +49,7 @@ Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a t
 - **Simple** (default): everything in the frequency range of its radios, for every side. That covers the PRC-117F, PRC-152 and PRC-148, but not the short-range PRC-343.
 - **Tuned**: only the frequency each of its radios is set to. Sides with different frequencies stay separate. To change the frequency, players change the channel on the relay's radio.
 
-The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case works over the radio connected to the ground spike.
+The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case passes on what its radio can, while that is in Relay Mode.
 
 In a chain, every relay has to pass on the frequency. Relays that don't are left out.
 
