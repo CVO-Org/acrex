@@ -375,6 +375,7 @@ if ( _far isEqualTo [] ) then {
 ["10: client 2, who joined late, takes the radio out", _player2] call _fnc_unmount;
 _states = ["10, after client 2 took the radio out"] call _fnc_states;
 [[_states, "empty", 1, 3] call _fnc_shows, "10: radio taken out, every machine shows the empty slot, all racks in reach"] call _fnc_verdict;
+format ["10, the empty slot on client 2, who joined late | [radio shown according to the addon, according to the housing, radio models, local here, [mount, phase], ...] now, after setting it again, after animating it not at once, after animate: %1", [_player2, "look2", _case] call _fnc_act] call _fnc_note;
 { deleteVehicle _x } forEach [_case, _gsa];
 { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;

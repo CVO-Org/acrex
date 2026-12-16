@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -169,6 +169,26 @@ switch ( _step ) do {
             camDestroy _camera;
         };
         [true]
+    };
+
+    // case -> what this machine shows in the slot, then three ways to show the empty one (the scenario knows why)
+    case "look2": {
+        private _mounts = ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] apply { "mount_1_" + _x };
+        private _fnc_look = {
+            [_a getVariable ["acrex_relay_portable_shownRadio", "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
+                count (_a getVariable ["acrex_housings_radioModels", createHashMap]), local _a, _mounts apply { [_x select [8], _a animationSourcePhase _x] }]
+        };
+        private _looks = [call _fnc_look];
+        [_a, 1, ""] call acrex_housings_fnc_setRadio;
+        uiSleep 1;
+        _looks pushBack (call _fnc_look);
+        { _a animateSource [_x, parseNumber (_x != "mount_1_empty")] } forEach _mounts;
+        uiSleep 2;
+        _looks pushBack (call _fnc_look);
+        { _a animate [_x, parseNumber (_x != "mount_1_empty"), true] } forEach _mounts;
+        uiSleep 1;
+        _looks pushBack (call _fnc_look);
+        _looks
     };
 
     // ground spike, mast on <BOOL>
