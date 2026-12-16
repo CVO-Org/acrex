@@ -1,9 +1,10 @@
 /*
 * Author: Zorn
-* A short two-player round with only the named cases: tools\mptest-local.ps1 -Only slotlook,use. Part of mptest_fnc_scenario and only
+* A short two-player round with only the named cases: tools\mptest-local.ps1 -Only slotlook,use, or only mptest_fnc_scenarioRacks (-Racks). Part of mptest_fnc_scenario and only
 * called from there: uses its local functions and variables (_fnc_ask, _fnc_check, _player1, ...). No start checks, no towers, no
 * speech; client 2 starts as soon as everything it has to find is there. All results are logged under R06.
 *   slotlook - the mount in the slot of a relay case for a player who joined late, and for players who were far away when it changed
+*   rackrelay - a rack as a relay without a ground spike, for a client far away and a late joiner (mptest_fnc_scenarioRackRelay), alone
 *   use      - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
@@ -59,6 +60,25 @@ private _fnc_radioOf = { // the radio in a case, "" until it has its ID
 "START client1" call _fnc_runner;
 _player1 = 1 call _fnc_join;
 if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 s"] call _fnc_verdict };
+
+// ---------------------------------------------------------------- rounds of their own: Radio Station Racks (-Racks), a rack as a relay (-Only rackrelay)
+private _withRackRelay = "only rackrelay" in _options;
+if ( "radio racks" in _options || { _withRackRelay } ) exitWith {
+    private _fnc_part = { if ( _withRackRelay ) then { _this call mptest_fnc_scenarioRackRelay } else { _this call mptest_fnc_scenarioRacks } };
+    private _reason = "";
+    try {
+        private _ready = [_player1, "ready", [_player1 call _fnc_speakerId], 120] call _fnc_ask;
+        if !( _ready param [0, false] ) then { throw format ["ACRE2 doesn't run on client 1 | %1", _ready] };
+        "before" call _fnc_part;
+        "START client2" call _fnc_runner;
+        _player2 = 2 call _fnc_join;
+        if ( isNull _player2 ) then { throw "second client not there within 180 s" };
+        _ready = [_player2, "ready", [_player2 call _fnc_speakerId], 120] call _fnc_ask;
+        if !( _ready param [0, false] ) then { throw format ["ACRE2 doesn't run on client 2 | %1", _ready] };
+        "after" call _fnc_part;
+    } catch { _reason = _exception };
+    [_reason isEqualTo "", format ["racks, the round went through to its end | ended early: '%1'", _reason]] call _fnc_verdict;
+};
 
 // ---------------------------------------------------------------- what client 2 has to find
 private _mountCase = objNull;

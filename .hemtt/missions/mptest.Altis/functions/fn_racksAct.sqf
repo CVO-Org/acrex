@@ -1,10 +1,10 @@
 /*
 * Author: Zorn
 * What a player does at a Radio Station Rack (addon racks): one step on a client (scheduled, called by
-* mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state" is also called on the server.
+* mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state" and "relay" are also called on the server.
 *
 * Arguments:
-* 0: "state", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -18,9 +18,22 @@
 
 params ["_step", ["_a", objNull], ["_b", objNull], ["_c", objNull], ["_d", objNull]];
 
-private _fnc_holds = { ((items player) apply { toLower _x }) select { (_x select [0, 5]) == "acre_" && { "_id_" in _x } } };
+// only radios that fit a rack: the AN/PRC-343 stays with the player all the time
+private _fnc_holds = { ((items player) apply { toLower _x }) select { "_id_" in _x && { ([_x] call acrex_racks_fnc_getRadioClass) isNotEqualTo "" } } };
 
 switch ( _step ) do {
+    // -> [ready, backpack, items]. An empty large backpack whatever the player had, no radio but an AN/PRC-343
+    case "setUp": {
+        { player removeItem _x } forEach (call _fnc_holds);
+        removeBackpackGlobal player;
+        player addBackpackGlobal "B_Carryall_mcamo";
+        clearAllItemsFromBackpack player;
+        if ( items player findIf { (toLower _x) find "acre_prc343" == 0 } == -1 ) then { player addItemToBackpack "ACRE_PRC343" };
+        private _end = diag_tickTime + 20;
+        waitUntil { uiSleep 0.2; items player findIf { (toLower _x) find "acre_prc343_id_" == 0 } != -1 || { diag_tickTime > _end } };
+        [items player findIf { (toLower _x) find "acre_prc343_id_" == 0 } != -1 && { (call _fnc_holds) isEqualTo [] } && { player canAddItemToBackpack "ACRE_PRC117F" }, backpack player, items player]
+    };
+
     // object -> what this machine knows: [slots, ACRE2 racks, radios in them, their power sources, their antennas (clients)]
     case "state": {
         private _state = [];
@@ -37,6 +50,43 @@ switch ( _step ) do {
         _state
     };
 
+    // object, frequency in MHz -> what this machine knows about it as a relay: [on, radios in Relay Mode, the one that forwards the
+    // frequency ("none" without), its antenna, position ASL of the tip, works, m away (clients), dBm the player's own radio gets
+    // from it there (clients, -992 without an answer within 10 s)]
+    case "relay": {
+        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _a }) param [0, createHashMap];
+        if ( count _relay == 0 ) exitWith { [false, [], "none", "", [0, 0, 0], false, -1, -992] };
+        private _answer = [];
+        private _radio = "none";
+        isNil {
+            private _forward = [_relay, _b, "", ""] call acrex_relay_fnc_getForwardRadio;
+            if ( !isNil "_forward" ) then { _radio = _forward };
+            ([_relay, _radio] call acrex_relay_fnc_getRelayAntenna) params ["_tip", "", "_antenna"];
+            _answer = [_relay get "active", [_relay] call acrex_relay_fnc_getRelayRadios, _radio, _antenna, _tip, [_relay, "", ""] call acrex_relay_fnc_isRelayUsable];
+        };
+        private _dBm = -992;
+        private _distance = -1;
+        if ( hasInterface ) then {
+            _distance = round (player distance _a);
+            if ( _radio isNotEqualTo "none" ) then {
+                private _id = format ["mptest_rackRelay_%1", diag_frameNo];
+                private _end = diag_tickTime + 10;
+                waitUntil {
+                    isNil {
+                        ([_relay, _radio] call acrex_relay_fnc_getRelayAntenna) params ["_tip", "_dir", "_antenna"];
+                        _dBm = [_id, _tip, _dir, _antenna, eyePos player, vectorDir player, "ACRE_100CM_VHF_TNC", _b, 5000, 1] call acrex_relay_fnc_calcLeg;
+                    };
+                    uiSleep 0.1;
+                    _dBm != -992 || { diag_tickTime > _end }
+                };
+            };
+        };
+        _answer + [_distance, _dBm]
+    };
+
+    // object, slot, mode: as the menu does -> []
+    case "switchMode": { ["acrex_racks_switchMode", [player, _a, _b, _c]] call CBA_fnc_serverEvent; [true] };
+
     // -> [IDs of the radios this player carries]
     case "holds": { [call _fnc_holds] };
 
@@ -44,7 +94,7 @@ switch ( _step ) do {
     case "newRadio": {
         private _old = call _fnc_holds;
         private _new = [];
-        player addItem _a;
+        player addItemToBackpack _a;
         private _start = toLower _a + "_id_";
         private _end = diag_tickTime + 20;
         waitUntil { uiSleep 0.1; _new = ((call _fnc_holds) - _old) select { _x find _start == 0 }; _new isNotEqualTo [] || { diag_tickTime > _end } };

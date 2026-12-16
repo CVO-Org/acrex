@@ -28,6 +28,7 @@
     .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
+    .\tools\mptest-local.ps1 -Only rackrelay    # a rack as a relay without a ground spike: far away, late joiner, mode switched
     .\tools\mptest-local.ps1 -Only slotlook,use # a few minutes: only these cases, no other checks
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
 #>
@@ -59,7 +60,7 @@ param(
     [string[]] $Only = @(),
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
-    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
+    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, 15 with -Racks, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
     [int] $TimeoutMinutes = 0,
     [int] $Port = 2402,
     # Workshop IDs to load besides this mod: CBA_A3, ACRE2, ACE3, ZEN.
@@ -73,9 +74,11 @@ $root = Split-Path $PSScriptRoot -Parent
 if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
 # powershell -File passes 'mount,use' as one word
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
-$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use' })
-if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use" }
+$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay' })
+if ($Only -contains 'rackrelay' -and $Only.Count -gt 1) { throw '-Only rackrelay runs alone' }
+if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay" }
 if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
+if ($TimeoutMinutes -le 0 -and $Racks) { $TimeoutMinutes = 15 }
 if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?
@@ -200,6 +203,8 @@ try {
     Start-Arma 'server' $armaExe @("`"-config=$(Join-Path $run 'server.cfg')`"", '-server', '-autoInit')
 
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    # the mission asks for client 1 after about 20 s; without that it doesn't run at all
+    $startDeadline = (Get-Date).AddMinutes(2)
     $shown = 0
     $stopped = @()
     while ($true) {
@@ -231,6 +236,7 @@ try {
 
         $gone = @($started | Where-Object { $_.Process.HasExited -and $_.Name -notin $stopped })
         if ($gone) { $problem = "$($gone[0].Name) quit before the end of the scenario"; break }
+        if ($shown -eq 0 -and (Get-Date) -gt $startDeadline) { $problem = 'the scenario did not start within 2 minutes'; break }
         if ((Get-Date) -gt $deadline) { $problem = "the scenario did not finish within $TimeoutMinutes minutes"; break }
     }
     if ($KeepOpen) { Read-Host 'Server and clients stay open - Enter closes them' | Out-Null }

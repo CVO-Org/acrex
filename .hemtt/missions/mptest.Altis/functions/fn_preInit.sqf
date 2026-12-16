@@ -50,4 +50,15 @@ mptest_presetOk = true;
 ["en", "English"] call acre_api_fnc_babelAddLanguageType;
 ["ru", "Russian"] call acre_api_fnc_babelAddLanguageType;
 
+// the first script error on any machine, for the server: mptest_fnc_scenarioRacks ends then
+mptest_scriptError = "";
+if ( isMultiplayer && { fileExists "scenario.txt" } ) then {
+    addMissionEventHandler ["ScriptError", {
+        params ["_text", "_file", "_line"];
+        if ( mptest_scriptError isNotEqualTo "" ) exitWith {};
+        mptest_scriptError = format ["%1: %2, %3 line %4", if ( hasInterface ) then { profileName } else { "server" }, _text, _file, _line];
+        if ( !isServer ) then { missionNamespace setVariable ["mptest_scriptError", mptest_scriptError, 2] };
+    }];
+};
+
 if ( isMultiplayer && { fileExists "scenario.txt" } ) then { call mptest_fnc_rackTrace };

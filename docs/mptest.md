@@ -69,6 +69,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -RelayCase -Cable # davon nur das Kabel zwischen Koffer und Erdspieß
 .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay # die drei in einer Runde, spart zwei Serverstarts
 .\tools\mptest-local.ps1 -Racks      # nur das: Radio Station Racks (Addon racks) an einfachen Kisten
+.\tools\mptest-local.ps1 -Only rackrelay    # etwa 4 Minuten: ein Rack als Relais ohne Ground Spike, gesehen von einem weit entfernten Spieler und einem, der später beitritt
 .\tools\mptest-local.ps1 -Only slotlook,use # wenige Minuten, nur diese Fälle: Halterung beim späten Beitritt und nach der Rückkehr, beide benutzen das Funkgerät
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
@@ -133,6 +134,8 @@ Eine eigene Runde nur für das Addon `racks`, an einfachen Kisten. Alle Ergebnis
 - Beide füllen im selben Moment je einen Platz.
 - Eine Kiste mit zwei Funkgeräten wird gelöscht.
 - Client 2 verlässt das Spiel mitten im Ein- und Ausbauen.
+
+Beide Spieler bekommen am Anfang einen leeren Rucksack, egal was sie vorher hatten. Die Runde läuft ohne die Prüfungen beim Start und endet sofort, wenn ein Funkgerät, ein Rack, eine Antwort oder ein Spieler fehlt oder auf einer Maschine ein Skriptfehler auftritt. Der Grund steht dann im Log unter "the round went through to its end".
 
 **TeamSpeak ist ersetzt:** Das Szenario löst auf dem empfangenden Client das Ereignis aus, das sonst das ACRE2-Plugin schickt, wenn jemand die Sprechtaste drückt. Ab da läuft ACRE2 normal, und das Szenario liest in jedem Frame, welche Signalqualität ACRE2 an das Plugin geben würde.
 
