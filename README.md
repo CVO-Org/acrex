@@ -28,11 +28,11 @@ For mission makers and Zeus:
 
 The relay works from the start of the mission. Its radios are on a terminal at the foot of the tower. A destroyed tower stops relaying.
 
-### Relay case
+### Radio Station Rack (Portable)
 
-A relay that players carry and set up themselves. You need a **Relay Case** and a **PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70**. It relays over the radio's own antenna. With an ACRE2 **ground spike antenna** it reaches further, most of all with its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
+A case that players carry and set up themselves, as a radio station or as a relay. You need a **Radio Station Rack (Portable)** and a **PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70**. It relays over the radio's own antenna. With an ACRE2 **ground spike antenna** it reaches further, most of all with its mast. The case needs a larger backpack. There are cases in sand, olive, black and gray. Mission makers can also give out olive ones for just one kind of radio, by class name: `acrex_relay_portable_case_prc117f_olive`, `acrex_relay_portable_case_prc152_olive` and `acrex_relay_portable_case_prc148_olive`.
 
-1. Set up the case: ACE self-interaction > **Equipment > Deploy relay case**. It opens by itself.
+1. Set up the case: ACE self-interaction > **Equipment > Set up radio rack**. It opens by itself.
 2. Mount the radio in the case and switch it on.
 3. Switch the radio to Relay Mode: **Racks > Switch to Relay Mode**. A new case starts in Radio Operator Mode: players talk over its radio, and it passes nothing on. In Relay Mode it is the other way round, nobody can talk over it.
 4. For more reach, set up a ground spike within 10 m of the case and choose **Connect to antenna** at the case. You can also do this before the radio is in. The case stays connected when you change the radio.
@@ -40,31 +40,31 @@ A relay that players carry and set up themselves. You need a **Relay Case** and 
 
 Every case has a station name: R1, R2 and so on, or one you give it under **Racks > Station name**.
 
-To take it with you again, open the lid, take the radio out and choose **Pack up relay case**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
+To take it with you again, open the lid, take the radio out and choose **Pack up radio rack**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
 
-### Desk station
+### Radio Station Rack (Desk)
 
 A radio station for tents, bunkers and offices, placed in 3DEN or by Zeus. It takes one PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70, and everything on it is always in reach. Players talk over its radio like over a shared one, or switch it to Relay Mode. It has the antenna of a vehicle radio built in, and its cable reaches a ground spike up to 20 m away, for example on the roof.
 
-In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, which kinds of radios it takes, and whether it is connected to the nearest ground spike. The relay case has the same settings.
+In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, its speaker, which kinds of radios it takes, and whether it is connected to the nearest ground spike. The portable one has the same settings.
 
 ### Speaker
 
-The relay case and the desk station have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
+Both kinds of Radio Station Rack have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.
 
 ### Zeus
 
-Zeus can change every relay case and desk station while the mission runs, also those that players have set up. Drop the module **ACRE Extended > Edit Radio Station Rack** on it. A window shows its radio, channel, mode, speaker, station name, antenna and forwarding. With **OK**, only what you have changed is applied.
+Zeus can change every Radio Station Rack while the mission runs, also those that players have set up. Drop the module **ACRE Extended > Edit Radio Station Rack** on it. A window shows its radio, channel, mode, speaker, station name, antenna and forwarding. With **OK**, only what you have changed is applied.
 
 Distance and a closed lid don't matter for Zeus. A radio that Zeus replaces or removes is deleted. Zeus Enhanced is not needed.
 
 ### Which radios
 
-Two things decide which radios players can put in: the CBA settings (ACREX - Radio Station Racks), one per kind of radio, and the 3DEN attributes **Takes ...** of a single relay case or desk station. Both have to allow it. For radios placed by mission makers or Zeus, only the 3DEN attributes count.
+Two things decide which radios players can put in: the CBA settings (ACREX - Radio Station Racks), one per kind of radio, and the 3DEN attributes **Takes ...** of a single rack. Both have to allow it. For radios placed by mission makers or Zeus, only the 3DEN attributes count.
 
 ### Checks
 
-The relay case and the desk station have three checks in their menu **Checks**:
+Every Radio Station Rack has three checks in their menu **Checks**:
 
 - **Check hardware**: is the radio on, which mode is it in, which antenna does it use?
 - **Check relay signal strength (direct)**: which relays does it reach itself, and how well do both sides receive each other?
@@ -74,12 +74,12 @@ Two CBA settings decide who can use them: everyone, only UAV hackers, or nobody.
 
 ### Simple and Tuned
 
-Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower, a relay case or a desk station passes on:
+Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower or a Radio Station Rack passes on:
 
 - **Simple** (default): everything in the frequency range of its radios, for every side. That covers the PRC-117F, PRC-152 and PRC-148, but not the short-range PRC-343.
 - **Tuned**: only the frequency each of its radios is set to. Sides with different frequencies stay separate. To change the frequency, players change the channel on the relay's radio.
 
-The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A relay case or a desk station passes on what its radio can, while that is in Relay Mode. Zeus can change the forwarding of these two.
+The 3DEN attributes also set the radios and their starting channels: one radio in the medium tower, up to three in the large one. A Radio Station Rack passes on what its radio can, while that is in Relay Mode. Zeus can change its forwarding.
 
 In a chain, every relay has to pass on the frequency. Relays that don't are left out.
 
@@ -100,7 +100,7 @@ Relays also pass on to other relays, so a transmission can cross the map over se
 
 - [CBA_A3](https://steamcommunity.com/workshop/filedetails/?id=450814997)
 - [ACRE2](https://steamcommunity.com/workshop/filedetails/?id=751965892)
-- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the relay case and the desk station, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
+- [ACE3](https://steamcommunity.com/workshop/filedetails/?id=463939057) for the Radio Station Racks, and to use the radios of a relay tower. Babel feedback and the towers themselves work without it.
 
 ## Building from source
 

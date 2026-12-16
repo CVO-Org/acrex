@@ -43,3 +43,10 @@ class CfgVehicles {
         };
     };
 };
+
+// the place of all Radio Station Racks in 3DEN and Zeus, under ACRE Extended
+class CfgEditorSubcategories {
+    class GVAR(subcategory) {
+        displayName = CSTRING(subcategory);
+    };
+};

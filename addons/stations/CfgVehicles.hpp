@@ -15,7 +15,7 @@ class CfgVehicles {
         scope = 2;
         scopeCurator = 2;
         displayName = ECSTRING(housings,desk_station);
-        editorSubcategory = QGVAR(subcategory);
+        editorSubcategory = QEGVAR(racks,subcategory);
 
         EGVAR(racks,slots) = 1;
         EGVAR(racks,allowedRadios)[] = {};  // all
@@ -60,11 +60,5 @@ class CfgVehicles {
                 CHECK_ACTIONS;
             };
         };
-    };
-};
-
-class CfgEditorSubcategories {
-    class GVAR(subcategory) {
-        displayName = CSTRING(subcategory);
     };
 };

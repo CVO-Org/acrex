@@ -30,8 +30,8 @@
             <German>Sand</German>
         </Key>
         <Key ID="STR_acrex_housings_desk_station">
-            <English>Desk Radio Station</English>
-            <German>Tischfunkstation</German>
+            <English>Radio Station Rack (Desk)</English>
+            <German>Radio Station Rack (Tisch)</German>
         </Key>
         <Key ID="STR_acrex_housings_housings">
             <English>Radio Housings</English>
@@ -114,8 +114,8 @@
             <German>Keines (leerer Einschub)</German>
         </Key>
         <Key ID="STR_acrex_housings_relay_case">
-            <English>Relay Case</English>
-            <German>Relaiskoffer</German>
+            <English>Radio Station Rack (Portable)</English>
+            <German>Radio Station Rack (Tragbar)</German>
         </Key>
         <Key ID="STR_acrex_housings_wear">
             <English>Wear</English>

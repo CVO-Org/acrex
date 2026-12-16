@@ -72,8 +72,8 @@ class CfgVehicles {
     };
 
     class GVAR(relay_case): GVAR(base) {
-        scope = 2;
-        scopeCurator = 2;
+        scope = 1;       // the model only. The ones players use: acrex_relay_portable_deployed_<colour>
+        scopeCurator = 1;
         displayName = CSTRING(relay_case);
         model = QPATHTOF(data\relay_case.p3d);
         editorPreview = QPATHTOF(data\preview_relay_case.jpg);

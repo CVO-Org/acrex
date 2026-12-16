@@ -3,32 +3,32 @@
     <Package name="relay_portable">
         <Container name="Actions">
             <Key ID="STR_acrex_relay_portable_case">
-                <English>Relay Case</English>
-                <German>Relais-Koffer</German>
+                <English>Radio Station Rack</English>
+                <German>Radio Station Rack</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_closeLid">
                 <English>Close lid</English>
                 <German>Deckel schließen</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deploy">
-                <English>Deploy relay case</English>
-                <German>Relais-Koffer aufstellen</German>
+                <English>Set up radio rack</English>
+                <German>Funk-Rack aufstellen</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployProgress">
-                <English>Setting up the relay case...</English>
-                <German>Relais-Koffer wird aufgestellt...</German>
+                <English>Setting up the radio rack...</English>
+                <German>Funk-Rack wird aufgestellt...</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_openLid">
                 <English>Open lid</English>
                 <German>Deckel öffnen</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_pack">
-                <English>Pack up relay case</English>
-                <German>Relais-Koffer einpacken</German>
+                <English>Pack up radio rack</English>
+                <German>Funk-Rack einpacken</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_packProgress">
-                <English>Packing up the relay case...</English>
-                <German>Relais-Koffer wird eingepackt...</German>
+                <English>Packing up the radio rack...</English>
+                <German>Funk-Rack wird eingepackt...</German>
             </Key>
         </Container>
         <Container name="Attributes">
@@ -87,74 +87,70 @@
         </Container>
         <Container name="Items">
             <Key ID="STR_acrex_relay_portable_case_black">
-                <English>Relay Case (Black)</English>
-                <German>Relais-Koffer (Schwarz)</German>
+                <English>Radio Station Rack (Portable), Black</English>
+                <German>Radio Station Rack (Tragbar), Schwarz</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc">
-                <English>Rack, batteries and cables for a radio relay. Set it up, mount a PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70 and connect it to a ground spike antenna.</English>
-                <German>Rack, Batterien und Kabel für ein Funk-Relais. Aufstellen, ein PRC-117F, PRC-152, PRC-148, PRC-77 oder SEM 70 einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+                <English>Case with rack, batteries and cables for a radio station or a relay. Set it up and mount a PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70. With a ground spike antenna it reaches further.</English>
+                <German>Koffer mit Rack, Batterien und Kabeln, als Funkstation oder Relais. Aufstellen und ein PRC-117F, PRC-152, PRC-148, PRC-77 oder SEM 70 einbauen. Mit einer Ground-Spike-Antenne reicht es weiter.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc_prc117f">
-                <English>Rack, batteries and cables for a radio relay with one PRC-117F. Set it up, mount the radio and connect it to a ground spike antenna.</English>
-                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-117F. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+                <English>Case with rack, batteries and cables for a radio station or a relay with one PRC-117F. Set it up and mount the radio. With a ground spike antenna it reaches further.</English>
+                <German>Koffer mit Rack, Batterien und Kabeln, als Funkstation oder Relais mit einem PRC-117F. Aufstellen und das Funkgerät einbauen. Mit einer Ground-Spike-Antenne reicht es weiter.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc_prc148">
-                <English>Rack, batteries and cables for a radio relay with one PRC-148. Set it up, mount the radio and connect it to a ground spike antenna.</English>
-                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-148. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+                <English>Case with rack, batteries and cables for a radio station or a relay with one PRC-148. Set it up and mount the radio. With a ground spike antenna it reaches further.</English>
+                <German>Koffer mit Rack, Batterien und Kabeln, als Funkstation oder Relais mit einem PRC-148. Aufstellen und das Funkgerät einbauen. Mit einer Ground-Spike-Antenne reicht es weiter.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_desc_prc152">
-                <English>Rack, batteries and cables for a radio relay with one PRC-152. Set it up, mount the radio and connect it to a ground spike antenna.</English>
-                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-152. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+                <English>Case with rack, batteries and cables for a radio station or a relay with one PRC-152. Set it up and mount the radio. With a ground spike antenna it reaches further.</English>
+                <German>Koffer mit Rack, Batterien und Kabeln, als Funkstation oder Relais mit einem PRC-152. Aufstellen und das Funkgerät einbauen. Mit einer Ground-Spike-Antenne reicht es weiter.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_gray">
-                <English>Relay Case (Gray)</English>
-                <German>Relais-Koffer (Grau)</German>
+                <English>Radio Station Rack (Portable), Gray</English>
+                <German>Radio Station Rack (Tragbar), Grau</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_olive">
-                <English>Relay Case (Olive)</English>
-                <German>Relais-Koffer (Oliv)</German>
+                <English>Radio Station Rack (Portable), Olive</English>
+                <German>Radio Station Rack (Tragbar), Oliv</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_case_sand">
-                <English>Relay Case (Sand)</English>
-                <German>Relais-Koffer (Sand)</German>
+                <English>Radio Station Rack (Portable), Sand</English>
+                <German>Radio Station Rack (Tragbar), Sand</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_black">
-                <English>Relay Case (Black)</English>
-                <German>Relais-Koffer (Schwarz)</German>
+                <English>Radio Station Rack (Portable), Black</English>
+                <German>Radio Station Rack (Tragbar), Schwarz</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_gray">
-                <English>Relay Case (Gray)</English>
-                <German>Relais-Koffer (Grau)</German>
+                <English>Radio Station Rack (Portable), Gray</English>
+                <German>Radio Station Rack (Tragbar), Grau</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_olive">
-                <English>Relay Case (Olive)</English>
-                <German>Relais-Koffer (Oliv)</German>
+                <English>Radio Station Rack (Portable), Olive</English>
+                <German>Radio Station Rack (Tragbar), Oliv</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_prc117f_olive">
-                <English>Relay Case PRC-117F (Olive)</English>
-                <German>Relais-Koffer PRC-117F (Oliv)</German>
+                <English>Radio Station Rack (Portable) PRC-117F, Olive</English>
+                <German>Radio Station Rack (Tragbar) PRC-117F, Oliv</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_prc148_olive">
-                <English>Relay Case PRC-148 (Olive)</English>
-                <German>Relais-Koffer PRC-148 (Oliv)</German>
+                <English>Radio Station Rack (Portable) PRC-148, Olive</English>
+                <German>Radio Station Rack (Tragbar) PRC-148, Oliv</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_prc152_olive">
-                <English>Relay Case PRC-152 (Olive)</English>
-                <German>Relais-Koffer PRC-152 (Oliv)</German>
+                <English>Radio Station Rack (Portable) PRC-152, Olive</English>
+                <German>Radio Station Rack (Tragbar) PRC-152, Oliv</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_sand">
-                <English>Relay Case (Sand)</English>
-                <German>Relais-Koffer (Sand)</German>
-            </Key>
-            <Key ID="STR_acrex_relay_portable_subcategory">
-                <English>Portable Relays</English>
-                <German>Tragbare Relais</German>
+                <English>Radio Station Rack (Portable), Sand</English>
+                <German>Radio Station Rack (Tragbar), Sand</German>
             </Key>
         </Container>
         <Container name="Messages">
             <Key ID="STR_acrex_relay_portable_itemOnGround">
-                <English>No room: the relay case is on the ground</English>
-                <German>Kein Platz: Der Relais-Koffer liegt am Boden</German>
+                <English>No room: the radio rack is on the ground</English>
+                <German>Kein Platz: Das Funk-Rack liegt am Boden</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_removeRadioFirst">
                 <English>Take the radio out of the rack first</English>

@@ -2,6 +2,10 @@
 <Project name="acrex">
     <Package name="racks">
         <Container name="Actions">
+            <Key ID="STR_acrex_racks_subcategory">
+                <English>Radio Station Racks</English>
+                <German>Radio Station Racks</German>
+            </Key>
             <Key ID="STR_acrex_racks_attr_allow_ACRE_PRC117F">
                 <English>Takes AN/PRC-117F</English>
                 <German>Nimmt AN/PRC-117F</German>

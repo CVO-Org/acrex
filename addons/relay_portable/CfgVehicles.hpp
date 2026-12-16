@@ -28,7 +28,7 @@ class CfgVehicles {
     class GVAR(base): EGVAR(housings,relay_case) {
         scope = 1;
         scopeCurator = 1;
-        editorSubcategory = QGVAR(subcategory);
+        editorSubcategory = QEGVAR(racks,subcategory);
         GVAR(isCase) = 1;
         GVAR(radioClass) = "";
         // a Radio Station Rack with one slot (addon racks)
@@ -229,10 +229,4 @@ class CfgVehicles {
     FIXED_RELAY_CASE(COLOUR,prc148,"ACRE_PRC148")
 
     FIXED_RELAY_CASES(olive);
-};
-
-class CfgEditorSubcategories {
-    class GVAR(subcategory) {
-        displayName = CSTRING(subcategory);
-    };
 };
