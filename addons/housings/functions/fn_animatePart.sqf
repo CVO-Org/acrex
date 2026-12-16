@@ -2,14 +2,14 @@
 
 /*
 * Author: Zorn
-* Moves a part of a housing at once, e.g. hides it. Only for animation sources with animPeriod 0.
-* Twice on purpose: on the machine of a player who joined after the housing was set up, the game ignores an instant
-* animateSource (found in the server round on 2026-12-16), the normal one works there. Without simulation, as in 3DEN, only the
-* instant one moves anything.
+* Moves a part of a housing at once, e.g. hides it. Only for parts with animPeriod 0.
+* The functions that use it run on every machine, but only one of them moves the part, the server: the effect of animate is
+* global. A local object is moved by its own machine.
+* In 3DEN nothing is simulated, only an instant animateSource moves anything there.
 *
 * Arguments:
 * 0: Housing <OBJECT>
-* 1: Animation source <STRING>
+* 1: Part: the name of its animation in the model, which is also the name of its animation source <STRING>
 * 2: Phase <NUMBER>
 *
 * Return Value:
@@ -21,7 +21,9 @@
 * Public: No
 */
 
-params ["_housing", "_source", "_phase"];
+params ["_housing", "_part", "_phase"];
 
-_housing animateSource [_source, _phase, true];
-_housing animateSource [_source, _phase];
+if (!isServer && { !local _housing }) exitWith {};
+
+if (is3DEN) exitWith { _housing animateSource [_part, _phase, true] };
+_housing animate [_part, _phase, true];

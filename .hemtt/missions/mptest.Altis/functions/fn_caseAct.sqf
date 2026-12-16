@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "cableWatch", "cableSeen", "ways", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -77,14 +77,40 @@ switch ( _step ) do {
         [serverTime]
     };
 
-    // case, radio: use it like with "Use radio" of the rack, as far as the rack can be reached -> [uses it]
+    // case, radio: use it like with "Use radio" of the rack, as far as the rack can be reached
+    // -> [uses it, [[ms since then, what ACRE2 says about it on this machine], ...]]
     case "use": {
-        private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
+        private _start = diag_tickTime;
+        private _seen = [];
+        private _fnc_note = {
+            private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
+            _seen pushBack [
+                round (1000 * (diag_tickTime - _start)), _rack,
+                // reachable, hearable, vehicle of the rack is this case, metres, allowed
+                _rack isNotEqualTo "" && { [_rack, player] call acre_sys_rack_fnc_isRackAccessible }, _rack isNotEqualTo "" && { [_rack, player] call acre_sys_rack_fnc_isRackHearable },
+                _rack isNotEqualTo "" && { ([_rack] call acre_sys_rack_fnc_getVehicleFromRack) isEqualTo _a }, _a distance player,
+                if ( _rack isEqualTo "" ) then { [] } else { [_rack, "getState", "allowed"] call acre_sys_data_fnc_dataEvent },
+                [_b] call acre_sys_radio_fnc_radioExists, +ACRE_ACCESSIBLE_RACK_RADIOS, +ACRE_HEARABLE_RACK_RADIOS, acre_sys_rack_rackPFH,
+                // racks on this machine that hold this radio: more than one would be one of an earlier case
+                ((nearestObjects [[-1000, -1000], ["ACRE_baseRack"], 1, true]) apply { typeOf _x }) select { ([_x] call acre_sys_rack_fnc_getMountedRadio) == _b },
+                isNull objectParent player, player isEqualTo acre_player
+            ];
+        };
         // unscheduled like ACRE2 does it: for a closed case its fnc_hasAccessToVehicleSystem compares a role that is undefined,
         // which is an error only in scheduled code
-        isNil { if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
-        uiSleep 2.5;
-        [_b in ACRE_ACCESSIBLE_RACK_RADIOS]
+        isNil {
+            call _fnc_note;
+            if ( [[_b] call acre_sys_rack_fnc_getRackFromRadio, player] call acre_sys_rack_fnc_isRackAccessible ) then { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio };
+            call _fnc_note;
+        };
+        private _uses = false;
+        for "_i" from 1 to 6 do {
+            uiSleep 0.5;
+            isNil _fnc_note;
+            // after 2.5 s: ACRE2 looks every 1.1 s whether the player may still use it
+            if ( _i == 5 ) then { _uses = _b in ACRE_ACCESSIBLE_RACK_RADIOS };
+        };
+        [_uses, _seen]
     };
     case "uses": { [_a in (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS)] };
 
@@ -167,24 +193,47 @@ switch ( _step ) do {
         [true]
     };
 
-    // case -> what this machine shows in the slot, then three ways to show the empty one (the scenario knows why)
-    case "look2": {
-        private _mounts = ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] apply { "mount_1_" + _x };
-        private _fnc_look = {
-            [_a getVariable ["acrex_relay_portable_shownRadio", "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
-                count (_a getVariable ["acrex_housings_radioModels", createHashMap]), local _a, _mounts apply { [_x select [8], _a animationSourcePhase _x] }]
+    // case, ground spike: watches the cable in the background until "cableSeen", at most 5 min
+    case "cableWatch": {
+        mptest_cableWatch = [];
+        mptest_cableWatching = true;
+        [_a, _b] spawn {
+            params ["_case", "_gsa"];
+            private _end = diag_tickTime + 300;
+            private _last = "";
+            private _changed = -1e6;
+            while { mptest_cableWatching && { diag_tickTime < _end } } do {
+                ([_case, _gsa] call mptest_fnc_caseCable) params ["", "_ropes", "", "", "_ends", "_shape", "", "_id"];
+                // another end at the case is another cable; the first one is the cable from before
+                if ( _id isNotEqualTo _last ) then {
+                    if ( _last isNotEqualTo "" || { _changed > 0 } ) then { _changed = diag_tickTime };
+                    _last = _id;
+                };
+                if ( _changed < 0 && { _id isNotEqualTo "" } ) then { _changed = 0 };
+                if ( diag_tickTime - _changed < 6 ) then {
+                    mptest_cableWatch pushBack [round (1000 * (diag_tickTime - _changed)), _ropes, _ends apply { _x toFixed 2 }, (_shape select 4) toFixed 2];
+                };
+                uiSleep 0.2;
+            };
         };
-        private _looks = [call _fnc_look];
-        [_a, 1, ""] call acrex_housings_fnc_setRadio;
-        uiSleep 1;
-        _looks pushBack (call _fnc_look);
-        { _a animateSource [_x, parseNumber (_x != "mount_1_empty")] } forEach _mounts;
-        uiSleep 2;
-        _looks pushBack (call _fnc_look);
-        { _a animate [_x, parseNumber (_x != "mount_1_empty"), true] } forEach _mounts;
-        uiSleep 1;
-        _looks pushBack (call _fnc_look);
-        _looks
+        [true]
+    };
+    // -> [[ms since the cable changed, ropes, [m from the end at the case, m from the connector], sag in m], ...]
+    case "cableSeen": {
+        mptest_cableWatching = false;
+        [missionNamespace getVariable ["mptest_cableWatch", []]]
+    };
+
+    // [action, housings, mounted] -> see mptest_fnc_mountWays
+    case "ways": { _a call mptest_fnc_mountWays };
+
+    // case -> what this machine shows in the slot
+    case "look2": {
+        [
+            _a getVariable ["acrex_relay_portable_shownRadio", "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
+            count (_a getVariable ["acrex_housings_radioModels", createHashMap]), local _a,
+            ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] apply { [_x, _a animationSourcePhase ("mount_1_" + _x), _a animationPhase ("mount_1_" + _x)] }
+        ]
     };
 
     // ground spike, mast on <BOOL>

@@ -28,6 +28,8 @@ _housing setVariable [QGVAR(racks), _racks];
 
 for "_i" from 1 to 5 do {
     [_housing, format ["size_%1", _i], parseNumber (_i != _racks)] call FUNC(animatePart);
+    // its door has an animation of its own for the same source (in 3DEN the source moves both)
+    if (!is3DEN) then { [_housing, format ["door_%1_hide", _i], parseNumber (_i != _racks)] call FUNC(animatePart) };
 };
 [_housing] call FUNC(setMounting);
 

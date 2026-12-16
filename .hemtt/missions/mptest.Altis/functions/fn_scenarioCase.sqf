@@ -270,10 +270,45 @@ if ( _phase isEqualTo "before" ) exitWith {
         _closed setVariable ["acrex_relay_portable_radio", "ACRE_PRC148", true];
         [{ ([_closed] call acrex_racks_fnc_getConnectRadio) isNotEqualTo "" }, 60] call _fnc_waitFor;
     };
-    mptest_caseBefore = [_case, _gsa, _radio, _place, _closed];
+
+    // which way to change a mount reaches a late joiner: one housing per way, the mount of a PRC-152 shows before the join
+    private _wayCases = [];
+    if !( _cableOnly ) then {
+        { _wayCases pushBack createVehicle ["acrex_housings_relay_case", [(_site select 0) - 10, (_site select 1) + 2 * _forEachIndex, 0], [], 0, "CAN_COLLIDE"] } forEach (["ways"] call mptest_fnc_mountWays);
+        uiSleep 1;
+        ["do", _wayCases, true] call mptest_fnc_mountWays;
+        [_player1, "ways", ["do", _wayCases, true]] call _fnc_act;
+    };
+    mptest_caseBefore = [_case, _gsa, _radio, _place, _closed, _wayCases];
+    // the server lays the cable again when client 2 joins: what client 1 sees of it
+    [_player1, "cableWatch", _case, _gsa] call _fnc_act;
 };
 
-mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed"];
+mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed", "_wayCases"];
+
+// ---------------------------------------------------------------- 10: ways to change a mount, only for the log
+if ( _wayCases isNotEqualTo [] ) then {
+    private _names = ["ways"] call mptest_fnc_mountWays;
+    private _fnc_read = {
+        params ["_title"];
+        private _read = [["read", _wayCases] call mptest_fnc_mountWays];
+        { _read pushBack ([_x, "ways", ["read", _wayCases]] call _fnc_act) } forEach (call _fnc_machines);
+        {
+            private _way = _forEachIndex;
+            format ["10, way to change a mount, %1 | %2 | [[source phase, phase] of the empty mount, of the PRC-152's], 0 is shown: server, client 1, client 2 %3", _x, _title, _read apply { _x param [_way, []] }] call _fnc_note;
+        } forEach _names;
+    };
+    "joined, nothing done on client 2 yet, expected [[1,1],[0,0]]" call _fnc_read;
+    // what the event for late joiners does: only the ways that every machine does for itself
+    [_player2, "ways", ["do", _wayCases, true]] call _fnc_act;
+    uiSleep 2;
+    "joined, 2 s after client 2 has set them too, expected [[1,1],[0,0]]" call _fnc_read;
+    { [_x, "ways", ["do", _wayCases, false]] call _fnc_act } forEach (call _fnc_machines);
+    ["do", _wayCases, false] call mptest_fnc_mountWays;
+    uiSleep 3;
+    "3 s after changing to the empty mount, expected [[0,0],[1,1]]" call _fnc_read;
+    { deleteVehicle _x } forEach _wayCases;
+};
 { [_player1, "switchRelay", [_x, false]] call _fnc_ask } forEach [relay_medium, relay_large];
 
 // ---------------------------------------------------------------- 10: what the late joiner knows
@@ -297,6 +332,8 @@ _states = ["10, lid closed"] call _fnc_states;
 if !( _states call _fnc_connected ) then { mptest_caseMastFailed = true };
 
 "10, client 2 joined after two mast changes" call _fnc_cable;
+private _seen = ([_player1, "cableSeen"] call _fnc_act) param [0, []];
+format ["10, the cable laid again when client 2 joined, on client 1, who was there before | [ms since it changed, ropes, [m from the end at the case, m from the connector], sag in m]: %1", _seen] call _fnc_note;
 // a case that isn't connected has no cable to look at
 if ( _cableOnly || { !_short && { _states call _fnc_connected } } ) then {
     { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
@@ -383,7 +420,7 @@ if ( _far isEqualTo [] ) then {
 ["10: client 2, who joined late, takes the radio out", _player2] call _fnc_unmount;
 _states = ["10, after client 2 took the radio out"] call _fnc_states;
 [[_states, "empty", 1, 0] call _fnc_shows && { _states findIf { (_x param [1, [""]]) isNotEqualTo [] } == -1 }, "10: radio taken out, every machine shows the empty slot, its rack is gone"] call _fnc_verdict;
-format ["10, the empty slot on client 2, who joined late | [radio shown according to the addon, according to the housing, radio models, local here, [mount, phase], ...] now, after setting it again, after animating it not at once, after animate: %1", [_player2, "look2", _case] call _fnc_act] call _fnc_note;
+format ["10, the empty slot on client 2, who joined late | [radio shown according to the addon, according to the housing, radio models, local here, [mount, source phase, phase]] %1", [_player2, "look2", _case] call _fnc_act] call _fnc_note;
 { deleteVehicle _x } forEach [_case, _gsa];
 { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
@@ -523,7 +560,14 @@ private _mount = ["prc148", "prc152"] select (_inside isEqualTo [_radio]);
 
 // both use it, client 2 closes the lid
 private _mounted = _inside param [0, ""];
-private _fnc_both = { [_player1, _player2] apply { ([_x, _this, _case, _mounted] call _fnc_act) param [0, false] } };
+private _fnc_both = {
+    [_player1, _player2] apply {
+        ([_x, _this, _case, _mounted] call _fnc_act) params [["_uses", false], ["_seen", []]];
+        private _client = [1, 2] select (_x isEqualTo _player2);
+        { format ["15, use the radio %1, client %2, uses it %3 | [ms, rack, reachable, hearable, rack of this case, m away, allowed, radio exists, accessible radios, hearable radios, handler, racks with this radio, on foot, ACRE2's player] %4", _mounted, _client, _uses, _x] call _fnc_note } forEach _seen;
+        _uses
+    }
+};
 private _fnc_uses = { [_player1, _player2] apply { ([_x, "uses", _mounted] call _fnc_act) param [0, true] } };
 private _using = "use" call _fnc_both;
 [_using isEqualTo [true, true], format ["15: both players use the radio in the open case | %1", _using]] call _fnc_verdict;
