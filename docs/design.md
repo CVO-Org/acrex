@@ -192,7 +192,7 @@ ACRE2 has a table for every antenna: how well it sends and receives on each freq
 - Both ends count: the antenna of the sender and that of the receiver.
 - ACRE2 also has a list for each antenna of the radios that can be connected to it.
 
-The ground spike, with and without mast, covers 30 to 514 MHz, the frequencies of all five radios. Its plug (TNC) fits the AN/PRC-117F, AN/PRC-152 and AN/PRC-148, but not the AN/PRC-77 (3/8 inch) and the SEM 70 (BNC). ACRE2 connects those two without a warning, but they keep their own antenna, only at the place of the ground spike. The mod can put on the real one itself, tested in the game. The AN/PRC-77 gains from it only with the mast. The same goes for towers that use this antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
+The ground spike, with and without mast, covers 30 to 514 MHz, the frequencies of all five radios. Its plug (TNC) fits the AN/PRC-117F, AN/PRC-152 and AN/PRC-148, but not the AN/PRC-77 (3/8 inch) and the SEM 70 (BNC). ACRE2 connects those two without a warning, but they keep their own antenna, only at the place of the ground spike. The mod can put on the real one itself, tested in the game. In singleplayer the AN/PRC-77 gained from it only with the mast. The same goes for towers that use this antenna type. The AN/PRC-343 works at 2400 to 2483 MHz. No antenna of an RSR covers that, so an RSR can neither hear it nor relay it.
 
 ### External antennas
 
@@ -287,7 +287,9 @@ ACRE2 lets players on foot use a rack within 10 m. Tested with two players on on
 - While one talks, the other one can't. When both press the key at the same moment, both are accepted.
 - A player who walks away loses the radio, the other one keeps it.
 
-**To check:** how it sounds, and what happens when both take the radio out at the same moment.
+When both take the radio out at the same moment with ACRE2's own action, there are two radios afterwards. So an RSR has an action of its own for it, and the server decides who gets the radio. The same goes for mounting.
+
+**To check:** how it sounds.
 
 ### Relay Mode
 
@@ -466,7 +468,7 @@ The server decides, every machine knows the result. Players who join later get i
 
 | Value | Changed by |
 |---|---|
-| Radios per slot | ACRE2, when a player mounts or takes out a radio |
+| Radios per slot | Server, at a player's request to mount or take out a radio |
 | Connected antenna | Server, at a player's request or when the connection ends |
 | Mode per slot | Server, at a player's request |
 | Station name | Server, at a player's request |
@@ -507,9 +509,9 @@ These come before the framework, because the answers can change the design:
 |---|---|---|
 | Can a radio in a rack use the short antenna it has when carried? | yes | |
 | Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | yes, when the mod puts it on | |
-| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for the AN/PRC-117F, AN/PRC-152, AN/PRC-148 and SEM 70. Open for the AN/PRC-77 | Put the antenna on the rack instead of the radio |
+| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for all five radios | Put the antenna on the rack instead of the radio |
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
-| Can several players use one rack radio like a shared radio? | yes. Open: how it sounds, and both taking it out at the same moment | One player at a time |
+| Can several players use one rack radio like a shared radio? | yes, when the server decides who takes the radio out. Open: how it sounds | One player at a time |
 | Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes, also on a dedicated server, when changes are sent at once | One rack per allowed radio from the start, as in v0.1.0 |
 | Can the extra power of ACRE2's racks be switched off? | yes, with a mount function of our own | Set it back after mounting |
 
