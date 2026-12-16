@@ -781,9 +781,12 @@ autotest_racks_fnc_clean = {
     }, 180],
 
     ["A rack as a relay: only the slots in Relay Mode, all its radios stay out as sender and receiver", {
-        private _box = [[["slots", 2], ["modes", ["operator", "relay"]]]] call autotest_racks_fnc_box;
-        ["added as a relay", [_box, [["rackObject", _box]]] call acrex_relay_fnc_addRelay] call autotest_fnc_check;
-        private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap];
+        private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
+        private _fnc_relay = { ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap] };
+        ["in Radio Operator Mode: no relay", count (call _fnc_relay), 0] call autotest_fnc_checkEqual;
+        [_box, 1, "relay"] call acrex_racks_fnc_setMode;
+        private _relay = call _fnc_relay;
+        ["a slot in Relay Mode: a relay by itself, Simple, with the rack's name", [_relay getOrDefault ["active", false], _relay getOrDefault ["mode", ""], _relay getOrDefault ["name", ""]], [true, "simple", [_box] call acrex_racks_fnc_getName]] call autotest_fnc_checkEqual;
         private _fnc_radios = { [_relay] call acrex_relay_fnc_getRelayRadios };
         private _fnc_usable = { params [["_rx", ""], ["_tx", ""]]; [_relay, _rx, _tx] call acrex_relay_fnc_isRelayUsable };
         ["empty: doesn't work", [call _fnc_radios, [] call _fnc_usable], [[], false]] call autotest_fnc_checkEqual;
@@ -801,6 +804,15 @@ autotest_racks_fnc_clean = {
         ["each has its own antenna", [_first, _second] apply { _x call _fnc_antenna }, ["ACRE_100CM_VHF_TNC", "ACRE_123CM_VHF_TNC"]] call autotest_fnc_checkEqual;
         [_box, 1, "operator"] call acrex_racks_fnc_setMode;
         ["second slot back: only the first one within 3 s", [_first] call _fnc_wait, call _fnc_radios] call autotest_fnc_check;
+        private _fnc_findings = { [0, 1, 2, 3] apply { [_box, _x] call acrex_relay_fnc_getRelayFindings } };
+        private _findings = call _fnc_findings;
+        ["Check relay: all fine, the internal antenna is a hint", [_findings apply { _x select 0 }, (_findings select 2) select 1], [[true, true, true, true], format [localize "STR_acrex_relay_finding_internalAntenna", getText (configFile >> "CfgAcreComponents" >> "ACRE_100CM_VHF_TNC" >> "shortName"), 1]]] call autotest_fnc_checkEqual;
+        [_box, 0, "operator"] call acrex_racks_fnc_setMode;
+        uiSleep 0.3;
+        _findings = call _fnc_findings;
+        ["Check relay in Radio Operator Mode: radio and antenna are fine, the relay is off", [_findings apply { _x select 0 }, (_findings select 3) select 1], [[true, true, true, false], localize "STR_acrex_relay_finding_inactive"]] call autotest_fnc_checkEqual;
+        [_box, 0, "relay"] call acrex_racks_fnc_setMode;
+        [_first] call _fnc_wait;
         [_first, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
         ["switched off: doesn't work", [{ !([_this, "", ""] call acrex_relay_fnc_isRelayUsable) }, 3, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
 

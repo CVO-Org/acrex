@@ -300,7 +300,7 @@
         private _there = [{ !("" in ([_this] call acrex_racks_fnc_getRadios)) }, 60, _box] call autotest_fnc_waitFor;
         ["both radios in the rack within 60 s", _there] call autotest_fnc_check;
         if (!_there) exitWith {};
-        [_box, [["rackObject", _box]]] call acrex_relay_fnc_addRelay;
+        // in Relay Mode from the start: a relay by itself
         private _relay = ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _box }) param [0, createHashMap];
         private _id = _relay get "id";
         ([_box] call acrex_racks_fnc_getRadios) params ["_r77", "_r117"];
@@ -850,7 +850,62 @@
                 [format ["%1, limit %2: a call with a search takes less than 10 ms", _mode, _limit], _search < 10, _search] call autotest_fnc_check;
             } forEach [1, 3, 8];
         } forEach ["simple", "tuned"];
+
+        // what a call asks each relay, with the old functions and the new ones: ms for eight relays
+        call compile preprocessFileLineNumbers "tests\oldRelayFunctions.sqf";
+        private _fnc_time = {
+            params ["_fnc_radio", "_fnc_antenna"];
+            private _relays = call acrex_relay_fnc_getRelays;
+            private _ms = 0;
+            isNil {
+                private _start = diag_tickTime;
+                for "_i" from 1 to 500 do {
+                    {
+                        private _radio = [_x, autotest_frequency, _rx, _tx] call _fnc_radio;
+                        if (isNil "_radio") then { _radio = "" };
+                        [_x, _radio] call _fnc_antenna;
+                    } forEach _relays;
+                };
+                _ms = (diag_tickTime - _start) * 1000 / 500;
+            };
+            _ms
+        };
+        private _fnc_both = {
+            // three times in turn, the lowest ones: whatever else the game does only makes them longer
+            private _old = 1e6;
+            private _new = 1e6;
+            for "_i" from 1 to 3 do {
+                _old = _old min ([autotest_old_fnc_getForwardRadio, autotest_old_fnc_getRelayAntenna] call _fnc_time);
+                uiSleep 0.1;
+                _new = _new min ([acrex_relay_fnc_getForwardRadio, acrex_relay_fnc_getRelayAntenna] call _fnc_time);
+                uiSleep 0.1;
+            };
+            [_old, _new]
+        };
+        (call _fnc_both) params ["_oldMs", "_newMs"];
+        [format ["eight towers, three radios each: %1 ms with the old functions, %2 ms with the new ones", _oldMs toFixed 3, _newMs toFixed 3]] call autotest_fnc_log;
         [_tower, true] call acrex_relay_fnc_removeRelay;
+
+        // the same with eight racks, each with one radio over its own antenna
+        { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
+        private _boxes = [];
+        for "_i" from 0 to 7 do {
+            private _box = createVehicle ["Box_NATO_Equip_F", [2000 + 1300 * floor (_i / 2), 2500 + 1000 * (_i % 2), 0], [], 0, "CAN_COLLIDE"];
+            _box allowDamage false;
+            (_ctx get "objects") pushBack _box;
+            _boxes pushBack _box;
+            [_box, [["modes", ["relay"]]]] call acrex_racks_fnc_initRack;
+            [_box, 0, "ACRE_PRC152"] call acrex_racks_fnc_createRadio;
+        };
+        private _there = [{ _this findIf { "" in ([_x] call acrex_racks_fnc_getRadios) } == -1 }, 90, _boxes] call autotest_fnc_waitFor;
+        ["eight racks with a radio within 90 s", _there] call autotest_fnc_check;
+        uiSleep 1.2;
+        (call _fnc_both) params ["", "_rackMs"];
+        [format ["eight racks with one radio each: %1 ms with the new functions", _rackMs toFixed 3]] call autotest_fnc_log;
+        // a whole call took up to 3 ms with ten relays: 10 % of that
+        ["towers: at most 0.3 ms more for eight relays than before", _newMs - _oldMs < 0.3, [_oldMs, _newMs]] call autotest_fnc_check;
+        ["racks: at most 0.3 ms more than eight towers before", _rackMs - _oldMs < 0.3, [_oldMs, _rackMs]] call autotest_fnc_check;
+        { deleteVehicle _x } forEach _boxes;
     }, 300],
 
     ["Coverage map: the connection marked as used is the one a transmission takes", {

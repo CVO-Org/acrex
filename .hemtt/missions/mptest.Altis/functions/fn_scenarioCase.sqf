@@ -375,10 +375,14 @@ if ( _far isEqualTo [] ) then {
     [_with select 0, format ["4 and 10: contact over the case, also for the late joiner | %1", _with select 2]] call _fnc_verdict;
 
     if ( _short ) exitWith {};
+    // without the ground spike it goes on over the radio's own antenna: how far that reaches is only written down
     ["acrex_racks_disconnect", [_case]] call _fnc_event;
+    format ["4: over the radio's own antenna | %1", (call _fnc_contact) select 2] call _fnc_note;
+    [_case, 0, "operator"] call acrex_racks_fnc_setMode;
     private _without = call _fnc_contact;
-    [_without select 1, format ["4: no contact with the case disconnected | %1", _without select 2]] call _fnc_verdict;
+    [_without select 1, format ["4: no contact with the radio in Radio Operator Mode | %1", _without select 2]] call _fnc_verdict;
 
+    [_case, 0, "relay"] call acrex_racks_fnc_setMode;
     ["acrex_racks_connect", [_case, _gsa, _player1]] call _fnc_event;
     private _again = call _fnc_contact;
     [_again select 0, format ["4 and 6: contact again after connecting again | %1", _again select 2]] call _fnc_verdict;
