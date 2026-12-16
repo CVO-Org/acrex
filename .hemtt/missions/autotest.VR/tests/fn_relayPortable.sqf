@@ -187,6 +187,7 @@ autotest_relayPortable_fnc_newRadio = {
     private _fnc_new = { (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == _class } };
     private _until = diag_tickTime + 30;
     waitUntil { uiSleep 0.2; (call _fnc_new) isNotEqualTo [] || { diag_tickTime > _until } };
+    if ((call _fnc_new) isEqualTo []) then { autotest_endSuite = format ["the player got no %1 with an ID within 30 s, backpack '%2'", _class, backpack player] };
     (call _fnc_new) param [0, ""]
 };
 
@@ -341,7 +342,10 @@ autotest_relayPortable_fnc_mast = {
         player setPosASL AGLToASL ORIGIN;
         while { "acrex_relay_portable_case_sand" in items player } do { player removeItem "acrex_relay_portable_case_sand" };
         ["no case: cannot deploy", [player] call acrex_relay_portable_fnc_canDeploy, false] call autotest_fnc_checkEqual;
-        if (isNull unitBackpack player) then { player addBackpack "B_Kitbag_rgr" };
+        // the same backpack, whatever suite ran before or none
+        removeBackpackGlobal player;
+        player addBackpackGlobal "B_Kitbag_rgr";
+        clearAllItemsFromBackpack player;
         player addItemToBackpack "acrex_relay_portable_case_sand";
         ["case in the backpack", "acrex_relay_portable_case_sand" in items player] call autotest_fnc_check;
         ["with a case: can deploy", [player] call acrex_relay_portable_fnc_canDeploy] call autotest_fnc_check;

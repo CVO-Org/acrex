@@ -34,41 +34,76 @@
 // globals: the tests run later, from autotest_fnc_runAll, where this file's local variables are gone
 
 /*
- * A box as a Radio Station Rack next to the player. 0: settings
+ * The player as this suite needs them, whatever suite ran before or none: an empty large backpack, and no radio but one AN/PRC-343.
+ * That one fits no rack and stays all the time, because ACRE2 runs into script errors when the last radio goes.
+ * Returns whether it worked, else the suite ends
+ */
+autotest_racks_fnc_player = {
+    player setPosASL AGLToASL ORIGIN;
+    private _ready = [{ !isNil "ACRE_DATA_SYNCED" && { ACRE_DATA_SYNCED } && { !isNil "ACRE_SERVER_INIT" } && { !isNil "ACRE_MAP_LOADED" } && { ACRE_MAP_LOADED } }, 60] call autotest_fnc_waitFor;
+    if (!_ready) exitWith { autotest_endSuite = "ACRE2 isn't ready after 60 s"; false };
+
+    { player removeItem _x } forEach (items player select { (_x select [0, 5]) == "ACRE_" && { toLower _x find "acre_prc343" != 0 } });
+    removeBackpackGlobal player;
+    player addBackpackGlobal "B_Kitbag_rgr";
+    clearAllItemsFromBackpack player;
+    if (items player findIf { toLower _x find "acre_prc343" == 0 } == -1) then { player addItemToBackpack "ACRE_PRC343" };
+    private _own = [{ items player findIf { toLower _x find "acre_prc343_id_" == 0 } != -1 && { !isNil "ACRE_ACTIVE_RADIO" } }, 30] call autotest_fnc_waitFor;
+    if (!_own) then { autotest_endSuite = format ["the player has no AN/PRC-343 with an ID after 30 s, backpack '%1', items %2", backpack player, items player] };
+    _own
+};
+
+/*
+ * A box as a Radio Station Rack next to the player. 0: settings, 1: place in a row, for several at once (default: 0)
  */
 autotest_racks_fnc_box = {
-    params ["_settings"];
+    params ["_settings", ["_place", 0]];
     player setPosASL AGLToASL ORIGIN;
-    private _box = createVehicle ["Box_NATO_Equip_F", ORIGIN vectorAdd [2, 0, 0], [], 0, "CAN_COLLIDE"];
+    private _box = createVehicle ["Box_NATO_Equip_F", ORIGIN vectorAdd [2, 2 * _place, 0], [], 0, "CAN_COLLIDE"];
     _box allowDamage false;
     [_box, _settings] call acrex_racks_fnc_initRack;
     _box
 };
 
 /*
- * A new radio for the player. 0: class. Returns its ID in lower case
+ * A new radio for the player. 0: class. Returns its ID in lower case. Without one there is nothing left to test: the suite ends
  */
 autotest_racks_fnc_newRadio = {
     params ["_class"];
     private _fnc_list = { ([] call acre_api_fnc_getCurrentRadioList) apply { toLower _x } };
     private _before = call _fnc_list;
+    if !(player canAddItemToBackpack _class) exitWith {
+        autotest_endSuite = format ["no room for %1 in the player's backpack '%2', items %3", _class, backpack player, items player];
+        uiSleep 1;
+        ""
+    };
     player addItemToBackpack _class;
     private _start = toLower _class + "_id_";
-    private _until = diag_tickTime + 30;
+    private _until = diag_tickTime + 10;
     private _new = [];
     waitUntil { uiSleep 0.2; _new = ((call _fnc_list) - _before) select { _x find _start == 0 }; _new isNotEqualTo [] || { diag_tickTime > _until } };
+    if (_new isEqualTo []) then {
+        autotest_endSuite = format ["the player got no %1 with an ID within 10 s, items %2", _class, items player];
+        // the suite ends in the meantime
+        uiSleep 1;
+    };
     _new param [0, ""]
 };
 
 /*
- * 0: object, 1: slot, 2: state, 3: seconds (default: 20). Whether the slot gets there in time
+ * 0: object, 1: slot, 2: state, 3: seconds (default: 20). Whether the slot gets there in time. When no radio gets into a rack any
+ * more, the suite ends
  */
 autotest_racks_fnc_waitState = {
     params ["_object", "_slot", "_state", ["_time", 20]];
-    [{
+    private _there = [{
         params ["_object", "_slot", "_state"];
         (((_object getVariable ["acrex_racks_slots", []]) param [_slot, []]) param [2, -1]) == _state
-    }, _time, [_object, _slot, _state]] call autotest_fnc_waitFor
+    }, _time, [_object, _slot, _state]] call autotest_fnc_waitFor;
+    if (!_there && { _state == MOUNTED }) then {
+        autotest_endSuite = format ["no radio in slot %1 within %2 s, slots %3", _slot + 1, _time, _object getVariable ["acrex_racks_slots", []]];
+    };
+    _there
 };
 
 /*
@@ -140,12 +175,18 @@ autotest_racks_fnc_silentJob = {
 autotest_racks_fnc_clean = {
     params ["_object"];
     deleteVehicle _object;
-    { player removeItem _x } forEach (items player select { (_x select [0, 5]) == "ACRE_" });
+    { player removeItem _x } forEach (items player select { (_x select [0, 5]) == "ACRE_" && { toLower _x find "acre_prc343" != 0 } });
     { deleteVehicle _x } forEach (nearestObjects [ORIGIN, ["GroundWeaponHolder", "WeaponHolderSimulated"], 30]);
     uiSleep 1;
 };
 
 [
+    ["The player starts with an empty backpack and one AN/PRC-343", {
+        ["ready", call autotest_racks_fnc_player, [backpack player, items player]] call autotest_fnc_check;
+        ["no radio that fits a rack", items player select { ([_x] call acrex_racks_fnc_getRadioClass) isNotEqualTo "" }, []] call autotest_fnc_checkEqual;
+        ["room for each of the five", RADIOS select { !(player canAddItemToBackpack (_x select 0)) }, []] call autotest_fnc_checkEqual;
+    }, 120],
+
     ["Config: five radios, each with its rack", {
         {
             _x params ["_radio", "_rack"];
@@ -181,7 +222,6 @@ autotest_racks_fnc_clean = {
         {
             _x params ["_class", "_rackClass", "_antenna"];
             private _radio = [_class] call autotest_racks_fnc_newRadio;
-            if (_radio isEqualTo "") then { [_class + ": the player has one", false] call autotest_fnc_check; continue };
             private _before = [_radio] call autotest_racks_fnc_power;
 
             [player, _box, 0, _radio] call acrex_racks_fnc_mountRadio;
@@ -304,7 +344,15 @@ autotest_racks_fnc_clean = {
         ["open and close by: mounted", [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer] call autotest_fnc_check;
         [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState;
         private _rack = ([_box] call acre_sys_rack_fnc_getVehicleRacks) param [0, ""];
-        private _fnc_access = { private _ok = false; isNil { _ok = ([_rack, "getState", "allowed"] call acre_sys_data_fnc_dataEvent) isEqualTo ["external"] }; _ok };
+        // no answer for a rack that isn't there
+        private _fnc_access = {
+            private _ok = false;
+            isNil {
+                private _allowed = [_rack, "getState", "allowed"] call acre_sys_data_fnc_dataEvent;
+                if (!isNil "_allowed") then { _ok = _allowed isEqualTo ["external"] };
+            };
+            _ok
+        };
         ["ACRE2 lets players use it", call _fnc_access] call autotest_fnc_check;
         [_box, false] call acrex_racks_fnc_setOpen;
         ["closed: not any more", call _fnc_access, false] call autotest_fnc_checkEqual;
@@ -358,6 +406,9 @@ autotest_racks_fnc_clean = {
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
         private _unit = (createGroup west) createUnit ["B_Soldier_F", ORIGIN vectorAdd [0, 3, 0], [], 0, "CAN_COLLIDE"];
         _unit disableAI "ALL";
+        // room for the radio
+        { _unit removeItem _x } forEach items _unit;
+        { _unit removeMagazine _x } forEach magazines _unit;
         isNil { player removeItem _radio; _unit addItemToVest _radio; _unit addItemToUniform _radio };
         // one copy is enough, wherever it fitted
         while { { _x == _radio } count items _unit > 1 } do { _unit removeItem _radio };
@@ -488,7 +539,9 @@ autotest_racks_fnc_clean = {
     }, 90],
 
     ["Station name: R1, R2 and so on, no number twice, at most 20 characters", {
-        private _fnc_box = { [[["slots", 1], ["name", _this]]] call autotest_racks_fnc_box };
+        // next to each other: boxes in the same place could push each other away
+        private _place = -1;
+        private _fnc_box = { _place = _place + 1; [[["slots", 1], ["name", _this]], _place] call autotest_racks_fnc_box };
         private _first = "" call _fnc_box;
         private _number = parseNumber (([_first] call acrex_racks_fnc_getName) select [1]);
         ["a number at the start", [_first] call acrex_racks_fnc_getName, format ["R%1", _number]] call autotest_fnc_checkEqual;
@@ -539,7 +592,7 @@ autotest_racks_fnc_clean = {
         ["mounted within 10 s", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
 
         [_setting, false, 0, "server"] call CBA_settings_fnc_set;
-        ["switched off", missionNamespace getVariable _setting, false] call autotest_fnc_checkEqual;
+        ["switched off within 5 s", [{ !(missionNamespace getVariable [_this, true]) }, 5, _setting] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["another one: refused", [player, _box, 1, _other] call acrex_racks_fnc_mountRadioServer, false] call autotest_fnc_checkEqual;
         private _menu = [];
         isNil { _menu = [_box, player, 1] call acrex_racks_fnc_slotActions };
@@ -550,6 +603,7 @@ autotest_racks_fnc_clean = {
         ["the mounted one is still there after 4 s", [_box] call acrex_racks_fnc_getRadios, [_mounted, ""]] call autotest_fnc_checkEqual;
         ["and can be taken out", [player, _box, 0, _mounted] call acrex_racks_fnc_takeRadioServer] call autotest_fnc_check;
         [_setting, true, 0, "server"] call CBA_settings_fnc_set;
+        ["switched on again within 5 s", [{ missionNamespace getVariable [_this, false] }, 5, _setting] call autotest_fnc_waitFor] call autotest_fnc_check;
         [_box] call autotest_racks_fnc_clean;
     }, 90],
 
