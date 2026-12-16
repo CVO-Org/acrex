@@ -61,12 +61,17 @@ private _fnc_states = {
     params ["_title"];
     private _states = [[_case, _gsa, _radio] call mptest_fnc_caseState];
     { _states pushBack (([_x, "state", _case, _gsa, _radio] call _fnc_act) param [0, []]) } forEach (call _fnc_machines);
-    { format ["%1, %2 | [case, racks, sent at once, mounted, connected: case, ground spike, antenna state [on, this one], cable ends, ropes] %3", _title, ["server", "client 1", "client 2"] select _forEachIndex, _x] call _fnc_note } forEach _states;
+    { format ["%1, %2 | [case, racks, sent at once, mounted, connected: case, ground spike, antenna state [on, this one], cable ends, ropes, mounts shown, lid, racks reached from] %3", _title, ["server", "client 1", "client 2"] select _forEachIndex, _x] call _fnc_note } forEach _states;
     _states
 };
 // every machine: connected to this ground spike, with a cable
 private _fnc_connected = {
     _this findIf { !((_x param [3, []]) isEqualTo [_radio] && { (_x select 4) isEqualTo _radio } && { (_x select 5) isEqualTo _radio } && { (_x select 6) isEqualTo [true, true] } && { (_x select 7) == 2 }) } == -1
+};
+// every machine shows this mount and this lid (0 closed, 1 open), and this many racks can be reached
+private _fnc_shows = {
+    params ["_states", "_mount", "_lid", "_racks"];
+    _states findIf { (_x param [9, []]) isNotEqualTo [_mount] || { abs ((_x param [10, -1]) - _lid) > 0.01 } || { ({ _x isEqualTo ["external"] } count (_x param [11, []])) != _racks } } == -1
 };
 // every machine: ground spike free, no cable
 private _fnc_free = { _this findIf { (_x param [5, "?"]) isNotEqualTo "" || { (_x select 7) != 0 } } == -1 };
@@ -251,10 +256,18 @@ if ( _phase isEqualTo "before" ) exitWith {
     if ( _cableOnly ) then { ["cablespike", _player1] call _fnc_picture };
     ["mast put on before client 2 joins", true, "vhf30108Item", _player1, _place] call _fnc_changeMast;
     "10, mast put on" call _fnc_cable;
-    mptest_caseBefore = [_case, _gsa, _radio, _place];
+
+    // a second one as from the mission, closed and with a radio: what the late joiner sees of it
+    private _closed = objNull;
+    if !( _cableOnly ) then {
+        _closed = createVehicle ["acrex_relay_portable_deployed_sand", [(_site select 0) - 6, _site select 1, 0], [], 0, "CAN_COLLIDE"];
+        _closed setVariable ["acrex_relay_portable_radio", "ACRE_PRC148", true];
+        [{ ([_closed] call acrex_relay_portable_fnc_getCaseRadio) isNotEqualTo [] }, 60] call _fnc_waitFor;
+    };
+    mptest_caseBefore = [_case, _gsa, _radio, _place, _closed];
 };
 
-mptest_caseBefore params ["_case", "_gsa", "_radio", "_place"];
+mptest_caseBefore params ["_case", "_gsa", "_radio", "_place", "_closed"];
 { [_player1, "switchRelay", [_x, false]] call _fnc_ask } forEach [relay_medium, relay_large];
 
 // ---------------------------------------------------------------- 10: what the late joiner knows
@@ -263,6 +276,17 @@ private _racks = _states apply { _x param [1, []] };
 [_states call _fnc_connected && { count (_racks select 0) == 3 } && { _racks findIf { _x isNotEqualTo (_racks select 0) } == -1 } && { (_states select 2) param [2, false] },
     "10: the late joiner knows racks, radio, connection and cable, and sends the racks at once"] call _fnc_verdict;
 
+[[_states, "prc152", 1, 1] call _fnc_shows, "10: every machine, also the late joiner, shows the PRC-152 in the open case, only its rack is in reach"] call _fnc_verdict;
+if !( isNull _closed ) then {
+    private _seen = [[_closed, objNull, ""] call mptest_fnc_caseState];
+    { _seen pushBack (([_x, "state", _closed, objNull, ""] call _fnc_act) param [0, []]) } forEach (call _fnc_machines);
+    [[_seen, "prc148", 0, 0] call _fnc_shows, format ["10: a closed case from the mission with a PRC-148, also for the late joiner | [server, client 1, client 2] [mounts shown, lid, racks reached from] %1", _seen apply { _x select [9, 3] }]] call _fnc_verdict;
+    deleteVehicle _closed;
+};
+["acrex_relay_portable_setLid", [_case, false]] call _fnc_event;
+_states = ["10, lid closed"] call _fnc_states;
+[[_states, "prc152", 0, 0] call _fnc_shows && { _states call _fnc_connected }, "10: lid closed on every machine, no rack in reach, still connected"] call _fnc_verdict;
+// 4 and 10: the contact over the case is checked with the lid closed
 ["10: client 2 joined after two mast changes, the ground spike", _place] call _fnc_inPlace;
 if !( _states call _fnc_connected ) then { mptest_caseMastFailed = true };
 
@@ -348,8 +372,10 @@ if ( _far isEqualTo [] ) then {
     private _again = call _fnc_contact;
     [_again select 0, format ["4 and 6: contact again after connecting again | %1", _again select 2]] call _fnc_verdict;
 };
+["acrex_relay_portable_setLid", [_case, true]] call _fnc_event;
 ["10: client 2, who joined late, takes the radio out", _player2] call _fnc_unmount;
-["10, after client 2 took the radio out"] call _fnc_states;
+_states = ["10, after client 2 took the radio out"] call _fnc_states;
+[[_states, "empty", 1, 3] call _fnc_shows, "10: radio taken out, every machine shows the empty slot, all racks in reach"] call _fnc_verdict;
 { deleteVehicle _x } forEach [_case, _gsa];
 { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
@@ -453,10 +479,75 @@ private _heard = call {
 
 // the cases below have nothing to do with mast changes. With a fault there they would have to be repeated anyway
 if ( _short || { mptest_caseMastFailed } ) exitWith {
-    format ["cases 1 to 9 and 12 not run | short round %1, fault after a mast change %2", _short, mptest_caseMastFailed] call _fnc_note;
+    format ["cases 1 to 9, 12 and 15 not run | short round %1, fault after a mast change %2", _short, mptest_caseMastFailed] call _fnc_note;
 };
 { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
+
+// ---------------------------------------------------------------- 15: two players at one case
+{ [_x, "teleport", [_site getPos [2 + _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
+call _fnc_deploy;
+call _fnc_newRadio;
+private _other = ([_player2, "giveOther", "ACRE_PRC148"] call _fnc_act) param [0, ""];
+uiSleep 7;
+
+// both mount their radio at the same moment
+private _when = serverTime + 3;
+private _asks = [
+    [_player1, "relayCase", ["mountAt", _case, _radio, ["acre_vrc110", _when]]] call _fnc_send,
+    [_player2, "relayCase", ["mountAt", _case, _other, ["acre_vrc111", _when]]] call _fnc_send
+];
+private _mounts = _asks apply { [_x, 30] call _fnc_answer };
+uiSleep 8;
+_states = ["15, both mounted at once"] call _fnc_states;
+private _inside = (_states select 0) param [3, []];
+private _outside = [_radio, _other] - _inside;
+private _laid = [];
+{ _laid append ([_radio, _other] arrayIntersect ((weaponCargo _x + itemCargo _x) apply { private _item = _x; [_radio, _other] param [[_radio, _other] findIf { _x == _item }, ""] })) } forEach (_case nearObjects ["GroundWeaponHolder", 5]);
+[count _inside == 1 && { _states findIf { (_x param [3, []]) isNotEqualTo _inside } == -1 } && { _laid isEqualTo _outside },
+    format ["15: two players mount a radio at the same moment, one stays and the other lies next to the case | mounted %1, in the case %2, on the ground %3", _mounts, _states apply { _x param [3, []] }, _laid]] call _fnc_verdict;
+private _mount = ["prc148", "prc152"] select (_inside isEqualTo [_radio]);
+[[_states, _mount, 1, 1] call _fnc_shows, format ["15: every machine shows the radio that stayed (%1), only its rack is in reach", _mount]] call _fnc_verdict;
+
+// both use it, client 2 closes the lid
+private _mounted = _inside param [0, ""];
+private _fnc_both = { [_player1, _player2] apply { ([_x, _this, _case, _mounted] call _fnc_act) param [0, false] } };
+private _fnc_uses = { [_player1, _player2] apply { ([_x, "uses", _mounted] call _fnc_act) param [0, true] } };
+private _using = "use" call _fnc_both;
+[_using isEqualTo [true, true], format ["15: both players use the radio in the open case | %1", _using]] call _fnc_verdict;
+[_player2, "event", "acrex_relay_portable_setLid", [_case, false]] call _fnc_act;
+uiSleep 4;
+_using = call _fnc_uses;
+[_using isEqualTo [false, false], format ["15: client 2 closes the lid, both lose the radio | still in use %1", _using]] call _fnc_verdict;
+_using = "use" call _fnc_both;
+[_using isEqualTo [false, false], format ["15: nobody can use it through the closed lid | %1", _using]] call _fnc_verdict;
+
+// packing the closed case with the radio in it
+[_player2, "event", "acrex_relay_portable_pack", [_player2, _case]] call _fnc_act;
+uiSleep 3;
+_states = ["15, closed, packed with the radio"] call _fnc_states;
+[_states findIf { !(_x param [0, false]) || { (_x param [3, []]) isNotEqualTo _inside } } == -1, "15: packing a closed case with a radio is refused, case and radio stay"] call _fnc_verdict;
+
+[_player1, "event", "acrex_relay_portable_setLid", [_case, true]] call _fnc_act;
+uiSleep 3;
+_using = "use" call _fnc_both;
+[_using isEqualTo [true, true], format ["15: lid open again, both can use the radio | %1", _using]] call _fnc_verdict;
+
+// the radio out (server side, like a player's), then both pack at the same moment: one case, one item
+{
+    if ( ([_x] call acre_sys_rack_fnc_getMountedRadio) isNotEqualTo "" ) then { [_x, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent };
+} forEach ([_case] call acre_sys_rack_fnc_getVehicleRacks);
+uiSleep 3;
+_when = serverTime + 3;
+_asks = [_player1, _player2] apply { [_x, "relayCase", ["eventAt", "acrex_relay_portable_pack", [_x, _case], _when]] call _fnc_send };
+{ [_x, 30] call _fnc_answer } forEach _asks;
+uiSleep 4;
+private _haves = [_player1, _player2] apply { [_x, "have", _radio] call _fnc_act };
+// the ground around both is the same
+[isNull _case && { ((_haves select 0) param [3, -9]) + ((_haves select 1) param [3, -9]) + ((_haves select 0) param [4, -9]) == 1 },
+    format ["15: both pack at the same moment, the case is gone and there's exactly one item | [with the player, on the ground] %1", _haves apply { _x select [3, 2] }]] call _fnc_verdict;
+{ [_x, "clear"] call _fnc_act } forEach [_player1, _player2];
+{ if !( isNull _x ) then { deleteVehicle _x } } forEach [_case, _gsa];
 
 // ---------------------------------------------------------------- 1: set up
 call _fnc_deploy;

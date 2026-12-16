@@ -401,6 +401,24 @@ def preview_relay_case():
 def preview_desk_station():
     desk()
 
+# the portable relay case (addon relay_portable): its inventory pictures, without a background, and its editor previews.
+# housings.py --items puts them into that addon
+def item_shots(colour):
+    def item():
+        case(colour=colour, radio=None, lid=0)
+
+    def preview():
+        case(colour=colour, a=14)
+
+    item.__name__, preview.__name__ = f"item_case_{colour}", f"item_preview_{colour}"
+    shot(size=(512, 512), eye=(.60, -1.75, .95), at=(0, 0, .235), lens=78, sun=7, item=True)(item)
+    shot(size=(910, 512), eye=(.55, -1.75, 1.15), at=(0, .04, .30), lens=50)(preview)
+
+
+for c in ("sand", "olive", "black", "gray"):
+    item_shots(c)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -418,8 +436,11 @@ def main():
         if ONLY and not any(n.startswith(o) for o in ONLY):
             continue
         kw = dict(kw)
-        preview = kw.pop("preview", False)
+        preview, item = kw.pop("preview", False), kw.pop("item", False)
         stage(**kw)
+        sc.render.film_transparent = item
+        if item:
+            bpy.data.objects.remove(sc.objects["floor"])
         fn()
         sc.render.filepath = os.path.join(OUT, n + ".png")
         bpy.ops.render.render(write_still=True)

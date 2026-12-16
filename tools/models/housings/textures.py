@@ -321,3 +321,21 @@ def write(work, data, atlases=None, convert=True, colours=None, wears=None):
     fire_rvmat(os.path.join(data, "fire_plastic.rvmat"), "plastic_plate")
     rvmat(os.path.join(data, "lamp_on.rvmat"), emissive="18,28,5,1", specular=.3, power=80)
     rvmat(os.path.join(data, "lamp_off.rvmat"), specular=.6, power=80)
+
+
+def items(shots, data):
+    """The pictures of the portable relay case: inventory (PAA, transparent) and editor preview (JPG), one per colour."""
+    os.makedirs(data, exist_ok=True)
+    for c in COLOURS:
+        png = os.path.join(shots, f"case_{c}_ca.png")
+        im = Image.open(os.path.join(shots, f"item_case_{c}.png")).convert("RGBA")
+        box = im.getchannel("A").getbbox()
+        im = im.crop(box)
+        k = 244 / max(im.size)
+        im = im.resize([round(v * k) for v in im.size], Image.LANCZOS)
+        out = Image.new("RGBA", (256, 256))
+        out.paste(im, ((256 - im.width) // 2, (256 - im.height) // 2))
+        out.save(png)
+        paa(png, data)
+        Image.open(os.path.join(shots, f"item_preview_{c}.png")).convert("RGB").resize((455, 256), Image.LANCZOS).save(
+            os.path.join(data, f"preview_{c}.jpg"), quality=90)

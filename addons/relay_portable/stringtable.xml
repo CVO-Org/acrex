@@ -6,6 +6,10 @@
                 <English>Relay Case</English>
                 <German>Relais-Koffer</German>
             </Key>
+            <Key ID="STR_acrex_relay_portable_closeLid">
+                <English>Close lid</English>
+                <German>Deckel schließen</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_connect">
                 <English>Connect to ground spike</English>
                 <German>Mit Ground Spike verbinden</German>
@@ -21,6 +25,10 @@
             <Key ID="STR_acrex_relay_portable_disconnect">
                 <English>Disconnect ground spike</English>
                 <German>Ground Spike trennen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_openLid">
+                <English>Open lid</English>
+                <German>Deckel öffnen</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_pack">
                 <English>Pack up relay case</English>
@@ -43,6 +51,14 @@
             <Key ID="STR_acrex_relay_portable_attr_connectAtStart_desc">
                 <English>Connects the radio at start to the nearest free ground spike within 10 m. Needs a radio at start.</English>
                 <German>Verbindet das Funkgerät beim Start mit dem nächsten freien Ground Spike im Umkreis von 10 m. Braucht ein Funkgerät beim Start.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_lidOpen">
+                <English>Lid open</English>
+                <German>Deckel offen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_attr_lidOpen_desc">
+                <English>The radio can only be reached with the lid open. The relay also works with the lid closed.</English>
+                <German>Das Funkgerät ist nur bei offenem Deckel erreichbar. Das Relais arbeitet auch mit geschlossenem Deckel.</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_attr_radio">
                 <English>Radio at start</English>
@@ -74,6 +90,22 @@
                 <English>Rack, batteries and cables for a radio relay. Set it up, mount a PRC-117F, PRC-152 or PRC-148 and connect it to a ground spike antenna.</English>
                 <German>Rack, Batterien und Kabel für ein Funk-Relais. Aufstellen, ein PRC-117F, PRC-152 oder PRC-148 einbauen und an eine Ground-Spike-Antenne anschließen.</German>
             </Key>
+            <Key ID="STR_acrex_relay_portable_case_desc_prc117f">
+                <English>Rack, batteries and cables for a radio relay with one PRC-117F. Set it up, mount the radio and connect it to a ground spike antenna.</English>
+                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-117F. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_desc_prc148">
+                <English>Rack, batteries and cables for a radio relay with one PRC-148. Set it up, mount the radio and connect it to a ground spike antenna.</English>
+                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-148. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_desc_prc152">
+                <English>Rack, batteries and cables for a radio relay with one PRC-152. Set it up, mount the radio and connect it to a ground spike antenna.</English>
+                <German>Rack, Batterien und Kabel für ein Funk-Relais mit einem PRC-152. Aufstellen, das Funkgerät einbauen und an eine Ground-Spike-Antenne anschließen.</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_case_gray">
+                <English>Relay Case (Gray)</English>
+                <German>Relais-Koffer (Grau)</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_case_olive">
                 <English>Relay Case (Olive)</English>
                 <German>Relais-Koffer (Oliv)</German>
@@ -86,9 +118,25 @@
                 <English>Relay Case (Black)</English>
                 <German>Relais-Koffer (Schwarz)</German>
             </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_gray">
+                <English>Relay Case (Gray)</English>
+                <German>Relais-Koffer (Grau)</German>
+            </Key>
             <Key ID="STR_acrex_relay_portable_deployed_olive">
                 <English>Relay Case (Olive)</English>
                 <German>Relais-Koffer (Oliv)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_prc117f_olive">
+                <English>Relay Case PRC-117F (Olive)</English>
+                <German>Relais-Koffer PRC-117F (Oliv)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_prc148_olive">
+                <English>Relay Case PRC-148 (Olive)</English>
+                <German>Relais-Koffer PRC-148 (Oliv)</German>
+            </Key>
+            <Key ID="STR_acrex_relay_portable_deployed_prc152_olive">
+                <English>Relay Case PRC-152 (Olive)</English>
+                <German>Relais-Koffer PRC-152 (Oliv)</German>
             </Key>
             <Key ID="STR_acrex_relay_portable_deployed_sand">
                 <English>Relay Case (Sand)</English>

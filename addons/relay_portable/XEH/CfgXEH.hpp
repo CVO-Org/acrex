@@ -11,15 +11,11 @@ class Extended_PostInit_EventHandlers {
     };
 };
 
-// deployed relay cases (all colours): become relays on the server
+// deployed relay cases (all of them inherit from this one): become relays on the server
 class Extended_InitPost_EventHandlers {
-    #define CASE_INIT(colour) \
-    class GVAR(DOUBLES(deployed,colour)) { \
-        class ADDON { \
-            init = QUOTE(_this call FUNC(initCase)); \
-        }; \
-    }
-    CASE_INIT(sand);
-    CASE_INIT(olive);
-    CASE_INIT(black);
+    class GVAR(base) {
+        class ADDON {
+            init = QUOTE(_this call FUNC(initCase));
+        };
+    };
 };

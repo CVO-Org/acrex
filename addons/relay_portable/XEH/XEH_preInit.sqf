@@ -7,6 +7,7 @@ if (isServer) then {
 
     [ QGVAR(deploy),     { _this call FUNC(deployServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(pack),       { _this call FUNC(packServer) } ]       call CBA_fnc_addEventHandler;
+    [ QGVAR(setLid),     { _this call FUNC(setLidServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(connect),    { _this call FUNC(connectServer) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(disconnect), { _this call FUNC(disconnectServer) } ] call CBA_fnc_addEventHandler;
 
@@ -28,6 +29,9 @@ if (isServer) then {
     params ["_racks"];
     { [_x] call acre_sys_data_fnc_addHighPriorityId } forEach _racks;
 } ] call CBA_fnc_addEventHandler;
+
+// the radio in the slot and the lid (acrex_relay_portable_fnc_updateCase)
+[ QGVAR(showCase), { _this call FUNC(showCase) } ] call CBA_fnc_addEventHandler;
 
 // messages from the server to the player who used a case action: the server sends the key, so that every player reads
 // them in their own language

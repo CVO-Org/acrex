@@ -29,6 +29,11 @@ class CfgFunctions {
             class packServer {};
             class removeAcreCheck {};
             class removeCable {};
+            class setLid {};
+            class setLidServer {};
+            class show3DEN {};
+            class showCase {};
+            class updateCase {};
 
         };
     };

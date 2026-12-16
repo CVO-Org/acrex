@@ -38,11 +38,14 @@ def main():
     sys.path.insert(0, HERE)
     import textures
     args = sys.argv[1:]
-    everything = not any(a in ("--models", "--textures", "--render") for a in args)
+    everything = not any(a in ("--models", "--textures", "--render", "--items") for a in args)
     if everything or "--models" in args:
         blender("build.py", DATA, WORK, *(["--bake"] if everything else []))
     if everything or "--textures" in args:
         textures.write(WORK, DATA, convert="--no-paa" not in args)
+    if "--items" in args:
+        blender("render.py", DATA, WORK, "item_")
+        textures.items(os.path.join(WORK, "shots"), os.path.join(DATA, "..", "..", "relay_portable", "data"))
     if "--render" in args or "--shots" in args:
         blender("render.py", DATA, WORK, *[a for a in args if not a.startswith("--")])
 

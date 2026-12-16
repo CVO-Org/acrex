@@ -57,6 +57,40 @@ switch ( _step ) do {
         [_new param [0, ""]]
     };
 
+    // radio class -> [ID of a new one]
+    case "giveOther": {
+        private _old = [] call acre_api_fnc_getCurrentRadioList;
+        private _fnc_new = { (([] call acre_api_fnc_getCurrentRadioList) - _old) select { ([_x] call acre_api_fnc_getBaseRadio) isEqualTo _a } };
+        player addItem _a;
+        [{ (call _fnc_new) isNotEqualTo [] }, 20] call _fnc_until;
+        [(call _fnc_new) param [0, ""]]
+    };
+
+    // case, radio, [rack type, server time]: mounts it at that time, whatever the other player does -> [mounted here, time]
+    case "mountAt": {
+        _c params ["_type", "_when"];
+        private _rack = (([_a] call acre_sys_rack_fnc_getVehicleRacks) select { toLower ([_x] call acre_sys_rack_fnc_getRackBaseClassname) isEqualTo _type }) param [0, ""];
+        waitUntil { serverTime >= _when };
+        isNil { [_rack, _b, player] call acre_sys_rack_fnc_mountRadio };
+        [([_rack] call acre_sys_rack_fnc_getMountedRadio) isEqualTo _b, serverTime]
+    };
+
+    // event for the server, its arguments, server time
+    case "eventAt": {
+        waitUntil { serverTime >= _c };
+        [_a, _b] call CBA_fnc_serverEvent;
+        [serverTime]
+    };
+
+    // case, radio: use it like with "Use radio" of the rack, as far as the rack can be reached -> [uses it]
+    case "use": {
+        private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
+        if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { isNil { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
+        uiSleep 2.5;
+        [_b in ACRE_ACCESSIBLE_RACK_RADIOS]
+    };
+    case "uses": { [_a in (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS)] };
+
     // case, radio, [event, its arguments] half a second later (optional) -> [ms when mounted, ms of the event]
     case "mount": {
         private _rack = _a call _fnc_rack;

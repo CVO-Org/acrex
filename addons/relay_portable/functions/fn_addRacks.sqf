@@ -27,7 +27,15 @@ params ["_case"];
 if !(isServer) exitWith {};
 
 private _startRadio = _case getVariable [QGVAR(radio), ""];
-private _racks = CASE_RACKS apply {
+// a case for one kind of radio has only that rack
+private _only = getText (configOf _case >> QGVAR(radioClass));
+private _kinds = CASE_RACKS select { _only isEqualTo "" || { (_x select 1) == _only } };
+if (_startRadio isNotEqualTo "" && { _kinds findIf { (_x select 1) == _startRadio } == -1 }) then {
+    WARNING_2("relay case %1: radio at start %2 does not fit in",_case,_startRadio);
+    _startRadio = "";
+};
+
+private _racks = _kinds apply {
     _x params ["_rackClass", "_radioClass"];
     [
         _rackClass,
@@ -39,7 +47,7 @@ private _racks = CASE_RACKS apply {
 // set by a player's machine once the radio is there (acrex_relay_fnc_setRackChannels)
 if (_startRadio isNotEqualTo "") then {
     private _channel = 1 max round (_case getVariable [QGVAR(channel), 1]);
-    _case setVariable [QEGVAR(relay,channels), (CASE_RACKS select { (_x select 1) == _startRadio }) apply { _x + [_channel] }, true];
+    _case setVariable [QEGVAR(relay,channels), (_kinds select { (_x select 1) == _startRadio }) apply { [_x select 0, _x select 1, _channel] }, true];
 };
 
 [_case, _racks, localize LSTRING(rackShortName), true, _case getVariable [QEGVAR(relay,preset), ""], {

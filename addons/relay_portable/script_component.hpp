@@ -39,9 +39,8 @@
 // distance, at most CABLE_SLACK_MAX metres (more than that bulges out of the case when the ground spike is close)
 #define CABLE_SLACK             0.35
 #define CABLE_SLACK_MAX         1.5
-// where the cable's end is placed in the case, in its model space: its middle. It may stay there or drop to the ground
-// below the case (both seen), so don't compare with its height
-#define CABLE_CASE_POS          [0, 0, 0]
+// where the cable's end sits on the case: the antenna socket ANT 1, a memory point of the model
+#define CABLE_CASE_POINT        "antenna"
 // the cable is laid again when the case has been moved this far (metres)
 #define CABLE_MOVED             0.3
 
@@ -52,6 +51,7 @@
 #define CASE_ANTENNA            "ACRE_243CM_VHF_TNC"
 #define CASE_POWER              5000
 
-// the racks of a relay case: one per radio type, the radio picks its rack [rack class, radio class]
-// (ACRE2 sys_rack: VRC-103 takes the AN/PRC-117F, VRC-110 the AN/PRC-152, VRC-111 the AN/PRC-148)
-#define CASE_RACKS              [["ACRE_VRC103", "ACRE_PRC117F"], ["ACRE_VRC110", "ACRE_PRC152"], ["ACRE_VRC111", "ACRE_PRC148"]]
+// the racks of a relay case: one per radio type, the radio picks its rack [rack class, radio class, mount of the model]
+// (ACRE2 sys_rack: VRC-103 takes the AN/PRC-117F, VRC-110 the AN/PRC-152, VRC-111 the AN/PRC-148; the mounts are those of
+// acrex_housings_radios). A case for one kind of radio has only that rack. Only one radio at a time, in any case
+#define CASE_RACKS              [["ACRE_VRC103", "ACRE_PRC117F", "prc117f"], ["ACRE_VRC110", "ACRE_PRC152", "prc152"], ["ACRE_VRC111", "ACRE_PRC148", "prc148"]]

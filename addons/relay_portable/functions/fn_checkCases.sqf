@@ -39,6 +39,8 @@ GVAR(cases) = GVAR(cases) select { !isNull _x };
         [_jipId, _case] call CBA_fnc_removeGlobalEventJIP;
     };
 
+    [_case] call FUNC(updateCase);
+
     // a mast change is going on, at most 1 s (acrex_relay_portable_fnc_handleConnect)
     if (_case getVariable [QGVAR(mastChange), false]) then { continue };
 

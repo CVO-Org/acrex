@@ -99,7 +99,7 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 
 | Fall | Geprüft | `-Short` |
 |---|---|---|
-| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Racks, Funkgerät, Verbindung und Kabel; Kontakt über den Koffer | ja |
+| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Racks, Funkgerät, Verbindung und Kabel und sieht das richtige Funkgerät im offenen Koffer; daneben ein geschlossener Koffer aus der Mission mit einem anderen Funkgerät; Kontakt über den Koffer bei geschlossenem Deckel | ja |
 | 11 | Mast ab und auf durch beide Clients: der Erdspieß steht danach an derselben Stelle und aufrecht, der Koffer bleibt verbunden; ein abgelegtes Funkgerät, das der andere Spieler einbaut | ja |
 | 13 | ein Koffer aus der Mission mit Funkgerät, der beim Start verbunden wird | ja |
 | 14 | Senden und Empfangen mit einem Funkgerät, das vorher in einem Rack war, ohne Relais | ja |
@@ -110,8 +110,9 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 | 7, 8 | einpacken mit Funkgerät; Funkgerät ausbauen, solange verbunden ist, dann einpacken | nein |
 | 9 | ein verbundener Koffer wird gelöscht | nein |
 | 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
+| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines bleibt, das andere liegt daneben), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide packen im selben Moment ein (genau ein Koffer) | nein |
 
-Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9 und 12 nicht; im Log steht dann "cases 1 to 9 and 12 not run".
+Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log steht dann "cases 1 to 9, 12 and 15 not run".
 
 `-RelayCase` lässt sich mit `-RelayChain` und `-TunedRelay` kombinieren. Nach dem Beitritt von Client 2 kommen zuerst dessen Prüfungen für Kette und Tuned (der Koffer ist dabei als Relais ausgeschaltet), dann der Koffer, zuletzt der Rest von Kette und Tuned. Das Skript wartet bei so einer Runde bis zu 70 statt 35 Minuten.
 

@@ -4,7 +4,7 @@
 * Author: Zorn
 * Lays ACRE2's antenna cable between a relay case and its ground spike (server, global objects).
 * Like ACRE2's cable from a ground spike to a player (sys_core fnc_handleConnectorRope): a rope between two hidden
-* helper objects, one placed in the case and one attached to the ground spike. ACRE2's cable ends at the ground, also with
+* helper objects, one placed at the case's antenna socket and one attached to the ground spike. ACRE2's cable ends at the ground, also with
 * a mast; this one ends at the connector of the ground spike, on top of the mast (acrex_relay_portable_fnc_getConnectorPos).
 * The rope has to start at the case, from a helper that is not attached: with an attached helper at its start the game
 * does not move the rope, it hangs loose or is a straight line. So the server lays the cable again when the case has been
@@ -37,7 +37,7 @@ _atGsa disableCollisionWith _gsa;
 _atGsa attachTo [_gsa, _connector];
 hideObjectGlobal _atGsa;
 
-private _casePos = _case modelToWorldWorld CABLE_CASE_POS;
+private _casePos = _case modelToWorldWorld (_case selectionPosition [CABLE_CASE_POINT, "Memory"]);
 private _atCase = createVehicle [CABLE_HELPER, ASLToATL _casePos, [], 0, "CAN_COLLIDE"];
 _atCase allowDamage false;
 _atCase disableCollisionWith _case;
