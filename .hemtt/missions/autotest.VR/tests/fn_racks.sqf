@@ -691,6 +691,65 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 90],
 
+    ["All five radios get the ground spike's antenna, also those whose plug doesn't fit, and their own back", {
+        private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
+        private _spike = [6] call autotest_racks_fnc_spike;
+        ["connected, empty", [_box, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+        {
+            _x params ["_class", "", "_own"];
+            private _radio = [_class] call autotest_racks_fnc_newRadio;
+            [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+            [_class + ": mounted", [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+            [_class + ": the ground spike's antenna", [_radio, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+            // its own again in the same moment: whatever happens to the player after that
+            private _after = [];
+            isNil { [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer; _after = [[_radio] call acrex_racks_fnc_getRadioAntenna, (([_radio] call acre_sys_components_fnc_getAllConnectedComponents) select { (_x select 0) == 0 }) apply { (_x select 1) select 0 }] };
+            [_class + ": taken out, its own in the same moment", _after, [objNull, [_own]]] call autotest_fnc_checkEqual;
+            [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+            player removeItem _radio;
+        } forEach RADIOS;
+
+        // the two whose plug doesn't fit, when the antenna is destroyed while they are in the rack
+        {
+            _x params ["_class", "", "_own"];
+            if !(_class in ["ACRE_PRC77", "ACRE_SEM70"]) then { continue };
+            private _radio = [_class] call autotest_racks_fnc_newRadio;
+            private _other = [6, 3] call autotest_racks_fnc_spike;
+            [_box] call acrex_racks_fnc_disconnectServer;
+            [_class + ": connected to another one", [_box, _other] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+            [player, _box, 0, _radio] call acrex_racks_fnc_mountRadioServer;
+            [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState;
+            [_class + ": has its antenna", [_radio, "ACRE_243CM_VHF_TNC"] call autotest_racks_fnc_waitAntenna] call autotest_fnc_check;
+            _other setDamage [1, false];
+            [_class + ": antenna destroyed, its own within 5 s", [_radio, _own] call autotest_racks_fnc_waitAntenna, [_radio] call autotest_racks_fnc_antennas] call autotest_fnc_check;
+            [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer;
+            [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState;
+            player removeItem _radio;
+            deleteVehicle _other;
+        } forEach RADIOS;
+        [_box] call autotest_racks_fnc_clean;
+    }, 120],
+
+    ["Reach: 10 m, or what the housing says; the list shows kind, distance and direction", {
+        ["desk station: 20 m in the config", getNumber (configFile >> "CfgVehicles" >> "acrex_housings_desk_station" >> "acrex_racks_reach"), 20] call autotest_fnc_checkEqual;
+        private _near = [[["slots", 1]]] call autotest_racks_fnc_box;
+        // straight east of both boxes
+        private _spike = [17] call autotest_racks_fnc_spike;
+        ["10 m: 15 m is too far, not offered and refused", [[_near] call acrex_racks_fnc_getReach, [_near] call acrex_racks_fnc_canConnect, [_near, _spike] call acrex_racks_fnc_connectServer], [10, false, false]] call autotest_fnc_checkEqual;
+        deleteVehicle _near;
+        private _far = [[["slots", 1], ["reach", 20]]] call autotest_racks_fnc_box;
+        ["20 m: offered", [[_far] call acrex_racks_fnc_getReach, [_far] call acrex_racks_fnc_canConnect], [20, true]] call autotest_fnc_checkEqual;
+        private _names = ([_far] call acrex_racks_fnc_connectChildren) apply { (_x select 0) select 1 };
+        ["the list", _names, [format ["%1 (15 m, %2)", localize "STR_acrex_racks_groundSpike", (localize "STR_acrex_racks_directions" splitString ",") select 2]]] call autotest_fnc_checkEqual;
+        ["connected", [_far, _spike] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+        uiSleep 4;
+        ["still connected after 4 s, with a cable of 15 to 18 m", [[_far, _spike] call autotest_racks_fnc_connection, ropeLength ((_far getVariable ["acrex_racks_cable", [objNull]]) select 0)] call {
+            params ["_connection", "_length"];
+            _connection isEqualTo [true, true, true] && { _length > 15 } && { _length < 18 }
+        }, ropeLength ((_far getVariable ["acrex_racks_cable", [objNull]]) select 0)] call autotest_fnc_check;
+        [_far] call autotest_racks_fnc_clean;
+    }, 60],
+
     ["The connection ends: antenna destroyed, antenna or rack too far away, with and without a radio", {
         {
             private _radio = _x;

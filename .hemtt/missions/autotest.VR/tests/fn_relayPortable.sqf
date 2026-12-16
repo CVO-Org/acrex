@@ -1052,7 +1052,7 @@ autotest_relayPortable_fnc_mast = {
         player setPosASL AGLToASL ORIGIN;
     }, 180],
 
-    ["The PRC-77 and SEM 70: in the case with their mount, but not on a ground spike", {
+    ["The PRC-77 and SEM 70: in the case with their mount, and on a ground spike", {
         private _pos = AGLToASL (ORIGIN vectorAdd [0, 290, 0]);
         player setPosASL _pos;
         private _case = [player, "acrex_relay_portable_deployed_olive", _pos vectorAdd [2, 0, 0], 0] call acrex_relay_portable_fnc_deployServer;
@@ -1063,7 +1063,10 @@ autotest_relayPortable_fnc_mast = {
             private _radio = [_class] call autotest_relayPortable_fnc_newRadio;
             [_class + ": mounted", [_case, _radio] call autotest_relayPortable_fnc_mount] call autotest_fnc_check;
             [_class + ": its mount shows within 3 s", [{ ([_this select 0] call autotest_relayPortable_fnc_mounts) isEqualTo [_this select 1] }, 3, [_case, _mount]] call autotest_fnc_waitFor, [_case] call autotest_relayPortable_fnc_mounts] call autotest_fnc_check;
-            [_class + ": no action to connect, and the server refuses", [[_case] call acrex_racks_fnc_canConnect, [_case, _gsa] call acrex_racks_fnc_connectServer], [false, false]] call autotest_fnc_checkEqual;
+            [_class + ": connected to the ground spike", [_case, _gsa] call acrex_racks_fnc_connectServer] call autotest_fnc_check;
+            [_class + ": it has the antenna within 5 s", [{ ([_this select 0] call acrex_racks_fnc_getRadioAntenna) isEqualTo (_this select 1) }, 5, [_radio, _gsa]] call autotest_fnc_waitFor] call autotest_fnc_check;
+            ["relay works with " + _class, [{ [[_this] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
+            [_case] call acrex_racks_fnc_disconnectServer;
             [_class + ": taken out", [_case, _radio] call autotest_relayPortable_fnc_take] call autotest_fnc_check;
             player removeItem _radio;
         } forEach [["ACRE_PRC77", "prc77"], ["ACRE_SEM70", "sem70"]];
