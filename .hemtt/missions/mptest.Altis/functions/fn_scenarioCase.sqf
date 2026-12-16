@@ -375,6 +375,7 @@ if ( _far isEqualTo [] ) then {
 ["10: client 2, who joined late, takes the radio out", _player2] call _fnc_unmount;
 _states = ["10, after client 2 took the radio out"] call _fnc_states;
 [[_states, "empty", 1, 3] call _fnc_shows, "10: radio taken out, every machine shows the empty slot, all racks in reach"] call _fnc_verdict;
+format ["10, the empty slot on client 2, who joined late | [radio shown according to the addon, according to the housing, radio models, local here, [mount, phase], ...] now, after setting it again, after animating it not at once, after animate: %1", [_player2, "look2", _case] call _fnc_act] call _fnc_note;
 { deleteVehicle _x } forEach [_case, _gsa];
 { [_x, "teleport", [_site getPos [3 + 2 * _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
 uiSleep 2;
@@ -430,6 +431,8 @@ private _fnc_contactAt = {
     uiSleep 8;
     private _contact = call _fnc_contact;
     [_contact select 0, format ["%1, contact both ways over the case | %2", _title, _contact select 2]] call _fnc_verdict;
+    // too slow or not at all? The first signal at a new place can take ACRE2 seconds (4.2 s in case 12 on 2026-12-16)
+    if !( _contact select 0 ) then { format ["%1, once more | %2", _title, (call _fnc_contact) select 2] call _fnc_note };
 };
 
 // ---------------------------------------------------------------- 13: a case from the mission with a radio, connected at the start. Its radio gets its ID later

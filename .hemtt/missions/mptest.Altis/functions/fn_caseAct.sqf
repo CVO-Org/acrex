@@ -4,7 +4,7 @@
 * (scheduled, called by mptest_fnc_scenarioClient for mptest_fnc_scenarioCase).
 *
 * Arguments:
-* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "clear", "drop" or "pickUp" <STRING>
+* 0: "state", "watch", "stop", "deploy", "giveRadio", "mount", "unmount", "takeAt", "holds", "event", "mast", "have", "trace", "where", "cable", "look", "look2", "clear", "drop" or "pickUp" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -85,7 +85,9 @@ switch ( _step ) do {
     // case, radio: use it like with "Use radio" of the rack, as far as the rack can be reached -> [uses it]
     case "use": {
         private _rack = [_b] call acre_sys_rack_fnc_getRackFromRadio;
-        if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { isNil { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
+        // unscheduled like ACRE2 does it: for a closed case its fnc_hasAccessToVehicleSystem compares a role that is undefined,
+        // which is an error only in scheduled code
+        isNil { if ( [_rack, player] call acre_sys_rack_fnc_isRackAccessible ) then { [_a, player, _b] call acre_sys_rack_fnc_startUsingMountedRadio } };
         uiSleep 2.5;
         [_b in ACRE_ACCESSIBLE_RACK_RADIOS]
     };
@@ -169,6 +171,26 @@ switch ( _step ) do {
             camDestroy _camera;
         };
         [true]
+    };
+
+    // case -> what this machine shows in the slot, then three ways to show the empty one (the scenario knows why)
+    case "look2": {
+        private _mounts = ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] apply { "mount_1_" + _x };
+        private _fnc_look = {
+            [_a getVariable ["acrex_relay_portable_shownRadio", "-"], (_a getVariable ["acrex_housings_radios", createHashMap]) getOrDefault [1, "-"],
+                count (_a getVariable ["acrex_housings_radioModels", createHashMap]), local _a, _mounts apply { [_x select [8], _a animationSourcePhase _x] }]
+        };
+        private _looks = [call _fnc_look];
+        [_a, 1, ""] call acrex_housings_fnc_setRadio;
+        uiSleep 1;
+        _looks pushBack (call _fnc_look);
+        { _a animateSource [_x, parseNumber (_x != "mount_1_empty")] } forEach _mounts;
+        uiSleep 2;
+        _looks pushBack (call _fnc_look);
+        { _a animate [_x, parseNumber (_x != "mount_1_empty"), true] } forEach _mounts;
+        uiSleep 1;
+        _looks pushBack (call _fnc_look);
+        _looks
     };
 
     // ground spike, mast on <BOOL>

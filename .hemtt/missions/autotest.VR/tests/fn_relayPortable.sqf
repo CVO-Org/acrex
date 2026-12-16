@@ -918,6 +918,41 @@ autotest_relayPortable_fnc_mast = {
             call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
         ["cable laid again: the rope hangs loose", _detour > 0.5 && { _sag > 0.5 }, [_detour, _sag]] call autotest_fnc_check;
 
+        // players have joined: every cable is laid again, once for all who come shortly after each other.
+        // 0: seconds between the reports, 1: number of reports, 2: seconds to watch. Returns [second, rope] for each new one
+        private _fnc_join = {
+            params ["_pause", "_number", "_time"];
+            private _ropes = [[0, (_case call _fnc_cable) select 0]];
+            private _start = CBA_missionTime;
+            private _sent = 0;
+            while { CBA_missionTime - _start < _time } do {
+                if (_sent < _number && { CBA_missionTime - _start >= _sent * _pause }) then {
+                    ["acrex_relay_portable_joined", []] call CBA_fnc_serverEvent;
+                    _sent = _sent + 1;
+                };
+                private _now = (_case call _fnc_cable) select 0;
+                if (_now isNotEqualTo ((_ropes select -1) select 1)) then { _ropes pushBack [CBA_missionTime - _start, _now] };
+                uiSleep 0.1;
+            };
+            _ropes select [1]
+        };
+        private _last = (_case call _fnc_cable) select 0;
+        private _joined = [0.8, 6, 14] call _fnc_join;
+        ["six players within 4 s: the cable is laid again once", count _joined, 1] call autotest_fnc_checkEqual;
+        private _second = (_joined param [0, [-1]]) select 0;
+        ["and 3 s after the last one", _second > 6.5 && { _second < 8.5 }, _second] call autotest_fnc_check;
+        ["the old cable is gone", isNull _last && { !isNull ((_case call _fnc_cable) select 0) }, [_last, _case call _fnc_cable]] call autotest_fnc_check;
+        // one every 2 s: never a pause of 3 s
+        _joined = [2, 9, 24] call _fnc_join;
+        _second = (_joined param [0, [-1]]) select 0;
+        ["a steady stream of players: laid again after 15 s at the latest", _second > 14 && { _second < 16.5 }, _joined apply { _x select 0 }] call autotest_fnc_check;
+        ["and once more after the last one", count _joined, 2] call autotest_fnc_checkEqual;
+        uiSleep 4;
+        ["player joined: its end is attached to the case again", attachedTo ((_case call _fnc_cable) select 1), _case] call autotest_fnc_checkEqual;
+        ([(_case call _fnc_cable) select 0, [_case] call autotest_relayPortable_fnc_socket, _gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos)]
+            call autotest_relayPortable_fnc_slack) params ["_detour2", "_sag2"];
+        ["player joined: the rope hangs loose", _detour2 > 0.5 && { _sag2 > 0.5 }, [_detour2, _sag2]] call autotest_fnc_check;
+
         // the ground spike deleted, then the case: no cable left
         private _cables = { count allMissionObjects "acre_sys_core_connectorHelper" };
         deleteVehicle _gsa;
@@ -937,7 +972,7 @@ autotest_relayPortable_fnc_mast = {
         ["case deleted: no cable left within 5 s", call _cables, 0] call autotest_fnc_checkEqual;
         deleteVehicle _gsa2;
         player setPosASL AGLToASL ORIGIN;
-    }, 120],
+    }, 180],
 
     ["Tuned: the case forwards the channel of the radio on its ground spike, a second radio is taken out", {
         params ["_ctx"];
