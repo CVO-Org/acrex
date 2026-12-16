@@ -146,7 +146,23 @@ In ACRE2 a radio in a rack uses the antenna of the **rack**, not its own. ACRE2'
 | VRC-64 | `ACRE_AS1729_38` | 3.39 m | 30 to 85 MHz |
 | SEM 90 | `ACRE_FA80_BNC` | 1.66 m | 30 to 85 MHz |
 
-Nothing like a 2.70 m antenna can be seen on our housings. Proposed: the internal antenna is the one the radio has when it is carried, about 1 m long. **To check:** how far it reaches.
+On an RSR these would be so good that hardly anyone would need a ground spike. So the internal antenna is a shorter one, **1.70 m at most**:
+
+| Housing | Internal antenna |
+|---|---|
+| Portable case, cabinet | The antenna the radio has when it is carried |
+| Desk station | The vehicle antenna of ACRE2's rack, as it stands in a fixed place |
+
+| Radio | Antenna when carried | Length |
+|---|---|---|
+| AN/PRC-117F | `ACRE_123CM_VHF_TNC` | 1.23 m |
+| AN/PRC-152, AN/PRC-148 | `ACRE_100CM_VHF_TNC` | 1.00 m |
+| SEM 70 | `ACRE_SEM70_LONG_BNC` | 1.03 m |
+| AN/PRC-77 | `ACRE_AT271_38` | 2.88 m, too long |
+
+Proposed: the AN/PRC-77 gets the 1.03 m antenna of the SEM 70 instead, which covers its frequencies.
+
+**To check:** whether ACRE2 lets a rack use these antennas, and how far they reach.
 
 ### Antennas and frequencies
 
@@ -302,11 +318,11 @@ Three actions on the RSR, in both modes. In v0.1.0 they are one action, "Check r
 - Which antenna is it using: the internal one or an external one? A missing external antenna is pointed out as a hint, not as a fault.
 - Which mode is it in, and can the radio relay?
 
-**Check direct relays:** which relays does this RSR reach itself?
+**Check relay signal strength (direct):** which relays does this RSR reach itself?
 - It lists them with station name and signal strength, on the frequency the radio is set to.
 - It shows both directions, because a contact can work one way only, for example when one side sends with much more power. "Tower North: you receive it well, it receives you badly."
 
-**Check relay chains:** which relays does it reach over other relays?
+**Check relay signal strength (chained):** which relays does it reach over other relays?
 - It lists them with the way to get there and the signal strength at the end, with the loss of every relay: "Tower South, over Tower North and Hill 214".
 - Proposed: only the best way to each relay, and only as many relays in a row as the setting **Relays per transmission** allows. All possible ways would be a very long list: with 6 relays there can be hundreds.
 
@@ -469,7 +485,7 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 | Question | Proposal |
 |---|---|
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected RSR |
-| What is the internal antenna? | The one the radio has when it is carried |
+| Which internal antenna for the AN/PRC-77? | The 1.03 m antenna of the SEM 70, its own is too long |
 | Who can use the checks by default? | Everyone |
 | Zeus: one module for everything, or one per value? | One, with everything in one window |
 | Can Zeus also change the channel and the antenna connection? | Yes |
