@@ -43,7 +43,7 @@ if (!_hasSlot) then { _radio = "" };
 
 {
     private _shown = _hasSlot && { _x == ([_radio, "empty"] select (_radio == "")) };
-    _housing animateSource [format ["mount_%1_%2", _slot, _x], parseNumber !_shown, true];
+    [_housing, format ["mount_%1_%2", _slot, _x], parseNumber !_shown] call FUNC(animatePart);
 } forEach (["empty"] + _fitting);
 
 private _models = _housing getVariable [QGVAR(radioModels), createHashMap];

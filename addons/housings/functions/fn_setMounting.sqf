@@ -31,12 +31,12 @@ _mounting = toLowerANSI _mounting;
 if !(_mounting in ["ground", "post", "mast", "none"]) then { _mounting = _housing getVariable [QGVAR(mounting), "ground"] };
 _housing setVariable [QGVAR(mounting), _mounting];
 
-_housing animateSource ["ground", parseNumber (_mounting != "ground"), true];
+[_housing, "ground", parseNumber (_mounting != "ground")] call FUNC(animatePart);
 for "_i" from 1 to 5 do {
-    _housing animateSource [format ["bracket_%1", _i], parseNumber !(_mounting in ["post", "mast"] && { _i == _racks }), true];
-    _housing animateSource [format ["post_%1", _i], parseNumber !(_mounting == "post" && { _i == _racks }), true];
+    [_housing, format ["bracket_%1", _i], parseNumber !(_mounting in ["post", "mast"] && { _i == _racks })] call FUNC(animatePart);
+    [_housing, format ["post_%1", _i], parseNumber !(_mounting == "post" && { _i == _racks })] call FUNC(animatePart);
 };
-_housing animateSource ["lift", parseNumber (_mounting == "post"), true];
+[_housing, "lift", parseNumber (_mounting == "post")] call FUNC(animatePart);
 [_housing] call FUNC(placeRadio);
 
 _mounting

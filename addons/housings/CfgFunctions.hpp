@@ -3,6 +3,7 @@ class CfgFunctions {
         class COMPONENT {
 
             file = PATH_TO_FUNC;
+            class animatePart {};
 
             class placeRadio {};
             class setLook {};
