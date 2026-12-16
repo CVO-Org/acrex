@@ -27,6 +27,18 @@
                 <German>Platz %1</German>
             </Key>
         </Container>
+        <Container name="CBA_Settings">
+            <Key ID="STR_acrex_racks_set_allow_desc">
+                <English>Players can mount this radio in a Radio Station Rack. Radios that are in one already, or from the mission's start, stay there.</English>
+                <German>Spieler können dieses Funkgerät in ein Radio Station Rack einbauen. Funkgeräte, die schon in einem sind oder vom Missionsstart kommen, bleiben dort.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_racks_set_cat_main">
+                <English>ACREX - Radio Station Racks</English>
+                <German>ACREX - Radio Station Racks</German>
+            </Key>
+        </Container>
         <Container name="Messages">
             <Key ID="STR_acrex_racks_connectFailed">
                 <English>Could not connect to the ground spike</English>

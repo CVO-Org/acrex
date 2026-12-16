@@ -1,5 +1,7 @@
 #include "..\script_component.hpp"
 
+#include "initSettings.inc.sqf"
+
 // the server keeps the racks and changes them; clients send their requests as server events
 if (isServer) then {
     GVAR(racks) = [];       // all Radio Station Racks

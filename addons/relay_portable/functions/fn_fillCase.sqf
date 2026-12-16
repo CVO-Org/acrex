@@ -22,7 +22,8 @@ params ["_case"];
 
 private _radio = _case getVariable [QGVAR(radio), ""];
 if (_radio isEqualTo "") exitWith {};
-if !([_case, _radio] call EFUNC(racks,isRadioAllowed)) exitWith {
+// the mission maker chose it for this case: the CBA setting for this kind of radio doesn't count
+if !([_case, _radio, false] call EFUNC(racks,isRadioAllowed)) exitWith {
     WARNING_2("relay case %1: radio at start %2 does not fit in",_case,_radio);
 };
 
