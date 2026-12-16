@@ -28,6 +28,7 @@
     .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
+    .\tools\mptest-local.ps1 -Only caserest     # relay case: contact over it, two players at one case, PRC-77 and SEM 70
     .\tools\mptest-local.ps1 -Only rackrelay    # a rack as a relay without a ground spike: far away, late joiner, mode switched
     .\tools\mptest-local.ps1 -Only slotlook,use # a few minutes: only these cases, no other checks
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
@@ -74,9 +75,10 @@ $root = Split-Path $PSScriptRoot -Parent
 if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
 # powershell -File passes 'mount,use' as one word
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
-$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay' })
-if ($Only -contains 'rackrelay' -and $Only.Count -gt 1) { throw '-Only rackrelay runs alone' }
-if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay" }
+$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay', 'caserest' })
+if (($Only -contains 'rackrelay' -or $Only -contains 'caserest') -and $Only.Count -gt 1) { throw '-Only rackrelay and -Only caserest run alone' }
+if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay, caserest" }
+if ($TimeoutMinutes -le 0 -and $Only -contains 'caserest') { $TimeoutMinutes = 15 }
 if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
 if ($TimeoutMinutes -le 0 -and $Racks) { $TimeoutMinutes = 15 }
 if ($TimeoutMinutes -le 0 -and $RelayCase -and -not ($RelayChain -or $TunedRelay)) { $TimeoutMinutes = 25 }
