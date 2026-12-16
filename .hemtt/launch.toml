@@ -65,6 +65,18 @@ mission = "autotest.VR"
 [housingshots]
 mission = "housingshots.VR"
 
+# Tower shots: pictures of the relay cabinet on every tower of the list, then quits by itself. Chain it last:
+#   hemtt launch default towershots
+# The pictures go to <profile>\Screenshots\acrex_towershots.
+[towershots]
+mission = "towershots.VR"
+
+# Tower placing by hand: opens the editor with the towers and a relay cabinet on each. Move the cabinets and save, the
+# places go to the clipboard and the RPT ([acrex][towerplace]). Chain it last:
+#   hemtt launch default towerplace
+[towerplace]
+mission = "towerplace.VR"
+
 # The slow case of ACRE2's signal calculation needs real terrain: relays behind hills, late in a mission.
 #   tools\autotest.ps1 default -Mission autotest_altis
 [autotest_altis]

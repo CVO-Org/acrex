@@ -36,6 +36,7 @@ class CfgFunctions {
             class relaySignal {};
             class relayChains {};
             class relayObjects {};
+            class relayTowers {};
             class debugCoverage {};
             class debugHud {};
             class relayPortable {};
