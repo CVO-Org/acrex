@@ -95,7 +95,7 @@ _player2 = 2 call _fnc_join;
 if ( isNull _player2 ) exitWith { [false, "second client joined | not within 180 s"] call _fnc_verdict };
 private _fnc_both = { [_player1, _player2] apply { [_x, "relayCase", _this] call _fnc_send } apply { [_x, 60] call _fnc_answer } };
 
-// [radio according to the addon, according to the housing, radio models, local, [[mount, source phase, phase], ...]] on [server, client 1, client 2]
+// [radio according to the addon, according to the housing, radio models, local, [[mount, source phase, phase], ...], lid [source phase, phase]] on [server, client 1, client 2]
 private _fnc_looks = { [["look2", _mountCase] call mptest_fnc_caseAct] + (["look2", _mountCase] call _fnc_both) };
 private _fnc_case = {
     params ["_title", "_mount"];
@@ -129,12 +129,15 @@ if ( _withMount ) then {
     // more). They have to see the right mount when they come back
     { [_x, "teleport", [mptest_base]] call _fnc_ask } forEach [_player1, _player2];
     [_mountCase, 0, "ACRE_PRC152"] call acrex_racks_fnc_createRadio;
+    ["acrex_relay_portable_setLid", [_mountCase, false]] call CBA_fnc_serverEvent;
     [{ (_mountCase call _fnc_radioOf) isNotEqualTo "" }, 30] call _fnc_waitFor;
     uiSleep 3;
-    format ["only mount, a PRC-152 put in while both players are %1 m away | %2", [_player1, _player2] apply { round (_x distance _mountCase) }, call _fnc_looks] call _fnc_note;
+    format ["only mount, a PRC-152 put in and the lid closed while both players are %1 m away | %2", [_player1, _player2] apply { round (_x distance _mountCase) }, call _fnc_looks] call _fnc_note;
     { [_x, "teleport", [[-6, -2 - _forEachIndex] call _fnc_place]] call _fnc_ask } forEach [_player1, _player2];
     uiSleep 1;
     ["both players are back", "prc152"] call _fnc_case;
+    private _lids = (call _fnc_looks) apply { _x param [5, []] };
+    [_lids isEqualTo [[0, 0], [0, 0], [0, 0]], format ["only mount, both players are back, the lid is closed on every machine | [source phase, phase], 0 is closed, on [server, client 1, client 2] %1", _lids]] call _fnc_verdict;
     deleteVehicle _mountCase;
 };
 if ( !_withUse ) exitWith {};
