@@ -5,7 +5,7 @@
 * A suite is a function in description.ext >> CfgFunctions >> autotest_suite that returns its tests:
 *   [ [name <STRING>, code <CODE>, timeout in s <NUMBER> (default: 120)], ... ]
 * Every test runs in its own spawned script and gets the suite's context hashmap: params ["_ctx"].
-* A test that throws a script error or runs past its timeout fails; the next test still runs.
+* A test during which a script error occurs, its own or one in the mods, or that runs past its timeout fails; the next test still runs.
 *
 * Test ids are numbered by order: T<suite>.<test>, zero-padded to the number of suites and to the
 * largest number of tests in one suite (T1.02, T12.7). The last line is the one tools\autotest.ps1 looks for:
@@ -83,6 +83,12 @@ if ( _partial ) then {
 } forEach _suites;
 
 // ---------------------------------------------------------------- run them
+// a script error doesn't always end a script: without this, a test that breaks after its last check would pass
+autotest_scriptErrors = [];
+private _errorHandler = addMissionEventHandler ["ScriptError", {
+    params ["_text", "_file", "_line"];
+    autotest_scriptErrors pushBack format ["%1 (%2 line %3)", _text, ((["?"] + (_file splitString "\/")) select -1), _line];
+}];
 private _counts = createHashMapFromArray [ ["PASSED", 0], ["FAILED", 0], ["SKIPPED", 0] ];
 
 // progress on screen, so a long test doesn't look like a hang: a chat line when a test starts and ends (failures
@@ -103,6 +109,7 @@ private _progress = {
 
         autotest_currentId = format ["T%1.%2", _suiteNumber, [_forEachIndex + 1, _widthTest] call _pad];
         autotest_checks = [];
+        autotest_scriptErrors = [];
         autotest_testFinished = false;
         private _start = diag_tickTime;
         [_name, false, "BEGIN"] call autotest_fnc_log;
@@ -135,6 +142,9 @@ private _progress = {
         } else {
             if !( autotest_testFinished ) then { _note = "aborted - script error?" };
         };
+        if ( _note isEqualTo "" && { autotest_scriptErrors isNotEqualTo [] } ) then {
+            _note = format ["%1 script errors, the first: %2", count autotest_scriptErrors, autotest_scriptErrors select 0];
+        };
 
         private _passed  = { _x isEqualTo "PASS" } count autotest_checks;
         private _failed  = { _x isEqualTo "FAIL" } count autotest_checks;
@@ -159,6 +169,7 @@ private _progress = {
 } forEach _suites;
 
 autotest_currentId = nil;
+removeMissionEventHandler ["ScriptError", _errorHandler];
 
 // a name that is no suite counts as a failed test: what it was meant to test did not run
 private _failedTests = (_counts get "FAILED") + count _unknown;
