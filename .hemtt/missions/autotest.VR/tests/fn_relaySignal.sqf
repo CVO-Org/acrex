@@ -785,7 +785,8 @@ autotest_relay_fnc_reset = {
             [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
         } forEach [[_tx, [500, 4000, 0]], [_rx, [8000, 4000, 0]]];
         _objects params ["", "_rxHolder"];
-        private _mast = createVehicle ["Land_TTowerSmall_1_F", [4250, 4000, 0], [], 0, "CAN_COLLIDE"];
+        // close to the transmitter: in the middle no relay carried the call (run of 2026-12-17), LOS Simple gave it only 7 dB more than the direct way
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", [700, 4000, 0], [], 0, "CAN_COLLIDE"];
         _objects pushBack _mast;
         [_mast, [["height", 30], ["power", 5000]]] call acrex_relay_fnc_addRelay;
         private _frequency = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
