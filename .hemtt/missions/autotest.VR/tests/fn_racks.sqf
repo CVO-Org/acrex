@@ -730,6 +730,36 @@ autotest_racks_fnc_clean = {
         [_box] call autotest_racks_fnc_clean;
     }, 120],
 
+    ["Nobody talks over a radio in Relay Mode, in Radio Operator Mode as before", {
+        private _box = [[["slots", 2]]] call autotest_racks_fnc_box;
+        private _first = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
+        private _second = ["ACRE_PRC148"] call autotest_racks_fnc_newRadio;
+        [_box, 1, "relay"] call acrex_racks_fnc_setMode;
+        { [player, _box, _forEachIndex, _x] call acrex_racks_fnc_mountRadioServer; [_box, _forEachIndex, MOUNTED, 15] call autotest_racks_fnc_waitState } forEach [_first, _second];
+        private _fnc_can = { [_first, _second] apply { [_x, player] call acre_sys_rack_fnc_isRadioAccessible } };
+        ["only the one in Radio Operator Mode can be used", call _fnc_can, [true, false]] call autotest_fnc_checkEqual;
+        private _fnc_names = { private _slot = _this; private _menu = []; isNil { _menu = [_box, player, _slot] call acrex_racks_fnc_slotActions }; _menu apply { (_x select 0) select 0 } };
+        private _fnc_in = { private _names = _this call _fnc_names; ["acre_sys_rack_mountedRadio", "acre_sys_rack_useMountedRadio", "acrex_racks_switchMode"] apply { _x in _names } };
+        ["menu: both can be opened and switched, only the first one used", [0, 1] apply { _x call _fnc_in }, [[true, true, true], [true, false, true]]] call autotest_fnc_checkEqual;
+
+        private _fnc_used = { private _radio = _this; (ACRE_ACCESSIBLE_RACK_RADIOS + ACRE_HEARABLE_RACK_RADIOS) findIf { _x == _radio } != -1 };
+        isNil { [_box, player, _first] call acre_sys_rack_fnc_startUsingMountedRadio };
+        uiSleep 2.5;
+        ["in use for 2.5 s", _first call _fnc_used] call autotest_fnc_check;
+        private _after = true;
+        isNil { [_box, 0, "relay"] call acrex_racks_fnc_setMode; _after = _first call _fnc_used };
+        ["switched to Relay Mode while in use: the use ends in the same moment", [_after, call _fnc_can], [false, [false, false]]] call autotest_fnc_checkEqual;
+        private _channel = ([_first] call acre_api_fnc_getRadioChannel) + 1;
+        [_first, _channel] call acre_api_fnc_setRadioChannel;
+        ["its channel can still be changed", [{ ([_this select 0] call acre_api_fnc_getRadioChannel) == (_this select 1) }, 3, [_first, _channel]] call autotest_fnc_waitFor] call autotest_fnc_check;
+        [_box, false] call acrex_racks_fnc_setOpen;
+        ["closed: still none", call _fnc_can, [false, false]] call autotest_fnc_checkEqual;
+        [_box, true] call acrex_racks_fnc_setOpen;
+        { [_box, _x, "operator"] call acrex_racks_fnc_setMode } forEach [0, 1];
+        ["both back in Radio Operator Mode: both can be used", call _fnc_can, [true, true]] call autotest_fnc_checkEqual;
+        [_box] call autotest_racks_fnc_clean;
+    }, 90],
+
     ["A radio leaves the rack while a player uses it: the use ends in the same moment, its name can be shown", {
         private _box = [[["slots", 1]]] call autotest_racks_fnc_box;
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;

@@ -1054,6 +1054,8 @@ autotest_relayPortable_fnc_mast = {
         ["relay works", [{ [_this, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _relay] call autotest_fnc_waitFor] call autotest_fnc_check;
         private _frequency = ([_radio, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
 
+        ["in Relay Mode nobody can use the radio", [_radio, player] call acre_sys_rack_fnc_isRadioAccessible, false] call autotest_fnc_checkEqual;
+        [_case, 0, "operator"] call acrex_racks_fnc_setMode;
         [_case, player, _radio] call acre_sys_rack_fnc_startUsingMountedRadio;
         ["player uses the radio", toLower _radio in (ACRE_ACCESSIBLE_RACK_RADIOS apply { toLower _x })] call autotest_fnc_check;
         uiSleep 2.5;
@@ -1064,6 +1066,8 @@ autotest_relayPortable_fnc_mast = {
         ["lid closed: no menu", [_case, []] call _fnc_wait] call autotest_fnc_check;
         uiSleep 2;
         ["lid closed: the lid is shut", _case animationSourcePhase "lid", 0] call autotest_fnc_checkEqual;
+        [_case, 0, "relay"] call acrex_racks_fnc_setMode;
+        ["in Relay Mode again: the relay works within 5 s", [{ [[_this] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable }, 5, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["lid closed: radio and connection stay", [[_case] call acrex_racks_fnc_getRadios, [_case] call acrex_racks_fnc_getExternalAntenna], [[_radio], _gsa]] call autotest_fnc_checkEqual;
         ["lid closed: the relay works", [[_case] call autotest_relayPortable_fnc_relay, "", ""] call acrex_relay_fnc_isRelayUsable] call autotest_fnc_check;
         private _forward = [[_case] call autotest_relayPortable_fnc_relay, _frequency, "", ""] call acrex_relay_fnc_getForwardRadio;

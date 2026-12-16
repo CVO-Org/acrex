@@ -75,6 +75,8 @@ private _fnc_connected = {
 // every machine shows this mount and this lid (0 closed, 1 open), and this many racks can be reached
 private _fnc_shows = {
     params ["_states", "_mount", "_lid", "_racks"];
+    // nobody uses a radio in Relay Mode
+    if ( !isNull _case && { ([_case, 0] call acrex_racks_fnc_getMode) isEqualTo "relay" } ) then { _racks = 0 };
     _states findIf { (_x param [9, []]) isNotEqualTo [_mount] || { abs ((_x param [10, -1]) - _lid) > 0.01 } || { ({ _x isEqualTo ["external"] } count (_x param [11, []])) != _racks } } == -1
 };
 // every machine: ground spike free, no cable
@@ -289,6 +291,8 @@ private _fnc_case15 = {
     // ---------------------------------------------------------------- 15: two players at one case
     { [_x, "teleport", [_site getPos [2 + _forEachIndex, 180]]] call _fnc_ask } forEach [_player1, _player2];
     call _fnc_deploy;
+    // to be talked over
+    [_case, 0, "operator"] call acrex_racks_fnc_setMode;
     call _fnc_newRadio;
     private _other = ([_player2, "giveOther", "ACRE_PRC148"] call _fnc_act) param [0, ""];
     uiSleep 7;
@@ -326,6 +330,16 @@ private _fnc_case15 = {
     private _fnc_uses = { [_player1, _player2] apply { ([_x, "uses", _mounted] call _fnc_act) param [0, true] } };
     private _using = "use" call _fnc_both;
     [_using isEqualTo [true, true], format ["15: both players use the radio in the open case | %1", _using]] call _fnc_verdict;
+    [_case, 0, "relay"] call acrex_racks_fnc_setMode;
+    uiSleep 3;
+    _using = call _fnc_uses;
+    [_using isEqualTo [false, false], format ["15: switched to Relay Mode, both lose the radio | still in use %1", _using]] call _fnc_verdict;
+    _using = "use" call _fnc_both;
+    [_using isEqualTo [false, false], format ["15: nobody can use it in Relay Mode | %1", _using]] call _fnc_verdict;
+    [_case, 0, "operator"] call acrex_racks_fnc_setMode;
+    uiSleep 2;
+    _using = "use" call _fnc_both;
+    [_using isEqualTo [true, true], format ["15: back in Radio Operator Mode, both can use it | %1", _using]] call _fnc_verdict;
     [_player2, "event", "acrex_relay_portable_setLid", [_case, false]] call _fnc_act;
     uiSleep 4;
     _using = call _fnc_uses;
