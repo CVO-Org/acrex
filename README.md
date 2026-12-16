@@ -60,6 +60,7 @@ Relays also pass on to other relays, so a transmission can cross the map over se
 
 - Multiplayer: tested on a local dedicated server with two clients, not yet with real players.
 - Simple or Tuned can only be chosen in 3DEN or by script, not in Zeus.
+- Many vehicle racks and relay radios in a mission make each signal request a little slower: ACRE2 goes through all racks to find a radio's antenna.
 
 ## Requirements
 

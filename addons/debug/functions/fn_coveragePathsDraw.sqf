@@ -22,9 +22,9 @@
 GVAR(pathMarkers) = [];
 [false] call FUNC(coverageDraw);   // transmitter and receiver markers, squares unchanged
 
-private _fnc_colorClass = { params ["_q"]; if (_q == QUALITY_UNKNOWN) exitWith { QGVAR(unknown) }; format [QGVAR(q%1), [0, 1 + floor ((_q * 10) min 9.999)] select (_q >= 0.01)] };
+private _fnc_colorClass = { params ["_q"]; if (_q < 0) exitWith { QGVAR(unknown) }; format [QGVAR(q%1), [0, 1 + floor ((_q * 10) min 9.999)] select (_q >= 0.01)] };
 private _fnc_html = { params ["_q"]; ((getArray (configFile >> "CfgMarkerColors" >> ([_q] call _fnc_colorClass) >> "color")) select [0, 3]) call BIS_fnc_colorRGBtoHTML };
-private _fnc_percent = { params ["_q"]; if (_q == QUALITY_UNKNOWN) exitWith { "?" }; format ["%1%2", round (_q * 100), "%"] };
+private _fnc_percent = { params ["_q"]; if (_q == QUALITY_UNKNOWN) exitWith { "?" }; if (_q == QUALITY_SKIPPED) exitWith { localize LSTRING(path_notCalculated) }; format ["%1%2", round (_q * 100), "%"] };
 private _fnc_name = {
     params ["_hops", "_kind"];
     if (_kind == 0) exitWith { localize LSTRING(path_direct) };

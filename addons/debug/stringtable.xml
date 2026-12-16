@@ -265,8 +265,8 @@
                 <German>Verbindungen ausblenden</German>
             </Key>
             <Key ID="STR_acrex_debug_diary_pathsNote">
-                <English>* used: the relay addon takes the best connection, with as many relays as the setting "Relays per transmission" allows. Chains of more than two relays: only the best one of each length, and only if it is better than every shorter connection.</English>
-                <German>* genutzt: Das Relais-Addon nimmt die beste Verbindung, mit so vielen Relais, wie die Einstellung "Relais pro Funkspruch" erlaubt. Bei mehr als zwei Relais steht je Länge nur die beste Kette hier, und nur, wenn sie besser ist als jede kürzere Verbindung.</German>
+                <English>* used: the relay addon takes the best connection, with as many relays as the setting "Relays per transmission" allows. Chains of more than two relays: only the best one of each length, and only if it is better than every shorter connection. Not calculated: a quick estimate finds no contact there, and the exact calculation could hold up all radio traffic on this computer for minutes.</English>
+                <German>* genutzt: Das Relais-Addon nimmt die beste Verbindung, mit so vielen Relais, wie die Einstellung "Relais pro Funkspruch" erlaubt. Bei mehr als zwei Relais steht je Länge nur die beste Kette hier, und nur, wenn sie besser ist als jede kürzere Verbindung. Nicht berechnet: Eine schnelle Schätzung findet dort keinen Kontakt, und die genaue Berechnung könnte den Funk auf diesem Rechner minutenlang aufhalten.</German>
             </Key>
             <Key ID="STR_acrex_debug_diary_pathsRecalc">
                 <English>Calculate again</English>
@@ -327,6 +327,10 @@
             <Key ID="STR_acrex_debug_path_direct">
                 <English>direct</English>
                 <German>direkt</German>
+            </Key>
+            <Key ID="STR_acrex_debug_path_notCalculated">
+                <English>not calculated</English>
+                <German>nicht berechnet</German>
             </Key>
             <Key ID="STR_acrex_debug_path_used">
                 <English>used</English>
