@@ -181,7 +181,7 @@ Terrain decides more than the antenna. The mast helps most where a hill is in th
 
 A rack also raises the power of the radio in ACRE2, whatever antenna it has: to 50 W for the AN/PRC-117F and AN/PRC-77, and to 20 W for the AN/PRC-152. It should do the same for the AN/PRC-148 (20 W) and the SEM 70 (40 W), but because of two bugs in ACRE2 they stayed at 5 W and 4 W in the test. The extra power only helps sending (4 to 12 dB), not receiving.
 
-**Decided:** an RSR gives no extra power, a radio keeps the power it has when carried. An RSR is there for its speaker, for larger antennas and for relaying, and more power on top would make it too strong. **To check:** switching it off. Planned: a mount function of our own in ACRE2's rack config, which doesn't set the higher power for an RSR.
+**Decided:** an RSR gives no extra power, a radio keeps the power it has when carried. An RSR is there for its speaker, for larger antennas and for relaying, and more power on top would make it too strong. A mount function of our own in ACRE2's rack config doesn't set the higher power for an RSR. Tested on a dedicated server with two players, for all five radios.
 
 ### Antennas and frequencies
 
@@ -281,7 +281,13 @@ Players use the RSR like a radio that another person shares with them: go there,
 - When it is on, everybody nearby hears what the radio receives, as a sound that comes from the RSR.
 - It works for every radio, also for the AN/PRC-117F and AN/PRC-77, which have no speaker in ACRE2.
 
-**To check:** how ACRE2's rack radios behave when several players use one. ACRE2 lets players on foot use a rack within 10 m.
+ACRE2 lets players on foot use a rack within 10 m. Tested with two players on one rack radio:
+
+- Both can use it at the same time, and when one changes the channel, it changes for the other one too.
+- While one talks, the other one can't. When both press the key at the same moment, both are accepted.
+- A player who walks away loses the radio, the other one keeps it.
+
+**To check:** how it sounds, and what happens when both take the radio out at the same moment.
 
 ### Relay Mode
 
@@ -474,7 +480,8 @@ Two players can do something at the same time, for example connect two cases to 
 - ACRE2 turns the signal quality (0 to 100 %) into sound: the lower the quality, the more noise and distortion. Players can switch the radio noise off in ACRE2's settings.
 - The signal is calculated on the machine of the player who listens. Our relay code is hooked in there.
 - ACRE2 racks take only certain radios. The universal case of v0.1.0 therefore has one rack per kind of radio, and only one of them can be used at a time.
-- In v0.2 an RSR gets an ACRE2 rack only when a radio is mounted, and only the one for that radio. So a slot never has more than one rack, and an empty one has none. The object itself stays the same, so that its antenna, cable, mode and name don't have to be moved to a new one. It needs a mount action of our own, because ACRE2's action only exists where a rack is. Tested in singleplayer: adding a rack takes about 20 ms, removing it the same, and nothing that matters is left behind. The radio must be taken out first, because ACRE2 deletes a radio for good when its rack is removed. **To check:** the same on a dedicated server.
+- In v0.2 an RSR gets an ACRE2 rack only when a radio is mounted, and only the one for that radio. So a slot never has more than one rack, and an empty one has none. The object itself stays the same, so that its antenna, cable, mode and name don't have to be moved to a new one. It needs a mount action of our own, because ACRE2's action only exists where a rack is. Tested in singleplayer: adding a rack takes about 20 ms, removing it the same, and nothing that matters is left behind. The radio must be taken out first, because ACRE2 deletes a radio for good when its rack is removed. On a dedicated server it takes up to 45 ms, and two players always saw the same.
+- ACRE2 tells the server up to 5 seconds late what is in a rack. Until then the server can find a radio twice or nowhere, and gives it a new ID or deletes it. Radios got lost this way in the test. So every RSR sends changes of its racks at once, as the portable case of v0.1.0 already does (`acre_sys_data_fnc_addHighPriorityId`).
 - ACRE2 measures the 10 m to a rack from the middle of the object. A rack on a tall tower is out of reach from the ground, so racks are never put on the tower itself.
 - For a radio a player has mounted, ACRE2 goes on naming that player as its place, and would end the ground spike connection when they walk away. Our code makes and checks the connection itself.
 - A new radio needs a few seconds before it can be connected.
@@ -500,13 +507,13 @@ These come before the framework, because the answers can change the design:
 |---|---|---|
 | Can a radio in a rack use the short antenna it has when carried? | yes | |
 | Can the AN/PRC-77 and SEM 70 use the ground spike's antenna? | yes, when the mod puts it on | |
-| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for the AN/PRC-117F, AN/PRC-152 and AN/PRC-148. Still to repeat for the other two with the real antenna | Put the antenna on the rack instead of the radio |
+| Does the external antenna also count when a player talks over the radio in the rack, and not only for the relay? | yes for the AN/PRC-117F, AN/PRC-152, AN/PRC-148 and SEM 70. Open for the AN/PRC-77 | Put the antenna on the rack instead of the radio |
 | Can the built-in speaker play radios without a speaker, with a volume of its own? | technically yes. How it sounds is open | Speaker only for the radios that have one in ACRE2 |
-| Can several players use one rack radio like a shared radio? | open | One player at a time |
-| Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes in singleplayer, open on a dedicated server | One rack per allowed radio from the start, as in v0.1.0 |
-| Can the extra power of ACRE2's racks be switched off? | open | Set it back after mounting |
+| Can several players use one rack radio like a shared radio? | yes. Open: how it sounds, and both taking it out at the same moment | One player at a time |
+| Can a rack be added when the radio is mounted, fast enough and without leftovers? | yes, also on a dedicated server, when changes are sent at once | One rack per allowed radio from the start, as in v0.1.0 |
+| Can the extra power of ACRE2's racks be switched off? | yes, with a mount function of our own | Set it back after mounting |
 
-The results are from 2026-12-16, Altis, singleplayer.
+The results are from 2026-12-16 on Altis, in singleplayer and on a local dedicated server with two players.
 
 How the speaker works: ACRE2 asks each radio whether it plays over a speaker and where the sound comes from, and both answers come from functions named in the config of the radio. The mod can name its own functions there without changing ACRE2. Other mods that change the same entries could get in the way.
 
