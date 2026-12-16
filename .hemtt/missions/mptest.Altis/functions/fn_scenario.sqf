@@ -201,6 +201,12 @@ private _fnc_idOf = {
     ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object }) param [0, createHashMap] getOrDefault ["id", -1]
 };
 
+// only the named cases, as short as possible: tools\mptest-local.ps1 -Only
+if ( "only " in (loadFile "scenario.txt") ) exitWith {
+    call mptest_fnc_scenarioOnly;
+    "DONE" call _fnc_runner;
+};
+
 // ---------------------------------------------------------------- R09 empty server
 [{ !isNil "mptest_pairs" }, 120] call _fnc_waitFor;
 uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") }));

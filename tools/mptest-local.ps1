@@ -28,6 +28,7 @@
     .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
+    .\tools\mptest-local.ps1 -Only mount,use # a few minutes: only these cases, no other checks
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
 #>
 param(
@@ -53,9 +54,12 @@ param(
     [switch] $Short,
     # With -RelayCase: only the cable between case and ground spike, also for the late joiner.
     [switch] $Cable,
+    # Only the named cases, without the start checks and everything else before them: mount (late joiner and the mount in an
+    # empty case), use (both players use the radio in a case). Several: -Only mount,use
+    [string[]] $Only = @(),
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
-    # Give up after this many minutes (from the start of the server). 0: 35, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
+    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
     [int] $TimeoutMinutes = 0,
     [int] $Port = 2402,
     # Workshop IDs to load besides this mod: CBA_A3, ACRE2, ACE3, ZEN.
@@ -67,6 +71,11 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
+# powershell -File passes 'mount,use' as one word
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+$unknown = @($Only | Where-Object { $_ -notin 'mount', 'use' })
+if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: mount, use" }
+if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
 if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?
@@ -107,7 +116,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($Racks) { 'radio racks' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' })
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($Racks) { 'radio racks' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' }; $Only | ForEach-Object { "only $_" })
 if (-not $?) { throw 'Packing the mission failed' }
 # own name, so a mission somebody put there is never touched
 $missionPbo = Join-Path $armaDir 'MPMissions\acrex_mptest_local.Altis.pbo'
