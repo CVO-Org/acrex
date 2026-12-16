@@ -31,6 +31,7 @@ class CfgFunctions {
             class rackActions {};
             class removeAcreCheck {};
             class removeCable {};
+            class renewCables {};
             class setLid {};
             class setLidServer {};
             class show3DEN {};

@@ -9,7 +9,8 @@
 * The rope has to start at the case, from a helper that is not attached: with an attached helper at its start the game
 * does not move the rope, it stays a straight line that ends short of the ground spike. But a helper that is not attached
 * falls, through the ground, as soon as something wakes it up. So it is attached once the cable has come to rest
-* (CABLE_SETTLE_TIME). The server lays the cable again when the case has been moved (acrex_relay_portable_fnc_checkCases).
+* (CABLE_SETTLE_TIME). The server lays the cable again when the case has been moved (acrex_relay_portable_fnc_checkCases)
+* and when a player has joined (acrex_relay_portable_fnc_renewCables).
 * Also remembers where the ground spike stands, for a mast change (acrex_relay_portable_fnc_handleConnect).
 *
 * Arguments:

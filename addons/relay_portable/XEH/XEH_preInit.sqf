@@ -11,6 +11,7 @@ if (isServer) then {
     [ QGVAR(setLid),     { _this call FUNC(setLidServer) } ]     call CBA_fnc_addEventHandler;
     [ QGVAR(connect),    { _this call FUNC(connectServer) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(disconnect), { _this call FUNC(disconnectServer) } ] call CBA_fnc_addEventHandler;
+    [ QGVAR(joined),     { [] call FUNC(renewCables) } ]         call CBA_fnc_addEventHandler;
 
     // ACRE2 connects a case radio itself after a mast change (sys_gsa fnc_handleMast); this handler runs right after
     // ACRE2's own one, before ACRE2's player-based check can drop the connection

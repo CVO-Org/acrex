@@ -918,6 +918,16 @@ autotest_relayPortable_fnc_mast = {
             call autotest_relayPortable_fnc_slack) params ["_detour", "_sag"];
         ["cable laid again: the rope hangs loose", _detour > 0.5 && { _sag > 0.5 }, [_detour, _sag]] call autotest_fnc_check;
 
+        // a player has joined: every cable is laid again
+        private _last = (_case call _fnc_cable) select 0;
+        [] call acrex_relay_portable_fnc_renewCables;
+        uiSleep 5;
+        ["player joined: a new cable, the old one is gone", isNull _last && { !isNull ((_case call _fnc_cable) select 0) }, [_last, _case call _fnc_cable]] call autotest_fnc_check;
+        ["player joined: its end is attached to the case again", attachedTo ((_case call _fnc_cable) select 1), _case] call autotest_fnc_checkEqual;
+        ([(_case call _fnc_cable) select 0, [_case] call autotest_relayPortable_fnc_socket, _gsa modelToWorldWorld ([_gsa] call acrex_relay_portable_fnc_getConnectorPos)]
+            call autotest_relayPortable_fnc_slack) params ["_detour2", "_sag2"];
+        ["player joined: the rope hangs loose", _detour2 > 0.5 && { _sag2 > 0.5 }, [_detour2, _sag2]] call autotest_fnc_check;
+
         // the ground spike deleted, then the case: no cable left
         private _cables = { count allMissionObjects "acre_sys_core_connectorHelper" };
         deleteVehicle _gsa;
