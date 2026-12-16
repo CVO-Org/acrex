@@ -42,6 +42,22 @@ Every case has a station name: R1, R2 and so on, or one you give it under **Rack
 
 To take it with you again, open the lid, take the radio out and choose **Pack up relay case**. Mission makers can also place the case in 3DEN, with a radio and the ground spike connected from the start.
 
+### Desk station
+
+A radio station for tents, bunkers and offices, placed in 3DEN or by Zeus. It takes one PRC-117F, PRC-152, PRC-148, PRC-77 or SEM 70, and everything on it is always in reach. Players talk over its radio like over a shared one, or switch it to Relay Mode. It has the antenna of a vehicle radio built in, and its cable reaches a ground spike up to 20 m away, for example on the roof.
+
+In 3DEN you choose its look, the radio and channel it starts with, its mode, its station name, and whether it is connected to the nearest ground spike.
+
+### Checks
+
+The relay case and the desk station have three checks in their menu **Checks**:
+
+- **Check hardware**: is the radio on, which mode is it in, which antenna does it use?
+- **Check relay signal strength (direct)**: which relays does it reach itself, and how well do both sides receive each other?
+- **Check relay signal strength (chained)**: which ones does it reach over other relays, and how good is the signal at the end?
+
+Two CBA settings decide who can use them: everyone, only UAV hackers, or nobody.
+
 ### Simple and Tuned
 
 Mission makers choose in the 3DEN attribute **Forwarding** which frequencies a tower or a relay case passes on:

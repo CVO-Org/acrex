@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="stations">
+        <Key ID="STR_acrex_stations_subcategory">
+            <English>Radio Stations</English>
+            <German>Funkstationen</German>
+        </Key>
+    </Package>
+</Project>
