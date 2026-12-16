@@ -16,7 +16,7 @@ _player setVariable ["mptest_clientUp", true, 2];
     params ["_didJIP"];
 
     // a short round only needs its own cases: tools\mptest-local.ps1 -Only
-    if ( fileExists "scenario.txt" && { "only " in (loadFile "scenario.txt") } ) exitWith { mptest_checksDone = true };
+    if ( fileExists "scenario.txt" && { "only " in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") } } ) exitWith { mptest_checksDone = true };
 
     // the base comes from the server (published in initServer.sqf)
     private _end = diag_tickTime + 60;
