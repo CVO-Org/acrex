@@ -104,6 +104,10 @@
                 <English>The radio is no longer in the rack</English>
                 <German>Das Funkgerät ist nicht mehr im Rack</German>
             </Key>
+            <Key ID="STR_acrex_racks_slotClearing">
+                <English>The slot is being cleared, try again</English>
+                <German>Der Platz wird gerade frei, versuch es gleich noch einmal</German>
+            </Key>
             <Key ID="STR_acrex_racks_slotTaken">
                 <English>There is already a radio in this slot</English>
                 <German>Auf diesem Platz ist schon ein Funkgerät</German>
