@@ -42,6 +42,9 @@
 
 // the server compares its slots with ACRE2's racks this often, in seconds
 #define CHECK_INTERVAL          1
+// a mounted radio has to be missing in this many checks in a row before its slot is given up: one wrong reading must not
+// cost a radio
+#define CHECK_MISSES            3
 
 // how far (metres) a player can be from a rack. ACRE2 lets players on foot use racks up to 10 m away
 // (sys_rack MAX_EXTERNAL_RACK_DISTANCE); the server allows a bit more, a moving player's position is always a bit old

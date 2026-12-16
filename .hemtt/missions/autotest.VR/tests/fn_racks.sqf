@@ -399,8 +399,20 @@ autotest_racks_fnc_clean = {
         private _radio = ["ACRE_PRC152"] call autotest_racks_fnc_newRadio;
         [player, _box, 0, _radio] call acrex_racks_fnc_mountRadio;
         [_box, 0, MOUNTED, 10] call autotest_racks_fnc_waitState;
-        [([_box] call acre_sys_rack_fnc_getVehicleRacks) param [0, ""], player] call acre_sys_rack_fnc_unmountRadio;
-        ["slot empty within 5 s", [_box, 0, EMPTY, 5] call autotest_racks_fnc_waitState] call autotest_fnc_check;
+        private _rack = ([_box] call acre_sys_rack_fnc_getVehicleRacks) param [0, ""];
+
+        // one or two wrong readings
+        [_rack, "setState", ["mountedRadio", ""]] call acre_sys_data_fnc_dataEvent;
+        ["missing for a moment: not given out meanwhile", [player, _box, 0, _radio] call acrex_racks_fnc_takeRadioServer, false] call autotest_fnc_checkEqual;
+        private _counted = [{ ((_this getVariable ["acrex_racks_missed_0", ["", 0]]) select 1) > 0 }, 3, _box] call autotest_fnc_waitFor;
+        [_rack, "setState", ["mountedRadio", _radio]] call acre_sys_data_fnc_dataEvent;
+        ["the check has noticed it", _counted] call autotest_fnc_check;
+        uiSleep 4;
+        ["there again: slot and rack unchanged", _box getVariable ["acrex_racks_slots", []], [[_radio, _rack, MOUNTED]]] call autotest_fnc_checkEqual;
+        ["and the count starts again", isNil { _box getVariable "acrex_racks_missed_0" }] call autotest_fnc_check;
+
+        [_rack, player] call acre_sys_rack_fnc_unmountRadio;
+        ["slot empty within 6 s", [_box, 0, EMPTY, 6] call autotest_racks_fnc_waitState] call autotest_fnc_check;
         ["radio with the player, no rack left", [[_radio, _box] call autotest_racks_fnc_where, [_box] call acre_sys_rack_fnc_getVehicleRacks], [[1, 0, 0], []]] call autotest_fnc_checkEqual;
 
         // a slot nobody works on

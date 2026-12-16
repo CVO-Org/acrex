@@ -30,6 +30,8 @@ _radio = toLower _radio;
 private _refused = "";
 call {
     if (_state != STATE_MOUNTED || { _mounted isNotEqualTo _radio }) exitWith { _refused = LSTRING(radioTaken) };
+    // another script has taken it out, the slot doesn't know yet (acrex_racks_fnc_checkRacks): there would be two
+    if (toLower ([_rack] call acre_sys_rack_fnc_getMountedRadio) isNotEqualTo _radio) exitWith { _refused = LSTRING(radioTaken) };
     if !([_object, _unit, REACH_SERVER] call FUNC(canReach)) exitWith { _refused = LSTRING(outOfReach) };
 };
 if (_refused isNotEqualTo "") exitWith {
