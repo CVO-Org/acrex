@@ -582,15 +582,37 @@
         acrex_relay_legs deleteAt "acrex_relay_autotest";
         acrex_relay_lastSignalRequest = -1e6;
 
-        // as a player does it, with the progress bar
-        autotest_stationChecked = [];
+        // as a player does it, with the progress bar. In the run of 2026-12-17 it reported nothing: three ways, and what ACE looks at
+        // whenever that changes. ACE's reason is in the RPT ("check ended by ACE")
         private _handler = ["acrex_relay_stationChecked", { autotest_stationChecked = _this }] call CBA_fnc_addEventHandler;
-        private _start = diag_tickTime;
-        [_box, "direct"] call acrex_relay_fnc_checkStation;
-        private _finished = [{ autotest_stationChecked isNotEqualTo [] }, 25] call autotest_fnc_waitFor;
-        private _seconds = diag_tickTime - _start;
-        ["action: done after at least 3 s, long before 20 s", _finished && { _seconds >= 2.9 } && { _seconds < 15 }, _seconds] call autotest_fnc_check;
-        ["action: three relays found", count (autotest_stationChecked param [2, []]), 3] call autotest_fnc_checkEqual;
+        {
+            _x params ["_title", "_kind", "_unscheduled", "_wanted"];
+            autotest_stationChecked = [];
+            private _start = diag_tickTime;
+            if (_unscheduled) then { isNil { [_box, _kind] call acrex_relay_fnc_checkStation } } else { [_box, _kind] call acrex_relay_fnc_checkStation };
+            private _seen = [];
+            waitUntil {
+                private _now = [];
+                isNil {
+                    _now = [
+                        ["dialog", dialog], ["bar", !isNull (uiNamespace getVariable ["ace_common_ctrlProgressBar", controlNull])],
+                        ["player", ACE_player isEqualTo player && { acre_player isEqualTo player }], ["box", alive _box],
+                        ["against it", (keys ace_common_interactionConditions) select { !([ACE_player, objNull] call (ace_common_interactionConditions get _x)) }]
+                    ];
+                };
+                if (_now isNotEqualTo _seen) then { _seen = _now; [format ["%1: after %2 s %3", _title, (diag_tickTime - _start) toFixed 2, _now]] call autotest_fnc_log };
+                autotest_stationChecked isNotEqualTo [] || { diag_tickTime - _start > 25 }
+            };
+            private _seconds = diag_tickTime - _start;
+            [_title + ": done after at least 3 s, long before 20 s", autotest_stationChecked isNotEqualTo [] && { _seconds >= 2.9 } && { _seconds < 15 }, _seconds] call autotest_fnc_check;
+            [_title + ": as many findings as expected", count (autotest_stationChecked param [2, []]), _wanted] call autotest_fnc_checkEqual;
+            closeDialog 0;
+            uiSleep 0.5;
+        } forEach [
+            ["hardware, as the menu calls it", "hardware", true, count ([_box] call acrex_relay_fnc_getHardwareFindings)],
+            ["direct, as the menu calls it", "direct", true, 3],
+            ["direct, from a script", "direct", false, 3]
+        ];
         ["acrex_relay_stationChecked", _handler] call CBA_fnc_removeEventHandler;
         hintSilent "";
         deleteVehicle _box;
