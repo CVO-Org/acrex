@@ -103,6 +103,7 @@ An SRR that is carried, dragged or pushed away keeps working where it ends up, a
 - The antenna can be connected and disconnected with the lid closed, because the socket is on the outside.
 - Proposed: it has a speaker and a handset in the model, like the desk station, so players see that it is also a radio station. Open: where they fit, and whether the lid closes over them.
 - It can only be packed up when the radio has been taken out.
+- Case (180), AN/PRC-117F (120) and ground spike with mast (160) need 460 units of space. One player needs a Bergen (480) for that, or two share it. The weights can be fine-tuned later.
 - There is a universal case that takes every fitting radio, and cases for one kind of radio.
 
 | Action | Lid open | Lid closed |
@@ -243,7 +244,7 @@ This exists in v0.1.0 and stays:
 | **Relay chains** | Up to 3 relays per transmission by default, set with a CBA setting (1 to 8) |
 | **Check relay** | Shows whether radio, antenna and relay work, and which other relays it reaches |
 
-#### Signal loss per relay (proposed)
+#### Signal loss per relay
 
 Today the weakest section alone decides the quality. Over three relays with a perfect signal, a voice sounds as clear as over none. Each relay should cost some quality, so that a relayed transmission reaches further but sounds like one.
 
@@ -259,7 +260,7 @@ Today the weakest section alone decides the quality. Over three relays with a pe
 - It is a share and not a fixed amount, so a weak signal gets worse but is never lost because of it. The reach of relays stays the same.
 - The loss counts when the best way is chosen. With similar signals the direct way wins over a relay, and a short chain over a long one.
 - "Check relay" and the coverage map take it into account.
-- A CBA setting sets the share, 0 % turns it off. Proposed default: 15 %, to be settled by listening to it in the game.
+- A CBA setting sets the share, 0 % turns it off. Default: 15 %. It can be fine-tuned after listening to it in the game.
 
 ## 7. How players use it
 
@@ -311,7 +312,23 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Lid open | portable case |
 | Colour and wear | all |
 
-Zeus can place all housings, but has no 3DEN attributes. What Zeus can change on an SRR during the mission is open.
+### In Zeus
+
+Zeus can place all housings and edit every SRR while the mission runs, also those that players have set up. The module works without Zeus Enhanced.
+
+Proposed: one module, **Edit Radio Station Rack**. Zeus drops it on an SRR and a window shows the current values. Only what Zeus changes is applied.
+
+| Value | Housings |
+|---|---|
+| Radio, per slot: none or one that fits | all |
+| Channel, per slot (proposed) | all |
+| Mode, per slot | portable case, desk station |
+| Speaker on / off and volume | portable case, desk station |
+| Antenna: connect to the nearest free one, or disconnect (proposed) | all |
+
+- If Zeus changes a radio, the old one is deleted. It doesn't go to a player.
+- The lid doesn't matter for Zeus.
+- With this, Zeus can set up a working relay without a player.
 
 ### Settings
 
@@ -319,7 +336,7 @@ Zeus can place all housings, but has no 3DEN attributes. What Zeus can change on
 |---|---|
 | Relays on / off | exists |
 | Relays per transmission | exists |
-| Signal loss per relay | new in v0.2 (proposed) |
+| Signal loss per relay | new in v0.2 |
 | Connector boxes on towers: all, only towers placed in 3DEN, none | new in v0.2 |
 
 ### Missions made with v0.1.0
@@ -398,8 +415,8 @@ For the speaker there is an idea from reading ACRE2's code. ACRE2 asks each radi
 | Question | Proposal |
 |---|---|
 | What happens to the two relay towers of v0.1.0? | They become towers with a connected SRR |
-| How much quality does each relay cost? | 15 % of what is left, as a CBA setting |
-| What can Zeus change on an SRR during the mission? | Radio, mode and antenna connection |
+| Zeus: one module for everything, or one per value? | One, with everything in one window |
+| Can Zeus also change the channel and the antenna connection? | Yes |
 | Does the mod need the all-in-one crate ([#7](https://github.com/CVO-Org/acrex/issues/7))? | open, the whole idea is in question |
 
 ## 12. Later
