@@ -2,13 +2,13 @@
 <Project name="acrex">
     <Package name="relay">
         <Container name="Actions">
-            <Key ID="STR_acrex_relay_radioCheck">
-                <English>Radio check</English>
-                <German>Funkcheck</German>
-            </Key>
             <Key ID="STR_acrex_relay_check">
                 <English>Check relay</English>
                 <German>Relais prüfen</German>
+            </Key>
+            <Key ID="STR_acrex_relay_radioCheck">
+                <English>Radio check</English>
+                <German>Funkcheck</German>
             </Key>
             <Key ID="STR_acrex_relay_relay">
                 <English>Radio Relay</English>
