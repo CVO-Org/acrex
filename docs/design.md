@@ -82,7 +82,7 @@ Every RSR takes these five radios:
 
 ACRE2's other radios (AN/PRC-343, SEM 52 SL, BF-888S) have no rack there, so they can't be mounted.
 
-Mission makers decide which of the five are allowed, with one CBA setting per radio. All are allowed by default. Proposed: a single RSR can be limited further in 3DEN.
+Mission makers decide which of the five are allowed, with one CBA setting per radio. All are allowed by default. Proposed, built that way: a single RSR can be limited further in 3DEN.
 
 Not every radio has to support Relay Mode. The config says for each radio whether it can relay (`canRelay`, exists in v0.1.0). All five radios of the table can. A radio that can't relay stays in Radio Operator Mode, and the action to switch isn't shown for it.
 
@@ -108,7 +108,7 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 - **The lid has to be open** to mount or take out the radio, to use it, to switch the mode and to set the speaker.
 - **With the lid closed, what is running goes on:** the relay passes transmissions on, the speaker plays, the antenna stays connected.
 - The antenna can be connected and disconnected with the lid closed, because the socket is on the outside.
-- Proposed: it has a speaker and a handset in the model, like the desk station, so players see that it is also a radio station. Open: where they fit, and whether the lid closes over them.
+- Proposed, built that way: it has a speaker and a handset in the model, like the desk station, so players see that it is also a radio station. Both are in the lid.
 - It can only be packed up when the radio has been taken out.
 - Case (180), AN/PRC-117F (120) and ground spike with mast (160) need 460 units of space. One player needs a Bergen (480) for that, or two share it. The weights can be fine-tuned later.
 - **One universal item,** in four colours, takes every radio that is allowed. The mount in the model changes to fit the radio.
@@ -133,7 +133,9 @@ An RSR that is carried, dragged or pushed away keeps working where it ends up, a
 
 ### Cabinet
 
-- For towers. It hangs on a mast or stands on its own feet.
+- For towers. It stands on its feet, or hangs on its own post or on a mast.
+- Mission makers choose how many radios it has room for, 1 to 5. Zeus can change that too, but not below a slot that holds a radio. Built that way.
+- Its door only opens and closes. The radios can be reached either way. Built that way.
 - It only works as a relay, so it has no speaker and nobody talks over it.
 - Players can still change its radios and their channels, because in [Tuned](#relay-mode) the channel decides what is passed on.
 
@@ -232,31 +234,38 @@ It goes the direct way, so from inside a building it can run through a wall. Tha
 
 Towers are normal objects of the game and often part of the map. They have no actions of ours and no point for a cable, and data stored on map objects can get lost. So players don't connect to the tower. They connect to a **connector box** at its foot, and the box stands for the tower's antenna.
 
-- The box is our own object. It has the actions, the socket for the cable and the list of connected RSRs.
+- The box has a model of its own: a small utility box with its sockets on the underside. It hangs on its own post or on a mast of the tower, and the model can also be mounted on a wall.
+- It has the list of connected RSRs, and one socket for the cable of each. Players connect at the RSR, with **Connect to antenna**.
+- It has 1 to 6 sockets. The tower list says how many each kind of tower starts with, and mission makers can change it with one CBA setting per kind of tower.
 - Several RSRs can be connected to one box, as real towers carry many antennas. ACRE2's ground spike remembers only one radio, so the box keeps a list of its own.
 - The server places the boxes, on towers of the map as well as on towers placed in 3DEN.
-- The known towers get their box at mission start. A CBA setting decides which ones: all, only towers placed in 3DEN, or none. Proposed default: all.
-- If the tower is destroyed, its box stops working and all connections end.
+- The known towers get their box at mission start. A CBA setting decides which ones: all, only towers placed in 3DEN, or none. Proposed default, built that way: all.
+- If the tower is destroyed, all connections end and its box disappears.
 
 A tower is known when it is in a list in the config. Other mods can add their towers. Each entry has:
 
 | Value | Meaning |
 |---|---|
 | Model name | How the tower is recognised. Towers of the map don't always have a config class |
-| Antenna type | One of ACRE2's antennas |
+| Class name | To find towers placed in 3DEN, and for the name of the setting |
 | Antenna height | Height of the tip above the tower's foot |
-| Place of the box | Position and direction, measured per tower |
-| Place of the cabinet | Only for towers that can carry a cabinet |
+| Sockets | How many RSRs can be connected, 1 to 6 |
+| Mounting | What the box hangs on: its own post, a mast, a wall or nothing |
+| Place of the box | Position and direction. Without them the box stands beside the tower, at the first free side |
 
-These five towers have been measured for the cabinet. The place of the box is still missing.
+All towers use the antenna type of the ground spike with mast (`ACRE_643CM_VHF_TNC`).
 
-| Tower | Antenna height |
-|---|---|
-| `TTowerSmall_1` | 12 m |
-| `TTowerSmall_2` | 16 m |
-| `Communication` | 30 m |
-| `TTowerBig_1` | 40 m |
-| `TTowerBig_2` | 48 m |
+| Tower | Antenna height | Sockets | Box |
+|---|---|---|---|
+| `TTowerSmall_1` | 12 m | 2 | on the mast |
+| `TTowerSmall_2` | 16 m | 2 | on the mast |
+| `Communication` | 30 m | 4 | on its own post |
+| `TTowerBig_1` | 40 m | 6 | on its own post |
+| `TTowerBig_2` | 48 m | 6 | on its own post |
+
+The mod doesn't put cabinets on towers by itself. Mission makers and Zeus place them.
+
+**To check:** where the boxes stand on real terrain.
 
 ## 6. Modes
 
@@ -339,7 +348,7 @@ Every RSR can have a name, for example "Tower North". It is shown in the checks,
 - Players set it at the RSR, on the portable case with the lid open. Mission makers set it in 3DEN, Zeus in the Zeus module.
 - Without a name of its own, an RSR is called **R1**, **R2** and so on. The server numbers them in the order they are set up, and no number is used twice in a mission.
 - The map grid is not shown. A check can also list relays of the other side, and the grid would give away where they are.
-- Proposed: up to 20 characters. The name stays when the radio is changed, and is gone when the case is packed up.
+- Proposed, built that way: up to 20 characters. The name stays when the radio is changed, and is gone when the case is packed up.
 
 ### Checks
 
@@ -356,7 +365,7 @@ Three actions on the RSR, in both modes. In v0.1.0 they are one action, "Check r
 
 **Check relay signal strength (chained):** which relays does it reach over other relays?
 - It lists them with the way to get there and the signal strength at the end, with the loss of every relay: "Tower South, over Tower North and Hill 214".
-- Proposed: only the best way to each relay, and only as many relays in a row as the setting **Relays per transmission** allows. All possible ways would be a very long list: with 6 relays there can be hundreds.
+- Proposed, built that way: only the best way to each relay, and only as many relays in a row as the setting **Relays per transmission** allows. All possible ways would be a very long list: with 6 relays there can be hundreds.
 
 Each check takes a moment, with a progress bar. CBA settings decide who can use them, one for the hardware check and one for both network checks: **everyone**, **only UAV hackers** (the unit trait `UAVHacker`) or **nobody**.
 
@@ -381,7 +390,7 @@ Steps 1 to 4 are the same, and the RSR stays in Radio Operator Mode. A radio ope
 
 ### Finding out why nobody answers
 
-At an RSR, the [checks](#checks) show what is missing. A **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) does the same as the network checks, but for the radio a player carries. It comes with v0.2, or with v0.3 at the latest.
+At an RSR, the [checks](#checks) show what is missing. A **radio check** ([#23](https://github.com/CVO-Org/acrex/issues/23)) does the same as the network checks, direct and chained, but for the radio a player has in use. It is in the ACE self-interaction, in the menu of the radios. The setting for the network checks also decides who can use it (proposed, built that way).
 
 ### Using a tower
 
@@ -402,7 +411,8 @@ The mission maker places a desk station in a tent, with a radio in it and connec
 | Attribute | Housings |
 |---|---|
 | Radio at start, per slot, and its channel | all |
-| Allowed radios (proposed) | all |
+| Allowed radios (proposed, built that way) | all |
+| Number of slots, mounting, door | cabinet |
 | Mode at start, per slot | portable case, desk station |
 | Connect to the nearest antenna at start | all |
 | Forwarding: Simple or Tuned | all |
@@ -420,11 +430,12 @@ Proposed, built that way: one module, **Edit Radio Station Rack**. Zeus drops it
 | Value | Housings |
 |---|---|
 | Radio, per slot: none or one that fits | all |
-| Channel, per slot (proposed) | all |
+| Channel, per slot (proposed, built that way) | all |
 | Mode, per slot | portable case, desk station |
 | Speaker on / off and volume | portable case, desk station |
 | Station name | all |
-| Antenna: connect to the nearest free one, or disconnect (proposed) | all |
+| Antenna: connect to the nearest free one, or disconnect (proposed, built that way) | all |
+| Number of slots | cabinet |
 | Forwarding: Simple or Tuned | all |
 
 - If Zeus changes a radio, the old one is deleted. It doesn't go to a player.
@@ -443,6 +454,7 @@ Proposed, built that way: one module, **Edit Radio Station Rack**. Zeus drops it
 | Who can check the hardware: everyone, only UAV hackers, nobody | new in v0.2 |
 | Who can check the relay network: everyone, only UAV hackers, nobody | new in v0.2 |
 | Connector boxes on towers: all, only towers placed in 3DEN, none | new in v0.2 |
+| Sockets of a connector box, one setting per kind of tower | new in v0.2 |
 
 ### Missions made with v0.1.0
 
@@ -452,16 +464,16 @@ Proposed: the towers **Radio Relay (Medium)** and **Radio Relay (Large)** become
 
 ## 9. How it is built
 
-### Addons (proposed)
+### Addons
 
 | Addon | Job | State |
 |---|---|---|
 | `racks` | The RSR: slots, internal antenna, external antennas, connecting, cable, mode, speaker, Zeus module | new |
 | `stations` | Housings that stay in one place: desk station, cabinet | new |
-| `housings` | Models and looks of case, desk station and cabinet | in work |
-| `relay` | Signal over relays, chains, Simple / Tuned, the checks | exists, "Check relay" is split in three |
+| `housings` | Models and looks of case, desk station, cabinet and connector box | new |
+| `relay` | Signal over relays, chains, Simple / Tuned, the checks, the radio check | exists, "Check relay" is split in three |
 | `relay_portable` | The case as an item: set up and pack up | exists, its racks, connecting and cable moved to `racks` |
-| `relay_towers` | Tower list, connector boxes, cabinets on towers | draft |
+| `relay_towers` | Tower list and connector boxes | new |
 | `babel_feedback` | Babel feedback | exists, not changed |
 | `debug` | Coverage map and other tools, only in DEV releases | exists |
 
@@ -498,7 +510,7 @@ Two players can do something at the same time, for example connect two cases to 
 - Signals between relays that stand still are kept.
 - Signals from and to players are calculated again when they have moved, not on every request.
 - The relay code must not require a relay to stand still. It only saves work when it does. That keeps the way open for vehicles.
-- Finding the towers of a large map happens once, at mission start. **To check:** how long it takes.
+- Finding the towers of a map happens once, at mission start. All at once it took 4.6 s on Altis, so the map is searched in squares of about 1 km, one per frame. On Altis (19 towers, 961 squares) that takes about 26 s, and the longest single step 69 ms.
 
 ### Tests
 
