@@ -9,6 +9,8 @@
 * Over a relay the signal is the weaker of its two legs:
 *   leg 1: transmitter -> relay, judged with the relay radio's sensitivity (no radio: the receiver's)
 *   leg 2: relay -> receiver, sent with the relay's power, judged with the receiver's sensitivity
+* Each relay costs a share of the quality (acrex_relay_fnc_applyLoss), which counts when the best way is chosen. The dBm are those of the
+* strongest way without that loss: they decide whether a radio's squelch opens, so the loss never cuts a transmission off.
 * Over several relays (setting "Relays per transmission") acrex_relay_fnc_getChain looks for the best way; it is used when
 * it is better than the direct path and every single relay. With the setting at 1 this function works as if there were
 * no chains.
@@ -16,12 +18,14 @@
 * ACRE2's extension calculates one signal after the other, so relays must not hold up the direct signal:
 *   - at most MAX_RELAYS relays per radio pair: the one in use, then the shortest way over the relay. Only when none of
 *     them has contact, the next ones get their turn (NO_CONTACT_TIME)
-*   - no relay when the direct signal is good (DIRECT_GOOD) or a relay is further than MAX_LEG_DISTANCE from either radio
+*   - no relay when the direct signal is good (DIRECT_GOOD, or as good as one over a relay can be), and none that is further than
+*     MAX_LEG_DISTANCE from either radio
 *   - the direct signal is asked for first when the radios are close or heard each other directly before, otherwise the
 *     relays first: a direct path behind hills can take long and would hold them up
 *   - while a relay carries the contact, a direct signal that is too weak is only asked for now and then (DIRECT_RETRY_*)
 *   - with the multipath model, which can take seconds, the fast model LOS Simple is asked first. Relays it finds no
-*     contact for come last, and they and a direct path without contact not at all while a better relay has contact. Its
+*     contact for come last, and not at all while a better relay has contact; a direct path without contact then only once, and
+*     again after a radio has moved (DIRECT_HIDDEN_*). Its
 *     values only decide what to ask for, they are never the result
 *   - relays that LOS Simple rejects: one request at a time on this machine, and a pause after a slow one (REJECTED_*)
 *   - both legs are asked for at the same time, and kept while nobody moves (acrex_relay_fnc_calcLeg)
@@ -51,6 +55,7 @@
 params ["_frequency", "_power", "_rxId", "_txId"];
 
 private _useKey = _txId + ">" + _rxId;
+GVAR(lastSignalRequest) = diag_tickTime;
 
 private _signal = _this call {
     if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, ""]; };
@@ -97,7 +102,7 @@ private _signal = _this call {
     //                       and 2 for relays the fast model rejects; value; index; antenna; expected quality]
     private _candidates = [];
     {
-        private _antenna = [_x] call FUNC(getRelayAntenna);
+        private _antenna = [_x, _relayRadios select _forEachIndex] call FUNC(getRelayAntenna);
         private _distance1 = _txPos0 distance (_antenna select 0);
         private _distance2 = (_antenna select 0) distance _rxPos0;
 
@@ -167,11 +172,11 @@ private _signal = _this call {
     };
     private _directFirst = _directKnown || { _directExpected > 0 && { _txPos0 distance _rxPos0 < DIRECT_FIRST_DISTANCE } };
     if (_directFirst) then { _this call _fnc_direct };
-    if (_bestPx >= DIRECT_GOOD) exitWith { [_bestPx, _bestDbm] };
+    if (_bestPx >= (DIRECT_GOOD min ([1, 1] call FUNC(applyLoss)))) exitWith { [_bestPx, _bestDbm] };
 
-    private _chain = [0, [], false];
+    private _chain = [0, [], false, 0];
     if (_chains) then { _chain = [_relays, _frequency, _power, _rxId, _txId, _rxAntennas, _txAntennas, _relayRadios] call FUNC(getChain) };
-    _chain params ["_chainPx", "_chainPath", "_chainPending"];
+    _chain params ["_chainPx", "_chainPath", "_chainPending", "_chainStrongest"];
 
     // ask for both legs of the first MAX_RELAYS relays: [relay ID, dBm of leg 1, dBm of leg 2, its radio, rejected]
     private _asked = [];
@@ -219,9 +224,27 @@ private _signal = _this call {
         if (_class < 2) then { _hopeful = true };
     } forEach _candidates;
 
-    // a direct path that is probably dead and slow: not while a relay has contact or may get it
+    // a direct path that is probably dead and slow: not while a relay may get contact, and seldom while one has it
     private _skipDirect = _directExpected <= 0 && { _hopeful || { _directExpected < 0 } };
-    if (_skipDirect) then { _bestDbm = _lastDbm };
+    if (_skipDirect) then {
+        _bestDbm = _lastDbm;
+
+        // a relay carries the contact: now there is time to find out whether the direct signal is better after all
+        private _changed = _lastDbm == SIGNAL_PENDING || { _moved >= DIRECT_MOVED || { _lastSignature isNotEqualTo _signature } };
+        private _pause = ((_duration * DIRECT_RETRY_FACTOR) max DIRECT_RETRY_MIN) min DIRECT_HIDDEN_MAX;
+        if (_directExpected == 0 && { _changed && { !_waiting && { _now - _lastTime >= _pause } } }) then {
+            private _carried = _chainPx;
+            {
+                _x params ["", "_leg1", "_leg2", "_relayRadio"];
+                // pending ones are lower than any signal
+                private _px1 = [selectMax _leg1, [_relayRadio, _rxId] select (_relayRadio isEqualTo "")] call FUNC(dbmToPx);
+                private _px2 = [selectMax _leg2, _rxId] call FUNC(dbmToPx);
+                _carried = _carried max ([_px1 min _px2, 1] call FUNC(applyLoss));
+            } forEach _asked;
+            private _speed = selectMax ([_txAntennas, _rxAntennas] apply { vectorMagnitude velocity vehicle ((_x select 0) select 1) });
+            if (_carried > 0 && { _carried < DIRECT_GOOD && { _speed * (_duration max DIRECT_HIDDEN_TIME) < DIRECT_HIDDEN_MOVE } }) then { _this call _fnc_direct };
+        };
+    };
     if (_directExpected < 0) then { _pending = true };
 
     if (!_directFirst && { !_skipDirect }) then {
@@ -248,6 +271,9 @@ private _signal = _this call {
 
     private _contact = _chainPx > 0;
     private _best = "";
+    // quality of the strongest way, without the loss
+    private _strongest = _bestPx max _chainStrongest;
+    private _directPx = _bestPx;
     {
         _x params ["_relayKey", "_leg1", "_leg2", "_relayRadio", "_rejected"];
 
@@ -266,9 +292,11 @@ private _signal = _this call {
             continue
         };
         _contact = true;
+        _strongest = _strongest max _px;
 
-        if (_px > _bestPx) then {
-            _bestPx = _px;
+        private _total = [_px, 1] call FUNC(applyLoss);
+        if (_total > _bestPx) then {
+            _bestPx = _total;
             _best = _relayKey;
         };
     } forEach _asked;
@@ -279,11 +307,12 @@ private _signal = _this call {
         _best = [_chainPath, _chainPath select 0] select (count _chainPath == 1);
     };
 
-    if (_best isNotEqualTo "") then {
+    if (_strongest > _directPx) then {
         // the dBm the receiver would need for this quality
         ([_rxId] call FUNC(getSensitivity)) params ["_min", "_max"];
-        _bestDbm = _min + _bestPx * (_max - _min);
-
+        _bestDbm = _min + _strongest * (_max - _min);
+    };
+    if (_best isNotEqualTo "") then {
         if !(_best isEqualType []) then { GVAR(relayInUse) set [_useKey, [_now, _best]] };
         if (GVAR(trackRelayUse)) then { GVAR(lastRelayUse) set [_useKey, _best]; };
     };

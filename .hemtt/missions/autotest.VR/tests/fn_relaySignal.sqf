@@ -22,6 +22,23 @@
 // for a first leg of 6.5 km: with LOW_POWER it is just below the sensitivity in the multipath model (-119 dBm)
 #define LEG_POWER 0.01
 
+// globals: the tests run later, from autotest_fnc_runAll. Every suite about relays starts with this, so that one which has ended early
+// leaves nothing behind for the next: no relays, the settings and ACRE2's signal model as at the start, an empty backpack of its own
+autotest_relay_model = acre_sys_signal_signalModel;
+autotest_relay_fnc_reset = {
+    { [_x, true] call acrex_relay_fnc_removeRelay } forEach ((call acrex_relay_fnc_getRelays) apply { _x get "object" });
+    {
+        _x params ["_setting", "_value"];
+        [_setting, _value, 0, "server"] call CBA_settings_fnc_set;
+    } forEach [["acrex_relay_set_enabled", true], ["acrex_relay_set_maxRelays", 3], ["acrex_relay_set_loss", 15]];
+    [{ acrex_relay_set_enabled && { round acrex_relay_set_maxRelays == 3 } && { round acrex_relay_set_loss == 15 } }, 5] call autotest_fnc_waitFor;
+    acre_sys_signal_signalModel = autotest_relay_model;
+    acrex_relay_directSignalFunc = acrex_relay_acreSignalFunc;
+    removeBackpackGlobal player;
+    player addBackpackGlobal "B_Kitbag_rgr";
+    clearAllItemsFromBackpack player;
+};
+
 [
     ["Relay addon loaded, signal function registered", {
         params ["_ctx"];
@@ -39,8 +56,12 @@
         // postInit registered it: only registerSignalFunc sets the direct path
         ["postInit registered the relay signal function (direct path set)", !isNil "acrex_relay_directSignalFunc"] call autotest_fnc_check;
 
+        call autotest_relay_fnc_reset;
         // suites before this one (acreFoundations) set and clear ACRE's custom signal function
         autotest_modelBefore = acre_sys_signal_signalModel;
+        // and without the loss per relay, they compare with the weakest section
+        autotest_lossBefore = acrex_relay_set_loss;
+        ["acrex_relay_set_loss", 0, 0, "server"] call CBA_settings_fnc_set;
         // one relay per transmission: these tests count requests, as before relay chains (suite relayChains)
         autotest_maxRelaysBefore = acrex_relay_set_maxRelays;
         ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
@@ -71,7 +92,7 @@
         }, 30, _before] call autotest_fnc_waitFor;
         private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
         ["three PRC-152 with IDs within 30 s", _got, _radios] call autotest_fnc_check;
-        if (count _radios < 3) exitWith {};
+        if (count _radios < 3) exitWith { autotest_endSuite = format ["only %1 of 3 radios", count _radios] };
         _ctx set ["radios", _radios];
         _radios params ["_tx", "_rx"];
 
@@ -208,7 +229,7 @@
         _ctx set ["relayId", _relay get "id"];
 
         // destroyed
-        _mast setDamage 1;
+        _mast setDamage [1, false];
         private _dead = [_tx, _rx, _f, LOW_POWER] call _measure;
         [format ["destroyed: %1", _dead]] call autotest_fnc_log;
         ["destroyed: no relay used", _dead select 1, ""] call autotest_fnc_checkEqual;
@@ -728,11 +749,150 @@
 
         acre_sys_signal_signalModel = autotest_modelBefore;
         ["acrex_relay_set_maxRelays", autotest_maxRelaysBefore, 0, "server"] call CBA_settings_fnc_set;
+        ["acrex_relay_set_loss", autotest_lossBefore, 0, "server"] call CBA_settings_fnc_set;
         acrex_relay_directSignalFunc = _directFunc;
         { [_x] call acrex_relay_fnc_removeRelay } forEach _masts;
         { deleteVehicle _x } forEach _objects;
         { player removeItem _x } forEach _radios;
         if (_addedBackpack) then { removeBackpack player };
         ["no relays left", [{ (call acrex_relay_fnc_getRelays) isEqualTo [] }, 5] call autotest_fnc_waitFor] call autotest_fnc_check;
-    }, 300]
+    }, 300],
+
+    ["A direct signal LOS Simple doesn't expect: asked for once a relay carries, the better one wins", {
+        call autotest_relay_fnc_reset;
+        ["acrex_relay_set_maxRelays", 1, 0, "server"] call CBA_settings_fnc_set;
+        [{ round acrex_relay_set_maxRelays == 1 }, 5] call autotest_fnc_waitFor;
+        acre_sys_signal_signalModel = 2;
+        acrex_relay_trackRelayUse = true;
+        private _before = [] call acre_api_fnc_getCurrentRadioList;
+        for "_i" from 1 to 2 do { player addItemToBackpack "ACRE_PRC152" };
+        private _fnc_new = { (([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" } };
+        [{ count ((_this select 0) call (_this select 1)) >= 2 }, 30, [_before, _fnc_new]] call autotest_fnc_waitFor;
+        private _radios = _before call _fnc_new;
+        ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
+        if (count _radios < 2) exitWith {};
+        _radios params ["_tx", "_rx"];
+        private _objects = [];
+        {
+            _x params ["_radio", "_pos"];
+            private _holder = objNull;
+            isNil {
+                _holder = createVehicle ["GroundWeaponHolder", _pos, [], 0, "CAN_COLLIDE"];
+                _holder addItemCargoGlobal [_radio, 1];
+                player removeItem _radio;
+            };
+            _objects pushBack _holder;
+            [{ private _o = [_this select 0] call acre_sys_radio_fnc_getRadioObject; !isNil "_o" && { _o isEqualTo (_this select 1) } }, 20, [_radio, _holder]] call autotest_fnc_waitFor;
+        } forEach [[_tx, [500, 4000, 0]], [_rx, [8000, 4000, 0]]];
+        _objects params ["", "_rxHolder"];
+        // close to the transmitter: in the middle no relay carried the call (run of 2026-12-17), LOS Simple gave it only 7 dB more than the direct way
+        private _mast = createVehicle ["Land_TTowerSmall_1_F", [700, 4000, 0], [], 0, "CAN_COLLIDE"];
+        _objects pushBack _mast;
+        [_mast, [["height", 30], ["power", 5000]]] call acrex_relay_fnc_addRelay;
+        private _frequency = ([_tx, "getCurrentChannelData"] call acre_sys_data_fnc_dataEvent) getVariable "frequencyTX";
+
+        // so little power that LOS Simple just finds no direct contact, but a good one to the relay
+        private _relay = (call acrex_relay_fnc_getRelays) select 0;
+        private _fnc_end = { (([_this] call acrex_relay_fnc_getAntennas) select 0) params ["_antenna", "", "_pos", "_dir"]; [_pos, _dir, _antenna] };
+        private _fnc_simple = {
+            params ["_to"];
+            private _dBm = -992;
+            private _args = [format ["autotest_hidden_%1", diag_frameNo]] + (_tx call _fnc_end) + _to + [_frequency, 1, 1];
+            private _until = diag_tickTime + 10;
+            waitUntil { isNil { _dBm = _args call acrex_relay_fnc_calcLeg }; uiSleep 0.05; _dBm != -992 || { diag_tickTime > _until } };
+            uiSleep 0.1;
+            _dBm
+        };
+        private _toRelay = [[_relay] call acrex_relay_fnc_getRelayAntenna] call _fnc_simple;
+        private _toReceiver = [_rx call _fnc_end] call _fnc_simple;
+        private _min = ([_rx] call acrex_relay_fnc_getSensitivity) select 0;
+        private _mW = 10 ^ ((_min - 2 - _toReceiver) / 10);
+        [format ["LOS Simple at 1 mW: %1 dBm to the relay, %2 dBm direct, so %3 mW", _toRelay, _toReceiver, _mW]] call autotest_fnc_log;
+        ["the relay is reached better", _toRelay > _toReceiver + 15, [_toRelay, _toReceiver]] call autotest_fnc_check;
+        private _args = [_frequency, _mW, _rx, _tx];
+
+        // ACRE2's direct function by hand: the answer (autotest_hiddenDbm) comes autotest_hiddenTime seconds after the request
+        private _acreFunc = acrex_relay_acreSignalFunc;
+        autotest_directTx = _tx;
+        acrex_relay_directSignalFunc = {
+            if ((missionNamespace getVariable [autotest_directTx + "_running_count", 0]) <= 0) then {
+                autotest_directCalls = autotest_directCalls + 1;
+                missionNamespace setVariable [autotest_directTx + "_running_count", 1];
+                [{
+                    missionNamespace setVariable [autotest_directTx + "_best_signal", autotest_hiddenDbm];
+                    missionNamespace setVariable [autotest_directTx + "_running_count", 0];
+                }, [], autotest_hiddenTime] call CBA_fnc_waitAndExecute;
+            };
+            [0, missionNamespace getVariable [autotest_directTx + "_best_signal", -992]]
+        };
+        acrex_relay_acreSignalFunc = acrex_relay_directSignalFunc;
+        // asks for some seconds as ACRE2 does: [[quality, relay used, direct requests so far], ...]
+        private _fnc_call = {
+            params ["_seconds", ["_speed", 0], ["_block", false]];
+            private _course = [];
+            private _start = diag_tickTime;
+            private _place = getPosATL _rxHolder;
+            while { diag_tickTime - _start < _seconds } do {
+                if (_speed > 0) then { _rxHolder setPosATL (_place vectorAdd [0, _speed * (diag_tickTime - _start), 0]) };
+                // ACRE2 does one after the other: no leg gets an answer while the direct signal is being calculated
+                if (_block) then {
+                    private _busy = (missionNamespace getVariable [_tx + "_running_count", 0]) > 0;
+                    isNil { { if !("_estimate_" in _x) then { _y set [2, _busy]; if (_busy) then { _y set [1, diag_tickTime] } } } forEach acrex_relay_legs };
+                };
+                private _answer = [];
+                isNil { _answer = _args call acrex_relay_fnc_getSignal };
+                _course pushBack [_answer select 0, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"], autotest_directCalls];
+                uiSleep 0.2;
+            };
+            _course
+        };
+        private _fnc_fresh = {
+            params ["_dBm", "_time"];
+            [{ (values acrex_relay_legs) findIf { _x select 2 } == -1 }, 10] call autotest_fnc_waitFor;
+            isNil { { _x call { { _this deleteAt _x } forEach (keys _this) } } forEach [acrex_relay_legs, acrex_relay_directQuality, acrex_relay_relayInUse, acrex_relay_noContact] };
+            acrex_relay_rejected = ["", -1e6, 0, -1e6, [0, 0, 0], [0, 0, 0]];
+            missionNamespace setVariable [_tx + "_running_count", 0];
+            missionNamespace setVariable [_tx + "_best_signal", -992];
+            autotest_directCalls = 0;
+            autotest_hiddenDbm = _dBm;
+            autotest_hiddenTime = _time;
+            _rxHolder setPosATL [8000, 4000, 0];
+            uiSleep 0.5;
+        };
+        private _fnc_gaps = { private _first = _this findIf { (_x select 0) > 0 }; if (_first == -1) exitWith { -1 }; { (_x select 0) <= 0 } count (_this select [_first]) };
+
+        // a good one behind LOS Simple's back, 1 s to calculate
+        [-60, 1] call _fnc_fresh;
+        private _course = [5] call _fnc_call;
+        private _first = (_course select { (_x select 0) > 0 }) param [0, [0, "", 0]];
+        [format ["good direct signal: first %1, last %2", _first, _course select -1]] call autotest_fnc_log;
+        ["good: the relay carries first, before the direct signal is asked", [(_first select 1) isEqualTo (_relay get "id"), _first select 2 <= 1], [true, true]] call autotest_fnc_checkEqual;
+        ["good: no gap", _course call _fnc_gaps, 0] call autotest_fnc_checkEqual;
+        ["good: then the direct signal, as it is better", [_course select -1 select 1, abs ((_course select -1 select 0) - ([-60, _rx] call acrex_relay_fnc_dbmToPx)) < 0.01], ["", true]] call autotest_fnc_checkEqual;
+
+        // a dead one: once, and not again while nobody moves; again after 60 m, 10 s after the last time at the earliest
+        [-150, 1] call _fnc_fresh;
+        _course = [14] call _fnc_call;
+        ["dead: asked once in 14 s", _course select -1 select 2, 1] call autotest_fnc_checkEqual;
+        ["dead: no gap, over the relay", [_course call _fnc_gaps, _course select -1 select 1], [0, _relay get "id"]] call autotest_fnc_checkEqual;
+        _rxHolder setPosATL [8000, 4060, 0];
+        uiSleep 0.5;
+        _course = [13] call _fnc_call;
+        ["dead: once more after 60 m, not more often", _course select -1 select 2, 2] call autotest_fnc_checkEqual;
+        ["dead: no gap after the move", _course call _fnc_gaps, 0] call autotest_fnc_checkEqual;
+
+        // slow and moving: 14 s for one direct signal at 25 m/s, and the legs wait behind it as in ACRE2's extension
+        [-150, 14] call _fnc_fresh;
+        _course = [20, 25, true] call _fnc_call;
+        private _lowest = selectMin ((_course select [(_course findIf { (_x select 0) > 0 }) max 0]) apply { _x select 0 });
+        [format ["moving at 25 m/s: %1 direct requests, lowest quality %2", _course select -1 select 2, _lowest]] call autotest_fnc_log;
+        ["moving: no gap", _course call _fnc_gaps, 0] call autotest_fnc_checkEqual;
+
+        acrex_relay_directSignalFunc = _acreFunc;
+        acrex_relay_acreSignalFunc = _acreFunc;
+        uiSleep 1.5;
+        { deleteVehicle _x } forEach _objects;
+        { player removeItem _x } forEach _radios;
+        call autotest_relay_fnc_reset;
+    }, 150]
 ]

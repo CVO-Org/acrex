@@ -39,6 +39,7 @@
 
     ["Placed objects become relays with their rack radios", {
         params ["_ctx"];
+        call autotest_relay_fnc_reset;
         _ctx set ["objects", []];
         private _origin = AGLToASL [4250, 2600, 0];
         private _medium = createVehicle ["acrex_relay_medium", ASLToATL _origin, [], 0, "CAN_COLLIDE"];
@@ -54,6 +55,7 @@
 
         private _listed = [{ private _o = (call acrex_relay_fnc_getRelays) apply { _x get "object" }; (_this select 0) in _o && { (_this select 1) in _o } }, 5, [_medium, _large]] call autotest_fnc_waitFor;
         ["both objects in the relay list within 5 s", _listed] call autotest_fnc_check;
+        if (!_listed) exitWith { autotest_endSuite = "a placed tower doesn't become a relay" };
 
         {
             _x params ["_object", "_racks"];
@@ -70,6 +72,7 @@
             _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object } param [0, createHashMap];
             private _relayRadios = [_relay] call acrex_relay_fnc_getRelayRadios;
             [typeOf _object + ": relay radios from all racks within 60 s (client side)", _gotRadio, _relayRadios] call autotest_fnc_check;
+            if (!_gotRadio) then { autotest_endSuite = typeOf _object + " didn't get its radios within 60 s" };
             [typeOf _object + ": no radio stored by the server", _relay get "radio", ""] call autotest_fnc_checkEqual;
             [typeOf _object + ": rack count", count ([_object getVariable ["acrex_relay_rackObject", _object]] call acre_api_fnc_getVehicleRacks), _racks] call autotest_fnc_checkEqual;
             if (_gotRadio) then {
@@ -126,7 +129,7 @@
         ["acrex_relay_checked", _handler] call CBA_fnc_removeEventHandler;
         hint "";
 
-        _large setDamage 1;
+        _large setDamage [1, false];
         ["destroyed large relay is not active", [_large] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
     }, 60],
 
@@ -145,7 +148,7 @@
         [{ count ((([] call acre_api_fnc_getCurrentRadioList) - _this) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" }) >= 2 }, 30, _before] call autotest_fnc_waitFor;
         private _radios = (([] call acre_api_fnc_getCurrentRadioList) - _before) select { ([_x] call acre_api_fnc_getBaseRadio) == "ACRE_PRC152" };
         ["two PRC-152", count _radios, 2] call autotest_fnc_checkEqual;
-        if (count _radios < 2) exitWith {};
+        if (count _radios < 2) exitWith { autotest_endSuite = format ["only %1 of 2 radios", count _radios] };
         _ctx set ["radios", _radios];
         _radios params ["_tx", "_rx"];
 
@@ -328,7 +331,7 @@
 
         // destroyed tower: its rack object (and radios) go with it
         private _rackObject = _tower getVariable ["acrex_relay_rackObject", objNull];
-        _tower setDamage 1;
+        _tower setDamage [1, false];
         private _gone = [{ isNull _this }, 5, _rackObject] call autotest_fnc_waitFor;
         ["rack object deleted when the tower is destroyed", _gone] call autotest_fnc_check;
         ["destroyed relay not active", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
@@ -368,10 +371,12 @@
         ["event activeChanged (off)", ["activeChanged", [_tower, false, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
         [_tower, true] call acrex_relay_fnc_setRelayActive;
         ["event activeChanged (on)", ["activeChanged", [_tower, true, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
-        private _before = count autotest_relayEvents;
+        // only this relay's: that the one of the test before is gone can be noticed just now
+        private _fnc_own = { autotest_relayEvents select { _id in (_x select 1) } };
+        private _before = count call _fnc_own;
         [_tower, true] call acrex_relay_fnc_setRelayActive;
         uiSleep 0.5;
-        ["already on: no event", count autotest_relayEvents, _before] call autotest_fnc_checkEqual;
+        ["already on: no event", count call _fnc_own, _before] call autotest_fnc_checkEqual;
         [_tower, [["active", false]]] call acrex_relay_fnc_updateRelay;
         ["updateRelay switches too", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
         [_tower, true] call acrex_relay_fnc_setRelayActive;
@@ -414,7 +419,7 @@
         // destroyed, then deleted
         [_tower] call acrex_relay_fnc_addRelay;
         private _id2 = ([_tower] call _fnc_relay) get "id";
-        _tower setDamage 1;
+        _tower setDamage [1, false];
         ["event destroyed", ["destroyed", [_tower, _id2]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
         uiSleep 2;
         ["destroyed only once", { (_x select 0) isEqualTo "destroyed" } count autotest_relayEvents, 1] call autotest_fnc_checkEqual;
@@ -427,10 +432,10 @@
     }, 90],
 
     ["Racks wait until the player's machine is ready (joining player)", {
-        ["this machine reported ready", player getVariable ["acrex_relay_racksReady", false]] call autotest_fnc_check;
+        ["this machine reported ready", player getVariable ["acrex_racks_ready", false]] call autotest_fnc_check;
 
         // as on a dedicated server: the player is listed, but ACRE2 isn't ready on their machine yet
-        player setVariable ["acrex_relay_racksReady", false, true];
+        player setVariable ["acrex_racks_ready", false, true];
         private _tower = createVehicle ["acrex_relay_medium", [4300, 5200, 0], [], 0, "CAN_COLLIDE"];
         private _placed = [{ !isNull (_this getVariable ["acrex_relay_rackObject", objNull]) }, 5, _tower] call autotest_fnc_waitFor;
         ["terminal placed", _placed] call autotest_fnc_check;
@@ -439,7 +444,7 @@
         ["not initialised while nobody is ready", [_terminal] call acre_api_fnc_areVehicleRacksInitialized, false] call autotest_fnc_checkEqual;
         ["relay doesn't work without its radio", ([_tower] call acrex_relay_fnc_getRelayStatus) get "works", false] call autotest_fnc_checkEqual;
 
-        player setVariable ["acrex_relay_racksReady", true, true];
+        player setVariable ["acrex_racks_ready", true, true];
         private _radio = [{
             private _relay = (call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _this } param [0, createHashMap];
             count _relay > 0 && { count ([_relay] call acrex_relay_fnc_getRelayRadios) == 1 }

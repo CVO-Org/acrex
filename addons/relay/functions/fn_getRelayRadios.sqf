@@ -3,7 +3,7 @@
 /*
 * Author: Zorn
 * Returns the ACRE2 radio IDs of a relay: its "radio" setting, if set, otherwise the radios mounted in the racks of
-* its rack object. Which one forwards a frequency: acrex_relay_fnc_getForwardRadio.
+* its rack object; of a Radio Station Rack only those in Relay Mode. Which one forwards a frequency: acrex_relay_fnc_getForwardRadio.
 * Reads ACRE2's rack data directly (acre_sys_rack_fnc_getMountedRadio), so it works on every client; cached 1 s.
 *
 * Arguments:
@@ -25,6 +25,7 @@ if (_radio isNotEqualTo "") exitWith { [toLower _radio] };
 
 private _rackObject = _relay getOrDefault ["rackObject", objNull];
 if (isNull _rackObject) exitWith { [] };
+if (IS_RACK(_relay,_rackObject)) exitWith { ([_rackObject] call FUNC(getRackRadios)) apply { _x select 0 } };
 
 private _id = _relay get "id";
 (GVAR(radioCache) getOrDefault [_id, [-1, []]]) params ["_time", "_radios"];

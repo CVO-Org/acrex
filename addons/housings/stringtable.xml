@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="housings">
+        <Key ID="STR_acrex_housings_cabinet">
+            <English>Radio Station Rack (Tower)</English>
+            <German>Radio Station Rack (Turm)</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour">
+            <English>Color</English>
+            <German>Farbe</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour_black">
+            <English>Black</English>
+            <German>Schwarz</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour_desc">
+            <English>Paint of the housing.</English>
+            <German>Lackierung des Gehäuses.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour_gray">
+            <English>Gray</English>
+            <German>Grau</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour_olive">
+            <English>Olive</English>
+            <German>Oliv</German>
+        </Key>
+        <Key ID="STR_acrex_housings_colour_sand">
+            <English>Sand</English>
+            <German>Sand</German>
+        </Key>
+        <Key ID="STR_acrex_housings_connector_box">
+            <English>Connector Box</English>
+            <German>Anschlusskasten</German>
+        </Key>
+        <Key ID="STR_acrex_housings_desk_station">
+            <English>Radio Station Rack (Desk)</English>
+            <German>Radio Station Rack (Tisch)</German>
+        </Key>
+        <Key ID="STR_acrex_housings_housings">
+            <English>Radio Housings</English>
+            <German>Funkgehäuse</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting">
+            <English>Mounting</English>
+            <German>Befestigung</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_desc">
+            <English>Ground: the cabinet stands on its own feet. Post: it hangs on its own post, 85 cm higher. Mast: a bracket on its back, for hanging it on a mast that is already there. None: only the box, to put it against anything.</English>
+            <German>Boden: Der Schrank steht auf eigenen Füßen. Pfosten: Er hängt an seinem eigenen Pfosten, 85 cm höher. Mast: mit Halterung an der Rückseite, um ihn an einen vorhandenen Mast zu hängen. Keine: nur der Kasten, um ihn frei irgendwo anzubringen.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_ground">
+            <English>Ground</English>
+            <German>Boden</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_mast">
+            <English>Mast</English>
+            <German>Mast</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_none">
+            <English>None</English>
+            <German>Keine</German>
+        </Key>
+        <Key ID="STR_acrex_housings_mounting_post">
+            <English>Post</English>
+            <German>Pfosten</German>
+        </Key>
+        <Key ID="STR_acrex_housings_open_door">
+            <English>Door open</English>
+            <German>Tür offen</German>
+        </Key>
+        <Key ID="STR_acrex_housings_open_door_desc">
+            <English>The cabinet starts with its door open.</English>
+            <German>Der Schrank ist von Anfang an offen.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_open_lid">
+            <English>Lid open</English>
+            <German>Deckel offen</German>
+        </Key>
+        <Key ID="STR_acrex_housings_open_lid_desc">
+            <English>The case starts with its lid open.</English>
+            <German>Der Koffer ist von Anfang an offen.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_racks">
+            <English>Racks</English>
+            <German>Racks</German>
+        </Key>
+        <Key ID="STR_acrex_housings_racks_desc">
+            <English>How many radios the cabinet has room for. It gets 30 cm taller with each rack. Radios set for a rack that is not there are not shown.</English>
+            <German>Für wie viele Funkgeräte der Schrank Platz hat. Mit jedem Rack wird er 30 cm höher. Funkgeräte für ein Rack, das es nicht gibt, werden nicht angezeigt.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_1">
+            <English>Radio</English>
+            <German>Funkgerät</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_2">
+            <English>Radio 2</English>
+            <German>Funkgerät 2</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_3">
+            <English>Radio 3</English>
+            <German>Funkgerät 3</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_4">
+            <English>Radio 4</English>
+            <German>Funkgerät 4</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_5">
+            <English>Radio 5</English>
+            <German>Funkgerät 5</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_desc">
+            <English>Radio in the slot. Only its model for now, it can't be used yet.</English>
+            <German>Funkgerät im Einschub. Vorerst nur das Modell, es lässt sich noch nicht benutzen.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_radio_none">
+            <English>None (empty slot)</English>
+            <German>Keines (leerer Einschub)</German>
+        </Key>
+        <Key ID="STR_acrex_housings_relay_case">
+            <English>Radio Station Rack (Portable)</English>
+            <German>Radio Station Rack (Tragbar)</German>
+        </Key>
+        <Key ID="STR_acrex_housings_wear">
+            <English>Wear</English>
+            <German>Abnutzung</German>
+        </Key>
+        <Key ID="STR_acrex_housings_wear_desc">
+            <English>How used the housing looks.</English>
+            <German>Wie gebraucht das Gehäuse aussieht.</German>
+        </Key>
+        <Key ID="STR_acrex_housings_wear_light">
+            <English>Light</English>
+            <German>Leicht</German>
+        </Key>
+        <Key ID="STR_acrex_housings_wear_new">
+            <English>New</English>
+            <German>Neu</German>
+        </Key>
+        <Key ID="STR_acrex_housings_wear_weathered">
+            <English>Weathered</English>
+            <German>Verwittert</German>
+        </Key>
+    </Package>
+</Project>

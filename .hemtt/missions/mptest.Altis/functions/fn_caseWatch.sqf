@@ -38,8 +38,8 @@ mptest_caseHandler = addMissionEventHandler ["EachFrame", {
     mptest_caseWatched params ["_case", "_gsa"];
     private _value = [
         !isNull _case,
-        [_case] call acrex_relay_portable_fnc_getCaseRadio,
-        _case getVariable ["acrex_relay_portable_connectedRadio", ""],
+        ([_case] call acrex_racks_fnc_getRadios) - [""],
+        if ( isNull ([_case] call acrex_racks_fnc_getExternalAntenna) ) then { "" } else { ([_case] call acrex_racks_fnc_getRadios) param [0, ""] },
         _gsa getVariable ["acre_sys_gsa_connectedRadio", ""]
     ];
     if ( mptest_caseChanges isEqualTo [] || { ((mptest_caseChanges select (count mptest_caseChanges - 1)) select 1) isNotEqualTo _value } ) then {

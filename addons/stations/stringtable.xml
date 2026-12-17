@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="stations">
+        <Key ID="STR_acrex_stations_cabinet_racks_desc">
+            <English>How many radios the cabinet has room for. It gets 30 cm taller with each rack.</English>
+            <German>Für wie viele Funkgeräte der Schrank Platz hat. Mit jedem Rack wird er 30 cm höher.</German>
+        </Key>
+        <Key ID="STR_acrex_stations_closeDoor">
+            <English>Close door</English>
+            <German>Tür schließen</German>
+        </Key>
+        <Key ID="STR_acrex_stations_openDoor">
+            <English>Open door</English>
+            <German>Tür öffnen</German>
+        </Key>
+    </Package>
+</Project>

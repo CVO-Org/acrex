@@ -5,7 +5,10 @@
 * A suite is a function in description.ext >> CfgFunctions >> autotest_suite that returns its tests:
 *   [ [name <STRING>, code <CODE>, timeout in s <NUMBER> (default: 120)], ... ]
 * Every test runs in its own spawned script and gets the suite's context hashmap: params ["_ctx"].
-* A test that throws a script error or runs past its timeout fails; the next test still runs.
+* A test that runs past its timeout fails; the next test still runs.
+* A script error during a test, its own or one in the mods, ends the test and its suite at once, as failed: the tests of a suite build
+* on each other, and a broken one would only run into every time limit. A test can end its suite itself when something is missing that
+* the next ones need: autotest_endSuite = "why". The tests that don't run then count as skipped; the next suite runs.
 *
 * Test ids are numbered by order: T<suite>.<test>, zero-padded to the number of suites and to the
 * largest number of tests in one suite (T1.02, T12.7). The last line is the one tools\autotest.ps1 looks for:
@@ -83,6 +86,13 @@ if ( _partial ) then {
 } forEach _suites;
 
 // ---------------------------------------------------------------- run them
+// a script error doesn't always end a script: without this, a test that breaks after its last check would pass
+autotest_scriptErrors = [];
+autotest_endSuite = "";
+private _errorHandler = addMissionEventHandler ["ScriptError", {
+    params ["_text", "_file", "_line"];
+    autotest_scriptErrors pushBack format ["%1 (%2 line %3)", _text, ((["?"] + (_file splitString "\/")) select -1), _line];
+}];
 private _counts = createHashMapFromArray [ ["PASSED", 0], ["FAILED", 0], ["SKIPPED", 0] ];
 
 // progress on screen, so a long test doesn't look like a hang: a chat line when a test starts and ends (failures
@@ -97,12 +107,14 @@ private _progress = {
     _x params ["_suite", "_tests", "_index"];
     private _suiteNumber = [_index, _widthSuite] call _pad;
     private _ctx = createHashMapFromArray [ ["suite", _suite] ];
+    autotest_endSuite = "";
 
     {
         _x params [ ["_name", "", [""]], ["_code", {}, [{}]], ["_timeout", 120, [0]] ];
 
         autotest_currentId = format ["T%1.%2", _suiteNumber, [_forEachIndex + 1, _widthTest] call _pad];
         autotest_checks = [];
+        autotest_scriptErrors = [];
         autotest_testFinished = false;
         private _start = diag_tickTime;
         [_name, false, "BEGIN"] call autotest_fnc_log;
@@ -125,16 +137,18 @@ private _progress = {
                 _shown = _seconds;
                 [autotest_currentId, _name, _seconds] call _progress;
             };
-            scriptDone _handle || { diag_tickTime > _end }
+            scriptDone _handle || { diag_tickTime > _end } || { autotest_scriptErrors isNotEqualTo [] } || { autotest_endSuite isNotEqualTo "" }
         };
 
         private _note = "";
         if !( scriptDone _handle ) then {
             terminate _handle;
-            _note = format ["timeout after %1 s", _timeout];
+            if ( diag_tickTime > _end ) then { _note = format ["timeout after %1 s", _timeout] };
         } else {
             if !( autotest_testFinished ) then { _note = "aborted - script error?" };
         };
+        if ( autotest_scriptErrors isNotEqualTo [] ) then { autotest_endSuite = format ["script error: %1", autotest_scriptErrors select 0] };
+        if ( autotest_endSuite isNotEqualTo "" ) then { _note = autotest_endSuite };
 
         private _passed  = { _x isEqualTo "PASS" } count autotest_checks;
         private _failed  = { _x isEqualTo "FAIL" } count autotest_checks;
@@ -155,10 +169,18 @@ private _progress = {
         ] select (_result isEqualTo "SKIPPED");
         [format ["Result: %1%2", _result, _detail], _result isEqualTo "FAILED", "END"] call autotest_fnc_log;
         if ( _result isNotEqualTo "FAILED" ) then { systemChat format ["[ %1 ] %2%3", autotest_currentId, _result, _detail]; };
+
+        if ( autotest_endSuite isNotEqualTo "" ) exitWith {
+            private _left = count _tests - _forEachIndex - 1;
+            _counts set ["SKIPPED", (_counts get "SKIPPED") + _left];
+            _number = _number + _left;
+            [format ["suite '%1' ended after this test, %2 tests not run: %3", _suite, _left, autotest_endSuite], true] call autotest_fnc_log;
+        };
     } forEach _tests;
 } forEach _suites;
 
 autotest_currentId = nil;
+removeMissionEventHandler ["ScriptError", _errorHandler];
 
 // a name that is no suite counts as a failed test: what it was meant to test did not run
 private _failedTests = (_counts get "FAILED") + count _unknown;

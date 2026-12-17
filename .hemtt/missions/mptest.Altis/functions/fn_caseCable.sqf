@@ -9,8 +9,8 @@
 * 1: Ground spike <OBJECT>
 *
 * Return Value:
-* [cable ends, ropes, end at the ground spike [m above its foot, m beside its rod], end in the case [m beside its middle, m above
-*  the ground, m below its middle], rope's ends [m from the cable end in the case, m from the one at the ground spike], rope's
+* [cable ends, ropes, end at the ground spike [m above its foot, m beside its rod], end at the case [m from its antenna socket,
+*  m above the ground, 1 if it is attached to the case], rope's ends [m from the cable end in the case, m from the one at the ground spike], rope's
 *  shape [segments, m from the first one to the cable end in the case, m from the last one to the one at the ground spike, m its
 *  way is longer than the straight one, m it hangs below the straight line at most, m of the straight line], length of the rope,
 *  net ID and ASL position of the end in the case] <ARRAY>; -1 for what isn't there
@@ -27,11 +27,13 @@ private _ends = allMissionObjects "acre_sys_core_connectorHelper";
 private _ropes = [];
 { { _ropes pushBackUnique _x } forEach (ropes _x) } forEach _ends;
 
-// the one at the ground spike is attached to it, the one in the case is only placed there and drops to the ground below
+// the one at the ground spike is attached to it, the one at the case is only placed there at first and attached 3 s later
 private _atSpike = if ( isNull _gsa ) then { objNull } else { _ends param [_ends findIf { attachedTo _x isEqualTo _gsa }, objNull] };
 private _others = _ends - [_atSpike];
 private _atCase = _others param [0, objNull];
-private _middle = _case modelToWorldWorld [0, 0, 0];
+// the socket ANT 1 from the foot of the case, fixed values (measured in singleplayer): the addon reads the memory point on the
+// server, so a server that doesn't know it shows here
+private _socket = (getPosASL _case) vectorAdd (_case vectorModelToWorld [0.27, -0.032, 0.262]);
 
 private _spikeEnd = [-1, -1];
 if !( isNull _atSpike ) then {
@@ -52,7 +54,7 @@ private _caseEnd = [-1, -1, -1];
 private _casePos = [];
 if ( !isNull _atCase && { !isNull _case } ) then {
     _casePos = getPosWorld _atCase;
-    _caseEnd = [_casePos distance2D _middle, (_casePos select 2) - getTerrainHeightASL _casePos, (_middle select 2) - (_casePos select 2)];
+    _caseEnd = [_casePos vectorDistance _socket, (_casePos select 2) - getTerrainHeightASL _casePos, parseNumber (attachedTo _atCase isEqualTo _case)];
 };
 
 private _ropeEnds = [-1, -1];

@@ -39,7 +39,7 @@ private _relays = [];
 {
     private _radio = [_x, _f, "", ""] call EFUNC(relay,getForwardRadio);
     if (!isNil "_radio") then {
-        ([_x] call EFUNC(relay,getRelayAntenna)) params ["_pos", "_dir", "_relayAnt"];
+        ([_x, _radio] call EFUNC(relay,getRelayAntenna)) params ["_pos", "_dir", "_relayAnt"];
         private _sens = if (_radio isEqualTo "") then { [_sensMin, _sensMax] } else { [_radio] call EFUNC(relay,getSensitivity) };
         _relays pushBack [format ["R%1", _forEachIndex], _pos, _relayAnt, [_x, _radio] call EFUNC(relay,getRelayPower), _sens, _dir, _x get "id"];
     };
@@ -143,6 +143,8 @@ if (_run != GVAR(pathRun)) exitWith {};
     _px set [_x, [0 max ((_dBm - _min) / (_max - _min)) min 1, 0] select (_dBm < SIGNAL_MIN_VALID)];
 } forEach _legs;
 
+// the weakest leg with the loss per relay; QUALITY_UNKNOWN and QUALITY_SKIPPED (below 0) stay as they are
+private _fnc_quality = { params ["_values", "_count"]; private _min = selectMin _values; if (_min > 0) then { _min = [_min, _count] call EFUNC(relay,applyLoss) }; _min };
 // the connections: [quality, hops (names), leg qualities, points, number of relays]
 private _tx2 = _txPos select [0, 2];
 private _rx2 = _rxPos select [0, 2];
@@ -150,12 +152,12 @@ private _paths = [[_px get ["d"], [], [_px get ["d"]], [_tx2, _rx2], 0]];
 {
     _x params ["_name", "_pos"];
     private _l = [_px get ["t", _forEachIndex], _px get ["r", _forEachIndex]];
-    _paths pushBack [selectMin _l, [_name], _l, [_tx2, _pos select [0, 2], _rx2], 1];
+    _paths pushBack [[_l, 1] call _fnc_quality, [_name], _l, [_tx2, _pos select [0, 2], _rx2], 1];
     private _i = _forEachIndex;
     {
         if (_forEachIndex != _i) then {
             private _l2 = [_px get ["t", _i], _px get ["rr", _i, _forEachIndex], _px get ["r", _forEachIndex]];
-            _paths pushBack [selectMin _l2, [_name, _x select 0], _l2, [_tx2, _pos select [0, 2], (_x select 1) select [0, 2], _rx2], 2];
+            _paths pushBack [[_l2, 2] call _fnc_quality, [_name, _x select 0], _l2, [_tx2, _pos select [0, 2], (_x select 1) select [0, 2], _rx2], 2];
         };
     } forEach _relays;
 } forEach _relays;
@@ -178,46 +180,33 @@ private _usable = _paths select {
     _kind <= _maxRelays && { _kind < 2 || { (_names find (_hops select 0)) in _first && { (_names find (_hops select -1)) in _last } } }
 };
 
-// the best way to each relay with one relay more per round, as in acrex_relay_fnc_getChain: [quality, indices in _relays].
-// A leg without an answer, or one that wasn't calculated, counts as none here
-private _ways = [];
-{ _ways pushBack [[0, (_px get ["t", _forEachIndex]) max 0] select (_forEachIndex in _first), [_forEachIndex]] } forEach _relays;
-for "_round" from 2 to _maxRelays do {
-    private _next = +_ways;
-    private _better = false;
+// longer ones: the same search as for a transmission, up to each number of relays, every pair is there already. A leg without an
+// answer, or one that wasn't calculated, counts as none here
+private _entries = [];
+private _exits = [];
+private _links = [];
+{
+    private _from = _forEachIndex;
+    _entries pushBack [[0, (_px get ["t", _from]) max 0] select (_from in _first), true];
+    _exits pushBack [[0, (_px get ["r", _from]) max 0] select (_from in _last), true];
+    private _reached = [];
     {
-        _x params ["_quality", "_indices"];
-        if (_quality <= 0) then { continue };
-        private _from = _forEachIndex;
-        {
-            if (_forEachIndex in _indices) then { continue };
-            private _through = _quality min (_px get ["rr", _from, _forEachIndex]);
-            if (_through > ((_next select _forEachIndex) select 0)) then {
-                _next set [_forEachIndex, [_through, _indices + [_forEachIndex]]];
-                _better = true;
-            };
-        } forEach _relays;
-    } forEach _ways;
-    if (!_better) exitWith {};
-    _ways = _next;
-
-    // every pair is there already
-    if (_round < 3) then { continue };
-    private _best = selectMax (_usable apply { _x select 0 }) max 0;
-    private _longer = [];
-    {
-        _x params ["_quality", "_indices"];
-        if !(_forEachIndex in _last) then { continue };
-        private _total = _quality min (_px get ["r", _forEachIndex]);
-        if (_total > _best) then { _best = _total; _longer = _indices };
-    } forEach _ways;
-    if (_longer isEqualTo []) then { continue };
+        if (_forEachIndex == _from) then { continue };
+        private _link = _px get ["rr", _from, _forEachIndex];
+        if (_link > 0) then { _reached pushBack [_forEachIndex, _link, true] };
+    } forEach _relays;
+    _links pushBack _reached;
+} forEach _relays;
+for "_count" from 3 to _maxRelays do {
+    ([_entries, _exits, _links, _count] call EFUNC(relay,findBestWay)) params ["_quality", "_longer"];
+    // nothing better with that many
+    if (count _longer != _count) then { continue };
 
     private _l = [_px get ["t", _longer select 0]];
     for "_i" from 1 to (count _longer - 1) do { _l pushBack (_px get ["rr", _longer select (_i - 1), _longer select _i]) };
     _l pushBack (_px get ["r", _longer select -1]);
     private _points = [_tx2] + (_longer apply { ((_relays select _x) select 1) select [0, 2] }) + [_rx2];
-    private _path = [_best, _longer apply { _names select _x }, _l, _points, count _longer];
+    private _path = [_quality, _longer apply { _names select _x }, _l, _points, count _longer];
     _paths pushBack _path;
     _usable pushBack _path;
 };
@@ -226,7 +215,7 @@ _paths = [_paths, [], { (_x select 0) * 10 - (_x select 4) * 0.001 }, "DESCEND"]
 // the one the relay addon uses: the best, with fewer relays on a tie. No relay when the direct signal is good. Unknown and
 // not calculated count as no contact, or a way without contact would be better than those
 private _used = (_usable select { (_x select 4) == 0 }) select 0;
-if ((_used select 0) < PATH_DIRECT_GOOD) then {
+if ((_used select 0) < (PATH_DIRECT_GOOD min ([1, 1] call EFUNC(relay,applyLoss)))) then {
     {
         private _quality = (_x select 0) max 0;
         private _best = (_used select 0) max 0;

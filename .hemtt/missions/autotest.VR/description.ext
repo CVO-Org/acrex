@@ -40,6 +40,9 @@ class CfgFunctions {
             class debugHud {};
             class relayPortable {};
             class babelZeus {};
+            class racks {};
+            class stations {};
+            class relayTowers {};
         };
     };
 };

@@ -36,6 +36,7 @@
     }],
 
     ["Controls: init, diary, settings steps", {
+        call autotest_relay_fnc_reset;
         [objNull] call acrex_debug_fnc_coverageInit;
         ["init done", !isNil "acrex_debug_initDone"] call autotest_fnc_check;
         ["diary subject", player diarySubjectExists "acrex_debug_coverage"] call autotest_fnc_check;
@@ -77,6 +78,7 @@
         [_tx] call acrex_debug_fnc_coverageMeasure;
         private _done = [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
         ["finished within 60 s", _done] call autotest_fnc_check;
+        if (!_done) exitWith { autotest_endSuite = "the first small map wasn't finished within 60 s" };
 
         private _results = acrex_debug_results;
         [format ["%1 squares", count _results]] call autotest_fnc_log;
@@ -101,6 +103,7 @@
         _ctx set ["relay", _relay];
         private _ready = [{ (call acrex_relay_fnc_getRelays) findIf { (_x get "object") isEqualTo _this && { ([_x] call acrex_relay_fnc_getRelayRadios) isNotEqualTo [] } } > -1 }, 60, _relay] call autotest_fnc_waitFor;
         ["relay with its rack radio within 60 s", _ready] call autotest_fnc_check;
+        if (!_ready) exitWith { autotest_endSuite = "a tower didn't get its radio within 60 s" };
 
         [_tx] call acrex_debug_fnc_coverageMeasure;
         [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
@@ -224,14 +227,14 @@
         private _unsorted = [];
         for "_k" from 1 to count _paths - 1 do { if ((_paths select _k select 0) > (_paths select (_k - 1) select 0)) then { _unsorted pushBack _k } };
         ["sorted best first", _unsorted, []] call autotest_fnc_checkEqual;
-        ["a connection's quality is its weakest leg", _paths select { (_x select 0) != selectMin (_x select 2) }, []] call autotest_fnc_checkEqual;
+        ["a connection's quality is its weakest leg with the loss per relay", _paths select { private _min = selectMin (_x select 2); abs ((_x select 0) - ([_min, [_min, _x select 4] call acrex_relay_fnc_applyLoss] select (_min > 0))) > 0.0001 }, []] call autotest_fnc_checkEqual;
         private _used = _paths select { _x select 5 };
         ["exactly one used", count _used, 1] call autotest_fnc_checkEqual;
         private _max = round acrex_relay_set_maxRelays;
         [format ["the used one has at most as many relays as allowed (%1)", _max], (_used param [0, [0, [], [], [], 9]]) select 4 <= _max] call autotest_fnc_check;
         // no relay when the direct signal is good, as in acrex_relay_fnc_getSignal
         private _direct = ((_paths select { (_x select 4) == 0 }) param [0, [0]]) select 0;
-        private _wanted = if (_direct >= 0.99) then { _direct } else { selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 }) };
+        private _wanted = if (_direct >= (0.99 min ([1, 1] call acrex_relay_fnc_applyLoss))) then { _direct } else { selectMax (_paths select { (_x select 4) <= _max } apply { _x select 0 }) };
         ["the used one is the best of those, or a good direct one", (_used param [0, [0]]) select 0, _wanted] call autotest_fnc_checkEqual;
         ["lines on the map", acrex_debug_pathMarkers select { markerShape _x == "POLYLINE" } isNotEqualTo [] || { (_paths select 0 select 0) < 0.01 }] call autotest_fnc_check;
         ["receiver marker", markerType "acrex_debug_rx", "mil_end"] call autotest_fnc_checkEqual;
@@ -245,7 +248,10 @@
     }, 120],
 
     ["An answer that never came is unknown, not no signal", {
-        // one square per case, the answers set by hand: -100 dBm is quality 1, -120 dBm quality 0
+        // one square per case, the answers set by hand: -100 dBm is quality 1, -120 dBm quality 0. Without the loss per relay
+        private _loss = acrex_relay_set_loss;
+        ["acrex_relay_set_loss", 0, 0, "server"] call CBA_settings_fnc_set;
+        [{ acrex_relay_set_loss == 0 }, 5] call autotest_fnc_waitFor;
         [{ !acrex_debug_busy }, 60] call autotest_fnc_waitFor;
         [] call acrex_debug_fnc_coverageClear;
         acrex_debug_run = acrex_debug_run + 1;
@@ -282,6 +288,7 @@
         ["gain layer: unknown", _gain select 0, "acrex_debug_unknown"] call autotest_fnc_checkEqual;
         ["the colour exists", isClass (configFile >> "CfgMarkerColors" >> "acrex_debug_unknown")] call autotest_fnc_check;
         acrex_debug_layer = _layer;
+        ["acrex_relay_set_loss", _loss, 0, "server"] call CBA_settings_fnc_set;
         [] call acrex_debug_fnc_coverageClear;
         [{ acrex_debug_queue isEqualTo [] }, 10] call autotest_fnc_waitFor;
     }, 90],

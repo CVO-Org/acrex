@@ -2,7 +2,8 @@
 
 /*
 * Author: Zorn
-* Returns the ACRE2 ground spike antenna connected to a radio of a relay (acrex_relay_fnc_getForwardRadios).
+* Returns the ACRE2 ground spike antenna connected to a radio of a relay (acrex_relay_fnc_getForwardRadios). For a Radio Station Rack
+* the external antenna its first radio relays over.
 *
 * Arguments:
 * 0: Relay <HASHMAP>
@@ -17,6 +18,9 @@
 */
 
 params ["_relay"];
+
+private _rackObject = _relay getOrDefault ["rackObject", objNull];
+if (IS_RACK(_relay,_rackObject)) exitWith { (([_rackObject] call FUNC(getRackRadios)) param [0, []]) param [4, objNull] };
 
 private _radio = ([_relay] call FUNC(getForwardRadios)) param [0, ""];
 if (_radio isEqualTo "") exitWith { objNull };

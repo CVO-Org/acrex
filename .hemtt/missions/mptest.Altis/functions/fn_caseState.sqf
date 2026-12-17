@@ -37,10 +37,14 @@ private _ropes = 0;
     !isNull _case,
     _racks,
     _racks isNotEqualTo [] && { _racks findIf { !(_x in _priority) } == -1 },
-    [_case] call acrex_relay_portable_fnc_getCaseRadio,
-    _case getVariable ["acrex_relay_portable_connectedRadio", ""],
+    ([_case] call acrex_racks_fnc_getRadios) - [""],
+    if ( isNull ([_case] call acrex_racks_fnc_getExternalAntenna) ) then { "" } else { ([_case] call acrex_racks_fnc_getRadios) param [0, ""] },
     if ( isNull _gsa ) then { "gone" } else { _gsa getVariable ["acre_sys_gsa_connectedRadio", ""] },
     _state,
     count _ends,
-    _ropes
+    _ropes,
+    // what this machine shows: the mounts in the slot, how far the lid is open; and who may reach the racks (ACRE2 state)
+    ["empty", "prc77", "prc117f", "sem70", "prc152", "prc148"] select { _case animationSourcePhase ("mount_1_" + _x) == 0 },
+    _case animationSourcePhase "lid",
+    _racks apply { [_x, "getState", "allowed"] call acre_sys_data_fnc_dataEvent }
 ]

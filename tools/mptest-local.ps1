@@ -24,9 +24,16 @@
 .EXAMPLE
     .\tools\mptest-local.ps1
     .\tools\mptest-local.ps1 -NoBuild
-    .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear?
+    .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear? With the client's start checks
+    .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
+    .\tools\mptest-local.ps1 -Only station      # desk station: late joiner, both use its radio, Relay Mode, the checks
+    .\tools\mptest-local.ps1 -Only station,zeusrack # and the Zeus module for racks, client 2 is Zeus. Each one also alone
+    .\tools\mptest-local.ps1 -Only towerbox     # connector box on a tower: late joiner, two racks, tower destroyed
+    .\tools\mptest-local.ps1 -Only caserest     # relay case: contact over it, two players at one case, PRC-77 and SEM 70
+    .\tools\mptest-local.ps1 -Only rackrelay    # a rack as a relay without a ground spike: far away, late joiner, mode switched
+    .\tools\mptest-local.ps1 -Only slotlook,use # a few minutes: only these cases, no other checks
     .\tools\mptest-local.ps1 -KeepOpen        # look around afterwards; Enter closes everything
 #>
 param(
@@ -46,13 +53,18 @@ param(
     [switch] $ZeusView,
     # Only the portable relay case (addon relay_portable): set up, mount, connect, pack, delete, late joiner.
     [switch] $RelayCase,
+    # Only the Radio Station Racks (addon racks) on plain boxes, alone. Client 2 leaves at the end of the round.
+    [switch] $Racks,
     # With -RelayCase: only the late joiner, mast changes, a case from the mission and a radio from a rack (cases 10, 11, 13, 14).
     [switch] $Short,
     # With -RelayCase: only the cable between case and ground spike, also for the late joiner.
     [switch] $Cable,
+    # Only the named cases, without the start checks and everything else before them: slotlook (the mount in a case, for a late
+    # joiner and for players who come back from far away), use (both players use the radio in a case). Several: -Only slotlook,use
+    [string[]] $Only = @(),
     # Leave server and clients running after the scenario until Enter is pressed.
     [switch] $KeepOpen,
-    # Give up after this many minutes (from the start of the server). 0: 35, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
+    # Give up after this many minutes (from the start of the server). 0: 35, 10 with -Only, 15 with -Racks, 25 with -RelayCase, or 70 with more than one of -RelayCase, -RelayChain, -TunedRelay.
     [int] $TimeoutMinutes = 0,
     [int] $Port = 2402,
     # Workshop IDs to load besides this mod: CBA_A3, ACRE2, ACE3, ZEN.
@@ -63,6 +75,17 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
+if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
+# powershell -File passes 'mount,use' as one word
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
+$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay', 'caserest', 'station', 'zeusrack', 'towerbox' })
+if ($Only.Count -gt 1 -and ($Only | Where-Object { $_ -in 'rackrelay', 'caserest' })) { throw '-Only rackrelay and caserest run alone' }
+if (($Only | Where-Object { $_ -in 'station', 'zeusrack', 'towerbox' }) -and ($Only | Where-Object { $_ -in 'slotlook', 'use' })) { throw '-Only station, zeusrack and towerbox run together or alone, not with slotlook and use' }
+if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay, caserest, station, zeusrack, towerbox" }
+if ($TimeoutMinutes -le 0 -and ($Only -contains 'caserest' -or ($Only -contains 'station' -and $Only -contains 'zeusrack'))) { $TimeoutMinutes = 15 }
+if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
+if ($TimeoutMinutes -le 0 -and $Racks) { $TimeoutMinutes = 15 }
+if ($TimeoutMinutes -le 0 -and $RelayCase -and -not ($RelayChain -or $TunedRelay)) { $TimeoutMinutes = 25 }
 if ($TimeoutMinutes -le 0) { $TimeoutMinutes = if (@($RelayCase, $RelayChain, $TunedRelay | Where-Object { $_ }).Count -gt 1) { 70 } else { 35 } }
 
 # ---------------------------------------------------------------- may Arma run now?
@@ -103,7 +126,7 @@ $run = Join-Path $root ('.hemttout\mptest-local\' + (Get-Date -Format 'yyyy-MM-d
 New-Item -ItemType Directory -Force -Path $run | Out-Null
 $ascii = New-Object Text.ASCIIEncoding
 
-& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' })
+& (Join-Path $PSScriptRoot 'mptest-pack.ps1') -Destination $run -Scenario -Options @(if ($RelayChain) { 'relay chain' }; if ($TunedRelay) { 'tuned relay' }; if ($SlowPoints) { 'slow points' }; if ($RespawnCheck) { 'respawn check' }; if ($ZeusView) { 'zeus view' }; if ($RelayCase) { 'relay case' }; if ($Racks) { 'radio racks' }; if ($RelayCase -and $Short) { 'relay case short' }; if ($RelayCase -and $Cable) { 'relay case cable' }; $Only | ForEach-Object { "only $_" })
 if (-not $?) { throw 'Packing the mission failed' }
 # own name, so a mission somebody put there is never touched
 $missionPbo = Join-Path $armaDir 'MPMissions\acrex_mptest_local.Altis.pbo'
@@ -187,6 +210,8 @@ try {
     Start-Arma 'server' $armaExe @("`"-config=$(Join-Path $run 'server.cfg')`"", '-server', '-autoInit')
 
     $deadline = (Get-Date).AddMinutes($TimeoutMinutes)
+    # the mission asks for client 1 after about 20 s; without that it doesn't run at all
+    $startDeadline = (Get-Date).AddMinutes(2)
     $shown = 0
     $stopped = @()
     while ($true) {
@@ -212,12 +237,13 @@ try {
             elseif ($line -eq 'DONE' -or ($RacksOnly -and $line -eq 'RACKS checked')) { $finished = $true }
         }
         if ($finished) {
-            if ($RacksOnly) { Start-Sleep -Seconds 10 }    # the radios follow the racks
+            if ($RacksOnly) { Start-Sleep -Seconds 45 }    # the radios follow the racks, and the client's start checks (R03) take about 25 s more
             break
         }
 
         $gone = @($started | Where-Object { $_.Process.HasExited -and $_.Name -notin $stopped })
         if ($gone) { $problem = "$($gone[0].Name) quit before the end of the scenario"; break }
+        if ($shown -eq 0 -and (Get-Date) -gt $startDeadline) { $problem = 'the scenario did not start within 2 minutes'; break }
         if ((Get-Date) -gt $deadline) { $problem = "the scenario did not finish within $TimeoutMinutes minutes"; break }
     }
     if ($KeepOpen) { Read-Host 'Server and clients stay open - Enter closes them' | Out-Null }

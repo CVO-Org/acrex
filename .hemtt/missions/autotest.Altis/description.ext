@@ -31,6 +31,7 @@ class CfgFunctions {
         class suites {
             file = "tests";
             class relaySlow {};
+            class towerSearch {};
         };
     };
 };

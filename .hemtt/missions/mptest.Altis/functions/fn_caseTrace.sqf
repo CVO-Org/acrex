@@ -30,7 +30,7 @@ private _fnc_write = {
     private _object = [_radio] call acre_sys_radio_fnc_getRadioObject;
     if ( isNil "_object" ) then { _object = "nil" };
     ["R06", "INFO", format ["case trace, %1 | case at %2; ground spikes [class, net ID, ASL, m from the case, radio, alive, damage, vectorUp, getPosWorld] %3; cable ends [net ID, ASL, owner, attached to, ropes] %4; ACRE2's own cable ends %5; cable of the case (server) %6; radio object %7", _title, getPosASL _case, _spikes, _ends,
-        missionNamespace getVariable ["acre_sys_core_connectorRopeHelpers", []], if ( isServer ) then { _case getVariable ["acrex_relay_portable_cable", []] } else { "-" }, _object]] call mptest_fnc_log;
+        missionNamespace getVariable ["acre_sys_core_connectorRopeHelpers", []], if ( isServer ) then { _case getVariable ["acrex_racks_cable", []] } else { "-" }, _object]] call mptest_fnc_log;
 };
 
 // once per ground spike and machine: what damages it, HandleDamage only where it is local

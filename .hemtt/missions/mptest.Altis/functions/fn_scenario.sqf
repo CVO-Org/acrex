@@ -201,6 +201,12 @@ private _fnc_idOf = {
     ((call acrex_relay_fnc_getRelays) select { (_x get "object") isEqualTo _object }) param [0, createHashMap] getOrDefault ["id", -1]
 };
 
+// only the named cases, or only the Radio Station Racks, as short as possible: tools\mptest-local.ps1 -Only, -Racks
+if ( "only " in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") } ) exitWith {
+    call mptest_fnc_scenarioOnly;
+    "DONE" call _fnc_runner;
+};
+
 // ---------------------------------------------------------------- R09 empty server
 [{ !isNil "mptest_pairs" }, 120] call _fnc_waitFor;
 uiSleep ([EMPTY_TIME, 10] select ("relay case" in (loadFile "scenario.txt")));
@@ -210,8 +216,8 @@ private _racks = (call acrex_relay_fnc_getRelays) apply { count ([_x getOrDefaul
     format ["empty server: no racks yet | mission running %1 s, players %2, racks per relay %3", round CBA_missionTime, count _players, _racks]] call _fnc_check;
 
 "START client1" call _fnc_runner;
-if !( [{ count ([] call CBA_fnc_players) >= 1 }, 420] call _fnc_waitFor ) exitWith {
-    ["E01", false, "first client joined | not within 420 s"] call _fnc_check;
+if !( [{ count ([] call CBA_fnc_players) >= 1 }, 240] call _fnc_waitFor ) exitWith {
+    ["E01", false, "first client joined | not within 240 s"] call _fnc_check;
     "DONE" call _fnc_runner;
 };
 _player1 = ([] call CBA_fnc_players) select 0;
@@ -258,7 +264,14 @@ private _fnc_rounds = {
     if ( "relay chain" in _rounds ) then { "main" call mptest_fnc_scenarioChain };
     if ( "tuned relay" in _rounds ) then { "main" call mptest_fnc_scenarioTuned };
 };
-if ( _relayCase ) then { "before" call mptest_fnc_scenarioCase };
+// the reason when it ends early
+private _fnc_casePart = {
+    private _reason = "";
+    try { _this call mptest_fnc_scenarioCase } catch { _reason = _exception };
+    if ( _reason isNotEqualTo "" ) then { ["R06", false, format ["relay case, the round ended early: %1", _reason]] call _fnc_check };
+    _reason isEqualTo ""
+};
+if ( _relayCase && { !("before" call _fnc_casePart) } ) exitWith { "DONE" call _fnc_runner };
 
 // ---------------------------------------------------------------- R01 join in progress, with a relay switched off before
 private _idMedium = relay_medium call _fnc_idOf;
@@ -292,8 +305,8 @@ if ( _withChain || _withTuned ) then { "before" call mptest_fnc_scenarioChain };
 if ( _withTuned ) then { "before" call mptest_fnc_scenarioTuned };
 
 "START client2" call _fnc_runner;
-if !( [{ count ([] call CBA_fnc_players) >= 2 }, 420] call _fnc_waitFor ) exitWith {
-    ["E01", false, "second client joined | not within 420 s"] call _fnc_check;
+if !( [{ count ([] call CBA_fnc_players) >= 2 }, 240] call _fnc_waitFor ) exitWith {
+    ["E01", false, "second client joined | not within 240 s"] call _fnc_check;
     "DONE" call _fnc_runner;
 };
 _player2 = (([] call CBA_fnc_players) - [_player1]) select 0;
@@ -369,7 +382,7 @@ private _maxRelays = acrex_relay_set_maxRelays;
 
 // the relay case, then the other stages of the same round
 if ( _relayCase ) exitWith {
-    "after" call mptest_fnc_scenarioCase;
+    if ( "after" call _fnc_casePart ) then { ["R06", true, "relay case, the round went through to its end"] call _fnc_check };
     if ( _rounds isNotEqualTo [] ) then {
         ["acrex_relay_set_maxRelays", _maxRelays max 3, 0, "server"] call CBA_settings_fnc_set;
         // the case stage switched it off

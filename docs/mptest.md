@@ -68,6 +68,13 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -RelayCase -Short # davon nur Beitritt, Mastwechsel, Koffer aus der Mission, Funkgerät aus einem Rack
 .\tools\mptest-local.ps1 -RelayCase -Cable # davon nur das Kabel zwischen Koffer und Erdspieß
 .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay # die drei in einer Runde, spart zwei Serverstarts
+.\tools\mptest-local.ps1 -Racks      # nur das: Radio Station Racks (Addon racks) an einfachen Kisten
+.\tools\mptest-local.ps1 -Only station      # etwa 4 Minuten: Tischstation, später Beitritt, Lautsprecher, beide benutzen das Funkgerät, Relais-Modus, die Prüfungen
+.\tools\mptest-local.ps1 -Only station,zeusrack # dazu das Zeus-Modul für Racks, Client 2 ist Zeus; geht auch einzeln
+.\tools\mptest-local.ps1 -Only towerbox     # etwa 4 Minuten: Anschlusskasten an einem Turm, später Beitritt, zwei Racks, Turm zerstört
+.\tools\mptest-local.ps1 -Only caserest     # etwa 8 Minuten: Relais-Koffer, Verbindung darüber, zwei Spieler an einem Koffer, AN/PRC-77 und SEM 70
+.\tools\mptest-local.ps1 -Only rackrelay    # etwa 4 Minuten: ein Rack als Relais ohne Ground Spike, gesehen von einem weit entfernten Spieler und einem, der später beitritt
+.\tools\mptest-local.ps1 -Only slotlook,use # wenige Minuten, nur diese Fälle: Halterung beim späten Beitritt und nach der Rückkehr, beide benutzen das Funkgerät
 .\tools\mptest-local.ps1 -RacksOnly  # kurz, nur Server und ein Client: kommen die Relais-Racks (R09)?
 ```
 
@@ -99,25 +106,40 @@ Eine eigene Runde nur für das Addon `relay_portable`, ohne den Rest des Szenari
 
 | Fall | Geprüft | `-Short` |
 |---|---|---|
-| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Racks, Funkgerät, Verbindung und Kabel; Kontakt über den Koffer | ja |
+| 10 | Client 2 kommt dazu, während ein Koffer verbunden ist und sein Mast schon zweimal gewechselt wurde: kennt Rack, Funkgerät, Verbindung und Kabel und sieht das richtige Funkgerät im offenen Koffer; daneben ein geschlossener Koffer aus der Mission mit einem anderen Funkgerät; Kontakt über den Koffer bei geschlossenem Deckel | ja |
 | 11 | Mast ab und auf durch beide Clients: der Erdspieß steht danach an derselben Stelle und aufrecht, der Koffer bleibt verbunden; ein abgelegtes Funkgerät, das der andere Spieler einbaut | ja |
 | 13 | ein Koffer aus der Mission mit Funkgerät, der beim Start verbunden wird | ja |
 | 14 | Senden und Empfangen mit einem Funkgerät, das vorher in einem Rack war, ohne Relais | ja |
-| 1-3 | aufstellen, Funkgerät einbauen, eine halbe Sekunde später verbinden | nein |
+| 1-3 | aufstellen, Funkgerät einbauen, dann verbinden | nein |
 | 4 | Kontakt nur über den Koffer, nicht ohne ihn | nur für Fall 10 |
 | 5 | der Spieler, der das Funkgerät eingebaut hat, geht weg | nein |
 | 6 | trennen und wieder verbinden | nein |
 | 7, 8 | einpacken mit Funkgerät; Funkgerät ausbauen, solange verbunden ist, dann einpacken | nein |
 | 9 | ein verbundener Koffer wird gelöscht | nein |
 | 12 | ein Funkgerät, das erst einen Moment alt ist | nein |
+| 15 | zwei Spieler an einem Koffer: beide bauen im selben Moment ein Funkgerät ein (eines geht hinein, das andere bleibt bei seinem Spieler), beide benutzen es, einer schließt den Deckel (beide verlieren es), Einpacken mit Funkgerät wird abgelehnt, beide bauen das Funkgerät im selben Moment aus (genau einer bekommt es), beide packen im selben Moment ein (genau ein Koffer) | nein |
 
-Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9 und 12 nicht; im Log steht dann "cases 1 to 9 and 12 not run".
+`-Only` lässt alles andere weg, auch die Prüfungen beim Start, und nimmt einen oder mehrere Fälle: `slotlook` (welche Halterung sieht ein Spieler im Koffer, der später beitritt, und einer, der beim Wechsel weit weg war und zurückkommt) und `use` (beide benutzen das Funkgerät im offenen Koffer, in vier Lagen, mit dem, was ACRE2 auf beiden Clients dazu sagt). Nach einer Änderung reicht meistens das; die langen Runden kommen einmal vor dem PR.
+
+Geht ein Mastwechsel schief, laufen die Fälle 1 bis 9, 12 und 15 nicht; im Log steht dann "cases 1 to 9, 12 and 15 not run".
 
 `-RelayCase` lässt sich mit `-RelayChain` und `-TunedRelay` kombinieren. Nach dem Beitritt von Client 2 kommen zuerst dessen Prüfungen für Kette und Tuned (der Koffer ist dabei als Relais ausgeschaltet), dann der Koffer, zuletzt der Rest von Kette und Tuned. Das Skript wartet bei so einer Runde bis zu 70 statt 35 Minuten.
 
 `-Cable` prüft nur das Kabel. Die Runde mit allen Fällen enthält dieselben Prüfungen, `-Short` lässt Ruhe, Versetzen und Trennen weg: verbunden mit Mast, Mast ab, Mast auf, Client 2 kommt dazu, 20 s Ruhe am Hang, Koffer um 1,5 m versetzt, getrennt. Auf jeder Maschine muss es genau ein Kabel geben, vom Koffer zum Anschluss des Erdspießes (mit Mast oben). Es muss locker hängen und an beiden Enden gehalten sein. Nach dem Versetzen liegt ein neues Kabel am neuen Ort, nach dem Trennen keines mehr.
 
 `-Short` und `-Cable` wirken nur zusammen mit `-RelayCase`; sind beide angegeben, gilt `-Cable`. Dauer auf dem PC, auf dem der Test entstanden ist, ohne den Build: mit allen Fällen etwa 12 Minuten, mit `-Cable` etwa 5 Minuten.
+
+### Radio Station Racks: `-Racks`
+
+Eine eigene Runde nur für das Addon `racks`, an einfachen Kisten. Alle Ergebnisse stehen unter R06 und beginnen mit "2P racks". Geprüft wird auf dem Server und auf beiden Clients, mit welchen IDs welche Funkgeräte wo sind: keines doppelt, keines verloren.
+
+- Client 2 kommt später dazu, kennt die Plätze und das eingebaute Funkgerät und baut es aus.
+- Beide bauen im selben Moment ein Funkgerät in denselben Platz ein, dann beide im selben Moment dasselbe aus, je dreimal.
+- Beide füllen im selben Moment je einen Platz.
+- Eine Kiste mit zwei Funkgeräten wird gelöscht.
+- Client 2 verlässt das Spiel mitten im Ein- und Ausbauen.
+
+Beide Spieler bekommen am Anfang einen leeren Rucksack, egal was sie vorher hatten. Die Runde läuft ohne die Prüfungen beim Start und endet sofort, wenn ein Funkgerät, ein Rack, eine Antwort oder ein Spieler fehlt oder auf einer Maschine ein Skriptfehler auftritt. Der Grund steht dann im Log unter "the round went through to its end".
 
 **TeamSpeak ist ersetzt:** Das Szenario löst auf dem empfangenden Client das Ereignis aus, das sonst das ACRE2-Plugin schickt, wenn jemand die Sprechtaste drückt. Ab da läuft ACRE2 normal, und das Szenario liest in jedem Frame, welche Signalqualität ACRE2 an das Plugin geben würde.
 

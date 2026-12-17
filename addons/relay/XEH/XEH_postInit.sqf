@@ -33,12 +33,6 @@ if !(hasInterface) exitWith {};
 
 call FUNC(registerSignalFunc);
 
-// tells the server that this machine can set up racks: next frame, so ACRE2's event handlers exist, and again for each
-// new unit of the player (acrex_relay_fnc_initRacks)
-[{
-    ["unit", { (_this select 0) setVariable [QGVAR(racksReady), true, true] }, true] call CBA_fnc_addPlayerEventHandler;
-}] call CBA_fnc_execNextFrame;
-
 // relay chains: the map of which relay reaches which
 [{ call FUNC(checkLinks) }, LINK_CHECK_INTERVAL] call CBA_fnc_addPerFrameHandler;
 [{ call FUNC(sendLinks) }] call CBA_fnc_addPerFrameHandler;

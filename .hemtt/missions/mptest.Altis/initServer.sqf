@@ -50,7 +50,8 @@ if ( fileExists "scenario.txt" ) then { [] spawn mptest_fnc_scenario };
         [missionNamespace getVariable ["relay_large",  objNull], "large",  "Large",  [2000, 2500, 3000, 3500, 4000, 5000, 6000]]
     ] select { !isNull (_x select 0) }, _base, _station] call mptest_fnc_survey;
 
-    if ( (["mptest_autoChecks", 1] call BIS_fnc_getParamValue) == 1 ) then {
+    // not in a short round: tools\mptest-local.ps1 -Only
+    if ( (["mptest_autoChecks", 1] call BIS_fnc_getParamValue) == 1 && { !(fileExists "scenario.txt" && { "only " in (loadFile "scenario.txt") || { "radio racks" in (loadFile "scenario.txt") } }) } ) then {
         ["start"] call mptest_fnc_runChecks;
     };
 

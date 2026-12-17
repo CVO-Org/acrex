@@ -48,17 +48,21 @@ GVAR(linkRevision) = 0;                 // goes up with every new value
 GVAR(linkRequests) = 0;                 // requests sent to ACRE2's extension, for tests
 GVAR(linkFrequencies) = createHashMap;  // frequency -> time somebody needed it
 GVAR(linkSettings) = [];                // signal model and its options the map belongs to
-GVAR(linkPlaces) = createHashMap;       // relay ID -> [position, direction, antenna class, number of the place]
+GVAR(linkPlaces) = createHashMap;       // [relay ID, kind of radio] -> [position, direction, antenna class, number of the place]
 GVAR(linkPlaceCount) = 0;
-GVAR(linkMoving) = createHashMap;       // relay ID -> [position, direction, antenna class at the last check, its time, links dropped]
+GVAR(linkMoving) = createHashMap;       // the same key -> [position, direction, antenna class at the last check, its time, links dropped]
 GVAR(linkRetried) = 0;                  // time of the last look for links without contact to ask for again
-GVAR(linkForwards) = [];                // [frequencies, [[relay ID, [[radio ID, power] per frequency, [] when it doesn't forward]], ...]]
+GVAR(linkForwards) = [];                // [frequencies, [[relay ID, [[radio ID, power, key of its place] per frequency, [] when it doesn't forward]], ...]]
 GVAR(linkQueue) = [];                   // [[key in links, STAGE_*, signature], ...]
 GVAR(linkRejected) = [];                // the same for links that LOS Simple rejects
+// when this machine was last asked for the signal of a transmission, and the number of checks so far (acrex_relay_fnc_runNetworkCheck)
+GVAR(lastSignalRequest) = -1e6;
+GVAR(networkChecks) = 0;
 GVAR(linkOpen) = [];                    // [[leg ID, key, STAGE_*, signature, time sent], ...]
 GVAR(linkDuration) = 0;                 // seconds the last link request took
 
-// "<tx radio>><rx radio>" -> [time of the last use, relay IDs of the chain in use, time of the last search]
+// "<tx radio>><rx radio>" -> [time of the last use, relay IDs of the chain in use, time of the last search, quality
+// of the weakest section of the strongest way then]
 GVAR(chains) = createHashMap;
 
 // [frequency, receiver type, relay IDs, their radios] -> [link revision, links as qualities] (acrex_relay_fnc_getChain)
@@ -70,6 +74,18 @@ GVAR(trackRelayUse) = false;
 GVAR(lastRelayUse) = createHashMap;
 GVAR(lastSignal) = createHashMap;   // same key -> [quality, dBm, relay ID or list, time], for the debug addon's radio HUD
 
+// a slot or a mode of a Radio Station Rack has changed: asked again (acrex_relay_fnc_getRackRadios)
+{
+    [_x, {
+        params ["_object"];
+        private _cache = _object getVariable QGVAR(rackCache);
+        if (!isNil "_cache") then { _cache set [1, nil] };
+    }] call CBA_fnc_addEventHandler;
+} forEach [QEGVAR(racks,modeChanged), QEGVAR(racks,slotChanged)];
+
+// Zeus sets a Radio Station Rack to Simple or Tuned
+["relayForwarding", { _this call FUNC(getEditLine) }, { _this call FUNC(setRackForwarding) }] call EFUNC(racks,addEditLine);
+
 // relays are kept by the server; clients send their changes as server events
 if (isServer) then {
     GVAR(nextRelayId) = 0;
@@ -77,4 +93,6 @@ if (isServer) then {
     [ QGVAR(removeRelay),    { _this call FUNC(removeRelay) } ]    call CBA_fnc_addEventHandler;
     [ QGVAR(setRelayActive), { _this call FUNC(setRelayActive) } ] call CBA_fnc_addEventHandler;
     [ QGVAR(updateRelay),    { _this call FUNC(updateRelay) } ]    call CBA_fnc_addEventHandler;
+    // mode, radio or name of a Radio Station Rack
+    { [ _x, { [_this select 0] call FUNC(followRack) } ] call CBA_fnc_addEventHandler } forEach [QEGVAR(racks,modeChanged), QEGVAR(racks,slotChanged), QEGVAR(racks,nameChanged)];
 };

@@ -11,6 +11,10 @@ if !( isServer ) exitWith {};
     };
     uiSleep 1;
 
+    // nothing in a test may hurt the player: an unconscious one can't use ACE actions. Tests destroy objects without effects
+    // (setDamage [1, false]), so there is no explosion next to the player
+    player allowDamage false;
+
     // only some suites: tools\autotest.ps1 -Suite a,b writes their names to suites.txt and deletes it after the run
     private _only = [];
     if ( fileExists "suites.txt" ) then {

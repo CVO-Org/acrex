@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="relay_towers">
+        <Key ID="STR_acrex_relay_towers_box">
+            <English>Connector Box</English>
+            <German>Anschlusskasten</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_boxes">
+            <English>Connector boxes on towers</English>
+            <German>Anschlusskästen an Türmen</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_boxes_all">
+            <English>All known towers</English>
+            <German>Alle bekannten Türme</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_boxes_desc">
+            <English>Which radio towers get a small box at their foot at mission start. Players connect Radio Station Racks to the tower's antenna there.</English>
+            <German>Welche Funktürme beim Missionsstart einen kleinen Kasten am Fuß bekommen. Spieler verbinden dort Radio Station Racks mit der Antenne des Turms.</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_boxes_none">
+            <English>None</English>
+            <German>Keine</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_boxes_placed">
+            <English>Only towers placed in 3DEN</English>
+            <German>Nur in 3DEN platzierte Türme</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_cat_main">
+            <English>ACREX - Towers</English>
+            <German>ACREX - Türme</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_cat_racks">
+            <English>Sockets per tower</English>
+            <German>Anschlüsse je Turm</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_racks_desc">
+            <English>How many Radio Station Racks can be connected to this kind of tower at the same time. Its connector box has as many sockets. Counts from the next mission start.</English>
+            <German>Wie viele Radio Station Racks gleichzeitig mit dieser Art Turm verbunden sein können. Sein Anschlusskasten hat genauso viele Anschlüsse. Gilt ab dem nächsten Missionsstart.</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_tower">
+            <English>Radio tower</English>
+            <German>Funkturm</German>
+        </Key>
+    </Package>
+</Project>

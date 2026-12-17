@@ -88,6 +88,14 @@
 #define DIRECT_MOVED            50
 #define DIRECT_CHANGED_FACTOR   3
 #define DIRECT_CHANGED_MIN      2
+// LOS Simple expects no direct signal, but there can be one, better than a relay with its loss. It is asked for only while a relay carries
+// the contact, and again only after such a move or change, after a pause of DIRECT_RETRY_FACTOR times as long as the last one took, at
+// least DIRECT_RETRY_MIN and at most DIRECT_HIDDEN_MAX seconds. Every other signal waits meanwhile, so the kept legs have to last
+// (LEG_MAX_MOVE): not while a radio moves further than DIRECT_HIDDEN_MOVE metres in that time, taken as at least DIRECT_HIDDEN_TIME
+// seconds (14 s were measured)
+#define DIRECT_HIDDEN_MAX       120
+#define DIRECT_HIDDEN_TIME      15
+#define DIRECT_HIDDEN_MOVE      400
 
 // what a relay forwards (setting "mode", 3DEN attribute acrex_relay_mode): everything in the frequency range of its radios,
 // or only the frequency each radio is set to
@@ -103,6 +111,16 @@
 
 // the positions of a radio's antennas are looked up again after this many seconds
 #define ANTENNA_CACHE_TIME      0.2
+
+// whether a relay stands in a Radio Station Rack: that one is its own rack object, a tower has a terminal. Looked at for every relay of
+// every signal request, so the call comes last
+#define IS_RACK(RELAY,RACK)     ((RELAY get "object") isEqualTo RACK && { [RACK] call EFUNC(racks,isRack) })
+
+// seconds the answer of a Radio Station Rack is kept, the shortest time between two looks whatever changes, and how far (m) the rack
+// or its external antenna can be moved until it is asked again before that (acrex_relay_fnc_getRackRadios)
+#define RACK_CACHE_TIME         1
+#define RACK_CACHE_MIN          0.2
+#define RACK_CACHE_MOVED        1
 
 // cleanup of the leg and radio caches: every this many seconds, entries unused for CACHE_MAX_AGE
 #define CACHE_CLEANUP_INTERVAL  10
@@ -160,6 +178,15 @@
 
 // "Check relay": seconds per step (acrex_relay_fnc_checkRelay)
 #define CHECK_STEP_TIME         1.5
+// the checks at a Radio Station Rack (acrex_relay_fnc_checkStation): who may use them (settings), the shortest time of one, when a
+// network check gives up, its requests to ACRE2 at a time, quality from which a signal is called good
+#define CHECK_EVERYONE          0
+#define CHECK_HACKERS           1
+#define CHECK_NOBODY            2
+#define CHECK_STATION_TIME      3
+#define NETWORK_CHECK_TIME      20
+#define NETWORK_CHECK_OPEN      4
+#define QUALITY_GOOD            0.5
 
 // relay defaults when nothing else is given (acrex_relay_fnc_addRelay)
 // ACRE_643CM_VHF_TNC: the antenna of ACRE2's ground spike antenna with mast (sys_gsa)
@@ -168,11 +195,10 @@
 #define DEFAULT_ANTENNA_HEIGHT  6
 #define DEFAULT_POWER           5000
 
-// ACRE2 racks (acrex_relay_fnc_initRacks): seconds until the next try, and the check whether a player's machine is ready;
-// works as a condition for ACRE2's rack functions (_this = [player]) and for findIf (_x = player)
-#define RACK_INIT_RETRY         5
+// whether a player's machine is ready to add ACRE2 racks (acrex_racks_fnc_initRacks); works as a condition for ACRE2's rack
+// functions (_this = [player]) and for findIf (_x = player)
 // the racks are there this many seconds after adding them, or they are added again, so often (acrex_relay_fnc_fillRacks).
 // Long on purpose: a rack that comes back late bothers nobody, a second one would stay
 #define RACK_CHECK_TIME         20
 #define RACK_TRIES              5
-#define RACKS_READY             { _x getVariable [QGVAR(racksReady), false] }
+#define RACKS_READY             { _x getVariable [QEGVAR(racks,ready), false] }

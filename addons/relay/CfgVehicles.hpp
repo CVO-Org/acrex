@@ -1,4 +1,24 @@
+#include "checkActions.hpp"
+
 class CfgVehicles {
+    // the radio a player has in use: ACE self interaction > ACRE2's submenu of the radios
+    class Man;
+    class CAManBase: Man {
+        class ACE_SelfActions {
+            class ACRE_Interact {
+                class GVAR(radioCheck) {
+                    displayName = CSTRING(radioCheck);
+                    condition = QUOTE([_player] call FUNC(canRadioCheck));
+                    exceptions[] = {"isNotInside", "isNotSitting"};
+                    statement = "";
+                    icon = "\a3\ui_f\data\igui\cfg\simpletasks\types\radio_ca.paa";
+                    CHECK_ACTION(direct,network,checkDirect);
+                    CHECK_ACTION(chained,network,checkChained);
+                };
+            };
+        };
+    };
+
     class Land_TTowerSmall_1_F;
     class Land_TTowerBig_1_F;
     class Land_DataTerminal_01_F;

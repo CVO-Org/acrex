@@ -28,5 +28,7 @@ private _case = createVehicle [_class, ASLToATL _pos, [], 0, "CAN_COLLIDE"];
 _case setDir _dir;
 _case setPosASL _pos;
 _case setVectorUp (surfaceNormal _pos);
+// whoever sets it up wants to put a radio in
+_case setVariable [QGVAR(lidOpen), true, true];
 
 _case

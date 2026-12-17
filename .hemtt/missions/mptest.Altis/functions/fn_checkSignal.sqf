@@ -97,6 +97,12 @@ private _fnc_measure = {
         isNil { _result = [_frequency, _power, _rx, _tx] call _function };
         uiSleep 0.25;
     };
+    // the direct signal is asked for once a relay carries (acrex_relay_fnc_getSignal): until it is answered, at most 15 s more
+    private _until = diag_tickTime + 15;
+    while { _function isEqualTo acrex_relay_fnc_getSignal && { diag_tickTime < _until && { (acrex_relay_directQuality getOrDefault [_tx + ">" + _rx, []]) param [6, false] } } } do {
+        isNil { _result = [_frequency, _power, _rx, _tx] call _function };
+        uiSleep 0.25;
+    };
     [_result, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]]
 };
 private _fnc_place = {
@@ -121,6 +127,8 @@ private _fnc_round = { params ["_n"]; (round (_n * 1000)) / 1000 };
     // off by script or by its rack radio
     private _active = _relayId != -1 && { [_relay, "", ""] call acrex_relay_fnc_isRelayUsable };
 
+    // a new place is like a new transmission: the radios have jumped within the pause between two direct requests
+    acrex_relay_directQuality deleteAt (_tx + ">" + _rx);
     (([acrex_relay_directSignalFunc] call _fnc_measure) select 0) params ["_directQ", "_directDbm"];
     ([acrex_relay_fnc_getSignal] call _fnc_measure) params ["_via", "_used"];
     _via params ["_viaQ", "_viaDbm"];
@@ -143,8 +151,10 @@ private _fnc_round = { params ["_n"]; (round (_n * 1000)) / 1000 };
         [_object] call acrex_relay_fnc_getRelayStatus]] call mptest_fnc_log;
 
     if ( _active ) then {
-        ["R03", ["FAIL", "PASS"] select (_used isNotEqualTo "" && { _used isNotEqualTo "?" }), format ["relay used %1 | relay '%2' (pair relay %3)", _label, _used, _relayId]] call mptest_fnc_log;
-        ["R03", ["FAIL", "PASS"] select (_viaQ > _directQ), format ["relay better than direct %1 | %2 > %3", _label, [_viaQ] call _fnc_round, [_directQ] call _fnc_round]] call mptest_fnc_log;
+        // each relay costs a share of the quality: a direct signal better than that wins
+        private _directWins = _directQ >= ([1, 1] call acrex_relay_fnc_applyLoss) && { _used isEqualTo "" };
+        ["R03", ["FAIL", "PASS"] select (_directWins || { _used isNotEqualTo "" && { _used isNotEqualTo "?" } }), format ["relay used %1 | relay '%2' (pair relay %3)", _label, _used, _relayId]] call mptest_fnc_log;
+        ["R03", ["FAIL", "PASS"] select ([_viaQ > _directQ, _viaQ >= _directQ - 0.01] select _directWins), format ["with relays better than direct, or as good when that wins %1 | %2, direct %3", _label, [_viaQ] call _fnc_round, [_directQ] call _fnc_round]] call mptest_fnc_log;
         ["R03", "INFO", format ["terrain shadowing %1 | direct quality %2 - %3", _label, [_directQ] call _fnc_round,
             ["weak: the points still reach each other directly", "the terrain blocks the direct path"] select (_directQ < 0.5)]] call mptest_fnc_log;
     } else {

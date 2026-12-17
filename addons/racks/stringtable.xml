@@ -1,0 +1,339 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project name="acrex">
+    <Package name="racks">
+        <Container name="Actions">
+            <Key ID="STR_acrex_racks_attr_allow_ACRE_PRC117F">
+                <English>Takes AN/PRC-117F</English>
+                <German>Nimmt AN/PRC-117F</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_allow_ACRE_PRC148">
+                <English>Takes AN/PRC-148</English>
+                <German>Nimmt AN/PRC-148</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_allow_ACRE_PRC152">
+                <English>Takes AN/PRC-152</English>
+                <German>Nimmt AN/PRC-152</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_allow_ACRE_PRC77">
+                <English>Takes AN/PRC-77</English>
+                <German>Nimmt AN/PRC-77</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_allow_ACRE_SEM70">
+                <English>Takes SEM 70</English>
+                <German>Nimmt SEM 70</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_allow_desc">
+                <English>Whether this kind of radio can be put in. Players also need the setting for the radio in the addon options.</English>
+                <German>Ob diese Art Funkgerät eingebaut werden kann. Für Spieler muss es auch die Einstellung für das Funkgerät in den Addon-Optionen erlauben.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel1">
+                <English>Channel 1 at start</English>
+                <German>Kanal 1 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel2">
+                <English>Channel 2 at start</English>
+                <German>Kanal 2 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel3">
+                <English>Channel 3 at start</English>
+                <German>Kanal 3 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel4">
+                <English>Channel 4 at start</English>
+                <German>Kanal 4 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel5">
+                <English>Channel 5 at start</English>
+                <German>Kanal 5 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio1">
+                <English>Radio 1 at start</English>
+                <German>Funkgerät 1 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio2">
+                <English>Radio 2 at start</English>
+                <German>Funkgerät 2 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio3">
+                <English>Radio 3 at start</English>
+                <German>Funkgerät 3 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio4">
+                <English>Radio 4 at start</English>
+                <German>Funkgerät 4 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio5">
+                <English>Radio 5 at start</English>
+                <German>Funkgerät 5 beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_speaker">
+                <English>Speaker on at start</English>
+                <German>Lautsprecher beim Start an</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_speaker_desc">
+                <English>Everybody nearby hears what the radio receives, in Radio Operator Mode. Players can switch it.</English>
+                <German>Alle in der Nähe hören, was das Funkgerät empfängt, im Sprechfunk-Modus. Spieler können ihn umschalten.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_volume">
+                <English>Speaker volume</English>
+                <German>Lautstärke des Lautsprechers</German>
+            </Key>
+            <Key ID="STR_acrex_racks_connect">
+                <English>Connect to antenna</English>
+                <German>Mit Antenne verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_directions">
+                <English>N,NE,E,SE,S,SW,W,NW</English>
+                <German>N,NO,O,SO,S,SW,W,NW</German>
+            </Key>
+            <Key ID="STR_acrex_racks_disconnect">
+                <English>Disconnect antenna</English>
+                <German>Antenne trennen</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit">
+                <English>Edit Radio Station Rack</English>
+                <German>Radio Station Rack bearbeiten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_antenna">
+                <English>External antenna</English>
+                <German>Externe Antenne</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_channel">
+                <English>Channel</English>
+                <German>Kanal</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_connect">
+                <English>Connect to the nearest free one</English>
+                <German>Mit der nächsten freien verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_connected">
+                <English>Connected</English>
+                <German>Verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_desc">
+                <English>Drop it on a Radio Station Rack, or within 3 m of one.</English>
+                <German>Auf ein Radio Station Rack ziehen, oder höchstens 3 m daneben.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_disconnect">
+                <English>Disconnect</English>
+                <German>Trennen</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_mode">
+                <English>Mode</English>
+                <German>Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_noRack">
+                <English>No Radio Station Rack here</English>
+                <German>Hier ist kein Radio Station Rack</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_notConnected">
+                <English>Not connected</English>
+                <German>Nicht verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_off">
+                <English>Off</English>
+                <German>Aus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_on">
+                <English>On</English>
+                <German>An</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_radio">
+                <English>Radio</English>
+                <German>Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_slot">
+                <English>Slot</English>
+                <German>Platz</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_slots">
+                <English>Slots</English>
+                <German>Plätze</German>
+            </Key>
+            <Key ID="STR_acrex_racks_edit_speaker">
+                <English>Speaker</English>
+                <German>Lautsprecher</German>
+            </Key>
+            <Key ID="STR_acrex_racks_groundSpike">
+                <English>Ground spike</English>
+                <German>Ground Spike</German>
+            </Key>
+            <Key ID="STR_acrex_racks_groundSpikeMast">
+                <English>Ground spike with mast</English>
+                <German>Ground Spike mit Mast</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mount">
+                <English>Mount %1</English>
+                <German>%1 einbauen</German>
+            </Key>
+            <Key ID="STR_acrex_racks_name">
+                <English>Station name</English>
+                <German>Stationsname</German>
+            </Key>
+            <Key ID="STR_acrex_racks_name_desc">
+                <English>At most 20 characters. Empty: its number, for example R1.</English>
+                <German>Höchstens 20 Zeichen. Leer: seine Nummer, zum Beispiel R1.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slot">
+                <English>Slot %1</English>
+                <German>Platz %1</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slotsInUse">
+                <English>There is a radio in a slot that would go</English>
+                <German>In einem Platz, der wegfallen würde, steckt ein Funkgerät</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerOff">
+                <English>Switch speaker off</English>
+                <German>Lautsprecher ausschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerOn">
+                <English>Switch speaker on</English>
+                <German>Lautsprecher einschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_speakerVolume">
+                <English>Speaker volume</English>
+                <German>Lautstärke</German>
+            </Key>
+            <Key ID="STR_acrex_racks_subcategory">
+                <English>Radio Station Racks</English>
+                <German>Radio Station Racks</German>
+            </Key>
+            <Key ID="STR_acrex_racks_toOperator">
+                <English>Switch to Radio Operator Mode</English>
+                <German>Auf Sprechfunk-Modus umschalten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_toRelay">
+                <English>Switch to Relay Mode</English>
+                <German>Auf Relais-Modus umschalten</German>
+            </Key>
+        </Container>
+        <Container name="Attributes">
+            <Key ID="STR_acrex_racks_attr_channel">
+                <English>Channel at start</English>
+                <German>Kanal beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_channel_desc">
+                <English>The channel the radio starts on. Players can change it on the radio. The PRC-77 has no channels.</English>
+                <German>Der Kanal, auf dem das Funkgerät startet. Spieler können ihn am Funkgerät ändern. Das PRC-77 hat keine Kanäle.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_connect">
+                <English>Connect antenna at start</English>
+                <German>Antenne beim Start verbinden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_connect_desc">
+                <English>Connects it to the nearest free ground spike within reach, also without a radio.</English>
+                <German>Verbindet es mit dem nächsten freien Ground Spike in Reichweite, auch ohne Funkgerät.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_mode">
+                <English>Mode at start</English>
+                <German>Modus beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_mode_desc">
+                <English>Radio Operator Mode: players talk over the radio. Relay Mode: it passes transmissions on, and nobody can talk over it. Players can switch it.</English>
+                <German>Sprechfunk-Modus: Spieler funken über das Funkgerät. Relais-Modus: Es leitet Funksprüche weiter, und niemand kann darüber sprechen. Spieler können umschalten.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_name_desc">
+                <English>The name players see, at most 20 characters. Empty: R1, R2 and so on.</English>
+                <German>Der Name, den Spieler sehen, höchstens 20 Zeichen. Leer: R1, R2 und so weiter.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset">
+                <English>Radio preset</English>
+                <German>Funk-Preset</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset_desc">
+                <English>The set of channels the radio starts with. ACRE2 missions can have up to four of them, e.g. one per side.</English>
+                <German>Der Satz Kanäle, mit dem das Funkgerät startet. ACRE2-Missionen können bis zu vier davon haben, z. B. einen pro Seite.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_preset_none">
+                <English>(not set)</English>
+                <German>(nicht gesetzt)</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio">
+                <English>Radio at start</English>
+                <German>Funkgerät beim Start</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio_desc">
+                <English>Radio in it at mission start. It can be taken out like any other.</English>
+                <German>Funkgerät, das beim Missionsstart darin steckt. Es kann wie jedes andere herausgenommen werden.</German>
+            </Key>
+            <Key ID="STR_acrex_racks_attr_radio_none">
+                <English>None</English>
+                <German>Keines</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mode_operator">
+                <English>Radio Operator Mode</English>
+                <German>Sprechfunk-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mode_relay">
+                <English>Relay Mode</English>
+                <German>Relais-Modus</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings">
+            <Key ID="STR_acrex_racks_set_allow_desc">
+                <English>Players can mount this radio in a Radio Station Rack. Radios that are in one already, or from the mission's start, stay there.</English>
+                <German>Spieler können dieses Funkgerät in ein Radio Station Rack einbauen. Funkgeräte, die schon in einem sind oder vom Missionsstart kommen, bleiben dort.</German>
+            </Key>
+        </Container>
+        <Container name="CBA_Settings_Categories">
+            <Key ID="STR_acrex_racks_set_cat_main">
+                <English>ACREX - Radio Station Racks</English>
+                <German>ACREX - Radio Station Racks</German>
+            </Key>
+        </Container>
+        <Container name="Messages">
+            <Key ID="STR_acrex_racks_antennaUsed">
+                <English>A Radio Station Rack is connected to this antenna</English>
+                <German>Mit dieser Antenne ist ein Radio Station Rack verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_cantRelay">
+                <English>This radio can't work as a relay</English>
+                <German>Dieses Funkgerät kann nicht als Relais arbeiten</German>
+            </Key>
+            <Key ID="STR_acrex_racks_connectFailed">
+                <English>Could not connect to the antenna</English>
+                <German>Verbindung mit der Antenne nicht möglich</German>
+            </Key>
+            <Key ID="STR_acrex_racks_connected">
+                <English>Connected to the antenna</English>
+                <German>Mit der Antenne verbunden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_mountFailed">
+                <English>The radio could not be mounted</English>
+                <German>Das Funkgerät konnte nicht eingebaut werden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_nowOperator">
+                <English>The radio is in Radio Operator Mode now</English>
+                <German>Das Funkgerät ist jetzt im Sprechfunk-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_nowRelay">
+                <English>The radio is in Relay Mode now</English>
+                <German>Das Funkgerät ist jetzt im Relais-Modus</German>
+            </Key>
+            <Key ID="STR_acrex_racks_outOfReach">
+                <English>The radio rack is closed or too far away</English>
+                <German>Das Funk-Rack ist geschlossen oder zu weit weg</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioNotAllowed">
+                <English>This radio does not fit here</English>
+                <German>Dieses Funkgerät passt hier nicht</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioOnGround">
+                <English>No room: the radio is on the ground</English>
+                <German>Kein Platz: Das Funkgerät liegt am Boden</German>
+            </Key>
+            <Key ID="STR_acrex_racks_radioTaken">
+                <English>The radio is no longer in the rack</English>
+                <German>Das Funkgerät ist nicht mehr im Rack</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slotClearing">
+                <English>The slot is being cleared, try again</English>
+                <German>Der Platz wird gerade frei, versuch es gleich noch einmal</German>
+            </Key>
+            <Key ID="STR_acrex_racks_slotTaken">
+                <English>There is already a radio in this slot</English>
+                <German>Auf diesem Platz ist schon ein Funkgerät</German>
+            </Key>
+        </Container>
+    </Package>
+</Project>

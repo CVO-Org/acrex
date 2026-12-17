@@ -28,22 +28,24 @@ private _works = _status get "works";
 switch (_step) do {
     case 0: {
         // a relay set up by a script may do without a radio
-        if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_noRadio)] };
+        if ((_status get "radios") isEqualTo []) exitWith { [_works, localize LSTRING(finding_noRadio)] };
         private _names = (_status get "radios") apply { getText (configFile >> "CfgWeapons" >> ([_x] call acre_api_fnc_getBaseRadio) >> "displayName") };
         [true, format [localize LSTRING(finding_radio), _names joinString ", "]]
     };
     case 1: {
-        if (_radio isEqualTo "") exitWith { [_works, localize LSTRING(finding_radioPowerNone)] };
-        private _on = _status get "radioOn";
         private _radios = _status get "radios";
+        if (_radios isEqualTo []) exitWith { [_works, localize LSTRING(finding_radioPowerNone)] };
         private _count = { [_x] call FUNC(isRadioOn) } count _radios;
+        private _on = _count > 0;
         if (_on && { _count < count _radios }) exitWith { [true, format [localize LSTRING(finding_radiosOn), _count, count _radios]] };
         [_on, localize ([LSTRING(finding_radioOff), LSTRING(finding_radioOn)] select _on)]
     };
     case 2: {
         private _antenna = _status get "antenna";
         if (_antenna isEqualTo "") exitWith { [false, localize LSTRING(finding_noAntenna)] };
-        [true, format [localize LSTRING(finding_antenna), getText (configFile >> "CfgAcreComponents" >> _antenna >> "shortName"), _status get "height"]]
+        // only a hint: a rack works without an external one
+        private _isInternal = [_object] call EFUNC(racks,isRack) && { isNull (_status get "groundSpike") };
+        [true, format [localize ([LSTRING(finding_antenna), LSTRING(finding_internalAntenna)] select _isInternal), getText (configFile >> "CfgAcreComponents" >> _antenna >> "shortName"), _status get "height"]]
     };
     case 4: {
         ([_object] call FUNC(getConnections)) params ["_connections", "_pending"];
