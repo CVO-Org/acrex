@@ -124,3 +124,8 @@
         defaultValue = "false"; \
         expression = QUOTE(_this animateSource [ARR_3('SOURCE',parseNumber _value,true)]); \
     }
+
+// a place of the connector box: its socket shows, its cover is hidden
+#define CONNECTOR_SOURCES(PLACE) \
+    class DOUBLES(socket,PLACE) { source = "user"; animPeriod = 0; initPhase = 0; }; \
+    class DOUBLES(cover,PLACE) { source = "user"; animPeriod = 0; initPhase = 1; }

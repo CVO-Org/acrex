@@ -16,7 +16,8 @@
 * Public: No
 */
 
-#define TOWERS [["Land_TTowerBig_1_F", 40], ["Land_TTowerBig_2_F", 48], ["Land_TTowerSmall_1_F", 12], ["Land_TTowerSmall_2_F", 16], ["Land_Communication_F", 30]]
+// [class, height of the antenna, sockets, what its box hangs on]
+#define TOWERS [["Land_TTowerBig_1_F", 40, 6, "post"], ["Land_TTowerBig_2_F", 48, 6, "post"], ["Land_TTowerSmall_1_F", 12, 2, "clamps"], ["Land_TTowerSmall_2_F", 16, 2, "clamps"], ["Land_Communication_F", 30, 4, "post"]]
 #define MOUNTED 2
 
 [
@@ -27,30 +28,44 @@
         private _relay = createVehicle ["acrex_relay_medium", [5200, 2300, 0], [], 0, "CAN_COLLIDE"];
         uiSleep 1;
         private _found = [];
-        isNil { _found = [true] call acrex_relay_towers_fnc_findTowers };
+        isNil { _found = [] call acrex_relay_towers_fnc_findTowers };
         ["found, without the mod's own relay tower", [_towers - _found, _relay in _found], [[], false], _found] call autotest_fnc_checkEqual;
         deleteVehicle _relay;
 
         private _before = count acrex_relay_towers_boxes;
         isNil { [2] call acrex_relay_towers_fnc_placeBoxes };
         ["setting None: no box", count acrex_relay_towers_boxes, _before] call autotest_fnc_checkEqual;
+        ["the search of the map has ended", [{ acrex_relay_towers_search isEqualTo [] }, 30] call autotest_fnc_waitFor] call autotest_fnc_check;
+        // a rack that wanted to connect at mission start, before there was a box
+        private _early = createVehicle ["Box_NATO_Equip_F", [5205, 2212, 0], [], 0, "CAN_COLLIDE"];
+        _early allowDamage false;
+        [_early, [["slots", 1], ["reach", 20]]] call acrex_racks_fnc_initRack;
+        [_early, [], true] call acrex_racks_fnc_fillRack;
+        ["a rack connects at start: nothing there yet", isNull ([_early] call acrex_racks_fnc_getExternalAntenna)] call autotest_fnc_check;
         private _boxes = [];
         isNil { _boxes = _towers apply { [_x] call acrex_relay_towers_fnc_addBox } };
         uiSleep 0.5;
+        ["it is connected as soon as the box of its tower is there", [_early] call acrex_racks_fnc_getExternalAntenna, _boxes select 0] call autotest_fnc_checkEqual;
+        deleteVehicle _early;
         {
-            _x params ["_class", "_height"];
+            _x params ["_class", "_height", "_sockets", "_mounting"];
             private _tower = _towers select _forEachIndex;
             private _box = _boxes select _forEachIndex;
             private _pos = getPosATL _box;
             private _away = _box distance2D _tower;
             [format ["%1: box %2 m from its middle, size of the tower %3", _class, _away toFixed 1, (boundingBoxReal _tower) select [0, 2]]] call autotest_fnc_log;
             [_class + ": on the ground, at most 10 m from the middle", [abs (_pos select 2) < 0.1, _away <= 10], [true, true], [_pos, _away]] call autotest_fnc_checkEqual;
-            // rays through the box from side to side hit nothing but the box
-            private _middle = (getPosASL _box) vectorAdd [0, 0, 0.3];
+            [_class + ": its sockets, covers and mounting", [
+                [1, 2, 3, 4, 5, 6] select { _box animationSourcePhase format ["socket_%1", _x] == 0 },
+                [1, 2, 3, 4, 5, 6] select { _box animationSourcePhase format ["cover_%1", _x] == 0 },
+                ["post", "clamps", "wall"] select { _box animationSourcePhase _x == 0 }, _box getVariable ["acrex_racks_maxRacks", 0]
+            ], [[1, 2, 3, 4, 5, 6] select { _x <= _sockets }, [1, 2, 3, 4, 5, 6] select { _x > _sockets }, [_mounting], _sockets]] call autotest_fnc_checkEqual;
+            // rays through the housing from side to side hit nothing but the box
+            private _middle = (getPosASL _box) vectorAdd [0, 0, 0.9];
             private _hits = [];
             {
                 _hits append ((lineIntersectsSurfaces [_middle vectorAdd _x, _middle vectorDiff _x, _box, objNull, true, -1, "GEOM", "NONE"]) apply { _x select 2 });
-            } forEach [[0.5, 0, 0], [0, 0.5, 0], [0.4, 0.4, 0], [0.4, -0.4, 0]];
+            } forEach [_box vectorModelToWorld [0.18, 0, 0], _box vectorModelToWorld [0.18, 0.07, 0], _box vectorModelToWorld [0.18, -0.07, 0]];
             [_class + ": clear of the tower", _hits, []] call autotest_fnc_checkEqual;
             private _base = [_box, 0] call acrex_relay_towers_fnc_getAntennaBase;
             private _tip = _base vectorAdd (vectorUp _box vectorMultiply getNumber (configFile >> "CfgAcreComponents" >> "ACRE_643CM_VHF_TNC" >> "height"));
@@ -84,7 +99,6 @@
         [player, _first, 0, _radio] call acrex_racks_fnc_mountRadioServer;
         ["mounted", [_first, 0, MOUNTED, 10] call autotest_racks_fnc_waitState] call autotest_fnc_check;
         ["the box is offered", _box in ([_first] call acrex_racks_fnc_findAntennas)] call autotest_fnc_check;
-        ["five racks by the list", _box getVariable ["acrex_racks_maxRacks", 0], 5] call autotest_fnc_checkEqual;
         _box setVariable ["acrex_racks_maxRacks", 2, true];
         ["two racks, the third one is refused", _racks apply { [_x, _box] call acrex_racks_fnc_connectServer }, [true, true, false]] call autotest_fnc_checkEqual;
 
@@ -96,7 +110,19 @@
         private _relays = [{ private _radios = [_this select 0] call acrex_racks_fnc_getRelayRadios; _radios isNotEqualTo [] && { ((_radios select 0) select 2) vectorDistance (_this select 1) < 0.1 } }, 5, [_first, _top]] call autotest_fnc_waitFor;
         ["as a relay too", _relays, [_first] call acrex_racks_fnc_getRelayRadios] call autotest_fnc_check;
         private _cable = _first getVariable ["acrex_racks_cable", []];
-        ["its cable ends at the box", count _cable == 4 && { (_cable select 1) distance _box < 1 }, _cable] call autotest_fnc_check;
+        private _fnc_socket = {
+            params ["_rack"];
+            private _end = (_rack getVariable ["acrex_racks_cable", [objNull, objNull]]) select 1;
+            ([1, 2, 3, 4, 5, 6] select { (getPosWorld _end) vectorDistance (_box modelToWorldWorld (_box selectionPosition [format ["connector_%1", _x], "Memory"])) < 0.02 }) param [0, -1]
+        };
+        ["its cable is there", count _cable, 4] call autotest_fnc_checkEqual;
+        ["each rack has its own socket", [_first, _second] apply { [_x] call _fnc_socket }, [1, 2]] call autotest_fnc_checkEqual;
+        // a socket that gets free is used again
+        [_first] call acrex_racks_fnc_disconnectServer;
+        [_third, _box] call acrex_racks_fnc_connectServer;
+        ["the third rack gets the free socket, the second one keeps its own", [_third, _second] apply { [_x] call _fnc_socket }, [1, 2]] call autotest_fnc_checkEqual;
+        [_third] call acrex_racks_fnc_disconnectServer;
+        ["the first one is back on it", [[_first, _box] call acrex_racks_fnc_connectServer, [_first] call _fnc_socket], [true, 1]] call autotest_fnc_checkEqual;
 
         _tower setDamage [1, false];
         private _ended = [{ isNull (_this select 0) && { (_this select 1) findIf { !isNull ([_x] call acrex_racks_fnc_getExternalAntenna) } == -1 } }, 5, [_box, _racks]] call autotest_fnc_waitFor;

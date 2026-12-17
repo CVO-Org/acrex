@@ -29,6 +29,10 @@
             <English>Sand</English>
             <German>Sand</German>
         </Key>
+        <Key ID="STR_acrex_housings_connector_box">
+            <English>Connector Box</English>
+            <German>Anschlusskasten</German>
+        </Key>
         <Key ID="STR_acrex_housings_desk_station">
             <English>Radio Station Rack (Desk)</English>
             <German>Radio Station Rack (Tisch)</German>

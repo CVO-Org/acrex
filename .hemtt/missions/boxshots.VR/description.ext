@@ -1,0 +1,8 @@
+// Box shots: pictures of the connector box at every tower in the list of addon relay_towers.
+// Run it chained last, after a modset:  hemtt launch default boxshots
+// init3DEN.sqf starts the preview, init.sqf takes the pictures, init3DEN.sqf quits the game once they are done.
+
+onLoadName = "Box shots";
+author = "Zorn";
+enableDebugConsole = 1;
+debriefing = 0;

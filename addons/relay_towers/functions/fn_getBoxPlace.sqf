@@ -9,7 +9,7 @@
 * 0: Tower <OBJECT>
 *
 * Return Value:
-* [x, y] of the place, direction from the tower <ARRAY>
+* [x, y] of the place, direction its front faces: away from the tower <ARRAY>
 *
 * Example:
 * [_tower] call acrex_relay_towers_fnc_getBoxPlace
@@ -19,9 +19,10 @@
 
 params ["_tower"];
 
-private _listed = getArray ([_tower] call FUNC(getTowerConfig) >> "boxPosition");
+private _config = [_tower] call FUNC(getTowerConfig);
+private _listed = getArray (_config >> "boxPosition");
 if (_listed isNotEqualTo []) exitWith {
-    [(_tower modelToWorldWorld _listed) select [0, 2], _tower getDir (_tower modelToWorld _listed)]
+    [(_tower modelToWorldWorld _listed) select [0, 2], getDir _tower + getNumber (_config >> "boxDir")]
 };
 
 (boundingBoxReal _tower) params ["_min", "_max"];

@@ -28,13 +28,19 @@ private _box = createVehicle [QGVAR(box), _place, [], 0, "CAN_COLLIDE"];
 _box allowDamage false;
 _box setDir _dir;
 _box setPosATL _place;
-_box setVectorUp surfaceNormal _place;
+private _racks = getNumber (_config >> "racks");
+private _mounting = getText (_config >> "mounting");
+// upright, like the tower and its masts
+[_box, _racks, _mounting] call EFUNC(housings,setConnectors);
 
 // on every machine, also for players who join later
 private _position = getPosASL _tower;
 _box setVariable [QGVAR(tip), _position vectorAdd [0, 0, getNumber (_config >> "antennaHeight")], true];
-_box setVariable [QEGVAR(racks,maxRacks), getNumber (_config >> "racks"), true];
+_box setVariable [QEGVAR(racks,maxRacks), _racks, true];
 
 GVAR(boxes) pushBack [_tower, _box, getObjectType _tower == 1, _position, getModelInfo _tower select 0];
+
+// for racks that connect at mission start
+[QEGVAR(racks,antennaAdded), [_box]] call CBA_fnc_localEvent;
 
 _box

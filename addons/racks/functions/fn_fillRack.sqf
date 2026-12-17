@@ -36,5 +36,9 @@ if (!isServer) exitWith {};
 if (!_connect) exitWith {};
 // the radios get the antenna when they are there
 private _antennas = [_object] call FUNC(findAntennas);
-if (_antennas isEqualTo []) exitWith { WARNING_1("%1: no free antenna within reach to connect at start",_object) };
+if (_antennas isEqualTo []) exitWith {
+    INFO_1("%1: no free antenna within reach at start, connects when a connector box is added there",_object);
+    // the boxes of towers come while the map is searched (XEH_preInit)
+    _object setVariable [QGVAR(connectLater), true];
+};
 [_object, _antennas select 0] call FUNC(connectServer);

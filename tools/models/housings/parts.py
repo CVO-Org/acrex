@@ -2,7 +2,7 @@
 The items and models of the housings. Sizes in metres, axes as in geo.py (front = -y, viewer's right = +x).
 
 Atlases: metal (desk station, the front plates for radios), case (the plastic relay case), cabinet (mast and tower
-cabinet with their trays), radios (stand-ins).
+cabinet with their trays), radios (stand-ins), box (the connector box at a radio tower).
 """
 
 import json
@@ -991,6 +991,144 @@ def radio_models():
     return out
 
 
+# ---------- connector box ----------
+
+BOX = (.36, .15, .34)        # at the foot of a radio tower: racks are connected to the tower's antenna here
+BOX_Z = .72                  # its lower edge above the ground
+BOX_PLACES, BOX_STEP = 6, .050
+BOX_SKIRT = .042             # the walls go down this far below the floor with the sockets: they stay dry
+BOX_POST_GAP = .045          # from its back to the axis of its own post
+BOX_SOCKET_Y = .004
+
+
+def box_x(i):
+    """Place i, from 0: the sockets hang in a row, the first one on the viewer's left."""
+    return (i - (BOX_PLACES - 1) / 2) * BOX_STEP
+
+
+def box_items():
+    W, D, H = BOX
+    f, t = -D / 2, .004
+    small_parts("box")
+    for k in ("knob", "socket", "toggle", "flange", "fuse"):      # not on this one, they would only take up texture
+        del items[f"{k}_box"]
+    data_plate("box_plate", "box", ["ANTENNA CONNECTOR BOX", "TOWER LINE  50 OHM", "SERIAL NO.  0311"], .120, .044, "alu", 2.6)
+    data_plate("box_warning", "box", ["CAUTION", "DO NOT TOUCH ANTENNA WHILE SENDING"], .230, .032, "yellow", 2.2)
+    b = item("box_body", "box", 1.0)
+    b.box((W, D, H - BOX_SKIRT), (0, 0, BOX_SKIRT + (H - BOX_SKIRT) / 2), "paint", .004, lod=3)
+    for s in (-1, 1):                # the edge around the sockets
+        b.box((W, t, BOX_SKIRT + .010), (0, s * (D / 2 - t / 2), BOX_SKIRT / 2), "paint", .001, lod=3)
+        b.box((t, D - 2 * t, BOX_SKIRT + .010), (s * (W / 2 - t / 2), 0, BOX_SKIRT / 2), "paint", .001, lod=3)
+    b.box((W - 2 * t, D - 2 * t, .004), (0, 0, BOX_SKIRT - .002), "plate", .001, skip=("+z",), lod=2)
+    # door
+    b.box((W - .030, .006, H - BOX_SKIRT - .034), (0, f - .003, BOX_SKIRT + (H - BOX_SKIRT) / 2 + .006), "paint", .002, skip=("+y",), lod=2)
+    for z in (BOX_SKIRT + .055, H - .050):
+        b.cyl(.006, .040, (-W / 2 + .012, f - .007, z), "galv", "z", 10)
+    b.cyl(.013, .008, (W / 2 - .040, f - .009, H * .60), "galv", "-y", 14, None, "+")
+    b.box((.003, .002, .014), (W / 2 - .040, f - .0135, H * .60), "dark")
+    b.hands((W / 2 - .040, f - .01, H * .60), .06)
+    b.use(items["box_plate"], (0, f - .006, H - .065), lod=2)
+    b.text("RADIO TOWER", (0, f - .0060, H - .135), .026)
+    b.use(items["box_warning"], (0, f - .006, H - .190), lod=2)
+    # roof
+    with b.at((0, -.006, H + .012), (6, 0, 0)):
+        b.box((W + .05, D + .05, .006), (0, 0, 0), "paint", .0015, lod=3)
+        b.box((W + .05, .005, .014), (0, -D / 2 - .0225, -.005), "paint", .0015, lod=2)
+    b.box((W - .05, D - .03, .012), (0, 0, H + .002), "paint", lod=2)
+    # sides: earth stud, cooling slots, screws
+    b.use(items["earth_box"], (W / 2, .010, .075), (0, 0, 90))
+    b.text("GND", (W / 2 + .0002, .010, .100), .011, (90, 0, 90))
+    for s in (-1, 1):
+        b.box((.0006, .074, .066), (s * (W / 2 + .0002), 0, H - .084), "dark", lod=1)
+        for j in range(4):
+            b.box((.005, .07, .008), (s * (W / 2 + .001), 0, H - .060 - j * .016), "paint", .001, (0, s * 30, 0), lod=2)
+        for y in (-D / 2 + .015, D / 2 - .015):
+            for z in (BOX_SKIRT + .015, H - .018):
+                b.use(items["screw_box"], (s * W / 2, y, z), (0, 0, s * 90))
+    # two rails on the back: every mounting is screwed to them
+    for z in (.09, H - .07):
+        b.box((.16, .012, .035), (0, D / 2 + .006, z), "galv", .002, skip=("-y",), lod=2)
+    # where the line to the antenna comes in
+    b.box((.050, .030, .050), (.095, D / 2 + .014, .170), "black", .003, lod=2)
+
+    # one place: a socket with its number on the edge in front of it, or a cover. Origin: its middle, on the floor
+    for i in range(BOX_PLACES):
+        s = item(f"box_socket_{i + 1}", "box", 1.4)
+        with s.at((0, 0, 0), (90, 0, 0)):                 # what looks to the front now looks down
+            s.use(items["nsocket_box"], (0, 0, 0), lod=2)
+        s.box((.020, .0008, .020), (0, f - BOX_SOCKET_Y - .0004, .022 - BOX_SKIRT), "plate", skip=("+y",))
+        s.text(str(i + 1), (0, f - BOX_SOCKET_Y - .0008, .022 - BOX_SKIRT), .016)
+    c = item("box_cover", "box", 1.0)
+    with c.at((0, 0, 0), (90, 0, 0)):
+        c.box((.034, .003, .034), (0, -.0015, 0), "plate", .0008, skip=("+y",), lod=2)
+        for x in (-.011, .011):
+            for z in (-.011, .011):
+                c.use(items["screw_box"], (x, -.003, z))
+
+    # mountings, placed like the body. Its own post, with the line going down along it
+    py, z0 = D / 2 + BOX_POST_GAP, BOX_Z
+    q = item("box_post", "box", .8)
+    q.splash = (-z0, .25)
+    top = z0 + H - .02
+    q.cyl(.030, top, (0, py, top / 2 - z0), "galv", "z", 18, None, "+", lod=3)
+    q.cyl(.085, .05, (0, py, .012 - z0), "plate", "z", 20, .075, "+", lod=2)
+    for z in (.09, H - .07):
+        for s in (-1, 1):
+            q.cyl(.004, .090, (s * .052, py, z), "galv", "y", 8, lod=2)
+            q.cyl(.009, .007, (s * .052, D / 2 + .092, z), "galv", "y", 6, None, "+")
+        q.box((.13, .010, .030), (0, D / 2 + .083, z), "galv", .002, lod=3)
+    q.tube([(.095, D / 2 + .020, .150), (.092, D / 2 + .026, 0), (.070, py, .45 - z0), (.060, py, .20 - z0), (.065, py, -.03 - z0)], .013, "cable", 10, 5, lod=3)
+    # clamps for a mast that is already there, as on the cabinet; the line goes up along the mast
+    k = item("box_clamps", "box", 1.0)
+    for z in (.09, H - .07):
+        k.box((.15, MAST_GAP - .044, .035), (0, D / 2 + (MAST_GAP - .044) / 2, z), "galv", .003, skip=("-y",), lod=3)
+        k.box((.16, .018, .035), (0, D / 2 + MAST_GAP + .058, z), "galv", .003, lod=3)
+        for s in (-1, 1):
+            k.cyl(.005, .130, (s * .066, D / 2 + MAST_GAP + .012, z), "galv", "y", 8, None, "+", lod=2)
+            k.cyl(.010, .008, (s * .066, D / 2 + MAST_GAP + .071, z), "galv", "y", 6, None, "+")
+    my = D / 2 + MAST_GAP
+    k.tube([(.095, D / 2 + .020, .190), (.098, D / 2 + .030, .30), (.080, my, H + .10), (.060, my, H + .30), (.060, my, H + .95)], .013, "cable", 10, 5, lod=3)
+    for z in (H + .30, H + .60, H + .90):                  # cable ties around mast and line
+        k.cyl(.060, .010, (.014, my, z), "black", "z", 16, None, "", lod=2)
+    # a plate with four ears for a wall, the line goes into it
+    a = item("box_wall", "box", .9)
+    a.box((W + .07, .012, .20), (0, D / 2 + .018, H / 2 + .010), "galv", .002, lod=3)
+    for x in (-1, 1):
+        for z in (.095, .265):
+            a.cyl(.009, .008, (x * (W / 2 + .020), D / 2 + .009, z), "galv", "-y", 6, None, "+")
+    a.tube([(.095, D / 2 + .010, .150), (.095, D / 2 + .012, .06), (.095, D / 2 + .020, .02), (.095, D / 2 + .060, .0)], .013, "cable", 10, 4, lod=2)
+
+
+def box_model():
+    """Selections, shown or hidden in the game (acrex_housings_fnc_setConnectors): socket_<n> or cover_<n> for each place, and one of
+    post, clamps, wall."""
+    W, D, H = BOX
+    m = new_model("connector_box")
+    base = place((0, 0, BOX_Z))
+    p, pt = m["parts"], m["points"]
+    p.append(("box_body", base, []))
+    for i in range(BOX_PLACES):
+        at = base @ place((box_x(i), BOX_SOCKET_Y, BOX_SKIRT - .004))
+        p.append((f"box_socket_{i + 1}", at, [f"socket_{i + 1}"]))
+        p.append(("box_cover", at, [f"cover_{i + 1}"]))
+        pt[f"connector_{i + 1}"] = at @ Vector((0, 0, -.022))
+    for k in ("post", "clamps", "wall"):
+        p.append(("box_" + k, base, [k]))
+    pt["mast"] = base @ Vector((0, D / 2 + MAST_GAP, H / 2))       # on the axis of the mast in the clamps
+    pt["wall_point"] = base @ Vector((0, D / 2 + .024, H / 2))     # on the wall behind the plate
+    pt["action"] = base @ Vector((0, 0, H / 2))
+    axis = D / 2 + BOX_POST_GAP
+    m["geo"] = [((W, D, H), (0, 0, BOX_Z + H / 2), ""), ((.06, .06, BOX_Z + H - .02), (0, axis, (BOX_Z + H - .02) / 2), "post")]
+    m["shadow"] = [((W - .02, D - .02, H - .02), (0, 0, BOX_Z + H / 2), ""), ((W + .03, D + .03, .004), (0, -.006, BOX_Z + H + .010), ""),
+                   ((.044, .044, BOX_Z + H - .04), (0, axis, (BOX_Z + H - .04) / 2), "post")]
+    # every LOD has to hold the bones of the geometry, as in the cabinet
+    pt["bone_post"] = Vector((0, 0, 0))
+    m["psel"] = {"bone_post": ["post"]}
+    m["first"] = ("post", "clamps", "wall")      # all that the last visual LOD has
+    m["mass"] = 20
+    return m
+
+
 # ---------- everything ----------
 
 def build_all():
@@ -1013,4 +1151,5 @@ def build_all():
         post_item(f"cabinet_{n}", size)
     feet_item()
     radio_items()
-    return [desk_model(), case_model(), case_item_model(), cabinet_model()] + radio_models()
+    box_items()
+    return [desk_model(), case_model(), case_item_model(), cabinet_model()] + radio_models() + [box_model()]

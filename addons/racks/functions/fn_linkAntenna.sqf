@@ -22,6 +22,11 @@ params ["_object", "_antenna"];
 
 _object setVariable [QGVAR(externalAntenna), _antenna, true];
 private _racks = (_antenna getVariable [QGVAR(connectedRacks), []]) select { !isNull _x };
+// the first free socket, for antennas that have several (acrex_racks_fnc_getConnectorPos)
+private _used = (_racks - [_object]) apply { _x getVariable [QGVAR(socket), 0] };
+private _socket = 0;
+while { _socket in _used } do { _socket = _socket + 1 };
+_object setVariable [QGVAR(socket), _socket];
 _racks pushBackUnique _object;
 _antenna setVariable [QGVAR(connectedRacks), _racks, true];
 

@@ -7,6 +7,7 @@ class CfgFunctions {
             class dress {};
 
             class placeRadio {};
+            class setConnectors {};
             class setLook {};
             class setMounting {};
             class setRacks {};

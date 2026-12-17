@@ -9,6 +9,8 @@ if (!isServer) exitWith {};
 
 // [tower, box, tower is part of the terrain, position ASL, model]
 GVAR(boxes) = [];
+// the search of the map while it runs, [] otherwise (acrex_relay_towers_fnc_placeBoxes)
+GVAR(search) = [];
 ["CBA_settingsInitialized", {
     // the objects of the mission are all there one frame later
     [{

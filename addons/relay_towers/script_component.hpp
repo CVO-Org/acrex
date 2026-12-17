@@ -17,6 +17,9 @@
 // a tower of the terrain is found again within this distance, in metres: the game can drop and reload terrain objects
 #define TOWER_SAME_PLACE        1
 
+// the map is searched in squares of this size (metres), one per frame: all at once took 4.6 s on Altis
+#define SEARCH_SQUARE           1024
+
 // the box stands this far (metres) outside the tower's own size, and needs this much free room around it
-#define BOX_GAP                 0.8
-#define BOX_ROOM                0.5
+#define BOX_GAP                 0.5
+#define BOX_ROOM                0.4

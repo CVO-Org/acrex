@@ -54,7 +54,7 @@ A cabinet for one to five of these radios, placed in 3DEN or by Zeus. It only re
 
 ### Radio towers
 
-Radio towers of the map can be used as antennas. At the foot of each one stands a small **connector box**. Put a Radio Station Rack next to it and choose **Connect to antenna**: it now sends and receives from the top of the tower. Up to five racks can use one tower. When the tower is destroyed, they are disconnected.
+Radio towers of the map can be used as antennas. At the foot of each one stands a small **connector box**. Put a Radio Station Rack next to it and choose **Connect to antenna**: it now sends and receives from the top of the tower. Each rack gets its own socket under the box, and the box has as many as the tower can take: six at the two large towers, four at the one on a concrete base, two at the small masts. When the tower is destroyed, all racks are disconnected.
 
 This works for five kinds of towers of the base game, on the map and placed in 3DEN. The CBA setting **Connector boxes on towers** (ACREX - Towers) decides which ones get a box at mission start: all, only those placed in 3DEN, or none.
 

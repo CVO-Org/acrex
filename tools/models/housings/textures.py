@@ -312,8 +312,10 @@ def atlas_textures(work, data, atlas, colours, wears, convert=True, size=None):
 
 
 def write(work, data, atlases=None, convert=True, colours=None, wears=None):
-    for a in atlases or ("metal", "case", "cabinet", "radios"):
-        if a == "radios":
+    for a in atlases or ("metal", "case", "cabinet", "radios", "box"):
+        if a == "box":       # one look only: the server places it
+            atlas_textures(work, data, a, ["olive"], ["light"], convert)
+        elif a == "radios":
             atlas_textures(work, data, a, ["olive"], ["light"], convert)
         else:
             atlas_textures(work, data, a, colours or list(COLOURS), wears or list(WEAR), convert)

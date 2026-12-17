@@ -1,5 +1,6 @@
 // External antennas a Radio Station Rack can be connected to: class name = class of the object. Other mods can add theirs.
 class GVAR(antennas) {
+    // cablePoints[] instead of cablePoint[]: memory points of the antenna's model, one socket for each rack.
     // the place of the antenna: that of the object, or what the function in its class says (acre_antennaPosFnc, as for ACRE2). An object can
     // allow another number of racks with its variable acrex_racks_maxRacks
     class vhf30108spike {

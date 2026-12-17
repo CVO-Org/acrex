@@ -81,3 +81,9 @@ mission = "autotest.Enoch"
 #   hemtt launch default cableshots
 [cableshots]
 mission = "cableshots.VR"
+
+# Box shots: pictures of the connector box at the foot of every known tower, then quits by itself. Chain it last:
+#   hemtt launch default boxshots
+# The pictures go to <profile>\Screenshots\acrex_boxshots.
+[boxshots]
+mission = "boxshots.VR"

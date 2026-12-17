@@ -36,6 +36,14 @@ if (isServer) then {
         }] call CBA_fnc_waitUntilAndExecute;
     }] call CBA_fnc_addEventHandler;
 
+    // an antenna that was not there yet when a rack wanted to connect at mission start (acrex_racks_fnc_fillRack)
+    [QGVAR(antennaAdded), {
+        params ["_antenna"];
+        {
+            if (_antenna in ([_x] call FUNC(findAntennas)) && { [_x, _antenna] call FUNC(connectServer) }) then { _x setVariable [QGVAR(connectLater), nil] };
+        } forEach (GVAR(racks) select { _x getVariable [QGVAR(connectLater), false] && { isNull ([_x] call FUNC(getExternalAntenna)) } });
+    }] call CBA_fnc_addEventHandler;
+
     // ACRE2 has connected a radio to a ground spike; this handler runs right after ACRE2's own one
     ["acre_sys_gsa_connectGsa", { _this call FUNC(handleAcreConnect) }] call CBA_fnc_addEventHandler;
     // or disconnected one: a player at the ground spike, before picking it up, or before a mast change. Which one it was shows a moment

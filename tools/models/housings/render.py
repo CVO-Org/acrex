@@ -101,7 +101,7 @@ def load(name, m=Matrix(), colour="gray", wear="light", show=(), hide=(), turn=N
     for f in L["faces"]:
         if any((s.startswith("mount_") and s not in show) or s in hide for s in f["sel"]):
             continue
-        sel = next(s for s in ("lamp", "metal", "case", "cabinet", "radios") if s in f["sel"])
+        sel = next(s for s in ("lamp", "metal", "case", "cabinet", "radios", "box") if s in f["sel"])
         mt = material(sel, f["tex"], colour, wear)
         if mt not in slots:
             slots.append(mt)
@@ -371,6 +371,52 @@ def all_housings():
     case(-.85, -.25, 14, radio="prc77")
     cabinet(1, .10, 0)
     cabinet(3, 1.25, -.1, radios=MIXED)
+
+
+def connector_box(sockets=6, mounting="post", x=0, y=0, a=0):
+    """Shows the places and the mounting like acrex_housings_fnc_setConnectors does."""
+    hide = {f"socket_{i}" for i in range(sockets + 1, 7)} | {f"cover_{i}" for i in range(1, sockets + 1)}
+    hide |= {"post", "clamps", "wall"} - {mounting}
+    return load("connector_box", T(x, y, 0, a), "olive", "light", hide=hide)
+
+
+def solid(kind, loc, size, colour=(.35, .34, .33, 1)):
+    """A plain mast or wall behind a box."""
+    if kind == "mast":
+        bpy.ops.mesh.primitive_cylinder_add(radius=size[0], depth=size[2], location=loc, vertices=24)
+    else:
+        bpy.ops.mesh.primitive_cube_add(size=1, location=loc)
+        bpy.context.object.scale = size
+    mt = bpy.data.materials.new(kind)
+    mt.use_nodes = True
+    mt.node_tree.nodes["Principled BSDF"].inputs["Base Color"].default_value = colour
+    bpy.context.object.data.materials.append(mt)
+
+
+@shot(eye=(.55, -3.0, 1.35), at=(0, 0, .72), lens=44)
+def box_mountings():
+    connector_box(6, "post", -.95)
+    connector_box(2, "clamps", 0)
+    solid("mast", (0, .165, 1.5), (.045, 0, 3))
+    connector_box(4, "wall", .95)
+    solid("wall", (.95, .159, .9), (1.0, .12, 1.8))
+
+
+@shot(size=(1200, 1200), eye=(.45, -1.25, 1.30), at=(0, 0, .86), lens=50)
+def box_close():
+    connector_box(6)
+
+
+@shot(size=(1200, 1200), eye=(.28, -.75, .42), at=(0, 0, .84), lens=50)
+def box_below():
+    connector_box(4)
+
+
+@shot(size=(1800, 1000), eye=(-.8, 2.6, 1.5), at=(0, 0, .80), lens=44)
+def box_backs():
+    connector_box(6, "post", -.6)
+    connector_box(2, "clamps", .6)
+    solid("mast", (.6, .165, 1.5), (.045, 0, 3))
 
 
 # the editor's preview pictures go straight into the addon

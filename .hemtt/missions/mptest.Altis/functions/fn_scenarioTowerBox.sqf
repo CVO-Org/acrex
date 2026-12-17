@@ -23,9 +23,11 @@ private _fnc_both = { private _step = _this; [_player1, _player2] apply { [_x, "
 
 call _fnc_errors;
 if ( _phase isEqualTo "before" ) exitWith {
+    if !( [{ (missionNamespace getVariable ["acrex_relay_towers_search", []]) isEqualTo [] }, 120] call _fnc_waitFor ) then { throw "the search for the towers of the map didn't end within 120 s" };
     private _boxes = missionNamespace getVariable ["acrex_relay_towers_boxes", []];
     format ["only towerbox, the server has placed %1 boxes on this map at mission start, kinds %2", count _boxes, (_boxes apply { _x select 4 }) call BIS_fnc_consolidateArray] call _fnc_note;
-    [_boxes isNotEqualTo [] && { _boxes findIf { !(_x select 2) } == -1 }, format ["only towerbox, 1: towers of the map have a box | %1, %2", count _boxes, (_boxes select [0, 5]) apply { [_x select 4, (_x select 1) distance2D (_x select 3), (getPosATL (_x select 1)) select 2] }]] call _fnc_verdict;
+    private _with = _boxes apply { _x select 0 };
+    [_boxes isNotEqualTo [] && { _boxes findIf { !(_x select 2) } == -1 } && { count (_with arrayIntersect _with) == count _with }, format ["only towerbox, 1: towers of the map have a box, none has two | %1, %2", count _boxes, (_boxes select [0, 5]) apply { [_x select 4, (_x select 1) distance2D (_x select 3), (getPosATL (_x select 1)) select 2] }]] call _fnc_verdict;
 
     mptest_tower = createVehicle ["Land_TTowerBig_1_F", [-30, 20] call _fnc_place, [], 0, "CAN_COLLIDE"];
     mptest_towerBox = [mptest_tower] call acrex_relay_towers_fnc_addBox;

@@ -7,10 +7,12 @@
 //                      cabinet: size_<racks> (box and door), bracket_<racks> (for a mast), post_<racks>, ground (feet):
 //                      0 = shown, 1 = hidden; lift: 1 = raised, for the post (acrex_housings_fnc_setRacks, acrex_housings_fnc_setMounting)
 //                      mount_<slot>_<radio> and mount_<slot>_empty: 0 = shown, 1 = hidden (acrex_housings_fnc_setRadio)
+//                      connector box: socket_<n>, cover_<n>, post, clamps, wall: 0 = shown, 1 = hidden (acrex_housings_fnc_setConnectors)
 //   memory points      slot_<slot>_<radio> (the radio's origin), ..._dir (10 cm ahead of it), ..._up (10 cm above it);
 //                      action, switch, lamp_point, antenna; station and case: speaker, handset_point; case: antenna_2, lid_grip;
 //                      cabinet: door_grip_<racks>, mast (the axis of the mast in the bracket), antenna_2 to antenna_5
-//                      (antenna and antenna_<racks> are on the roof of the size with that many racks)
+//                      (antenna and antenna_<racks> are on the roof of the size with that many racks);
+//                      connector box: connector_<n> (end of the cable in this socket), mast (axis of the mast in the clamps), wall_point
 
 #include "macros.hpp"
 
@@ -145,6 +147,27 @@ class CfgVehicles {
             RADIO_ATTRIBUTE(4);
             RADIO_ATTRIBUTE(5);
             CHECK_ATTRIBUTE(open_door,door);
+        };
+    };
+
+    // connector box for a radio tower: the one in the game is acrex_relay_towers_box
+    class GVAR(connector_box): GVAR(base) {
+        displayName = CSTRING(connector_box);
+        model = QPATHTOF(data\connector_box.p3d);
+        GVAR(connectors) = 6;    // places in the model
+
+        hiddenSelections[] = {};
+
+        class AnimationSources {
+            CONNECTOR_SOURCES(1);
+            CONNECTOR_SOURCES(2);
+            CONNECTOR_SOURCES(3);
+            CONNECTOR_SOURCES(4);
+            CONNECTOR_SOURCES(5);
+            CONNECTOR_SOURCES(6);
+            class post { source = "user"; animPeriod = 0; initPhase = 0; };
+            class clamps { source = "user"; animPeriod = 0; initPhase = 1; };
+            class wall { source = "user"; animPeriod = 0; initPhase = 1; };
         };
     };
 };

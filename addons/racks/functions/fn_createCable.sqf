@@ -31,7 +31,7 @@ if (!isServer || { isNull _object } || { isNull _gsa }) exitWith {};
 
 [_object] call FUNC(removeCable);
 
-private _connector = [_gsa] call FUNC(getConnectorPos);
+private _connector = [_gsa, _object] call FUNC(getConnectorPos);
 private _atGsa = createVehicle [CABLE_HELPER, getPosATL _gsa, [], 0, "CAN_COLLIDE"];
 _atGsa allowDamage false;
 _atGsa disableCollisionWith _gsa;

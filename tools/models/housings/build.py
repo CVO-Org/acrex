@@ -34,6 +34,7 @@ ATLAS = {
     "case": (2048, "case_black_light_co.paa", "case_light.rvmat"),
     "cabinet": (4096, "cabinet_gray_light_co.paa", "cabinet_light.rvmat"),
     "radios": (1024, "radios_co.paa", "radios.rvmat"),
+    "box": (2048, "box_co.paa", "box.rvmat"),
 }
 LAMP_TEX, LAMP_MAT = "#(argb,8,8,3)color(0.45,0.7,0.12,1.0,CO)", PREFIX + "lamp_on.rvmat"
 LODS = ((1, 1.0), (2, 2.0), (3, 4.0))
@@ -468,12 +469,13 @@ def model_cfg(models):
     for m in models:
         # bones of the box LODs (geometry, shadow) first: such a LOD holds only these, and the game complains about a bone
         # whose number is higher than their count ("Subskeleton index out of range")
+        # first: bones of a distant LOD that doesn't have all of them, for the same reason
         # With a parent, the game counts its children right after it, so the loose bones have to come first
         parent, loose = m.get("parent", ("", ()))
         child = m.get("child", {})      # {bone: the one it hangs on}
         shadow, geo = ({s for _, _, s in m[k] if s} for k in ("shadow", "geo"))
         bones = sorted({s for _, _, sels in m["parts"] for s in sels if s != "lamp"},
-                       key=lambda b: (b not in geo, bool(parent) and not b.startswith(loose), b != parent, b not in shadow, *rank(m, b)))
+                       key=lambda b: (b not in m.get("first", ()), b not in geo, bool(parent) and not b.startswith(loose), b != parent, b not in shadow, *rank(m, b)))
         m["bones"] = bones
         out += [f"    class acrex_housings_{m['name']}_skeleton: Default {{", "        skeletonBones[] = {" +
                 ", ".join(f'"{b}", "{child.get(b) or (parent if b != parent and not b.startswith(loose or ("-",)) else "")}"' for b in bones) + "};", "    };"]

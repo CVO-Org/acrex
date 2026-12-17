@@ -12,7 +12,7 @@ class CfgPatches {
 
         requiredVersion = REQUIRED_VERSION;
 
-        requiredAddons[] = {QPVAR(racks), QPVAR(relay), "cba_main", "A3_Structures_F"};
+        requiredAddons[] = {QPVAR(racks), QPVAR(relay), QPVAR(housings), "cba_main", "A3_Structures_F"};
 
         skipWhenMissingDependencies = 1;
 
