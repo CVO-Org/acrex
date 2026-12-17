@@ -1315,13 +1315,13 @@ autotest_relayPortable_fnc_mast = {
         private _id = ([_case] call autotest_relayPortable_fnc_relay) get "id";
         private _with = call _fnc_measure;
         [format ["signal of the pair: without %1, with the case %2", _before, _with]] call autotest_fnc_log;
-        ["7 contact over the case", [((_with select 0) select 0) > 0.5, _with select 1], [true, _id]] call autotest_fnc_checkEqual;
+        ["7 contact over the case", [((_with select 0) select 0) > 0.5 * (1 - acrex_relay_set_loss / 100), _with select 1], [true, _id]] call autotest_fnc_checkEqual;
         ["7 action Close lid", [_actions >> "acrex_relay_portable_closeLid", _case, "condition"] call _fnc_do] call autotest_fnc_check;
         [_actions >> "acrex_relay_portable_closeLid", _case, "statement"] call _fnc_do;
         ["7 lid closed within 3 s", [{ _this animationSourcePhase "lid" == 0 }, 3, _case] call autotest_fnc_waitFor] call autotest_fnc_check;
         ["7 lid closed: nothing in the menu", call _fnc_menu, []] call autotest_fnc_checkEqual;
         _with = call _fnc_measure;
-        ["7 contact over the closed case", [((_with select 0) select 0) > 0.5, _with select 1], [true, _id]] call autotest_fnc_checkEqual;
+        ["7 contact over the closed case", [((_with select 0) select 0) > 0.5 * (1 - acrex_relay_set_loss / 100), _with select 1], [true, _id]] call autotest_fnc_checkEqual;
 
         // 8: everything back
         ["8 action Open lid", [_actions >> "acrex_relay_portable_openLid", _case, "condition"] call _fnc_do] call autotest_fnc_check;

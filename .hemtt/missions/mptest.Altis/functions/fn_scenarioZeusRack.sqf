@@ -59,6 +59,7 @@ if !( [{ (getAssignedCuratorUnit _curator) isEqualTo _player2 }, 15] call _fnc_w
 
 // ---------------------------------------------------------------- a radio that is in use is replaced, everything else at the same time
 private _use = [_player1, "use", _desk, _old] call _fnc_to;
+private _carried = ([_player1, "holds"] call _fnc_to) param [0, []];
 [_desk, false] call acrex_racks_fnc_setOpen;
 uiSleep 1;
 private _window = [_player2, "zeusOpen", _desk] call _fnc_to;
@@ -74,11 +75,13 @@ private _ok = [{ _all = ["channel", _radio] call _fnc_both; _all isEqualTo [[4],
 [_ok && { "acre_prc152" in _radio }, format ["only zeusrack, 4: a PRC-152 on channel 4 on both clients | %1 %2", _radio, _all]] call _fnc_verdict;
 _ok = [{ _all = ["speaker", _radio] call _fnc_both; _all isEqualTo [[true, 100], [true, 100]] }, 10] call _fnc_waitFor;
 [_ok, format ["only zeusrack, 5: its speaker is on at full volume on both clients, with a closed lid | %1", _all]] call _fnc_verdict;
+// a player kilometres away only gets the new mount when coming near (acrex_housings_fnc_animatePart)
+[_player2, "teleport", [[-5, 6] call _fnc_place]] call _fnc_ask;
 _ok = [{ _all = ["look", _desk] call _fnc_both; _all isEqualTo [[["prc152"], true], [["prc152"], true]] }, 6] call _fnc_waitFor;
 [_ok, format ["only zeusrack, 6: both clients see its mount and model | %1", _all]] call _fnc_verdict;
-private _holds = [_player1, "holds"] call _fnc_to;
-_now = [[_desk] call acrex_racks_fnc_getName, _holds];
-[_now isEqualTo ["Bravo", [[]]], format ["only zeusrack, 7: new name, nobody got the old radio | [name, radios of client 1] %1", _now]] call _fnc_verdict;
+private _holds = ([_player1, "holds"] call _fnc_to) param [0, []];
+_now = [[_desk] call acrex_racks_fnc_getName, _holds - _carried, _carried - _holds];
+[_now isEqualTo ["Bravo", [], []], format ["only zeusrack, 7: new name, client 1 got no radio and lost none | [name, new ones, missing ones] %1, carried %2", _now, _carried]] call _fnc_verdict;
 
 // ---------------------------------------------------------------- client 1 switches the mode while the window is open
 [_desk, true] call acrex_racks_fnc_setOpen;

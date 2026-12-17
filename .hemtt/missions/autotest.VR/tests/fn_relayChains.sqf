@@ -626,8 +626,13 @@
         [{ ([] call _this) isNotEqualTo "" }, 30, _fnc_own] call autotest_fnc_waitFor;
         private _own = call _fnc_own;
         ["radio check: the player has a PRC-152", _own isNotEqualTo ""] call autotest_fnc_check;
-        [_own] call acre_api_fnc_setCurrentRadio;
-        uiSleep 1;
+        // ACRE2 can take back the radio it had, while the new one is still being set up
+        private _inUse = [{
+            private _is = (toLower ([] call acre_api_fnc_getCurrentRadio)) isEqualTo toLower _this;
+            if (!_is) then { [_this] call acre_api_fnc_setCurrentRadio };
+            _is
+        }, 15, _own] call autotest_fnc_waitFor;
+        ["radio check: the new PRC-152 is in use within 15 s", _inUse, [] call acre_api_fnc_getCurrentRadio] call autotest_fnc_check;
         _check = [player] call acrex_relay_fnc_startNetworkCheck;
         ["radio check: for this radio only", (_check get "radios") apply { toLower (_x select 0) }, [toLower _own]] call autotest_fnc_checkEqual;
         [_check] call _fnc_run;

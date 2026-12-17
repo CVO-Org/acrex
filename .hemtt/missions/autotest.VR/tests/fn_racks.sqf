@@ -867,7 +867,7 @@ autotest_racks_fnc_clean = {
         ["the window opens, one control per value", [_opened, _controls], [true, count _lines]] call autotest_fnc_checkEqual;
         private _keys = _lines apply { [_x select 0, _x select 1] };
         ["its values: five per slot, then the rack's", _keys, [["radio", 0], ["channel", 0], ["mode", 0], ["speaker", 0], ["volume", 0], ["radio", 1], ["channel", 1], ["mode", 1], ["speaker", 1], ["volume", 1], ["name", -1], ["antenna", -1], ["relayForwarding", -1]]] call autotest_fnc_checkEqual;
-        ["what they are now", (_lines apply { _x select 4 }) select [0, 1] + ((_lines apply { _x select 4 }) select [2, 4]) + ((_lines apply { _x select 4 }) select [10, 3]), ["ACRE_PRC152", "operator", false, 0.6, "", "Alpha", false, "simple"]] call autotest_fnc_checkEqual;
+        ["what they are now", ((_lines apply { _x select 4 }) select [0, 1]) + ((_lines apply { _x select 4 }) select [2, 4]) + ((_lines apply { _x select 4 }) select [10, 3]), ["ACRE_PRC152", "operator", false, 0.6, "", "Alpha", false, "simple"]] call autotest_fnc_checkEqual;
         ["only the radios that fit, and none", ((_lines select 0) select 3) apply { _x select 0 }, ["", "ACRE_PRC152", "ACRE_PRC148", "ACRE_PRC77"]] call autotest_fnc_checkEqual;
         ["OK without a change: nothing is sent", _sent, []] call autotest_fnc_checkEqual;
         ["Cancel with a change: nothing is sent", ([_box, [["name", -1, "Bravo"]], {}, 2] call autotest_racks_fnc_zeusWindow) select 3, []] call autotest_fnc_checkEqual;
