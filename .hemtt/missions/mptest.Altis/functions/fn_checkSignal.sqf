@@ -97,6 +97,12 @@ private _fnc_measure = {
         isNil { _result = [_frequency, _power, _rx, _tx] call _function };
         uiSleep 0.25;
     };
+    // the direct signal is asked for once a relay carries (acrex_relay_fnc_getSignal): until it is answered, at most 15 s more
+    private _until = diag_tickTime + 15;
+    while { _function isEqualTo acrex_relay_fnc_getSignal && { diag_tickTime < _until && { (acrex_relay_directQuality getOrDefault [_tx + ">" + _rx, []]) param [6, false] } } } do {
+        isNil { _result = [_frequency, _power, _rx, _tx] call _function };
+        uiSleep 0.25;
+    };
     [_result, acrex_relay_lastRelayUse getOrDefault [_tx + ">" + _rx, "?"]]
 };
 private _fnc_place = {
@@ -121,6 +127,8 @@ private _fnc_round = { params ["_n"]; (round (_n * 1000)) / 1000 };
     // off by script or by its rack radio
     private _active = _relayId != -1 && { [_relay, "", ""] call acrex_relay_fnc_isRelayUsable };
 
+    // a new place is like a new transmission: the radios have jumped within the pause between two direct requests
+    acrex_relay_directQuality deleteAt (_tx + ">" + _rx);
     (([acrex_relay_directSignalFunc] call _fnc_measure) select 0) params ["_directQ", "_directDbm"];
     ([acrex_relay_fnc_getSignal] call _fnc_measure) params ["_via", "_used"];
     _via params ["_viaQ", "_viaDbm"];

@@ -371,10 +371,12 @@
         ["event activeChanged (off)", ["activeChanged", [_tower, false, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
         [_tower, true] call acrex_relay_fnc_setRelayActive;
         ["event activeChanged (on)", ["activeChanged", [_tower, true, _id]] call _fnc_waitEvent, autotest_relayEvents] call autotest_fnc_check;
-        private _before = count autotest_relayEvents;
+        // only this relay's: that the one of the test before is gone can be noticed just now
+        private _fnc_own = { autotest_relayEvents select { _id in (_x select 1) } };
+        private _before = count call _fnc_own;
         [_tower, true] call acrex_relay_fnc_setRelayActive;
         uiSleep 0.5;
-        ["already on: no event", count autotest_relayEvents, _before] call autotest_fnc_checkEqual;
+        ["already on: no event", count call _fnc_own, _before] call autotest_fnc_checkEqual;
         [_tower, [["active", false]]] call acrex_relay_fnc_updateRelay;
         ["updateRelay switches too", [_tower] call acrex_relay_fnc_isRelayActive, false] call autotest_fnc_checkEqual;
         [_tower, true] call acrex_relay_fnc_setRelayActive;

@@ -626,7 +626,7 @@
         [{ ([] call _this) isNotEqualTo "" }, 30, _fnc_own] call autotest_fnc_waitFor;
         private _own = call _fnc_own;
         ["radio check: the player has a PRC-152", _own isNotEqualTo ""] call autotest_fnc_check;
-        // ACRE2 can take back the radio it had, while the new one is still being set up
+        // ACRE2 makes the first radio the current one, whenever it notices a new one (sys_radio fnc_monitorRadiosPFH): that can come later
         private _inUse = [{
             private _is = (toLower ([] call acre_api_fnc_getCurrentRadio)) isEqualTo toLower _this;
             if (!_is) then { [_this] call acre_api_fnc_setCurrentRadio };
@@ -640,7 +640,13 @@
         [format ["radio check: %1", _direct]] call autotest_fnc_log;
         ["radio check: which radio, then the three relays", ["PRC-152" in (_direct select 0 select 1), _direct select 0 select 2, (_direct apply { _x select 2 }) arrayIntersect [_r0, _r1, _r2]], [true, -1, [_r0, _r1, _r2]]] call autotest_fnc_checkEqual;
         [_own, "setOnOffState", 0] call acre_sys_data_fnc_dataEvent;
-        ["radio check: switched off is said so", ([[player] call acrex_relay_fnc_startNetworkCheck, false] call acrex_relay_fnc_getNetworkFindings) apply { _x select 0 }, [false]] call autotest_fnc_checkEqual;
+        private _off = [];
+        isNil {
+            [_own] call acre_api_fnc_setCurrentRadio;
+            _off = [[player] call acrex_relay_fnc_startNetworkCheck, false] call acrex_relay_fnc_getNetworkFindings;
+        };
+        [format ["radio check: %1 switched off, current radio %2: %3", _own, [] call acre_api_fnc_getCurrentRadio, _off]] call autotest_fnc_log;
+        ["radio check: switched off is said so", _off apply { _x select 0 }, [false]] call autotest_fnc_checkEqual;
         private _offered = [];
         isNil {
             private _sending = missionNamespace getVariable ["ACRE_BROADCASTING_RADIOID", ""];
