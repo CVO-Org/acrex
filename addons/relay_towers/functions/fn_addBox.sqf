@@ -28,7 +28,9 @@ private _box = createVehicle [QGVAR(box), _place, [], 0, "CAN_COLLIDE"];
 _box allowDamage false;
 _box setDir _dir;
 _box setPosATL _place;
-private _racks = getNumber (_config >> "racks");
+// the mission maker's number of sockets, else that of the list
+private _racks = missionNamespace getVariable [format [QSET(racks_%1), configName _config], getNumber (_config >> "racks")];
+_racks = (1 max round _racks) min MAX_RACKS;
 private _mounting = getText (_config >> "mounting");
 // upright, like the tower and its masts
 [_box, _racks, _mounting] call EFUNC(housings,setConnectors);

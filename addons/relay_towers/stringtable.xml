@@ -29,6 +29,14 @@
             <English>ACREX - Towers</English>
             <German>ACREX - Türme</German>
         </Key>
+        <Key ID="STR_acrex_relay_towers_set_cat_racks">
+            <English>Sockets per tower</English>
+            <German>Anschlüsse je Turm</German>
+        </Key>
+        <Key ID="STR_acrex_relay_towers_set_racks_desc">
+            <English>How many Radio Station Racks can be connected to this kind of tower at the same time. Its connector box has as many sockets. Counts from the next mission start.</English>
+            <German>Wie viele Radio Station Racks gleichzeitig mit dieser Art Turm verbunden sein können. Sein Anschlusskasten hat genauso viele Anschlüsse. Gilt ab dem nächsten Missionsstart.</German>
+        </Key>
         <Key ID="STR_acrex_relay_towers_tower">
             <English>Radio tower</English>
             <German>Funkturm</German>

@@ -71,6 +71,21 @@
             private _tip = _base vectorAdd (vectorUp _box vectorMultiply getNumber (configFile >> "CfgAcreComponents" >> "ACRE_643CM_VHF_TNC" >> "height"));
             [_class + ": antenna at the top", _tip vectorDistance ((getPosASL _tower) vectorAdd [0, 0, _height]) < 0.05, [_tip, _height]] call autotest_fnc_check;
         } forEach TOWERS;
+        // the mission maker's number of sockets, here for the last tower
+        private _setting = acrex_relay_towers_set_racks_Communication;
+        ["setting: starts with the number of the list", _setting, 4] call autotest_fnc_checkEqual;
+        private _shown = [1, 6] apply {
+            acrex_relay_towers_set_racks_Communication = _x;
+            private _other = objNull;
+            isNil { _other = [_towers select 4] call acrex_relay_towers_fnc_addBox };
+            uiSleep 0.3;
+            private _sockets = { _other animationSourcePhase format ["socket_%1", _x] == 0 } count [1, 2, 3, 4, 5, 6];
+            private _racks = _other getVariable ["acrex_racks_maxRacks", 0];
+            deleteVehicle _other;
+            [_sockets, _racks]
+        };
+        acrex_relay_towers_set_racks_Communication = _setting;
+        ["setting: 1 and 6 sockets, and as many racks", _shown, [[1, 1], [6, 6]]] call autotest_fnc_checkEqual;
         // one is kept for the next test
         { if (_forEachIndex > 0) then { deleteVehicle _x } } forEach _towers;
         private _gone = [{ (_this select [1]) findIf { !isNull _x } == -1 }, 5, _boxes] call autotest_fnc_waitFor;

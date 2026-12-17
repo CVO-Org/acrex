@@ -2,7 +2,8 @@
 //   model          file name of the tower's model: towers of the terrain don't always have a config class
 //   className      config class, to find the ones placed in 3DEN
 //   antennaHeight  tip of the antenna above the tower's position, in metres
-//   racks          this many Radio Station Racks can be connected at the same time, 1 to 6: the box has as many sockets
+//   racks          this many Radio Station Racks can be connected at the same time, 1 to 6: the box has as many sockets. Mission
+//                  makers can change it with the CBA setting acrex_relay_towers_set_racks_<class name>
 //   mounting       what the box hangs on: "post" (its own), "mast" (clamps on a mast of the tower, about 9 cm thick), "wall" or "none"
 //   boxPosition[]  place of the box, in the tower's model space (worldToModel), in metres; its height doesn't count, the box
 //                  stands on the ground. Empty: beside the tower, worked out from its size (acrex_relay_towers_fnc_getBoxPlace).

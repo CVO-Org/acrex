@@ -12,6 +12,9 @@
 #define BOXES_PLACED            1
 #define BOXES_NONE              2
 
+// sockets in the model of the box
+#define MAX_RACKS               6
+
 // the server looks this often whether the towers still stand, in seconds
 #define TOWER_CHECK_INTERVAL    2
 // a tower of the terrain is found again within this distance, in metres: the game can drop and reload terrain objects

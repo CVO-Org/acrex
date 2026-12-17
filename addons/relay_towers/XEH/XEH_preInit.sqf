@@ -5,6 +5,17 @@
     [[BOXES_ALL, BOXES_PLACED, BOXES_NONE], [LSTRING(set_boxes_all), LSTRING(set_boxes_placed), LSTRING(set_boxes_none)], 0], 1, {}, true
 ] call CBA_fnc_addSetting;
 
+// sockets of the box, one setting per tower of the list, also those of other mods. The list has the value it starts with
+{
+    private _class = getText (_x >> "className");
+    private _name = getText (configFile >> "CfgVehicles" >> _class >> "displayName");
+    [ format [QSET(racks_%1), configName _x], "SLIDER",
+        [format ["%1 (%2)", [_name, _class] select (_name isEqualTo ""), configName _x], LSTRING(set_racks_desc)],
+        [LSTRING(set_cat_main), LSTRING(set_cat_racks)],
+        [1, MAX_RACKS, (1 max getNumber (_x >> "racks")) min MAX_RACKS, 0], 1, {}, true
+    ] call CBA_fnc_addSetting;
+} forEach ("getText (_x >> 'model') != ''" configClasses (configFile >> QGVAR(towers)));
+
 if (!isServer) exitWith {};
 
 // [tower, box, tower is part of the terrain, position ASL, model]
