@@ -71,6 +71,7 @@ Lobby-Parameter "Automatische Checks beim Start": an (Standard) oder aus.
 .\tools\mptest-local.ps1 -Racks      # nur das: Radio Station Racks (Addon racks) an einfachen Kisten
 .\tools\mptest-local.ps1 -Only station      # etwa 4 Minuten: Tischstation, später Beitritt, Lautsprecher, beide benutzen das Funkgerät, Relais-Modus, die Prüfungen
 .\tools\mptest-local.ps1 -Only station,zeusrack # dazu das Zeus-Modul für Racks, Client 2 ist Zeus; geht auch einzeln
+.\tools\mptest-local.ps1 -Only towerbox     # etwa 4 Minuten: Anschlusskasten an einem Turm, später Beitritt, zwei Racks, Turm zerstört
 .\tools\mptest-local.ps1 -Only caserest     # etwa 8 Minuten: Relais-Koffer, Verbindung darüber, zwei Spieler an einem Koffer, AN/PRC-77 und SEM 70
 .\tools\mptest-local.ps1 -Only rackrelay    # etwa 4 Minuten: ein Rack als Relais ohne Ground Spike, gesehen von einem weit entfernten Spieler und einem, der später beitritt
 .\tools\mptest-local.ps1 -Only slotlook,use # wenige Minuten, nur diese Fälle: Halterung beim späten Beitritt und nach der Rückkehr, beide benutzen das Funkgerät

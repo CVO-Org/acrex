@@ -30,6 +30,7 @@
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
     .\tools\mptest-local.ps1 -Only station      # desk station: late joiner, both use its radio, Relay Mode, the checks
     .\tools\mptest-local.ps1 -Only station,zeusrack # and the Zeus module for racks, client 2 is Zeus. Each one also alone
+    .\tools\mptest-local.ps1 -Only towerbox     # connector box on a tower: late joiner, two racks, tower destroyed
     .\tools\mptest-local.ps1 -Only caserest     # relay case: contact over it, two players at one case, PRC-77 and SEM 70
     .\tools\mptest-local.ps1 -Only rackrelay    # a rack as a relay without a ground spike: far away, late joiner, mode switched
     .\tools\mptest-local.ps1 -Only slotlook,use # a few minutes: only these cases, no other checks
@@ -77,10 +78,10 @@ $root = Split-Path $PSScriptRoot -Parent
 if ($Racks -and ($RelayCase -or $RelayChain -or $TunedRelay -or $ZeusView)) { throw '-Racks runs alone' }
 # powershell -File passes 'mount,use' as one word
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim().ToLower() } | Where-Object { $_ })
-$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay', 'caserest', 'station', 'zeusrack' })
+$unknown = @($Only | Where-Object { $_ -notin 'slotlook', 'use', 'rackrelay', 'caserest', 'station', 'zeusrack', 'towerbox' })
 if ($Only.Count -gt 1 -and ($Only | Where-Object { $_ -in 'rackrelay', 'caserest' })) { throw '-Only rackrelay and caserest run alone' }
-if (($Only | Where-Object { $_ -in 'station', 'zeusrack' }) -and ($Only | Where-Object { $_ -in 'slotlook', 'use' })) { throw '-Only station and zeusrack run together or alone, not with slotlook and use' }
-if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay, caserest, station, zeusrack" }
+if (($Only | Where-Object { $_ -in 'station', 'zeusrack', 'towerbox' }) -and ($Only | Where-Object { $_ -in 'slotlook', 'use' })) { throw '-Only station, zeusrack and towerbox run together or alone, not with slotlook and use' }
+if ($unknown) { throw "-Only: no case named $($unknown -join ', '). There are: slotlook, use, rackrelay, caserest, station, zeusrack, towerbox" }
 if ($TimeoutMinutes -le 0 -and ($Only -contains 'caserest' -or ($Only -contains 'station' -and $Only -contains 'zeusrack'))) { $TimeoutMinutes = 15 }
 if ($TimeoutMinutes -le 0 -and $Only) { $TimeoutMinutes = 10 }
 if ($TimeoutMinutes -le 0 -and $Racks) { $TimeoutMinutes = 15 }

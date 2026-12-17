@@ -1,5 +1,7 @@
 // External antennas a Radio Station Rack can be connected to: class name = class of the object. Other mods can add theirs.
 class GVAR(antennas) {
+    // the place of the antenna: that of the object, or what the function in its class says (acre_antennaPosFnc, as for ACRE2). An object can
+    // allow another number of racks with its variable acrex_racks_maxRacks
     class vhf30108spike {
         component = "ACRE_243CM_VHF_TNC";       // ACRE2 antenna a connected radio gets
         // where the cable is plugged in, from the origin of the model in metres. ACRE2's ground spike has no memory point for it: the

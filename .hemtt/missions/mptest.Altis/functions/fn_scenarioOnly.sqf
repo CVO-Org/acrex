@@ -8,7 +8,8 @@
 *   caserest - of the long round with the relay case only the contact over it, two players at one case, and the AN/PRC-77 and SEM 70
 *              (cases 4, 15 and 16 of mptest_fnc_scenarioCase), alone
 *   station  - the desk station: late joiner, both use its radio, Relay Mode, the checks (mptest_fnc_scenarioStation)
-*   zeusrack - the Zeus module for racks, client 2 is Zeus (mptest_fnc_scenarioZeusRack); station and zeusrack also together, without the others
+*   zeusrack - the Zeus module for racks, client 2 is Zeus (mptest_fnc_scenarioZeusRack)
+*   towerbox - a connector box on a tower (mptest_fnc_scenarioTowerBox); station, zeusrack and towerbox also together, without the others
 *   use      - both players use the radio in an open relay case, with what ACRE2 says about it on both clients
 *
 * Arguments:
@@ -66,7 +67,7 @@ _player1 = 1 call _fnc_join;
 if ( isNull _player1 ) exitWith { [false, "first client joined | not within 180 s"] call _fnc_verdict };
 
 // ---------------------------------------------------------------- rounds of their own: Radio Station Racks (-Racks), a rack as a relay (-Only rackrelay)
-private _parts = [["racks", "radio racks"], ["caserest", "only caserest"], ["rackrelay", "only rackrelay"], ["station", "only station"], ["zeusrack", "only zeusrack"]] select { (_x select 1) in _options } apply { _x select 0 };
+private _parts = [["racks", "radio racks"], ["caserest", "only caserest"], ["rackrelay", "only rackrelay"], ["station", "only station"], ["zeusrack", "only zeusrack"], ["towerbox", "only towerbox"]] select { (_x select 1) in _options } apply { _x select 0 };
 if ( _parts isNotEqualTo [] ) exitWith {
     private _failed = [];
     // one after the other; one that ends early doesn't stop the next one
@@ -81,6 +82,7 @@ if ( _parts isNotEqualTo [] ) exitWith {
                     case "rackrelay": { mptest_fnc_scenarioRackRelay };
                     case "station": { mptest_fnc_scenarioStation };
                     case "zeusrack": { mptest_fnc_scenarioZeusRack };
+                    case "towerbox": { mptest_fnc_scenarioTowerBox };
                     default { mptest_fnc_scenarioRacks };
                 });
             } catch {

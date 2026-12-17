@@ -4,7 +4,7 @@
 * mptest_fnc_scenarioClient for mptest_fnc_scenarioRacks). "state", "relay" and "look" are also called on the server.
 *
 * Arguments:
-* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "paint", "cabinet", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
+* 0: "setUp", "state", "relay", "look", "use", "uses", "checks", "paint", "cabinet", "towerAntenna", "connectTo", "strayModels", "speaker", "setSpeaker", "zeusSend", "zeusOpen", "zeusClose", "channel", "switchMode", "holds", "newRadio", "mountAt", "takeAt" or "clear" <STRING>
 * 1...: see there
 *
 * Return Value:
@@ -100,6 +100,15 @@ switch ( _step ) do {
             !isNull ((_a getVariable ["acrex_housings_radioModels", createHashMap]) getOrDefault [5, objNull])
         ]
     };
+    // rack, position ASL -> [connected to an external antenna, ACRE2 has an antenna of its radio there]
+    case "towerAntenna": {
+        private _antennas = [];
+        private _radio = ([_a] call acrex_racks_fnc_getRadios) param [0, ""];
+        isNil { if ( _radio isNotEqualTo "" ) then { _antennas = [_radio] call acre_sys_components_fnc_findAntenna } };
+        [!isNull ([_a] call acrex_racks_fnc_getExternalAntenna), _antennas findIf { (_x select 2) vectorDistance _b < 0.1 } != -1]
+    };
+    // rack, antenna: as the menu does -> []
+    case "connectTo": { ["acrex_racks_connect", [_a, _b, player]] call CBA_fnc_serverEvent; [true] };
     // housing -> [its first texture on this machine]
     case "paint": { [toLower ((getObjectTextures _a) param [0, ""])] };
     // -> [radio models near the player that hang on nothing any more]

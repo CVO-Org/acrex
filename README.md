@@ -52,6 +52,12 @@ In 3DEN you choose its look, the radio and channel it starts with, its mode, its
 
 A cabinet for one to five of these radios, placed in 3DEN or by Zeus. It only relays: nobody talks over its radios, and it has no speaker. Players can still change the radios and their channels, and connect the cabinet to a ground spike within 10 m. In 3DEN you choose how many radios it has room for, which ones are in it, and whether it stands on its feet, hangs on its own post or on a mast.
 
+### Radio towers
+
+Radio towers of the map can be used as antennas. At the foot of each one stands a small **connector box**. Put a Radio Station Rack next to it and choose **Connect to antenna**: it now sends and receives from the top of the tower. Up to five racks can use one tower. When the tower is destroyed, they are disconnected.
+
+This works for five kinds of towers of the base game, on the map and placed in 3DEN. The CBA setting **Connector boxes on towers** (ACREX - Towers) decides which ones get a box at mission start: all, only those placed in 3DEN, or none.
+
 ### Speaker
 
 The portable Radio Station Rack and the one for the desk have a built-in speaker. Switch it on at the radio in the menu **Racks**, and everybody nearby hears what the radio receives, also over a PRC-117F or PRC-77. It has its own volume and plays on with a closed lid. In Relay Mode it is silent.

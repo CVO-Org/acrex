@@ -56,7 +56,10 @@ private _found = [];
     private _external = [_radio] call FUNC(getRadioAntenna);
     if (alive _external) then {
         private _component = getText (configFile >> QGVAR(antennas) >> typeOf _external >> "component");
-        private _externalTip = (getPosASL _external) vectorAdd (vectorUp _external vectorMultiply getNumber (_components >> _component >> "height"));
+        // as ACRE2 asks for it (sys_components fnc_findAntenna)
+        private _base = getText (configOf _external >> "acre_antennaPosFnc");
+        _base = if (_base isEqualTo "") then { getPosASL _external } else { [_external, 0] call (missionNamespace getVariable [_base, { getPosASL (_this select 0) }]) };
+        private _externalTip = _base vectorAdd (vectorUp _external vectorMultiply getNumber (_components >> _component >> "height"));
         if (_antenna isNotEqualTo "" && { count _internal > 1 && { (_tip select 2) - (_externalTip select 2) > ANTENNA_TIP_MARGIN } }) exitWith { _external = objNull };
         _antenna = _component;
         _tip = _externalTip;

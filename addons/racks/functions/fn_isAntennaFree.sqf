@@ -26,4 +26,4 @@ private _racks = (_antenna getVariable [QGVAR(connectedRacks), []]) select { !is
 // ACRE2's mark without one of our racks: a player
 if (_racks isEqualTo [] && { (_antenna getVariable ["acre_sys_gsa_connectedRadio", ""]) isNotEqualTo "" }) exitWith { false };
 
-count _racks < getNumber (_config >> "racks")
+count _racks < (_antenna getVariable [QGVAR(maxRacks), getNumber (_config >> "racks")])

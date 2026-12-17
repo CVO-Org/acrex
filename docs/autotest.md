@@ -17,6 +17,7 @@ Nur was allein gelaufen ist, gilt als belegt. Nach dem Code geprüft heißt: die
 | `racks` | allein gelaufen am 16.12.2026 (7e4455c, 17 von 17) |
 | `relayPortable` | allein gelaufen am 16.12.2026 (d2b58b2, 27 von 27) |
 | `stations` | richtet den Spieler selbst ein, braucht Funktionen aus `racks` und `relaySignal`, noch nicht allein gelaufen |
+| `relayTowers` | richtet den Spieler selbst ein, braucht Funktionen aus `racks` und `relaySignal`, noch nicht gelaufen |
 | `acreFoundations`, `relaySignal`, `relayChains`, `relayObjects`, `debugHud` | geben dem Spieler einen Rucksack, wenn er keinen hat. Ob ein vorhandener Platz hat, prüfen sie nicht |
 | `babelFeedback`, `babelZeus`, `debugCoverage`, `example` | brauchen keinen Rucksack |
 
