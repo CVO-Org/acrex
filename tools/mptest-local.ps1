@@ -24,7 +24,7 @@
 .EXAMPLE
     .\tools\mptest-local.ps1
     .\tools\mptest-local.ps1 -NoBuild
-    .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear?
+    .\tools\mptest-local.ps1 -RacksOnly       # server and one client: do the relay racks appear? With the client's start checks
     .\tools\mptest-local.ps1 -Racks           # only the Radio Station Racks
     .\tools\mptest-local.ps1 -RelayCase       # only the portable relay case, see docs\mptest.md
     .\tools\mptest-local.ps1 -RelayCase -RelayChain -TunedRelay    # these three in one round, nothing else
@@ -237,7 +237,7 @@ try {
             elseif ($line -eq 'DONE' -or ($RacksOnly -and $line -eq 'RACKS checked')) { $finished = $true }
         }
         if ($finished) {
-            if ($RacksOnly) { Start-Sleep -Seconds 10 }    # the radios follow the racks
+            if ($RacksOnly) { Start-Sleep -Seconds 45 }    # the radios follow the racks, and the client's start checks (R03) take about 25 s more
             break
         }
 
