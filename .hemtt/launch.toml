@@ -59,6 +59,12 @@ mission = "mptest.Altis"
 [autotest]
 mission = "autotest.VR"
 
+# Housing shots: pictures of the radio housings in game, then quits by itself. Chain it last:
+#   hemtt launch default housingshots
+# The pictures go to <profile>\Screenshots\acrex_housings.
+[housingshots]
+mission = "housingshots.VR"
+
 # The slow case of ACRE2's signal calculation needs real terrain: relays behind hills, late in a mission.
 #   tools\autotest.ps1 default -Mission autotest_altis
 [autotest_altis]

@@ -1,0 +1,42 @@
+#include "..\script_component.hpp"
+
+/*
+* Author: Zorn
+* Sets what a radio cabinet stands on or hangs from. The box stays where it is, only its own post raises it, with its radios.
+* Local effect: the 3DEN attributes run it on every machine.
+*
+* Arguments:
+* 0: Cabinet <OBJECT>
+* 1: Mounting <STRING> (default: "") - "ground": own feet, "post": own post, "mast": bracket for a mast that is already
+*    there, "none": only the box, "": keeps the current one
+*
+* Return Value:
+* Mounting set, "" if the object is no cabinet <STRING>
+*
+* Example:
+* [cursorObject, "mast"] call acrex_housings_fnc_setMounting
+*
+* Public: Yes
+*/
+
+params [["_housing", objNull, [objNull]], ["_mounting", "", [""]]];
+
+if (isNull _housing) exitWith { "" };
+
+private _racks = getNumber (configOf _housing >> QGVAR(racks));
+if (_racks == 0) exitWith { "" };
+_racks = _housing getVariable [QGVAR(racks), _racks];
+
+_mounting = toLowerANSI _mounting;
+if !(_mounting in ["ground", "post", "mast", "none"]) then { _mounting = _housing getVariable [QGVAR(mounting), "ground"] };
+_housing setVariable [QGVAR(mounting), _mounting];
+
+_housing animateSource ["ground", parseNumber (_mounting != "ground"), true];
+for "_i" from 1 to 5 do {
+    _housing animateSource [format ["bracket_%1", _i], parseNumber !(_mounting in ["post", "mast"] && { _i == _racks }), true];
+    _housing animateSource [format ["post_%1", _i], parseNumber !(_mounting == "post" && { _i == _racks }), true];
+};
+_housing animateSource ["lift", parseNumber (_mounting == "post"), true];
+[_housing] call FUNC(placeRadio);
+
+_mounting
