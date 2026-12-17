@@ -34,11 +34,11 @@ A case that you carry in a large backpack and set up where you need it. The lid 
 
 ![Closed portable rack](data/portable_closed.jpg)
 
-There are four colours: sand, olive, black and gray.
+There are four colours: gray, olive, black and sand.
 
 ![Portable racks in four colours](data/portable_colours.jpg)
 
-The mount inside changes with the radio.
+The mount inside changes with the radio. From left to right: AN/PRC-117F, AN/PRC-152, AN/PRC-148, AN/PRC-77 and SEM 70.
 
 ![Portable racks with the five radios](data/portable_radios.jpg)
 
@@ -66,7 +66,7 @@ It stands on its feet, or hangs on its own post or on a mast.
 
 ![Connector box with its sockets](data/box.jpg)
 
-A small box at the foot of a radio tower. It isn't a rack itself: here you connect your rack to the antenna at the top of the tower. Each rack gets its own socket.
+A small box at the foot of a radio tower. It isn't a rack itself: here you connect your rack to the antenna at the top of the tower. Each rack gets its own socket on the underside, the numbers on the front count them.
 
 ![Racks connected to a connector box](data/box_connected.jpg)
 
