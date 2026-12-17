@@ -85,12 +85,12 @@ if (_radios isEqualTo []) then { _findings pushBack [false, localize LSTRING(net
                 [_back, [LSTRING(network_youNone), LSTRING(network_youWeak), LSTRING(network_youGood)]] call _fnc_word,
                 [_there, [LSTRING(network_itNone), LSTRING(network_itWeak), LSTRING(network_itGood)]] call _fnc_word,
                 [_back, _dBmBack] call _fnc_dBm, [_there, _dBmThere] call _fnc_dBm];
-            // sorted by the worse direction: that one decides whether a contact works
-            _found pushBack [[_there min _back, _there max _back], _forEachIndex, [_there > 0 && { _back > 0 }, _text, _id, [_there, _back]]];
+            // sorted by the worse direction: that one decides whether a contact works. No array as the first one, sort doesn't look into it
+            _found pushBack [_there min _back, _there max _back, _forEachIndex, [_there > 0 && { _back > 0 }, _text, _id, [_there, _back]]];
         } forEach _direct;
     };
     _found sort false;
-    _findings append (_found apply { _x select 2 });
+    _findings append (_found apply { _x select -1 });
     if (_found isEqualTo [] && { !_chained || { CHAINS_ON } }) then { _findings pushBack [false, localize ([LSTRING(network_noDirect), LSTRING(network_noChained)] select _chained), -1, []] };
 } forEach _radios;
 
